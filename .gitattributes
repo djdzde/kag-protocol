@@ -1,2 +1,3 @@
 *.bat -text
 *.html -text
+*.ico binary
