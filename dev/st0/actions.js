@@ -22,4 +22,5 @@ add("A17 эмболизация: IIb/IIIa вкл",...pm1,["ev","de","pm",{dei:"s
 add("A18 ОКС: тромбоз ПКА, ТА из строки",["on","oks"],["v","pka",1,"90"],["r","pka","thr"],["on","stent"],["pd","pka",3],["f","ez",["3518"]]);
 add("A19 ствол с переходом + бифуркация тумблером → выкл",["on","stent"],["v","tr",2,"70"],["v","pm",0,"75"],["v","ov",0,"80"],["pd","tr",3],["ck","0"],["js","document.querySelector('.srow[data-k=tr] .ent .ebf').click()"],["ck","on"],["js","document.querySelector('.srow[data-k=tr] .ent .ebf').click()"],["eq","0"]);
 add("A20 БАП вместо стента",["on","stent"],["v","pka",1,"90"],["pd","pka",3],["bap",0],["f","eb",["3"]]);
+add("A21 «Сброс» → ТА из меню до стента: артерия не от прошлого пациента",["on","stent"],["v","ov",1,"85"],["pd","ov",3],["ta","ov",2],["js","RESET()"],["wait",100],["on","stent"],["v","pka",1,"90"],["js","const x=EVADD('ta');upd()"]);
 module.exports=S;
