@@ -16,6 +16,9 @@ const sh=k=>{if(k.startsWith("g_")){const b=k.slice(2),t=gtype(b),Q=SQ(b);return
 ANREB=()=>{A.forEach(a=>{if(FAMK[a.k]){a.n=AN(a.k);a.f=ATL(a.k)}});for(const k in FAMK)FULL[k]=AFN(k,"р");["dv","vtk","zbv"].forEach(k=>FULL1[k]=AFN(k,"р",1))};ANREB();
 const ab=(x,full)=>{if(!AS||AS.has(x))return x;AS.add(x);return full+" ("+x+")"};
 let LS={};try{LS=JSON.parse(localStorage.getItem("kagL")||"{}")}catch(_){ERR(_)}
+// персонализация: выбранные варианты названий артерий (окно «Персонализация», ui/personal.js)
+try{if(LS.pz&&LS.pz.an)ANSET(LS.pz.an)}catch(_){ERR(_)}
+const PZ=k=>!(LS.pz&&LS.pz[k]===0);
 const LD={cat:["EBU 4,0","EBU 3,5","JL 4,0","JR 4,0","AL1","AL3"],stent:["R-olimus","Metafor","Эверест","Shunmei"],dep:["отделение","ОРИТ-3"]};
 function depP(){const l=lst("dep");return l.includes(LS._depP)?LS._depP:(l[0]||"отделение")}function depO(){const l=lst("dep");return l.includes(LS._depO)?LS._depO:(l.find(x=>/ОРИТ|реаним/i.test(x))||l[0]||"ОРИТ-3")}
 const lst=k=>LS[k]&&LS[k].length?LS[k]:LD[k],lopts=k=>lst(k).map(x=>`<option>${x}`).join("");

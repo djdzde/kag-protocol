@@ -32,7 +32,6 @@ const b=document.getElementById("zmr");if(b){b.textContent=(man==null?"авто 
 try{if(man==null)localStorage.removeItem(K);else localStorage.setItem(K,String(man))}catch(_){ERR(_)}const tc=document.querySelector(".topc");if(tc)de.style.setProperty("--hh",Math.round(tc.getBoundingClientRect().height||0)+"px")};
 ap();addEventListener("resize",()=>ap());window.ZMSYNC=()=>{const b=document.getElementById("zmr"),t=(man==null?"авто ":"")+Math.round(z*100)+"%";if(b&&b.textContent!==t)b.textContent=t};
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#zmm,#zmp,#zmr");if(!t)return;if(t.id=="zmr")man=null;else man=Math.max(.7,Math.min(3,Math.round((z+(t.id=="zmp"?.1:-.1))*10)/10));ap()})})();
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".fnl");if(!b)return;LS.fnl=!LS.fnl;if(!LS.fnl)delete LS.fnl;if(window.PERSIST)PERSIST();upd()});
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const a=t.closest(".sqadd,.sqm"),x=t.closest(".sqr .sqx");if(a){const r=a.closest(".grow"),n=SQADD(r);upd();if(n)$(".sqv",n).focus();return}if(x){const r=x.closest(".grow");x.closest(".sqr").remove();SQSYNC(r,r.dataset.k.slice(2));upd()}});
 document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches(".sqk,.sqt,.sqo,.esq"))upd()});
 {let ED=null,P0=null;document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#emenu button[data-m]");if(!b||e.button!==0)return;P0={b,y:e.clientY,id:e.pointerId}});

@@ -31,6 +31,7 @@
   "js/kag/quick.js",
   "js/ui/upd.js",
   "js/ui/handlers.js",
+  "js/ui/personal.js",
   {
    "t": "</script><script>"
   },

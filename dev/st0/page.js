@@ -20,7 +20,7 @@ const OUT=["o1","o3","o2","o4","o5","o6"];
 const txt=()=>{const o={};OUT.forEach(k=>o[k]=document.getElementById(k).value);return o};
 const state=()=>({t:txt(),u:ui()});
 async function setup(){window._ETR=1;Date.prototype.getHours=function(){return 12};Date.prototype.getDay=function(){return 3};for(const k of Object.keys(LS))delete LS[k];const CL=document.getElementById("cl");if(CL){delete CL.dataset.t}}
-async function reset(){if(window.ANSET)ANSET({});RESET();const CL=document.getElementById("cl");if(CL){delete CL.dataset.t;if(typeof defCol=="function")defCol()}await W(30)}
+async function reset(){if(window.LS){delete LS.pz;delete LS.fnl}if(window.ANSET)ANSET({});RESET();const CL=document.getElementById("cl");if(CL){delete CL.dataset.t;if(typeof defCol=="function")defCol()}await W(30)}
 async function settle(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();await W(120);upd();await W(60)}
 const CK={};let diffs=[];
 const cmp=(a,b,p="")=>{if(JSON.stringify(a)===JSON.stringify(b))return[];if(typeof a!="object"||typeof b!="object"||!a||!b)return[p+": «"+String(JSON.stringify(a)).slice(0,160)+"» → «"+String(JSON.stringify(b)).slice(0,160)+"»"];if(Array.isArray(a)&&Array.isArray(b)&&a.length!=b.length&&typeof a[0]!="object"){const sa=new Set(a.map(String)),sb=new Set(b.map(String));return[p+": убрано "+JSON.stringify(a.filter(x=>!sb.has(String(x)))).slice(0,200)+" добавлено "+JSON.stringify(b.filter(x=>!sa.has(String(x)))).slice(0,200)]}const ks=[...new Set(Object.keys(a).concat(Object.keys(b)))];return ks.flatMap(k=>cmp(a[k],b[k],p+"/"+k))};

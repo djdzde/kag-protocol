@@ -44,4 +44,11 @@ AGR=(k,m,f)=>k=="tr"?m:f,
 // SEGW(k, ix, падеж) → « сегмента» / « сегментов» / « трети» (с пробелом)
 SEGW=(k,ix,c)=>k=="tr"?" "+({р:PLF(ix,"сегмента","сегментов"),п:PLF(ix,"сегменте","сегментах"),в:PLF(ix,"сегмент","сегменты"),и:PLF(ix,"сегмент","сегменты")}[c]):" "+({р:"трети",п:"трети",в:"треть",и:"треть"}[c]);
 // Смена вариантов названий: ANSET({pm:2}) — ПНА. Пересобирает названия в A, FULL, FULL1.
-let ANREB=null;window.ANSET=o=>{for(const f in ANS)ANS[f]=0;Object.assign(ANS,o||{});if(ANREB)ANREB()};window.ANS=ANS;
+// Переименование готового текста интерфейса (подсказки, справка, кнопки): любой вариант
+// названия — сокращение или полное название в любом падеже — заменяется выбранным.
+let RNMRE=null,RNMMAP=null;
+const ANDEF=()=>Object.values(ANS).every(v=>!v),
+RNMBUILD=()=>{const M={},C1=x=>x.charAt(0).toUpperCase()+x.slice(1);for(const f in ANV){const cur=ANF(f);ANV[f].forEach(v=>{M[v[0]]=cur[0];["и","р","д","в","т","п"].forEach(c=>{const a=DCL(v[1],c),b=DCL(cur[1],c);M[a]=b;M[C1(a)]=C1(b)})})}
+const ks=Object.keys(M).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));RNMRE=new RegExp("(?<![А-ЯЁа-яё])("+ks.join("|")+")(?![А-ЯЁа-яё])","g");RNMMAP=M},
+RNM=t=>{if(!RNMRE)RNMBUILD();RNMRE.lastIndex=0;return t.replace(RNMRE,m=>RNMMAP[m]||m)};
+let ANREB=null;window.ANSET=o=>{const was=JSON.stringify(ANS);for(const f in ANS)ANS[f]=0;Object.assign(ANS,o||{});RNMRE=null;if(ANREB)ANREB();if(was!==JSON.stringify(ANS)&&window.RELABEL)RELABEL()};window.ANS=ANS;

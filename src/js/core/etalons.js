@@ -22,7 +22,10 @@ on:id=>{const e=one("#"+id);if(!e.checked)e.click()},
 dx:i=>{one("[data-adddis]").click();const c=A("#dtray .dxc").pop(),e=one(".srow:not(.hid) .ent",i);dxAt(e,c);upd()},
 sq:(k,tk,sv,av,oc)=>{const r=one(`.grow[data-k="g_${k}"]`),x=SQADD(r);const sk=x.querySelector(".sqk");sk.value=tk;ev(sk,"change");if(sv!=null&&sv!==""){const i=x.querySelector(".sqv");i.value=sv;ev(i,"input")}if(av!=null&&av!==""){const i=x.querySelector(".sqav");i.value=av;ev(i,"input")}if(oc)x.querySelector(".sqo").click();upd()},
 sqs:(i,v)=>{const q=A(".srow:not(.hid) .esq").filter(x=>!x.hidden)[i];if(!q)throw new Error("нет участка секв. шунта");q.value=v;ev(q,"change")},
-fnl:()=>one(".row>.fnl:not([hidden])").click(),
+// fnl: «ветви семейства с новой строки» (переключатель в окне «Персонализация»)
+fnl:()=>{LS.fnl=!LS.fnl;if(!LS.fnl)delete LS.fnl;upd()},
+// pz: переключатели «Другое», напр. ["pz",{cz:0}] — без вмешательства в заключении КАГ
+pz:o=>{LS.pz=Object.assign({},LS.pz||{},o);upd()},
 bap:i=>BAPT(one(".srow:not(.hid) .ent:not(.bap)",i),true),
 ev:(t_,k,o)=>{const x=EVADD(t_,k);for(const f in (o||{})){const el=x.d.querySelector("."+f);if(el)el.value=o[f]}upd()},
 nr:(k,o)=>{const x=EVADD("nr",k);for(const f in (o||{})){const el=x.d.querySelector("."+f);if(el)el.value=o[f]}upd()},
@@ -41,7 +44,7 @@ const gd=Date.prototype.getDay;window._ETR=1;Date.prototype.getHours=function(){
 try{for(let n=0;n<list.length;n++){const sc=list[n];if(onp)onp(n,list.length,sc.name);for(const k of Object.keys(LS))delete LS[k];ANSET({});RESET();if(CL){delete CL.dataset.t;if(typeof defCol=="function")defCol()}await W(30);let err="";
 try{for(const st of sc.steps){H[st[0]](...st.slice(1));await W(15)}}catch(e){err=String(e.message||e)}
 if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();await W(120);upd();await W(60);res.push({name:sc.name,err,out:grab()})}}
-finally{window._ETR=0;ANSET({});Date.prototype.getHours=gh;Date.prototype.getDay=gd;if(CL){CL.querySelectorAll("input").forEach((i,n)=>i.checked=clS[n]);if(clT!==undefined)CL.dataset.t=clT;else delete CL.dataset.t}for(const k of Object.keys(LS))delete LS[k];Object.assign(LS,JSON.parse(bak));try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}relist();RESET()}return res}
+finally{window._ETR=0;Date.prototype.getHours=gh;Date.prototype.getDay=gd;if(CL){CL.querySelectorAll("input").forEach((i,n)=>i.checked=clS[n]);if(clT!==undefined)CL.dataset.t=clT;else delete CL.dataset.t}for(const k of Object.keys(LS))delete LS[k];Object.assign(LS,JSON.parse(bak));ANSET(LS.pz&&LS.pz.an||{});try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}relist();RESET()}return res}
 return{run,H,OUT}})();
 
 /* окно проверки по эталонам */
