@@ -140,5 +140,5 @@ document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&
 depDef();defCol();upd();
 
 $$('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>{if(l.parentNode!==document.head)document.head.append(l)});
-{const lf=()=>setTimeout(()=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap";document.head.append(l)},50);if(document.readyState=="complete")lf();else window.addEventListener("load",lf)}
+// шрифт IBM Plex Sans встроен в файл (css/fonts.css) — загрузка с Google больше не нужна
 let DBL=null;(async()=>{try{const c=window.claude;if(!c||!c.use)return;const[db,u]=await Promise.all([c.use("db"),c.use("user")]);if(!db||!u)return;const id=await u.id();if(!id)return;const ref=db.collection("data/users/"+id).doc("lists"),sn=await ref.get();DBL=ref;const d=sn.exists&&sn.data();if(d&&typeof d.L=="string"){const o=JSON.parse(d.L);if(o&&typeof o=="object"){LS=o;try{localStorage.setItem("kagL",d.L)}catch(_){ERR(_)}ANSET(LS.pz&&LS.pz.an||{});relist();upd();if(window.TIPSYNC)TIPSYNC();if(window.ORDSYNC)ORDSYNC()}}else if(Object.keys(LS).length)ref.set({L:JSON.stringify(LS)}).catch(()=>{})}catch(_){ERR(_)}})();

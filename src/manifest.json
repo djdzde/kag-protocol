@@ -2,6 +2,7 @@
  "note": "Порядок частей = порядок в KAG.html. Сборка: node build.js",
  "parts": [
   "html/head.html",
+  "css/fonts.css",
   "css/main.css",
   {
    "t": "</style></head><body><script>"
