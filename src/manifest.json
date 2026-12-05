@@ -1,0 +1,68 @@
+{
+ "note": "Порядок частей = порядок в KAG.html. Сборка: node build.js",
+ "parts": [
+  "html/head.html",
+  "css/main.css",
+  {
+   "t": "</style></head><body><script>"
+  },
+  "js/core/errors.js",
+  {
+   "t": "</script><script>"
+  },
+  "js/core/compat.js",
+  "html/main.html",
+  "js/core/data.js",
+  "js/kag/rows.js",
+  "js/stent/add-format.js",
+  "js/kag/read-text.js",
+  "js/stent/list.js",
+  "js/text/recs.js",
+  "js/kag/syntax.js",
+  "js/text/gen.js",
+  "js/text/consilium.js",
+  "js/stent/ribbon.js",
+  "js/events/events.js",
+  "js/stent/move.js",
+  "js/ui/sync.js",
+  "js/bif/bif.js",
+  "js/ui/undo-check.js",
+  "js/kag/quick.js",
+  "js/ui/upd.js",
+  "js/ui/handlers.js",
+  {
+   "t": "</script><script>"
+  },
+  "js/ui/tabs.js",
+  {
+   "t": "</script><script>"
+  },
+  "js/ui/tips.js",
+  {
+   "t": "</script><script>"
+  },
+  "js/kag/artery-order.js",
+  "html/version-panel.html",
+  "changelog.txt",
+  {
+   "t": "</script><script>"
+  },
+  "js/ui/help.js",
+  "js/core/changelog-update.js",
+  {
+   "t": "</script><script>"
+  },
+  "js/stent/dissection.js",
+  {
+   "t": "</script><script>"
+  },
+  "js/core/counter.js",
+  {
+   "t": "</script><script>"
+  },
+  "js/core/etalons.js",
+  {
+   "t": "</script></body></html>\n"
+  }
+ ]
+}

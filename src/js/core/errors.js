@@ -1,0 +1,1 @@
+window.ERRS=[];window.ERRN=0;function ERR(e){try{ERRN++;ERRS.push(String(e&&e.stack?e.stack.split("\n").slice(0,2).join(" | "):e&&e.message||e));if(ERRS.length>30)ERRS.shift();console.warn("[КАГ] скрытая ошибка:",e)}catch(x){}}
