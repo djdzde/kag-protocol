@@ -33,7 +33,7 @@ for s in d['scenarios']:
             # разбор по предложениям/частям «ДВ-1 – …»; шунты и сегменты стентов не трогаем
             for part in re.split(r'(?<=[.;])\s+',body):
                 if re.search(r'стент|шунт|сегмент (?:стент|шунт)',part):continue
-                for w in re.finditer(r'\b(стенозирован|окклюзирован|извит|сужен|изменен)(а?)\b',part):
+                for w in re.finditer(r'\b(стенозирован|окклюзирован|извит|сужен|изменен|расширен|эктазирован)(а?)\b',part):
                     if masc and w.group(2):add(nm,k,'ствол ЛКА — мужской род',part[:120])
                     if not masc and not w.group(2):add(nm,k,'артерия — женский род',line[:60]+' … '+part[:100])
         # 2. число

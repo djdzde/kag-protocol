@@ -60,7 +60,8 @@
   "18|11px|50%": 1
  },
  "LABEL.c@row": {
-  "27|13px|999px": 1
+  "27|13px|999px": 1,
+  "22|12.5px|999px": 1
  },
  "BUTTON.mo.sm@row": {
   "27|13px|7px": 1
@@ -259,6 +260,12 @@
  },
  "LABEL.c@Персонализац": {
   "27|13px|999px": 1
+ },
+ "INPUT.adm.m@row": {
+  "31|13px|7px": 1
+ },
+ "INPUT.edm.m@row": {
+  "31|13px|7px": 1
  },
  "SELECT.go@": {
   "32|14px|7px": 1

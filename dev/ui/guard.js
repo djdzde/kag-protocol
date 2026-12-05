@@ -1,12 +1,13 @@
 // Аудитор интерфейса: снимает «паспорт» всех видимых элементов в типовых состояниях и сравнивает с эталоном guard_base.json.
 // Правила: высоты/шрифты из допустимых наборов, подсказки у значков, обрезка текста, вертикальная симметрия соседей, «прыгающий» интерфейс (сдвиги при переключении), окна выпадающих списков (в экране, не выше трети, в масштабе страницы).
-const {chromium}=require('playwright');const INK=require('./inkm.js');const PL=require('./plex.js');const fs=require('fs');const MODE=process.argv[2]||'check';
+const {chromium}=require('playwright');const INK=require('./inkm3.js');const PL=require('./plex.js');const fs=require('fs');const MODE=process.argv[2]||'check';
 const STATES={
  empty:async()=>{document.getElementById('addt').click()},
  stent:async()=>{const H=ETR.H;await H.on('stent');await H.on('frk');await H.v('ov',1,'80');await H.pd('ov',3);await H.v('pm',0,'85');await H.v('pm',1,'90');await H.v('dv',0,'80');await H.pd('pm',1);await H.pd('dv',1);await H.bif('pm');await H.bs(0,'bt','T');await H.f('ez',['3018','2515','3015']);upd();document.querySelectorAll('#arts .row .mo').forEach((m,i)=>{if(i<2)m.click()});const sp=document.querySelector('.stpb[data-stpop]');if(sp)sp.click()},
  tor:async()=>{const H=ETR.H;await H.on('synon');await H.on('calL');await H.on('calLv');await H.on('calR');await H.v('pka',2,'80');document.querySelector('#arts .row[data-k=pka] .mo').click();await H.r('pka','tor');await H.r('pka','tsg',2);upd()},
  pz:async()=>{PZOPEN();const s=document.querySelector('#pzan select[data-pzf=pm]');s.value='2';s.dispatchEvent(new Event('change',{bubbles:true}))},
  pzo:async()=>{PZOPEN();document.querySelector('[data-pzt=ot]').click()},
+ ae:async()=>{const H=ETR.H;await H.v('pka',1,'70');document.querySelector('#arts .row[data-k=pka] .mo').click();await H.r('pka','ane');await H.r('pka','asg',1);await H.r('pka','ect');await H.r('pka','esg',0);await H.r('pka','ath');document.querySelector('#arts .row[data-k=pka] .adm').value='8';await H.r('pm','ane');upd()},
  oks:async()=>{const H=ETR.H;await H.on('stent');await H.on('oks');await H.v('pm',0,'85');await H.pd('pm',1);await H.f('ez',['3018']);await H.ev('ac',null,{ada:'8',adm:'sp'});upd();const m=document.querySelector('#stline .mb');if(m)m.click()},
 };
 (async()=>{const b=await chromium.launch();const all={};const issues=[];
@@ -23,9 +24,13 @@ for(const [st,fn] of Object.entries(STATES)){const p=await b.newPage({viewport:{
   // вертикальная симметрия соседей в одной строке
   new Set(C.map(e=>e.parentElement)).forEach(pa=>{const K=[...pa.children].filter(x=>C.includes(x));for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const a=K[i].getBoundingClientRect(),c=K[j].getBoundingClientRect();const ov=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(ov>Math.min(a.height,c.height)*.5){const d=Math.abs((a.top+a.bottom)/2-(c.top+c.bottom)/2);if(d>=2)iss.push('сдвиг '+d.toFixed(1)+'px: '+sig(K[i])+' / '+sig(K[j]))}}});
   return {pass,iss}});
- // правило 3: заглавные буквы/цифры по центру рамки (±1 px); буквы с «ножками» (Д, Ц, Щ, Й, Q, J) не проверяются
+ // правило 3: заглавные буквы/цифры (±0,75 px) и строчные без выносных (±1,25 px) — по центру рамки; тумблер переключателя — отдельно (±0,75 px).
+ // Замер вычитанием снимков (inkm3.js): рамка, заливка и скругления не мешают. Проверяется с IBM Plex Sans и с запасным шрифтом.
+ // Буквы с «ножками» (Д, Ц, Щ, Й, Q, J) не проверяются
  {const els=[];for(const h of await p.$$('label,button,.bnum,.calv,.tdeg>span,.mlc,.pdk .bl,.enum,.mfp')){const ok=await h.evaluate(e=>{const t=e.innerText.trim();const s=getComputedStyle(e);const cap=/^(\+ )?[A-ZА-ЯЁ0-9][A-ZА-ЯЁ0-9 ,.\-–]*$/.test(t)&&/[A-ZА-ЯЁ0-9]/.test(t)&&!/[ДЦЩЙQJ]/.test(t),xh=/^[авгежзиклмнопстхчшъыьэюяacemnorsuvwxz ·.,\-]+$/.test(t)&&t.replace(/[^а-яa-z]/g,'').length>0;const R_=e.getBoundingClientRect(),hit=document.elementFromPoint(R_.left+R_.width/2,R_.top+R_.height/2);return (cap||xh)&&R_.height>0&&!!hit&&(e.contains(hit)||hit.contains(e))});if(ok)els.push(h)}
-  for(const x of await INK(p,els))if(Math.abs(x.off)>(/[а-яa-z]/.test(x.txt)?1.25:0.75))r.iss.push('буквы не по центру ('+(x.off>0?'ниже':'выше')+' на '+Math.abs(x.off)+' px): «'+x.txt+'»')}
+  for(const x of await INK(p,els)){if(x.off!=null&&Math.abs(x.off)>(/[а-яa-z]/.test(x.txt)?1.25:0.75))r.iss.push('буквы не по центру ('+(x.off>0?'ниже':'выше')+' на '+Math.abs(x.off)+' px): «'+x.txt+'»');if(x.tog!=null&&Math.abs(x.tog)>0.75)r.iss.push('тумблер не по центру ('+(x.tog>0?'ниже':'выше')+' на '+Math.abs(x.tog)+' px): «'+x.txt+'»')}
+  // то же с запасным шрифтом (если IBM Plex Sans не загрузился — например, в больничной сети)
+  {const fb=await p.addStyleTag({content:'html,body,body *{font-family:system-ui,sans-serif!important}'});await p.waitForTimeout(150);for(const x of await INK(p,els)){if(x.off!=null&&Math.abs(x.off)>(/[а-яa-z]/.test(x.txt)?1.25:0.75))r.iss.push('[запасной шрифт] буквы не по центру ('+(x.off>0?'ниже':'выше')+' на '+Math.abs(x.off)+' px): «'+x.txt+'»');if(x.tog!=null&&Math.abs(x.tog)>0.75)r.iss.push('[запасной шрифт] тумблер не по центру ('+(x.tog>0?'ниже':'выше')+' на '+Math.abs(x.tog)+' px): «'+x.txt+'»')}await fb.evaluate(e=>e.remove());await p.waitForTimeout(150)}}
  // правило 5: щелчок по центру кнопки попадает в саму кнопку (не во вложенный элемент)
  {const bad=await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>{if(!b.offsetParent)return false;const r=b.getBoundingClientRect();if(r.width<4||r.height<4)return false;const has=b.id||[...b.attributes].some(a=>a.name.startsWith('data-'));if(!has)return false;const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return h&&h!==b&&b.contains(h)}).map(b=>'щелчок по «'+b.textContent.trim().slice(0,20)+'» попадает во вложенный элемент, а не в кнопку'));bad.forEach(x=>r.iss.push(x))}
  // правило 4: «худшие» значения помещаются в поля ввода

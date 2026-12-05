@@ -1,0 +1,15 @@
+// Точный замер центровки вычитанием снимков всей страницы (одна система координат):
+//  рамка = снимок − снимок с прозрачной рамкой; текст = снимок − снимок с прозрачным текстом;
+//  тумблер (::before) = снимок − снимок со скрытым ::before. Возвращает смещения центров от центра рамки, CSS px.
+const {PNG}=require('pngjs');
+const CSS='.__i_t,.__i_t *{color:transparent!important;-webkit-text-fill-color:transparent!important}.__i_b{border-color:transparent!important;box-shadow:none!important;outline:none!important}.__i_g::before{visibility:hidden!important}.__i_t,.__i_b,.__i_g,.__i_t::before,.__i_b::before,.__i_g::before{transition:none!important}';
+module.exports=async(p,els)=>{const out=[];await p.addStyleTag({content:CSS});const dpr=await p.evaluate(()=>devicePixelRatio);
+ for(const e of els){if(!(await e.isVisible()))continue;await e.evaluate(el=>el.scrollIntoView({block:'center'}));await p.waitForTimeout(30);
+  const g=await e.evaluate(el=>{const r=el.getBoundingClientRect(),bf=getComputedStyle(el,'::before');return{x:r.x,y:r.y,w:r.width,h:r.height,tg:bf.content&&bf.content!='none'&&parseFloat(bf.width)>8,txt:el.innerText.trim()}});
+  const clip={x:Math.max(0,Math.floor(g.x)-3),y:Math.max(0,Math.floor(g.y)-3),width:Math.ceil(g.w)+7,height:Math.ceil(g.h)+7};
+  const shot=async c=>{if(c)await e.evaluate((el,c)=>el.classList.add(c),c);const im=PNG.sync.read(await p.screenshot({clip,scale:'device'}));if(c)await e.evaluate((el,c)=>el.classList.remove(c),c);return im};
+  const A=await shot(),T=await shot('__i_t'),B=await shot('__i_b'),G=g.tg?await shot('__i_g'):null;
+  const W=A.width,H=A.height;const rows=(X)=>{let t=H,b=-1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(Math.abs(A.data[i]-X.data[i])+Math.abs(A.data[i+1]-X.data[i+1])+Math.abs(A.data[i+2]-X.data[i+2])>60){if(y<t)t=y;if(y>b)b=y;break}}return b<0?null:[t,b+1]};
+  const fr=rows(B);if(!fr)continue;const c=(fr[0]+fr[1])/2,k=dpr;const off=r=>r?+(((r[0]+r[1])/2-c)/k).toFixed(2):null;
+  out.push({txt:g.txt,h:+g.h.toFixed(1),frame:+((fr[1]-fr[0])/k).toFixed(2),off:off(rows(T)),tog:G?off(rows(G)):null})}
+ return out};
