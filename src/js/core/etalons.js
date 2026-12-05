@@ -4,6 +4,8 @@ window.ETR=(()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),A=s=>[...document.
 const one=(s,i=0)=>{const e=A(s)[i];if(!e)throw new Error("нет элемента: "+s+(i?" №"+(i+1):""));return e};
 const R=k=>`.row[data-k="${k}"]`;
 const H={
+// an: варианты названий артерий на этот сценарий, напр. ["an",{pm:2,ov:1}] (ПНА, ОА)
+an:o=>{ANSET(o);if(typeof upd=="function")upd()},
 v:(k,i,x)=>{const e=one(R(k)+" .sg .v",i);e.value=x;ev(e,"input")},
 q:(k,i,x)=>{const e=one(R(k)+" .sg .v",i);e.focus();e.value=x;e.dispatchEvent(new KeyboardEvent("keydown",{key:" ",bubbles:true,cancelable:true}))},
 va:(k,x)=>{const e=one(R(k)+" .va");e.value=x;ev(e,"input")},
@@ -36,10 +38,10 @@ const OUT=["o1","o3","o2","o4","o5","o6"];
 const grab=()=>{const o={};OUT.forEach(k=>o[k]=one("#"+k).value);const m=one("#miss");o.miss=m.hidden?"":m.textContent;return o};
 async function run(list,onp){const bak=JSON.stringify(LS),gh=Date.prototype.getHours,res=[];
 const gd=Date.prototype.getDay;window._ETR=1;Date.prototype.getHours=function(){return 12};Date.prototype.getDay=function(){return 3};const CL=document.getElementById("cl"),clT=CL?CL.dataset.t:undefined,clS=CL?[...CL.querySelectorAll("input")].map(i=>i.checked):[];for(const k of Object.keys(LS))delete LS[k];
-try{for(let n=0;n<list.length;n++){const sc=list[n];if(onp)onp(n,list.length,sc.name);for(const k of Object.keys(LS))delete LS[k];RESET();if(CL){delete CL.dataset.t;if(typeof defCol=="function")defCol()}await W(30);let err="";
+try{for(let n=0;n<list.length;n++){const sc=list[n];if(onp)onp(n,list.length,sc.name);for(const k of Object.keys(LS))delete LS[k];ANSET({});RESET();if(CL){delete CL.dataset.t;if(typeof defCol=="function")defCol()}await W(30);let err="";
 try{for(const st of sc.steps){H[st[0]](...st.slice(1));await W(15)}}catch(e){err=String(e.message||e)}
 if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();await W(120);upd();await W(60);res.push({name:sc.name,err,out:grab()})}}
-finally{window._ETR=0;Date.prototype.getHours=gh;Date.prototype.getDay=gd;if(CL){CL.querySelectorAll("input").forEach((i,n)=>i.checked=clS[n]);if(clT!==undefined)CL.dataset.t=clT;else delete CL.dataset.t}for(const k of Object.keys(LS))delete LS[k];Object.assign(LS,JSON.parse(bak));try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}relist();RESET()}return res}
+finally{window._ETR=0;ANSET({});Date.prototype.getHours=gh;Date.prototype.getDay=gd;if(CL){CL.querySelectorAll("input").forEach((i,n)=>i.checked=clS[n]);if(clT!==undefined)CL.dataset.t=clT;else delete CL.dataset.t}for(const k of Object.keys(LS))delete LS[k];Object.assign(LS,JSON.parse(bak));try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}relist();RESET()}return res}
 return{run,H,OUT}})();
 
 /* окно проверки по эталонам */

@@ -12,6 +12,7 @@
   },
   "js/core/compat.js",
   "html/main.html",
+  "js/text/grammar.js",
   "js/core/data.js",
   "js/kag/rows.js",
   "js/stent/add-format.js",
