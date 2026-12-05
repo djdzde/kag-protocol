@@ -1,0 +1,25 @@
+// Сценарии действий: цепочки нажатий. ["ck",имя] — запомнить состояние, ["eq",имя] — сравнить с ним (["eq",имя,"t"] — только тексты).
+const S=[];const add=(n,...st)=>S.push({name:n,steps:st});
+const pm1=[["on","stent"],["v","pm",1,"85"],["pd","pm",3],["f","ez",["3018"]]];
+const pm2=[["on","stent"],["v","pm",0,"80"],["v","pm",1,"85"],["pd","pm",3],["pd","pm",1],["f","ez",["3018","3018"]],["f","eb",["2","2,5"]]];
+add("A01 тумблер «бифуркация» на стенте ПМЖВ: вкл → выкл",...pm1,["v","dv",0,"70"],["ck","0"],["js","document.querySelector('.srow[data-k=pm] .ent .ebf').click()"],["ck","on"],["js","document.querySelector('.srow[data-k=pm] .ent .ebf').click()"],["eq","0"]);
+add("A02 добавить стент и удалить",...pm1,["ck","0"],["pd","pm",1],["js","const e=[...document.querySelectorAll('.srow[data-k=pm] .ent')].pop();e.querySelector('[data-del]').click()"],["eq","0"]);
+add("A03 переход: вкл → выкл",...pm1,["v","dv",0,"70"],["ck","0"],["js","document.querySelector('.srow[data-k=pm] .ent .etx').click()"],["js","document.querySelector('.srow[data-k=pm] .ent .etx').click()"],["eq","0"]);
+add("A04 бифуркация через окно, T-стентирование",...pm1,["v","dv",0,"70"],["bif","pm"],["bs",0,"bt","T"],["f","ez",["3018","2515"]]);
+add("A05 предилатация: между стентами → «порядок по умолчанию»",...pm2,["ck","0"],["pdmv",1,1,false],["ck","mv"],["js","document.querySelector('[data-pdreset]').click()"],["eq","0"]);
+add("A06 «Отменить» три раза",["s",".row[data-k=pm] .sg .v","85",1],["ck","1"],["s",".row[data-k=ov] .sg .v","70",0],["wait",300],["s",".row[data-k=pka] .sg .v","90",2],["wait",300],["r","pka","fr"],["wait",300],["undo"],["undo"],["undo"],["eq","1"]);
+add("A07 «Сброс» → чистый бланк",["ck","0"],...pm2,["js","RESET()"],["eq","0"]);
+add("A08 эмболизация: «Тромбаспирация» вкл → выкл",...pm1,["ev","de","pm",{dei:"t"}],["ck","0"],["deta"],["ck","ta"],["deta"],["eq","0"]);
+add("A09 ТА: «миграция» вкл → выкл",...pm1,["ta","pm",2],["ck","0"],["js","const x=EVL.find(z=>z.t=='ta');EVPOP(x.id);document.querySelector('#evpop .evms').click()"],["wait",150],["js","const x=EVL.find(z=>z.t=='ta');EVPOP(x.id);document.querySelector('#evpop .evms').click()"],["wait",150],["js","const p=document.getElementById('evpop');if(p)p.remove()"],["eq","0"]);
+add("A10 событие добавить → «убрать»",...pm1,["ck","0"],["ev","nr","pm",{}],["js","const x=EVL.find(z=>z.t=='nr');EVPOP(x.id);document.querySelector('#evpop [data-evdel]').click()"],["js","const p=document.getElementById('evpop');if(p)p.remove()"],["eq","0"]);
+add("A11 техника бифуркации по кругу и обратно",...pm1,["v","dv",0,"70"],["bif","pm"],["f","ez",["3018"]],["ck","0"],...["tt","T","cul","crush","dk","prov"].map(v=>["bs",0,"bt",v]),["eq","0","t"]);
+add("A12 «киссинг» выкл → вкл",...pm1,["v","dv",0,"70"],["bif","pm"],["bs",0,"bt","T"],["f","ez",["3018","2515"]],["ck","0"],["js","document.querySelector('.bifb .kk').click()"],["ck","off"],["js","document.querySelector('.bifb .kk').click()"],["eq","0"]);
+add("A13 «проводник 1 | 2»: 2 → 1",["on","stent"],["v","pm",1,"85"],["v","pka",1,"90"],["pd","pm",3],["pd","pka",3],["f","ez",["3018","3518"]],["ck","0"],["js","document.getElementById('w2').click()"],["ck","w2"],["js","document.getElementById('w2').click()"],["eq","0"]);
+add("A14 стент перетащить и вернуть",["on","stent"],["v","pm",1,"85"],["v","ov",1,"80"],["pd","pm",3],["pd","ov",3],["f","ez",["3018","3015"]],["ck","0"],["js","const E=[...document.querySelectorAll('.srow:not(.hid) .ent')];stMove(E[0],E[1],true)"],["ck","mv"],["js","const E=[...document.querySelectorAll('.srow:not(.hid) .ent')];stMove(E[0],E[1],false)"],["eq","0","t"]);
+add("A15 быстрый ввод кодов",["q","pm",0,"85"],["q","pm",1,"х"],["q","ov",0,"д70"],["q","pka",1,"со"]);
+add("A16 гайд-экстензор добавить → убрать",...pm1,["ck","0"],["gz",0],["ck","gz"],["js","document.querySelector('.gzx').click()"],["eq","0"]);
+add("A17 эмболизация: IIb/IIIa вкл",...pm1,["ev","de","pm",{dei:"s"}],["degp"]);
+add("A18 ОКС: тромбоз ПКА, ТА из строки",["on","oks"],["v","pka",1,"90"],["r","pka","thr"],["on","stent"],["pd","pka",3],["f","ez",["3518"]]);
+add("A19 ствол с переходом + бифуркация тумблером → выкл",["on","stent"],["v","tr",2,"70"],["v","pm",0,"75"],["v","ov",0,"80"],["pd","tr",3],["ck","0"],["js","document.querySelector('.srow[data-k=tr] .ent .ebf').click()"],["ck","on"],["js","document.querySelector('.srow[data-k=tr] .ent .ebf').click()"],["eq","0"]);
+add("A20 БАП вместо стента",["on","stent"],["v","pka",1,"90"],["pd","pka",3],["bap",0],["f","eb",["3"]]);
+module.exports=S;

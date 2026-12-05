@@ -1,0 +1,266 @@
+{
+ "BUTTON.sm@": {
+  "27|13px|7px": 1,
+  "27|13px|8px": 1,
+  "27|13px|0px": 1
+ },
+ "BUTTON.sm@Коронарограф": {
+  "27|13px|7px": 1
+ },
+ "SELECT@acl": {
+  "32|14px|7px": 1
+ },
+ "INPUT@acl": {
+  "30|12px|7px": 1
+ },
+ "LABEL.c.calw@acl": {
+  "27|13px|999px": 1
+ },
+ "LABEL.c@acl": {
+  "27|13px|999px": 1
+ },
+ "LABEL.c.ostc@row": {
+  "32|12px|0px": 1
+ },
+ "INPUT.v@row": {
+  "32|14px|0px": 1
+ },
+ "LABEL.c.lkw@row": {
+  "32|11px|0px": 1
+ },
+ "LABEL.c.swc@Коронарограф": {
+  "27|13px|999px": 1
+ },
+ "BUTTON.onb.sm@Коронарограф": {
+  "27|13px|7px": 1
+ },
+ "LABEL.c@Коронарограф": {
+  "27|13px|999px": 1
+ },
+ "BUTTON.sm.xpb@Протокол КАГ": {
+  "26|13px|7px": 1
+ },
+ "BUTTON.btn@Протокол КАГ": {
+  "34|14px|7px": 1
+ },
+ "BUTTON.sm@Протокол КАГ": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.sm.xpb@Заключение К": {
+  "26|13px|7px": 1
+ },
+ "BUTTON.btn@Заключение К": {
+  "34|14px|7px": 1
+ },
+ "BUTTON.sm@Заключение К": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.pd@row": {
+  "18|0px|50%": 1,
+  "18|11px|50%": 1
+ },
+ "LABEL.c@row": {
+  "27|13px|999px": 1
+ },
+ "BUTTON.mo.sm@row": {
+  "27|13px|7px": 1
+ },
+ "LABEL.c.nrmw@row": {
+  "27|13px|999px": 1
+ },
+ "BUTTON.rx.sm@row": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.sm@ent": {
+  "26|13px|7px": 1
+ },
+ "INPUT.eb@ent": {
+  "32|14px|7px": 1
+ },
+ "INPUT.atm.eq@ent": {
+  "32|14px|7px": 1
+ },
+ "SELECT.en@ent": {
+  "32|14px|7px": 1
+ },
+ "INPUT.ez@ent": {
+  "32|14px|7px": 1
+ },
+ "INPUT.atm.epp@ent": {
+  "32|14px|7px": 1
+ },
+ "BUTTON.pb2a@ent": {
+  "18|13px|50%": 1
+ },
+ "INPUT.edb@ent": {
+  "32|14px|7px": 1
+ },
+ "INPUT.atm.edp@ent": {
+  "32|14px|7px": 1
+ },
+ "BUTTON.dxin@ent": {
+  "27|0px|7px": 1
+ },
+ "SELECT.bt@bif": {
+  "32|14px|7px": 1
+ },
+ "SELECT.bm@bif": {
+  "32|14px|7px": 1
+ },
+ "SELECT.bs2@bif": {
+  "32|14px|7px": 1
+ },
+ "B.bnum@bif": {
+  "24|12px|999px": 1
+ },
+ "BUTTON.bxd.sm@bif": {
+  "27|13px|7px": 1
+ },
+ "INPUT.bpb@bif": {
+  "28|13px|7px": 1
+ },
+ "INPUT.atm.bpq@bif": {
+  "28|13px|7px": 1
+ },
+ "LABEL.c.ksw@bif": {
+  "18|11.5px|999px": 1
+ },
+ "INPUT.k1@bif": {
+  "28|13px|7px": 1
+ },
+ "INPUT.atm.k1p@bif": {
+  "28|13px|7px": 1
+ },
+ "INPUT.k2@bif": {
+  "28|13px|7px": 1
+ },
+ "INPUT.atm.k2p@bif": {
+  "28|13px|7px": 1
+ },
+ "INPUT.pb@bif": {
+  "28|13px|7px": 1
+ },
+ "INPUT.atm.pp@bif": {
+  "28|13px|7px": 1
+ },
+ "BUTTON.bfup.sm@ent": {
+  "24|12px|7px": 1
+ },
+ "INPUT@Стентировани": {
+  "32|14px|7px": 1
+ },
+ "BUTTON.sm@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "LABEL.tdeg.wrg@Стентировани": {
+  "22|12px|999px": 1
+ },
+ "BUTTON.sm@stline": {
+  "26|14px|7px": 1
+ },
+ "BUTTON.sm.xs@stline": {
+  "26|12.5px|7px": 1
+ },
+ "BUTTON.addt@stline": {
+  "36|12.5px|9px": 1
+ },
+ "BUTTON.evb.sm.ta@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.evb.gp.sm@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.evb.nr.sm@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.de.evb.sm@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.evb.pf.sm@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.ca.evb.sm@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.evb.ra.sm@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.ac.evb.sm@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.dxadd.sm@Стентировани": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.sm.xpb@Название опе": {
+  "26|13px|7px": 1
+ },
+ "BUTTON.btn@Название опе": {
+  "34|14px|7px": 1
+ },
+ "BUTTON.sm@Название опе": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.sm.xpb@Протокол сте": {
+  "26|13px|7px": 1
+ },
+ "BUTTON.btn@Протокол сте": {
+  "34|14px|7px": 1
+ },
+ "BUTTON.sm@Протокол сте": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.sm.xpb@Исход операц": {
+  "26|13px|7px": 1
+ },
+ "BUTTON.btn@Исход операц": {
+  "34|14px|7px": 1
+ },
+ "BUTTON.sm@Исход операц": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.sm.xpb@Эпикриз": {
+  "26|13px|7px": 1
+ },
+ "BUTTON.sm@Эпикриз": {
+  "26|13px|7px": 1,
+  "26|13px|999px": 1,
+  "27|13px|7px": 1
+ },
+ "LABEL.c@Эпикриз": {
+  "27|13px|999px": 1,
+  "29|13px|999px": 1
+ },
+ "BUTTON.btn@Эпикриз": {
+  "34|14px|7px": 1
+ },
+ "LABEL.tdeg@row": {
+  "22|12px|999px": 1
+ },
+ "LABEL.c.tsc@row": {
+  "24|12.5px|50%": 1
+ },
+ "LABEL.c.swc@row": {
+  "22|12.5px|999px": 1
+ },
+ "BUTTON.sm@▸": {
+  "27|13px|7px": 1
+ },
+ "INPUT@Заключение К": {
+  "35|16px|7px": 1
+ },
+ "SELECT.go@": {
+  "32|14px|7px": 1
+ },
+ "SELECT.acsel.evks@": {
+  "31|13px|7px": 1
+ },
+ "INPUT@": {
+  "24|12.5px|7px": 1
+ },
+ "BUTTON@": {
+  "24|12.5px|0px": 1
+ },
+ "BUTTON.e2tg@": {
+  "17|12px|7px": 1
+ }
+}
