@@ -21,6 +21,7 @@
   "js/stent/list.js",
   "js/text/recs.js",
   "js/kag/syntax.js",
+  "js/text/model.js",
   "js/text/gen.js",
   "js/text/consilium.js",
   "js/stent/ribbon.js",

@@ -10,3 +10,5 @@ echo "=== 2. Аудитор интерфейса ==="
 (cd ui && timeout 900 node guard.js $M 2>&1 | tail -4)
 echo "=== 3. Грамматический аудитор ==="
 (cd gr && python3 gaud.py ../et/good.json | head -40)
+echo "=== 4. Модель операции (этап 3) ==="
+(cd m3 && timeout 1500 node cov.js 2>/dev/null)
