@@ -110,4 +110,6 @@ function SEMB(){const S={les:{},byRow:new WeakMap()};
   return z});
  /* ОКС: тромбаспирация / блокаторы IIb/IIIa в карточках стентов */
  S.acs={};$$(".srow").forEach(r=>{const a=$(".acs",r);if(a&&!a.hidden)S.acs[r.dataset.k]={mode:a.dataset.mode,bg:a.dataset.mode=="th"?"":$(".bug",a).value,thr:$(".thr2",a).value,bp:$(".bp",a).value,gp:$(".gp",a).checked,dr:$(".gpd",a).value,tao:$(".tao",a).value,gpo:$(".gpo",a).value}});
+ /* опции операции */
+ S.op={acc:$("#acc").value,sz:$("#sz").value,hep:$("#hep").value,hep2:$("#hep2").value,dep:$("#dep").value,dom:$("#dom").value};
  return S}
