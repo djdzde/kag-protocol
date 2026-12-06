@@ -12,3 +12,5 @@ echo "=== 3. Грамматический аудитор ==="
 (cd gr && python3 gaud.py ../et/good.json | head -40)
 echo "=== 4. Модель операции (этап 3) ==="
 (cd m3 && timeout 1500 node cov.js 2>/dev/null)
+echo "=== 5. Записи в страницу во время сборки текста (этап 3) ==="
+(cd m3 && timeout 1200 node wr.js 2>/dev/null)

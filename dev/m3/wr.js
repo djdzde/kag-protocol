@@ -1,0 +1,18 @@
+// Этап 3, Ш2: что gen() записывает в страницу, пока строит текст (до фазы применения GFX).
+// Цель после шага 2: «записей во время сборки текста: 0».  node wr.js [фильтр]
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file:///mnt/user-data/outputs/kag2.html');await p.waitForTimeout(300);
+await p.evaluate(()=>{window.__W={};let on_=0;window.__WON=()=>on_;
+ const ds=e=>!e||!e.tagName?String(e):(e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className=='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/)[0]:''));
+ const log=(what,e)=>{if(!on_||window.GFXAPPLY)return;const k=what+' '+ds(e);__W[k]=(__W[k]||0)+1;if(window.__WST&&!__WST[k])__WST[k]=new Error().stack.split('\n').slice(3,8).map(x=>x.trim().replace(/\(?file:.*?kag2\.html:/,'@').replace(/\)$/,'')).join(' < ')};
+ const hs=(P,prop)=>{const d=Object.getOwnPropertyDescriptor(P,prop);Object.defineProperty(P,prop,{configurable:true,enumerable:d.enumerable,get:d.get,set(v){log('='+prop,this);return d.set.call(this,v)}})};
+ [[HTMLInputElement.prototype,'value'],[HTMLInputElement.prototype,'checked'],[HTMLSelectElement.prototype,'value'],[HTMLTextAreaElement.prototype,'value'],[HTMLElement.prototype,'hidden'],[HTMLElement.prototype,'title'],[HTMLInputElement.prototype,'placeholder'],[Node.prototype,'textContent'],[Element.prototype,'innerHTML'],[Element.prototype,'className'],[HTMLElement.prototype,'innerText']].forEach(x=>hs(...x));
+ ['add','remove','toggle','replace'].forEach(m=>{const f=DOMTokenList.prototype[m];DOMTokenList.prototype[m]=function(...a){log('class.'+m+'('+a[0]+')',null);return f.apply(this,a)}});
+ ['append','prepend','remove','after','before','appendChild','removeChild','insertBefore','replaceWith','insertAdjacentHTML','insertAdjacentElement','setAttribute','removeAttribute','replaceChildren'].forEach(m=>{const P=Element.prototype[m]?Element.prototype:Node.prototype;const f=P[m];P[m]=function(...a){log(m,this);return f.apply(this,a)}});
+ const dd=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'dataset');Object.defineProperty(HTMLElement.prototype,'dataset',{configurable:true,get(){const o=dd.get.call(this),el=this;if(!on_)return o;return new Proxy(o,{set(t,k,v){log('data-'+k,el);t[k]=v;return true},deleteProperty(t,k){log('del data-'+k,el);delete t[k];return true}})}});
+ const sd=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'style');Object.defineProperty(HTMLElement.prototype,'style',{configurable:true,get(){const o=sd.get.call(this),el=this;if(!on_)return o;return new Proxy(o,{get(t,k){const v=t[k];return typeof v=='function'?v.bind(t):v},set(t,k,v){log('style.'+String(k),el);t[k]=v;return true}})}});
+ const g=window.gen;window.gen=function(){on_++;try{return g.apply(this,arguments)}finally{on_--}}});
+const G=JSON.parse(fs.readFileSync('/home/claude/work/et/good.json'));const f=process.argv[2];
+if(process.env.ST)await p.evaluate(()=>window.__WST={});await p.evaluate(async S=>await ETR.run(S),G.scenarios.filter(s=>!f||s.name.includes(f)).map(s=>({name:s.name,steps:s.steps})));
+const W=await p.evaluate(()=>__W);const E=Object.entries(W).sort((a,b)=>b[1]-a[1]);
+console.log('— записей в страницу во время сборки текста:',E.length);E.forEach(([k,n])=>console.log('   ',k,'×'+n));if(process.env.ST){const T=await p.evaluate(()=>window.__WST);Object.entries(T).forEach(([k,v])=>console.log(k,'::',v))}console.log('— ошибки страницы:',errs.length,errs.slice(0,3).join('; '));await b.close()})();

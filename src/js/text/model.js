@@ -13,6 +13,7 @@ function MFLD(root,sub){const F={},D={},K=new Set(),H=new Set(),inSub=e=>{if(!su
 function MBOX(e,sub){MCK(e,"classList","dataset","hidden");return Object.assign({cl:[...e.classList],ds:Object.assign({},e.dataset),h:!!e.hidden},MFLD(e,sub))}
 function MODEL(){const D=document,I=id=>{const e=D.getElementById(id);if(e)MCK(e,"value","checked","dataset");return e},M={};
  const now=new Date();M.t={h:now.getHours(),d:now.getDay()};
+ M.focus=D.activeElement&&D.activeElement.id||"";
  M.on={};D.querySelectorAll("input[type=checkbox][id]").forEach(e=>{M.on[e.id]=I(e.id).checked});
  M.v={};D.querySelectorAll("input[id],select[id]").forEach(e=>{if(e.type!="checkbox"&&e.type!="file")M.v[e.id]=I(e.id).value});
  M.ds={};["cat","cat2","clm","syn"].forEach(id=>{const e=I(id);if(e)M.ds[id]=Object.assign({},e.dataset)});
