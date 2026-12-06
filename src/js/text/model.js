@@ -95,7 +95,12 @@ function RLZ(o,seen=new Set()){if(!o||typeof o!="object"||seen.has(o))return o;i
    SEM.les[k] — поражение артерии k (трети, %, окклюзия, рестеноз, тромб, аневризма/эктазия, ФРК/МРК и т. д.,
    поля как у R()). byRow — для R() во время сборки; после сборки обнуляется. window.SEM — последний слой. */
 /* SEM объявлен в core/data.js */
+/* копия стента/баллона для сборки текста (она дописывает в него свои пометки) */
+const SCPE=e=>{const c=SCP(e);if(e.brk)c.brk=e.brk.map(b=>{const x=SCP(b);return x});if(e.fc)c.fc=Object.assign({},e.fc);return c};
 const SCP=o=>{const c={};for(const k in o){const x=o[k];c[k]=Array.isArray(x)?x.slice():x}return c};
 function SEMB(){const S={les:{},byRow:new WeakMap()};
  $$("#arts .row").forEach(r=>{const k=r.dataset.k,o=R0(r);if(!(k in S.les))S.les[k]=o;S.byRow.set(r,o)});
+ /* устройства: стенты и баллоны по порядку карточек (как sl()), бифуркации */
+ S.st=on("stent")?sl():[];
+ S.bif=$$(".bifb").map(b=>{const bm=$(".bm",b).value,bs=$(".bs2",b).value;return{el:b,bm,bs,tech:$(".bt",b).value,prv:!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),kk:$(".kk",b).checked,bfr:(on("frk")||on("mrk"))&&$(".bt",b).value=="prov"&&$(".bfv",b)?frv($(".bfv",b).value):"",bfk:on("frk")?"ФРК":"МРК"}});
  return S}

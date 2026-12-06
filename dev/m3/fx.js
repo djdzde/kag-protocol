@@ -5,7 +5,7 @@
 // Совпадение по всем сценариям значит: модели хватает для текста (никаких скрытых чтений страницы или общих переменных).
 const {chromium}=require('playwright');const fs=require('fs'),zlib=require('zlib');const F=process.env.MODELS||__dirname+'/models.json.gz';
 (async()=>{const t0=Date.now();const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file:///mnt/user-data/outputs/kag2.html');await p.waitForTimeout(300);
+await p.goto('file://'+(process.env.KAG||'/mnt/user-data/outputs/kag2.html'));await p.waitForTimeout(300);
 if(process.argv[2]=='save'){
  await p.evaluate(()=>{window.__LM=null;const m=window.MODEL;window.MODEL=function(){const r=m.apply(this,arguments);if(window._ETR)window.__LM=r;return r};
   const g=window.gen;window.gen=function(){const r=g.apply(this,arguments);if(window._ETR){window.__LG=JSON.parse(JSON.stringify(GEN));window.__LMJ=JSON.stringify(window.__LM)}return r};});
