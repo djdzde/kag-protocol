@@ -1,6 +1,6 @@
 
 /* диссекция: карточка, перетаскивание на стент */
-window.dxOf=e=>e&&e.dataset&&e.dataset.seq?document.querySelector(`.srow .dxc[data-ent="${e.dataset.seq}"]`):null;window.dxAt=(e,c)=>{c.dataset.ent=e.dataset.seq;e.after(c)};
+window.dxOf=e=>e&&e.dataset&&e.dataset.seq?$(`.srow .dxc[data-ent="${e.dataset.seq}"]`):null;window.dxAt=(e,c)=>{c.dataset.ent=e.dataset.seq;e.after(c)};
 (()=>{const NH={A:"небольшое просветление в просвете артерии, контраст не задерживается",B:"двойной просвет (параллельные ходы), контраст не задерживается или минимально",C:"задержка контраста вне просвета (экстралюминальное «депо»)",D:"спиральный дефект наполнения",E:"новый стойкий дефект наполнения",F:"диссекция с полной окклюзией артерии (TIMI 0)"};
 const SV={A:'<rect x="4" y="13" width="92" height="14" rx="3" class="ct"/><ellipse cx="50" cy="19" rx="10" ry="2.2" class="wf" opacity=".75"/>',
 B:'<rect x="4" y="11" width="92" height="18" rx="3" class="ct"/><path d="M22 23L30 20H78" class="wl" style="stroke-width:2.2"/>',

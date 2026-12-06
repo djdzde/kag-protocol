@@ -1,0 +1,16 @@
+// Этап 3, Ш3: чтения страницы во время сборки текста (genT), кроме самой MODEL() и фазы применения.
+// Цель: 0.  node rd.js [фильтр] [all]  — с all печатает все места, иначе первые 60.
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1400,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(x=>{window.__BYFN=x},process.argv.includes('fn'));await p.goto('file:///mnt/user-data/outputs/kag2.html');await p.waitForTimeout(300);
+await p.evaluate(()=>{window.__D={};const process_by_fn=window.__BYFN;window.__DN=0;let on_=0;
+ const ds=e=>!e||!e.tagName?'doc':(e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className=='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/)[0]:''));
+ const log=(pr,e)=>{if(!on_||window.MDLON||window.GFXAPPLY||window.__in)return;window.__in=1;try{__DN++;const st=new Error().stack.split('\n').slice(3).map(x=>x.trim()).filter(x=>!/eval at evaluate|<anonymous>\)?$/.test(x));const nm=x=>{const m=x.match(/^at (\S+) \(/);return m?m[1]:'·'};const f=st.slice(0,5).map(nm).filter(x=>!/^(\$|\$\$|ck|gv|g|Array\.\S+|·)$/.test(x)).slice(0,3).join(' < ');const k=(process_by_fn?'':pr+' '+ds(e)+'  ←  ')+f;__D[k]=(__D[k]||0)+1}finally{window.__in=0}};
+ const hg=(P,prop)=>{const d=Object.getOwnPropertyDescriptor(P,prop);Object.defineProperty(P,prop,{configurable:true,enumerable:d.enumerable,get(){log(prop,this);return d.get.call(this)},set:d.set})};
+ [[HTMLInputElement.prototype,'value'],[HTMLInputElement.prototype,'checked'],[HTMLSelectElement.prototype,'value'],[HTMLTextAreaElement.prototype,'value'],[HTMLElement.prototype,'hidden'],[HTMLElement.prototype,'dataset'],[Element.prototype,'classList'],[Node.prototype,'textContent'],[HTMLElement.prototype,'offsetParent'],[Node.prototype,'parentElement']].forEach(x=>hg(...x));
+ ['querySelector','querySelectorAll','closest','matches','getElementById'].forEach(m=>{const P=m=='getElementById'?Document.prototype:(Element.prototype[m]?Element.prototype:Document.prototype);const f=P[m];P[m]=function(...a){log(m+'('+String(a[0]).slice(0,40)+')',this.tagName?this:null);return f.apply(this,a)};if(m=='querySelector'||m=='querySelectorAll'){const g=Document.prototype[m];Document.prototype[m]=function(...a){log(m+'('+String(a[0]).slice(0,40)+')',null);return g.apply(this,a)}}});
+ const ae=Object.getOwnPropertyDescriptor(Document.prototype,'activeElement');Object.defineProperty(Document.prototype,'activeElement',{configurable:true,get(){log('activeElement',null);return ae.get.call(this)}});
+ const g=window.genT;window.genT=function(){on_++;try{return g.apply(this,arguments)}finally{on_--}}});
+const G=JSON.parse(fs.readFileSync('/home/claude/work/et/good.json'));const f=process.argv[2]&&!['all','fn'].includes(process.argv[2])?process.argv[2]:'';
+await p.evaluate(async S=>await ETR.run(S),G.scenarios.filter(s=>!f||s.name.includes(f)).map(s=>({name:s.name,steps:s.steps})));
+const D=await p.evaluate(()=>[__D,__DN]);const E=Object.entries(D[0]).sort((a,b)=>b[1]-a[1]);
+console.log('— чтений страницы во время сборки текста:',D[1],'мест:',E.length);(process.argv.includes('all')?E:E.slice(0,60)).forEach(([k,n])=>console.log('   ',k,'×'+n));console.log('— ошибки страницы:',errs.length,errs.slice(0,3).join('; '));await b.close()})();
