@@ -12,5 +12,5 @@ await p.evaluate(()=>{window.__D={};const process_by_fn=window.__BYFN;window.__D
  const g=window.genT;window.genT=function(){on_++;try{return g.apply(this,arguments)}finally{on_--}}});
 const G=JSON.parse(fs.readFileSync('/home/claude/work/et/good.json'));const f=process.argv[2]&&!['all','fn'].includes(process.argv[2])?process.argv[2]:'';
 await p.evaluate(async S=>await ETR.run(S),G.scenarios.filter(s=>!f||s.name.includes(f)).map(s=>({name:s.name,steps:s.steps})));
-const D=await p.evaluate(()=>[__D,__DN]);const E=Object.entries(D[0]).sort((a,b)=>b[1]-a[1]);
-console.log('— чтений страницы во время сборки текста:',D[1],'мест:',E.length);(process.argv.includes('all')?E:E.slice(0,60)).forEach(([k,n])=>console.log('   ',k,'×'+n));console.log('— ошибки страницы:',errs.length,errs.slice(0,3).join('; '));await b.close()})();
+const D=await p.evaluate(()=>[__D,__DN,window.GENFB||0]);const E=Object.entries(D[0]).sort((a,b)=>b[1]-a[1]);
+console.log('— чтений страницы во время сборки текста:',D[1],'мест:',E.length);(process.argv.includes('all')?E:E.slice(0,60)).forEach(([k,n])=>console.log('   ',k,'×'+n));console.log('— запасной путь (текст по странице):',D[2]);console.log('— ошибки страницы:',errs.length,errs.slice(0,3).join('; '));await b.close()})();
