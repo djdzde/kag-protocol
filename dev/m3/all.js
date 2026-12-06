@@ -1,0 +1,43 @@
+// Этап 3: три проверки сборки текста за один проход по эталонам, в NP вкладках параллельно (по умолчанию 4):
+//  1) модель строится без ошибок, повторяемо, JSON без потерь;
+//  2) сборка текста (genT) не читает настоящую страницу (кроме самой MODEL() и фазы применения FX), запасной путь не срабатывает;
+//  3) сборка текста ничего не пишет в страницу (все записи — в FX после текста).
+//  node all.js [фильтр]        Цель: везде 0.
+const {chromium}=require('playwright');const fs=require('fs');
+const HTML=process.env.KAG||'/mnt/user-data/outputs/kag2.html',NP=+process.env.NP||4;
+const HOOK=()=>{window.__A={merr:[],nd:0,calls:0,size:0,R:{},RN:0,W:{},WN:0};let ing=0;
+ const ds=e=>!e||!e.tagName?'doc':(e.id?'#'+e.id:e.tagName.toLowerCase()+(typeof e.className=='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/)[0]:''));
+ const busy=()=>!ing||window.MDLON||window.GFXAPPLY||window.__in;
+ const where=()=>{const st=new Error().stack.split('\n').slice(3).map(x=>x.trim());const nm=x=>{const m=x.match(/^at (\S+) \(/);return m?m[1]:''};return st.slice(0,5).map(nm).filter(x=>x&&!/^(\$|\$\$|ck|gv|g|Array\.\S+|get|set|Proxy\.\S+)$/.test(x)).slice(0,3).join(' < ')};
+ const rlog=(pr,e)=>{if(busy())return;window.__in=1;try{__A.RN++;const k=pr+' '+ds(e)+' ← '+where();__A.R[k]=(__A.R[k]||0)+1}finally{window.__in=0}};
+ const wlog=(pr,e)=>{if(busy())return;window.__in=1;try{__A.WN++;const k=pr+' '+ds(e)+' ← '+where();__A.W[k]=(__A.W[k]||0)+1}finally{window.__in=0}};
+ const hp=(P,prop,rd,wr)=>{const d=Object.getOwnPropertyDescriptor(P,prop);Object.defineProperty(P,prop,{configurable:true,enumerable:d.enumerable,get:d.get?function(){if(rd)rlog(prop,this);return d.get.call(this)}:undefined,set:d.set?function(v){if(wr)wlog('='+prop,this);return d.set.call(this,v)}:undefined})};
+ [[HTMLInputElement.prototype,'value'],[HTMLInputElement.prototype,'checked'],[HTMLSelectElement.prototype,'value'],[HTMLTextAreaElement.prototype,'value'],[HTMLElement.prototype,'hidden'],[HTMLElement.prototype,'title']].forEach(([P,p])=>hp(P,p,p!='title',1));
+ [[Element.prototype,'classList'],[Node.prototype,'textContent'],[HTMLElement.prototype,'offsetParent'],[Node.prototype,'parentElement']].forEach(([P,p])=>hp(P,p,1,p=='textContent'));
+ hp(Element.prototype,'innerHTML',0,1);hp(Element.prototype,'className',0,1);hp(HTMLInputElement.prototype,'placeholder',0,1);
+ const dd=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'dataset');Object.defineProperty(HTMLElement.prototype,'dataset',{configurable:true,get(){rlog('dataset',this);const o=dd.get.call(this),el=this;if(busy())return o;return new Proxy(o,{set(t,k,v){wlog('data-'+k,el);t[k]=v;return true},deleteProperty(t,k){wlog('del data-'+k,el);delete t[k];return true}})}});
+ ['querySelector','querySelectorAll','closest','matches'].forEach(m=>{const f=Element.prototype[m];Element.prototype[m]=function(...a){rlog(m+'('+String(a[0]).slice(0,40)+')',this);return f.apply(this,a)}});
+ ['querySelector','querySelectorAll','getElementById'].forEach(m=>{const f=Document.prototype[m];Document.prototype[m]=function(...a){rlog(m+'('+String(a[0]).slice(0,40)+')',null);return f.apply(this,a)}});
+ const ae=Object.getOwnPropertyDescriptor(Document.prototype,'activeElement');Object.defineProperty(Document.prototype,'activeElement',{configurable:true,get(){rlog('activeElement',null);return ae.get.call(this)}});
+ ['add','remove','toggle','replace'].forEach(m=>{const f=DOMTokenList.prototype[m];DOMTokenList.prototype[m]=function(...a){wlog('class.'+m+'('+a[0]+')',null);return f.apply(this,a)}});
+ ['append','prepend','remove','after','before','appendChild','removeChild','insertBefore','replaceWith','insertAdjacentHTML','setAttribute','removeAttribute','replaceChildren'].forEach(m=>{const P=Element.prototype[m]?Element.prototype:Node.prototype;const f=P[m];P[m]=function(...a){wlog(m,this);return f.apply(this,a)}});
+ const g=window.genT;window.genT=function(){ing++;try{return g.apply(this,arguments)}finally{ing--}};
+ const gn=window.gen;window.gen=function(){__A.calls++;try{const j1=JSON.stringify(MODEL()),j2=JSON.stringify(MODEL());if(j1!==j2)__A.nd++;if(JSON.stringify(JSON.parse(j1))!==j1)__A.merr.push('json');__A.size=Math.max(__A.size,j1.length)}catch(e){__A.merr.push(String(e.message||e))}return gn.apply(this,arguments)}};
+(async()=>{const t0=Date.now();const b=await chromium.launch();const errs=[];
+ const G=JSON.parse(fs.readFileSync(__dirname+'/../et/good.json'));const f=process.argv[2]||'';
+ const S=G.scenarios.filter(s=>s.name.includes(f)).map(s=>({name:s.name,steps:s.steps}));
+ const parts=[...Array(NP)].map((_,i)=>S.filter((_,j)=>j%NP==i));
+ const res=await Promise.all(parts.map(async P=>{const p=await b.newPage({viewport:{width:1400,height:900}});p.on('pageerror',e=>errs.push(e.message));
+  await p.goto('file://'+HTML);await p.waitForTimeout(300);await p.evaluate(`(${HOOK.toString()})()`);
+  const se=await p.evaluate(async S=>{const r=await ETR.run(S);return r.map(x=>x.err).filter(Boolean)},P);
+  const A=await p.evaluate(()=>Object.assign(__A,{fb:window.GENFB||0}));A.se=se;return A}));
+ const sum=k=>res.reduce((a,x)=>a+(Array.isArray(x[k])?x[k].length:x[k]),0),mg=k=>{const o={};res.forEach(x=>Object.entries(x[k]).forEach(([a,n])=>o[a]=(o[a]||0)+n));return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+ console.log('Сценариев',S.length+', вкладок',NP+', вызовов сборки текста',sum('calls')+', наибольшая модель',Math.round(Math.max(...res.map(x=>x.size))/1024),'КБ, за',Math.round((Date.now()-t0)/1000),'с');
+ console.log('— ошибки шагов:',sum('se'));
+ console.log('— ошибки модели:',sum('merr'),[...new Set(res.flatMap(x=>x.merr))].slice(0,5).join('; '));
+ console.log('— модель неповторяема:',sum('nd'));
+ const R=mg('R'),W=mg('W');
+ console.log('— чтений страницы во время сборки текста:',sum('RN'));R.slice(0,15).forEach(([k,n])=>console.log('   ',k,'×'+n));
+ console.log('— запасной путь (текст по странице):',sum('fb'));
+ console.log('— записей в страницу во время сборки текста:',sum('WN'));W.slice(0,15).forEach(([k,n])=>console.log('   ',k,'×'+n));
+ console.log('— ошибки страницы:',errs.length,[...new Set(errs)].slice(0,3).join('; '));await b.close()})();
