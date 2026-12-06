@@ -91,3 +91,11 @@ function RLZ(o,seen=new Set()){if(!o||typeof o!="object"||seen.has(o))return o;i
  if(Array.isArray(o)){for(let i=0;i<o.length;i++){const x=o[i];if(x&&x._mv)o[i]=x._el;else RLZ(x,seen)}}
  else if(Object.getPrototypeOf(o)===Object.prototype){for(const k of Object.keys(o)){const x=o[k];if(x&&x._mv)o[k]=x._el;else RLZ(x,seen)}}
  return o}
+/* Смысловой слой (этап 3, вариант В): сущности операции, построенные из модели один раз на сборку текста.
+   SEM.les[k] — поражение артерии k (трети, %, окклюзия, рестеноз, тромб, аневризма/эктазия, ФРК/МРК и т. д.,
+   поля как у R()). byRow — для R() во время сборки; после сборки обнуляется. window.SEM — последний слой. */
+/* SEM объявлен в core/data.js */
+const SCP=o=>{const c={};for(const k in o){const x=o[k];c[k]=Array.isArray(x)?x.slice():x}return c};
+function SEMB(){const S={les:{},byRow:new WeakMap()};
+ $$("#arts .row").forEach(r=>{const k=r.dataset.k,o=R0(r);if(!(k in S.les))S.les[k]=o;S.byRow.set(r,o)});
+ return S}
