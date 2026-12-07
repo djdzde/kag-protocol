@@ -13,9 +13,46 @@ document.addEventListener("mousedown",e=>{const t=e.target;if(pop&&pop.contains(
 document.addEventListener("keydown",e=>{const t=e.target;if(!pop&&t&&t.matches&&t.matches(ARTSEL)&&(e.key=="Enter"||e.key==" "||e.key=="F2")){e.preventDefault();open(t)}},true)})();
 document.addEventListener("mousedown",e=>{const t=e.target;if(!t||t.tagName!="SELECT"||e.button!==0||t.disabled||t.multiple)return;const op=[...t.options].filter(o=>!o.hidden&&!o.disabled);if(op.length!=2)return;e.preventDefault();t.focus();const nx=op.find(o=>o.value!==t.value||o.index!==t.selectedIndex)||op[0];t.selectedIndex=nx.index;t.dispatchEvent(new Event("input",{bubbles:true}));t.dispatchEvent(new Event("change",{bubbles:true}))},true);
 document.addEventListener("focusout",e=>{const t=e.target;if(t.matches&&t.matches(".sg .v")&&/^\d{3,}$/.test(t.value.trim())){t.value=t.value.trim().slice(0,2);t.dispatchEvent(new Event("input",{bubbles:true}))}},true);
-const HRX=/((?:снять|ослабить) (?:давящую|асептическую|давящие|асептические) (?:повязку|повязки)(?: в области [^;\n]*?)? через )(\d*) ч/g;
-document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[id^=o]")){const g=GEN[t.id];if(!t.dataset.d&&g){const nv=[];const pat=g.replace(HRX,(m,pre)=>{nv.push(pre);return"\u0001"});const parts=pat.split("\u0001");let ok=parts.length>1,pos=0;const got=[];if(ok){if(!t.value.startsWith(parts[0]))ok=false;else{pos=parts[0].length;for(let k=0;k<nv.length&&ok;k++){const pre=nv[k];if(!t.value.startsWith(pre,pos)){ok=false;break}pos+=pre.length;const m=t.value.slice(pos).match(/^(\d{0,3}) ч/);if(!m){ok=false;break}got.push(m[1]);pos+=m[0].length;if(!t.value.startsWith(parts[k+1],pos)){ok=false;break}pos+=parts[k+1].length}if(pos!==t.value.length)ok=false}}
-if(ok){const occ=((window.RECK||{})[t.id=="o2"?1:0])||[];if(occ.length==nv.length){const bh=Object.assign({},LS._bh||{});occ.forEach((grp,k)=>grp.forEach(q=>{if(got[k]===""){BH[q.k]="";return}delete BH[q.k];if(got[k]===q.d)delete bh[q.k];else bh[q.k]=got[k]}));if(Object.keys(bh).length)LS._bh=bh;else delete LS._bh;try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}}const c=t.selectionStart;upd(1);try{t.setSelectionRange(c,c)}catch(_){ERR(_)}return}}t.dataset.d=1;return}if(t.id=="dep"||t.id=="cat"||t.id=="cat2"||t.id=="syn")t.dataset.t=1;if(t.dataset.sid)(SYNS[t.dataset.sid]=SYNS[t.dataset.sid]||{})[t.dataset.sk]=t.type=="checkbox"?t.checked:t.value;if(t.classList.contains("cl1"))$("#cl").dataset.t=1;
+function rememberRecHours(field, original){
+  const rows=window.RECK?.[field.id==="o2"?1:0];
+  if(!original||!rows?.some(Boolean)) return false;
+  const before=original.split("\n"), after=field.value.split("\n");
+  const first=before.length-rows.length;
+  if(after.length!==before.length||!before[first]?.startsWith("РЕКОМЕНДОВАНО: ")) return false;
+  const changed=new Map();
+  for(let i=0;i<before.length;i++){
+    if(before[i]===after[i]) continue;
+    const group=rows[i-first];
+    if(!group) return false;
+    const old=before[i].match(/^(.* через )(\d*)( ч[.;])$/);
+    const next=after[i].match(/^(.* через )(\d{0,3})( ч[.;])$/);
+    if(!old||!next||old[1]!==next[1]||old[3]!==next[3]) return false;
+    for(const {k,d} of group){
+      if(changed.has(k)&&changed.get(k).h!==next[2]) return false;
+      changed.set(k,{d,h:next[2]});
+    }
+  }
+  if(!changed.size) return false;
+  const saved={...LS._bh};
+  for(const [k,{d,h}] of changed){
+    if(h===""){BH[k]="";continue}
+    delete BH[k];
+    if(h===d) delete saved[k];
+    else saved[k]=h;
+  }
+  if(Object.keys(saved).length) LS._bh=saved;
+  else delete LS._bh;
+  try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}
+  const cursor=field.selectionStart;
+  upd(1);
+  PZRECS.refreshHours();
+  try{field.setSelectionRange(cursor,cursor)}catch(_){ERR(_)}
+  return true;
+}
+document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[id^=o]")){
+  if(!t.dataset.d&&!rememberRecHours(t,GEN[t.id]))t.dataset.d=1;
+  return;
+}if(t.id=="dep"||t.id=="cat"||t.id=="cat2"||t.id=="syn")t.dataset.t=1;if(t.dataset.sid)(SYNS[t.dataset.sid]=SYNS[t.dataset.sid]||{})[t.dataset.sk]=t.type=="checkbox"?t.checked:t.value;if(t.classList.contains("cl1"))$("#cl").dataset.t=1;
 if(t.matches(".eb,.eq,.edb,.edp")){const en=t.closest(".ent"),c=t.classList[0];t.dataset.u=1;if(!en.classList.contains("bap")){const al=sysEnts(en),fm=al.find(x=>$("."+c,x).dataset.u);if(fm===en)al.forEach(x=>{const f=$("."+c,x);if(x!==en&&!f.dataset.u)f.value=t.value})}}
 if(t.matches(".m")){const k=t.closest(".row").dataset.k,dg=t.value.replace(/\D/g,"");if(dg.length==3){const so=(x,d)=>{const r_=row(x),c=r_&&$(".ost",r_);if(!c)return;if(d=="1")c.checked=true;else if(!$$(".v",r_)[0].value.trim())c.checked=false};if(k=="tr"){so("pm",dg[1]);so("ov",dg[2]);const bs=$(".bs",t.closest(".row"));if(bs&&(dg[1]=="1"||dg[2]=="1")){bs.value=dg[1]=="1"&&dg[2]=="1"?"ПМЖВ и ОВ":dg[1]=="1"?"ПМЖВ":"ОВ"}}else(SIDE[k]||[]).forEach(x=>so(x,dg[2]))}}
 if(!(t.type=="checkbox"||t.tagName=="SELECT"))upd(1);

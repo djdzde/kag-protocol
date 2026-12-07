@@ -497,6 +497,48 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .pzpv{border:1px dashed var(--bd);border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.5;--lh:1.5;--lhpx:initial;line-height:round(nearest,1.5em,1px);white-space:pre-wrap}
 .pzpv .hl{background:var(--acc2);border-radius:3px;padding:0 2px}
 
+/* Рекомендации в окне персонализации */
+#pzmod:not(.pr-active) #pzrec.off,#pzmod.pr-active .pzp.off{display:none}
+#pzrec{display:grid;grid-template-columns:196px minmax(0,1fr);gap:18px}
+#pzrecnav{display:grid;align-content:start;gap:4px;padding-right:12px;border-right:1px solid var(--bd)}
+#pzrecnav button{display:flex;align-items:center;height:34px;padding:0 8px;border-color:transparent;background:transparent;text-align:left;font-size:13px;color:var(--fg)}
+#pzrecnav button:hover,#pzrecnav button.on{background:var(--acc2);color:var(--acc)}
+#pzrecnav button.on{border-color:var(--acc);font-weight:600}
+.pr-events{margin-top:5px;padding:8px 8px 1px;border-top:1px solid var(--bd);color:var(--mut);font-size:12px;font-weight:600}
+.pr-body{min-width:0}
+#pzrectitle{margin:0 0 8px;font-size:16px}
+#pzrecposition{display:table;margin:0 0 10px;padding:3px 8px;border-radius:5px;background:var(--acc2);color:var(--acc);font-size:13px;font-weight:600}
+#pzrechint{margin:0 0 12px;padding:8px 10px;border-left:2px solid var(--acc);background:var(--soft);font-size:13px}
+#pzrecaccess{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
+#pzrecaccess:empty{display:none}
+#pzrecaccess label{display:grid;gap:3px;min-width:0;color:var(--mut);font-size:12px}
+#pzrecaccess select,.pr-custom select{width:100%;height:28px;font-size:13px}
+#pzrecaccess>button{align-self:end;justify-self:start;height:28px}
+.pr-access{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:end}
+.pr-access button,.pr-move button{display:grid;place-items:center;width:24px;height:24px;padding:0;font-size:13px}
+.pr-access button{height:28px}
+#pzrecrows{margin:0;padding:0;list-style:none;border:1px solid var(--bd);border-radius:8px}
+.pr-row{display:grid;grid-template-columns:20px 16px minmax(0,1fr) 78px;align-items:center;gap:8px;min-height:44px;padding:4px 8px;font-size:13px;overflow-wrap:anywhere}
+.pr-row+.pr-row{border-top:1px solid var(--bd)}
+.pr-row small{display:block;color:var(--mut);font-size:12px}
+.pr-number{color:var(--mut);text-align:center;font-size:12px}
+.pr-row input{width:14px;height:14px;margin:0;accent-color:var(--acc)}
+.pr-off{color:var(--mut)}
+.pr-move{display:flex;gap:3px;align-items:center}
+.pr-move button:disabled{opacity:.34;cursor:default}
+.pr-custom{display:grid;gap:4px;padding:3px 0}
+.pr-custom textarea{width:100%;min-height:44px;resize:vertical;padding:4px 6px;font:inherit}
+.pr-footer{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pr-footer button{height:28px}
+#pzrecpreview{margin-top:10px}
+@media(max-width:640px){
+  #pzrec{grid-template-columns:1fr;gap:10px}
+  #pzrecnav{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 0 8px;border-right:0;border-bottom:1px solid var(--bd)}
+  .pr-events{grid-column:1/-1}
+  .pr-row{grid-template-columns:14px 14px minmax(0,1fr) 72px;gap:5px}
+  .pr-move button{width:22px;height:22px}
+}
+
 /* аневризма и эктазия (4.01): панели по образцу «Извитости» */
 .det .asgw,.det .esgw{display:inline-flex;gap:4px;align-items:center}
 .det .adv2{flex-basis:100%;display:flex!important;flex-wrap:wrap;gap:6px 12px;align-items:center}

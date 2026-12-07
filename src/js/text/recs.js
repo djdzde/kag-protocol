@@ -4,11 +4,120 @@ const gpA=()=>(on("stent")&&on("oks")?$$(".srow .acs").find(a=>!a.hidden&&$(".gp
 const ACX=()=>on("stent")?$$("#evts .evt[data-t=ac]").map(d=>{const a=AC[+$(".ada",d).value];return a?{a,as:a[2]=="f"&&$(".ads",d).value=="1"}:null}).filter(Boolean):[],
 ACL=()=>{const a0=AC[$("#acc").value];return[{a:a0,as:fem_as(),sut:sutOn()}].concat(ACX().map(z=>({a:z.a,as:z.as,sut:!!gpA()&&((z.a[2]=="f"&&!z.as&&$("#sut").value!="n")||(z.a[2]=="b"&&$("#sut").value=="y"))})))},
 ACFIN=()=>{const L=ACL(),nm=z=>z.a[1].replace(" в области анатомической «табакерки»","");if(L.every(z=>!z.sut&&!z.as))return"Интродьюсеры удалены. Гемостаз. Наложены асептические давящие повязки.";return L.map(z=>z.sut?`интродьюсер в ${nm(z)} подшит к коже, наложена асептическая повязка`:z.as?`интродьюсер из ${nm(z)} удален, гемостаз устройством AngioSeal, наложена асептическая повязка`:`интродьюсер из ${nm(z)} удален, гемостаз, наложена асептическая давящая повязка`).join("; ").replace(/^./,c=>c.toUpperCase())+"."};
-/* рекомендации: один доступ и несколько доступов — одна функция (M — несколько доступов) */
-function recs(stent){const AL0=stent?ACL():[],M=AL0.length>1,AL=M?AL0:[{a:AC[$("#acc").value],as:on("as"),sut:sutOn()}],r=[];if(stent&&$("#evts .evt[data-t=pf]"))r.push("ЭхоКГ cito и в динамике (контроль сепарации листков перикарда)");if(stent&&(on("oks")||$("#evts .evt[data-t=gp]"))){const g=(on("oks")?$$(".srow .acs").find(a=>!a.hidden&&$(".gp",a).checked):null)||$("#evts .evt[data-t=gp]");if(g)r.push("продолжить инфузию "+($(".gpd",g).value=="Интегрилина"?"эптифибатида (Интегрилин)":"эптифибатида"))}const GP=r.some(x=>!/^ЭхоКГ/.test(x));if(stent)r.push("двойная антитромбоцитарная терапия");r.push(M?"контроль повязок в области сосудистых доступов":"контроль повязки в области сосудистого доступа");
-const F=AL.filter(z=>z.a[2]=="f"),Bq=AL.filter(z=>z.a[2]=="b");if(F.length)r.push(F.some(z=>z.sut)?"строгий постельный режим":F.every(z=>z.as)?"постельный режим 4–6 ч":"строгий постельный режим 24 ч");
-if(Bq.length){const sd=[...new Set(Bq.map(z=>z.a[1].startsWith("прав")?"правой":"левой"))];r.push(`ограничение подвижности ${sd.length>1?"обеих верхних конечностей":sd[0]+" верхней конечности"}${Bq.some(z=>z.sut)?"":" – 12 ч"}`)}
-window.RECK=window.RECK||{};RECK[stent?1:0]=[];if(!GP){const P=(M?AL.filter(z=>!z.sut):AL).map(z=>{const p_=z.a[2]=="f"?(z.as?"снять асептическую повязку через 24 ч":"снять давящую повязку через 24 ч"):z.a[2]=="b"?"снять давящую повязку через 12 ч":`ослабить давящую повязку через ${stent?3:2} ч`,k_=(stent?"s|":"k|")+(z.a[2]=="f"?(z.as?"fa":"f"):z.a[2]=="b"?"b":"r"),bv=BH[k_]!==undefined?BH[k_]:LS._bh&&LS._bh[k_];return{p:bv!=null?p_.replace(/\d+ ч$/,bv+" ч"):p_,n:z.a[1].replace(" в области анатомической «табакерки»",""),k:k_,d:p_.match(/(\d+) ч$/)[1]}}),U=[...new Set(P.map(q=>q.p))];RECK[stent?1:0]=U.length==1?[P]:P.map(q=>[q]);
-if(U.length==1&&P.length>1)r.push(U[0].replace("давящую повязку","давящие повязки").replace("асептическую повязку","асептические повязки"));else if(U.length==1)r.push(U[0]);else P.forEach(q=>r.push(q.p.replace(/ через /,` в области ${q.n} через `)))}
-if(on("aksh"))r.push("консультация кардиохирурга для решения вопроса о проведении операции аортокоронарного шунтирования");
-return"РЕКОМЕНДОВАНО: "+r.map(x=>"– "+x).join(";\n")+"."}
+// Идентификаторы строк сохраняются отдельно от формулировок и условий их вывода.
+const REC_ACCESS = {r:"Лучевой", f:"Бедренный", a:"Бедренный · AngioSeal", b:"Плечевой"};
+const REC_EVENTS = {
+  pf:{label:"Перфорация", position:"Пишется всегда вверху", text:"ЭхоКГ cito и в динамике (контроль сепарации листков перикарда)"},
+  gp:{label:"Эптифибатид", position:"Пишется всегда вверху", text:"продолжить инфузию эптифибатида"},
+  aksh:{label:"АКШ", position:"Пишется всегда внизу", text:"консультация кардиохирурга для решения вопроса о проведении операции аортокоронарного шунтирования"}
+};
+const REC_GP_HINT = "При отмеченной инфузии эптифибатида стандартные строки о снятии или ослаблении повязок пропускаются. Контроль повязок выводится, если эта строка включена в сценарии.";
+const recAccess = z => z.a[2]==="f"&&z.as ? "a" : z.a[2];
+const recKey = (stent,accesses) => (stent?"s":"k")+":"+accesses.map(recAccess).join("+");
+
+function recSettings(value) {
+  const settings={};
+  if(!value||typeof value!=="object") return settings;
+  for(const [key,rows] of Object.entries(value)){
+    if(!/^(?:pf|gp|aksh|k:[rfab]|s:[rfab](?:\+[rfab])*)$/.test(key)||!Array.isArray(rows)) continue;
+    const ids=new Set();
+    const valid=[];
+    for(const row of rows){
+      if(!row||typeof row.id!=="string"||ids.has(row.id)) continue;
+      if(/^u\d+$/.test(row.id)&&typeof row.text==="string"){
+        const text=row.text.trim().replace(/[\r\n]+/g," ").trim();
+        if(!text) continue;
+        valid.push({id:row.id,on:row.on!==false,text,access:Number.isInteger(row.access)&&row.access>=0?row.access:-1});
+      }else if(/^(?:standard|dapt|control|rest|arm|band\d+)$/.test(row.id)){
+        valid.push({id:row.id,on:row.on!==false});
+      }else continue;
+      ids.add(row.id);
+    }
+    if(valid.length) settings[key]=valid;
+  }
+  return settings;
+}
+
+function recRows(defaults, saved) {
+  const pending=new Map(defaults.map(row=>[row.id,row]));
+  const rows=[];
+  for(const config of saved||[]){
+    const row=pending.get(config.id);
+    if(row){
+      rows.push({...row,on:config.on!==false});
+      pending.delete(config.id);
+    }else if(typeof config.text==="string"){
+      rows.push({...config, custom:true});
+    }
+  }
+  return rows.concat([...pending.values()].map(row=>({...row,on:true})));
+}
+
+function recEventRows(id, settings, gp) {
+  const text=REC_EVENTS[id].text+(id==="gp"&&gp==="Интегрилина"?" (Интегрилин)":"");
+  return recRows([{id:"standard",text}],settings[id]);
+}
+
+function recScenarioRows(stent, accesses, hours, gp) {
+  const multi=accesses.length>1, rows=[];
+  if(stent) rows.push({id:"dapt",text:"двойная антитромбоцитарная терапия"});
+  rows.push({id:"control",text:multi?"контроль повязок в области сосудистых доступов":"контроль повязки в области сосудистого доступа"});
+  const fem=accesses.filter(z=>z.a[2]==="f"), arm=accesses.filter(z=>z.a[2]==="b");
+  if(fem.length) rows.push({id:"rest",label:"Бедренный доступ",text:fem.some(z=>z.sut)?"строгий постельный режим":fem.every(z=>z.as)?"постельный режим 4–6 ч":"строгий постельный режим 24 ч"});
+  if(arm.length){
+    const sides=[...new Set(arm.map(z=>z.a[1].startsWith("прав")?"правой":"левой"))];
+    rows.push({id:"arm",label:"Плечевой доступ",text:`ограничение подвижности ${sides.length>1?"обеих верхних конечностей":sides[0]+" верхней конечности"}${arm.some(z=>z.sut)?"":" – 12 ч"}`});
+  }
+  accesses.forEach((z,index)=>{
+    const type=recAccess(z);
+    const d=type==="f"||type==="a"?"24":type==="b"?"12":stent?"3":"2";
+    const k=(stent?"s|":"k|")+(type==="a"?"fa":type);
+    const n=z.a[1].replace(" в области анатомической «табакерки»","");
+    const action=type==="a"?"снять асептическую повязку":type==="f"||type==="b"?"снять давящую повязку":"ослабить давящую повязку";
+    const h=hours(k)??d;
+    rows.push({id:"band"+index,access:index,label:multi?REC_ACCESS[type]+" · "+(index===0?"основной":"дополнительный "+index):"",text:`${action} через ${h} ч`,d,k,n,suppressed:!!gp||(multi&&!!z.sut)});
+  });
+  return rows;
+}
+
+function recScenarioOutput(rows, accesses) {
+  const enabled=rows.filter(row=>row.on&&!row.suppressed&&(!row.custom||row.access<0||accesses[row.access]));
+  const bands=enabled.filter(row=>row.k);
+  const bandStart=enabled.findIndex(row=>row.k);
+  const same=bands.every(row=>row.text===bands[0].text);
+  const adjacent=bands.length>1&&enabled.slice(bandStart,bandStart+bands.length).every(row=>row.k);
+  const output=[];
+  enabled.forEach(row=>{
+    if(!row.k){output.push(row);return}
+    if(same&&adjacent){
+      if(row===bands[0]) output.push({text:row.text.replace("давящую повязку","давящие повязки").replace("асептическую повязку","асептические повязки"),band:bands});
+      return;
+    }
+    const name=accesses.length>1&&(bands.length>1||rows.some(other=>other.k&&!other.on));
+    output.push({text:name?row.text.replace(/ через /,` в области ${row.n} через `):row.text,band:[row]});
+  });
+  return output;
+}
+
+function recText(rows){
+  return rows.length?"РЕКОМЕНДОВАНО: "+rows.map(row=>"– "+row.text).join(";\n")+".":"";
+}
+
+function recs(stent) {
+  const all=stent?ACL():[];
+  const accesses=all.length>1?all:[{a:AC[$("#acc").value],as:on("as"),sut:sutOn()}];
+  const g=stent?gpA():null, settings=LS.pz?.recs||{};
+  const scenario=recRows(recScenarioRows(stent,accesses,k=>BH[k]!==undefined?BH[k]:LS._bh?.[k],g),settings[recKey(stent,accesses)]);
+  const rows=recScenarioOutput(scenario,accesses);
+  const event=(id,condition,gp)=>condition?recEventRows(id,settings,gp).filter(row=>row.on):[];
+  const output=[
+    ...event("pf",stent&&$("#evts .evt[data-t=pf]")),
+    ...event("gp",g,g?$(".gpd",g).value:""),
+    ...rows,
+    ...event("aksh",on("aksh"))
+  ];
+  // Позиции соответствуют итоговому блоку, включая пользовательские строки и события.
+  window.RECK=window.RECK||{};
+  RECK[stent?1:0]=output.map(row=>row.band||null);
+  return recText(output);
+}
