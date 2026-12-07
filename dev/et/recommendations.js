@@ -14,6 +14,25 @@ async function run(){
     page.on("pageerror",error=>errors.push(error.message));
     await page.route(/^https?:/,route=>route.abort());
     await page.goto(pathToFileURL(file).href);
+    const gear=page.locator("#cfgm");
+    const personalization=page.locator("#pzb");
+    const blinking=button=>button.evaluate(b=>b.classList.contains("blink"));
+    assert.equal(await blinking(gear),true);
+    assert.equal(await gear.evaluate(b=>getComputedStyle(b).animationName),"vblink");
+    await page.emulateMedia({reducedMotion:"reduce"});
+    assert.equal(await gear.evaluate(b=>getComputedStyle(b).animationName),"none");
+    assert.equal(await gear.evaluate(b=>getComputedStyle(b).backgroundColor),"rgb(255, 90, 31)");
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await gear.click();
+    assert.equal(await blinking(personalization),true);
+    assert.equal(await personalization.evaluate(b=>getComputedStyle(b).animationName),"vblink");
+    await personalization.click();
+    assert.equal(await blinking(gear),false);
+    assert.equal(await blinking(personalization),false);
+    await page.locator("#pzno").click();
+    await page.reload();
+    assert.equal(await blinking(gear),false);
+    assert.equal(await blinking(personalization),false);
     const open=async()=>{
       await page.evaluate(()=>PZOPEN());
       assert.deepEqual(await page.locator("#pzmod [data-pzt]").allTextContents(),["Рекомендации","Названия артерий","Другое"]);
