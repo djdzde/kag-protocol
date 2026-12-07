@@ -1,7 +1,96 @@
+// Each family fixes the two legal balloon paths. An isolated path can carry a third.
+const KISS_PAIRS=[
+ {key:"pm", artery:"pm", paths:[["pm","pm"],["pm","dv"]]},
+ {key:"tr", artery:"tr", paths:[["tr","pm"],["tr","ov"]]},
+ {key:"pka", artery:"pka", paths:[["pka","zmzhv"],["pka","zbv"]]},
+ {key:"ov", artery:"ov", paths:[["ov","ov"],["ov","vtk"]]}
+];
+const kissPathName=([parent,target],local=false)=>{
+ const main=parent==="tr"?(local?"стволе ЛКА":"ствол ЛКА"):BNm(parent);
+ return parent===target?main:main+"–"+BNm(target);
+};
+function kissFamily(k){
+ return KISS_PAIRS.find(p=>p.artery===k)||KISS_PAIRS.find(p=>p.paths.some(x=>x[1]===k))||KISS_PAIRS[0];
+}
+function kissHeader(k){
+ const pair=kissFamily(k);
+ const labels={pm:BNm("pm")+" / "+BNm("dv"),tr:"Ствол ЛКА",pka:"Дистальная "+BNm("pka"),ov:BNm("ov")+" / "+BNm("vtk")};
+ const options=KISS_PAIRS.map(p=>`<option value="${p.key}"${p===pair?" selected":""}>${labels[p.key]}`).join("");
+ return `<div class="kiss-controls">
+ <select class="kiss-pair" aria-label="Бифуркация">${options}</select>
+ <button class="sm kiss-swap" type="button" title="Поменять основную и боковую ветви">⇅</button>
+ <button class="kiss-toggle" type="button" role="switch" aria-checked="false" title="Переключить БАП / киссинг-дилатацию">Киссинг</button>
+ </div>`;
+}
+function kissBody(){
+ return `<div class="kiss-body"><div class="kiss-grid"><span></span><span>Положение БК</span><span>Треть</span><span>Диаметр</span><span>Давление</span>
+ ${[1,2].map(n=>`<div class="kiss-row"><b>${n===1?"Основная":"Боковая"}</b><span class="kiss-path${n}"></span><select class="ks${n}" aria-label="Треть для БК ${n}"><option value="0">прокс. треть<option value="1">средняя треть<option value="2">дист. треть</select><label class="kiss-value"><input class="kb${n}" inputmode="decimal" aria-label="Диаметр БК ${n}"><span>мм</span></label><label class="kiss-value"><input class="kp${n} atm" inputmode="decimal" aria-label="Давление БК ${n}"><span>атм</span></label></div>`).join("")}</div></div>`;
+}
+function kissInfo(e){
+ const s=$(".kiss-pair",e);
+ if(!s)return null;
+ const pair=KISS_PAIRS.find(x=>x.key===s.value)||KISS_PAIRS[0];
+ const paths=e.dataset.kissSwap==="1"?pair.paths.slice().reverse():pair.paths;
+ return {pair,paths};
+}
+function kissPaint(e){
+ const {paths}=kissInfo(e);
+ paths.forEach((path,i)=>{
+  syncUiProp($(".kiss-path"+(i+1),e),"textContent",kissPathName(path));
+  syncUiProp($(".ks"+(i+1),e),"disabled",path[0]!==path[1]);
+ });
+}
+function kissPrepare(e){
+ if($(".kiss-toggle",e))return;
+ $("[data-del]",e).insertAdjacentHTML("beforebegin",kissHeader(e.closest(".srow").dataset.k));
+ e.insertAdjacentHTML("beforeend",kissBody());
+}
+function KISSUI(e,enabled){
+ kissPrepare(e);
+ const was=e.classList.contains("kiss");
+ if(enabled&&!e.dataset.kissReady){
+  const k=e.closest(".srow").dataset.k,pr=kissFamily(k);
+  if(pr.paths[0][1]!==k&&pr.paths[1][1]===k)e.dataset.kissSwap="1";
+  const third=$$(".es",e).findIndex(x=>x.checked);
+  if(third>=0)$(".ks1",e).value=String(third);
+  e.dataset.kissReady="1";
+ }
+ if(enabled&&!was){
+  $(".kb1",e).value=$(".eb",e).value;
+  $(".kp1",e).value=$(".eq",e).value;
+ }else if(!enabled&&was){
+  $(".eb",e).value=$(".kb1",e).value;
+  $(".eq",e).value=$(".kp1",e).value;
+ }
+ e.classList.toggle("kiss",enabled);
+ $(".kiss-toggle",e).setAttribute("aria-checked",String(enabled));
+ if(enabled)kissPaint(e);
+}
+document.addEventListener("click",event=>{
+ const b=event.target.closest(".kiss-toggle,.kiss-swap");
+ if(!b)return;
+ const e=b.closest(".ent");
+ if(b.matches(".kiss-toggle"))KISSUI(e,!e.classList.contains("kiss"));
+ else{
+  e.dataset.kissSwap=e.dataset.kissSwap==="1"?"0":"1";
+  for(const key of ["kb","kp","ks"]){
+   const a=$("."+key+"1",e),b=$("."+key+"2",e),old=a.value;
+   a.value=b.value;b.value=old;
+  }
+  kissPaint(e);
+ }
+ upd();
+});
+document.addEventListener("change",event=>{
+ if(!event.target.matches(".kiss-pair"))return;
+ const e=event.target.closest(".ent");
+ e.dataset.kissSwap="0";kissPaint(e);
+});
+
 function addSt(s,loc){const d=document.createElement("div");d.className="ent";d.dataset.seq=++SEQ;
 d.innerHTML=`<div class="eh"><span class="enum"></span><b class="ea"></b><span class="el_"></span><span class="es_"></span><div class="eg g-loc"><div class="in"><span class="seg3">${dc("eo2","устье",s.dataset.k=="tr"?"checked":"")}${dc("es","П")}<input type="checkbox" class="egb sm2" tabindex="-1" title="граница П/С">${dc("es","С")}<input type="checkbox" class="egb sm2" tabindex="-1" title="граница С/Д">${dc("es","Д")}</span>${dc("ebf","бифуркация")}<select class="ebs" hidden tabindex="-1" title="к какой бифуркации относится стент"></select>${s.dataset.k.startsWith("g_")?dc("ean","анастомоз")+'<select class="esq" tabindex="-1" hidden title="участок секвенциального шунта"></select>':""}${s.dataset.k=="tr"?dc("tr1","переход","checked")+'<select class="trs" tabindex="-1" title="в какую ветвь переходит стент"><option value="pm">'+AN("pm")+'<option value="ov">'+AN("ov")+'</select><select class="trt" tabindex="-1" title="в какую треть ветви"><option value="0">П<option value="1">С<option value="2">Д</select>':""}${XB[s.dataset.k]?`${dc("etx","переход")}<select class="exb" tabindex="-1" hidden>${XB[s.dataset.k].map(k=>`<option value="${k}">${ag(k).n}`).join("")}</select><select class="ext" tabindex="-1" hidden title="в какую треть"><option value="0">П<option value="1">С<option value="2">Д</select>`:""}</div></div>
 <div class="eg g-ord"><div class="in">${dc("ov","нахлёст","checked")}<input class="eord" placeholder="№" title="порядок установки" style="width:40px"><input class="epo" hidden></div></div><span class="fl1"></span><button class="sm" data-del="1" tabindex="-1" title="удалить стент">✕</button></div>
-<div class="er2"><div class="eg g-pre"><span class="cap">Предилатация</span><div class="in"><span class="u"><input class="eb" value="2,0" title="баллон предилатации, мм"><i>мм</i></span><span class="u"><input class="eq atm" value="12" title="давление предилатации, атм"><i>атм</i></span>${dc("bapz","в заключение")}</div></div>
+<div class="er2"><div class="eg g-pre"><span class="cap"><span class="pretitle">Предилатация</span><button class="pre2a" type="button" aria-label="Добавить второй БК предилатации" title="Добавить второй БК предилатации">+</button><label class="preSupport" hidden title="При поддержке баллонного катетера"><input type="checkbox" class="wireSupport" aria-label="При поддержке баллонного катетера"><span aria-hidden="true">✓</span></label></span><div class="in"><input type="checkbox" class="pre2on" hidden><span class="u"><input class="eb" value="2,0" title="баллон предилатации, мм"><i>мм</i></span><span class="u"><input class="eq atm" value="12" title="давление предилатации, атм"><i>атм</i></span>${dc("bapz","в заключение")}</div><div class="in pre2"><span class="u"><input class="eb2" placeholder="–" title="второй баллон предилатации, мм"><i>мм</i></span><span class="u"><input class="eq2 atm" value="12" title="давление второго баллона предилатации, атм"><i>атм</i></span><button type="button" class="sm pre2x" aria-label="Убрать второй БК предилатации" title="Убрать второй БК предилатации">×</button></div></div>
 <div class="eg g-st"><span class="cap">Стент</span><div class="in"><select class="en" data-ls="stent" tabindex="-1">${lopts("stent")}<option value="__ed">✎ изменить список…</select><button class="sm" data-ed="stent" tabindex="-1" title="изменить список стентов">✎</button><span class="u"><input class="ez" placeholder="3015" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><i>мм</i></span><span class="u"><input class="epp atm" value="12" title="давление имплантации, атм"><i>атм</i></span></div></div>
 <div class="eg g-post"><span class="cap">Постдилатация<button class="pb2a" type="button" tabindex="-1" title="добавить второй баллон постдилатации">+</button></span><div class="in">${dc("nc","NC","checked")}<span class="u"><input class="edb" placeholder="–" title="баллон постдилатации, мм"><i>мм</i></span><span class="u"><input class="edp atm" value="12-14" title="давление постдилатации, атм"><i>атм</i></span><input type="checkbox" class="pb2on" hidden></div><div class="in pb2">${dc("nc2","NC","checked")}<span class="u"><input class="edb2" placeholder="–" title="второй баллон постдилатации, мм"><i>мм</i></span><span class="u"><input class="edp2 atm" value="12-14" title="давление второго баллона, атм"><i>атм</i></span><button class="sm pb2x" type="button" tabindex="-1" title="убрать второй баллон">×</button></div></div></div>`;$(".stl",s).append(d);if($(".bifb",s)&&!$$(".stl .ebf",s).some(x=>x.checked))$(".ebf",d).checked=true;
 if(loc){$$(".es,.egb",d).forEach(c=>c.checked=false);const q=c=>$(c,d);if(q(".eo2"))q(".eo2").checked=loc=="o"||s.dataset.k=="tr";if(q(".ean"))q(".ean").checked=loc=="a";
@@ -9,7 +98,7 @@ if(loc=="o"||loc=="0")$$(".es",d)[0].checked=true;else if(loc=="1"||loc=="2")$$(
 else{const o=R(row(s.dataset.k)),ls=LES(o),rs=$$(".ent",s);
 if(rs.length==1)ls.forEach(i=>$$(".es",d)[i].checked=true);if(s.dataset.k.startsWith("g_")&&!isNaN(o.va)&&!ls.length)$(".ean",d).checked=true;
 else if(ls.length>=2&&!rs.some(x=>x.dataset.m)){rs.forEach((x,n)=>{$$(".es,.egb",x).forEach(c=>c.checked=false);const g=ls[ls.length-1-n];if(g!=null)$$(".es",x)[g].checked=true})}}
-BAL.forEach(c=>{const m=sysEnts(d).find(x=>x!==d&&$("."+c,x).dataset.u);if(m)$("."+c,d).value=$("."+c,m).value});bifFill(blkOf(s.dataset.k))}
+PRESSURES.apply(d);BAL.forEach(c=>{const m=sysEnts(d).find(x=>x!==d&&$("."+c,x).dataset.u);if(m)$("."+c,d).value=$("."+c,m).value});bifFill(blkOf(s.dataset.k))}
 
 /* 3.8: «✎ изменить список…» в списке стентов; размер «3028» → «3,0 × 28» после ввода */
 ["pointerdown","focusin"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches("select.en")&&t.value!=="__ed")t.dataset.pv=t.value},true));

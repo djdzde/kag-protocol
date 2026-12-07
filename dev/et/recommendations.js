@@ -88,12 +88,13 @@ async function run(){
     await page.reload();
     await open();
     await select("kr");
-    assert.match(await row(1).textContent(),/Срок сохранён из протокола[\s\S]*через 5 ч/);
+    assert.match(await row(1).textContent(),/Срок сохранён из протокола/);
+    assert.equal(await row(1).locator(".pr-hour").inputValue(),"5");
     assert.match(await preview(),/через 5 ч[\s\S]*через 9 ч/);
     await editHours("5","");
-    assert.match(await row(1).textContent(),/через 5 ч/);
+    assert.equal(await row(1).locator(".pr-hour").inputValue(),"5");
     await editHours("","2");
-    assert.match(await row(1).textContent(),/через 2 ч/);
+    assert.equal(await row(1).locator(".pr-hour").inputValue(),"2");
     assert.doesNotMatch(await row(1).textContent(),/Срок сохранён из протокола/);
     await page.locator("#pzdef").click();
     await page.locator("#pzok").click();
@@ -163,7 +164,8 @@ async function run(){
     assert.match(await current(true),/снять асептическую повязку[^;]*через 18 ч/);
     await open();
     await select("multi");
-    assert.match(await page.locator("#pzrecrows").textContent(),/Срок сохранён из протокола[\s\S]*через 18 ч/);
+    assert.match(await page.locator("#pzrecrows").textContent(),/Срок сохранён из протокола/);
+    assert.ok((await page.locator(".pr-hour").evaluateAll(es=>es.map(e=>e.value))).includes("18"));
     await page.locator("#pzno").click();
     await page.evaluate(()=>{
       ETR.H.ev("pf","pm");

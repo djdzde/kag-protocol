@@ -56,7 +56,7 @@ async function run(){
     await page.waitForFunction(()=>document.querySelector("#upstatus").textContent.includes("Загрузки"));
     assert.equal(await button.isEnabled(),true);
     await label.click();
-    const versions=await page.locator("#clc .cv").evaluateAll(els=>els.slice(0,4).map(el=>[el.querySelector("b").firstChild.textContent,Array.from(el.querySelectorAll("li"),li=>li.textContent)]));
+    const versions=await page.locator("#clc .cv").evaluateAll(els=>els.filter(el=>["4.14","4.13","4.12","4.11"].includes(el.querySelector("b").firstChild.textContent)).map(el=>[el.querySelector("b").firstChild.textContent,Array.from(el.querySelectorAll("li"),li=>li.textContent)]));
     assert.deepEqual(versions,["4.14","4.13","4.12","4.11"].map(v=>[v,["Технические правки."]]));
     await page.close();
 

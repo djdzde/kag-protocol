@@ -69,7 +69,7 @@ const PZRECS=(()=>{
       const scope=row.custom&&names.length?`<select aria-label="К чему относится строка ${i+1}" data-pr-field="access">${options([[-1,"Вся процедура"],...names.map((n,k)=>[k,n])],row.access)}</select>`:"";
       const label=[row.label,row.k&&LS._bh?.[row.k]!=null?"Срок сохранён из протокола":"",row.suppressed?"Пропускается в текущем протоколе":""].filter(Boolean).join(" · ");
       const body=row.custom?`<div class="pr-custom">${scope}<textarea rows="2" data-pr-field="text" aria-label="Текст строки ${i+1}" placeholder="Введите рекомендацию">${esc(row.text)}</textarea></div>`:
-        `<div>${label?`<small>${esc(label)}</small>`:""}${esc(row.text)}</div>`;
+        `<div>${label||row.k?`<small${label?"":" hidden"}>${esc(label)}</small>`:""}${row.k?`${esc(row.action)} через <input class="pr-hour" inputmode="numeric" maxlength="3" data-pr-hour="${i}" value="${esc(row.h)}" aria-label="${esc(row.action)} — часы"> ч`:esc(row.text)}</div>`;
       return `<li class="pr-row${row.on?"":" pr-off"}" data-pr-row="${i}">
         <span class="pr-number">${i+1}</span>
         <input type="checkbox" data-pr-field="on" aria-label="${esc(row.custom?"Включить строку "+(i+1):row.text)}"${row.on?" checked":""}>
@@ -133,7 +133,36 @@ const PZRECS=(()=>{
     drawPreview();
   }
 
+  function commitHour(field){
+    const {rows}=current(), row=rows[+field.dataset.prHour], value=field.value.trim();
+    if(!row?.k)return;
+    if(!/^\d{1,3}$/.test(value)){field.value=row.h;return}
+    const h=String(Number(value));
+    if(h===row.h&&BH[row.k]===undefined){field.value=h;return}
+    storeRecHours(new Map([[row.k,{d:row.d,h}]]));
+    for(const input of pane.querySelectorAll("[data-pr-hour]")){
+      if(rows[+input.dataset.prHour]?.k===row.k){
+        input.value=h;
+        const info=input.parentElement.querySelector("small");
+        const label=[row.label,LS._bh?.[row.k]!=null?"Срок сохранён из протокола":"",row.suppressed?"Пропускается в текущем протоколе":""].filter(Boolean).join(" · ");
+        if(info){info.textContent=label;info.hidden=!label}
+      }
+    }
+    upd(1);
+    drawPreview();
+  }
+  pane.addEventListener("focusin",e=>{if(e.target.matches(".pr-hour"))e.target.select()});
+  pane.addEventListener("click",e=>{if(e.target.matches(".pr-hour"))e.target.select()});
+  pane.addEventListener("focusout",e=>{if(e.target.matches(".pr-hour"))commitHour(e.target)});
+  pane.addEventListener("keydown",e=>{
+    if(!e.target.matches(".pr-hour")||!["Enter","Escape"].includes(e.key))return;
+    e.preventDefault();e.stopPropagation();
+    if(e.key==="Escape")e.target.value=current().rows[+e.target.dataset.prHour].h;
+    e.target.blur();
+  });
   pane.addEventListener("input",e=>{
+    if(e.target.matches(".pr-hour")){e.stopPropagation();return}
+
     if(e.target.dataset.prField==="text"){
       e.stopPropagation();
       updateField(e);

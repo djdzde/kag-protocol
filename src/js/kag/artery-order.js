@@ -11,7 +11,7 @@ function sync(){if(window.TIPSYNC)TIPSYNC();$$(".btn.cpd[data-c]").forEach(b=>{c
 window.ORDSYNC=()=>{if(!locked()&&Array.isArray(LS._ord)){applyOrd(LS._ord);fresh()}sync()};
 if(Array.isArray(LS._ord)){applyOrd(LS._ord);fresh()}sync();
 const INIT={dom:$("main").cloneNode(true),vals:flds().map(e=>e.type=="checkbox"?e.checked:e.value)};setTimeout(()=>{window.HLON=1},800);
-window.RESET=()=>{UNDOING=1;window.EVL=[];window.EVBY={};try{$("main").replaceChildren(...INIT.dom.cloneNode(true).childNodes);flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!INIT.vals[i];else e.value=INIT.vals[i]});SEQ=0;for(const k in SYNS)delete SYNS[k];SYNSIG="";for(const k in BH)delete BH[k];relist();ACCDEF();applyOrd(Array.isArray(LS._ord)?LS._ord:DEF);upd(1)}finally{UNDOING=0}fresh();sync();if(window.RENDERUPDATEBANNER)RENDERUPDATEBANNER();if(window.CNTPAINT)CNTPAINT();try{window.scrollTo(0,0)}catch(_){ERR(_)}};
+window.RESET=()=>{PRESSURES.finish();window._hadSt=0;UNDOING=1;window.EVL=[];window.EVBY={};try{$("main").replaceChildren(...INIT.dom.cloneNode(true).childNodes);flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!INIT.vals[i];else e.value=INIT.vals[i]});SEQ=0;for(const k in SYNS)delete SYNS[k];SYNSIG="";for(const k in BH)delete BH[k];relist();ACCDEF();applyOrd(Array.isArray(LS._ord)?LS._ord:DEF);upd(1)}finally{UNDOING=0}fresh();sync();if(window.RENDERUPDATEBANNER)RENDERUPDATEBANNER();if(window.CNTPAINT)CNTPAINT();try{window.scrollTo(0,0)}catch(_){ERR(_)}};
 ["click","input","change","keyup"].forEach(e=>document.addEventListener(e,()=>setTimeout(sync,0)));
 let D=null;
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#arts .row:not(.grow)>.h>b");if(!b||!document.body.classList.contains("ordok")||e.button>0||KID[b.closest(".row").dataset.k])return;e.preventDefault();D=b.closest(".row");D.classList.add("odrag");document.body.classList.add("odrg");try{b.setPointerCapture(e.pointerId)}catch(_){ERR(_)}});
@@ -28,6 +28,15 @@ its.forEach((z,j)=>{if(j==a)return;const sh=a<t&&j>a&&j<=t?-H:t<a&&j>=t&&j<a?H:0
 end(D){const rest=D.its.filter(z=>z!==D.it);rest.splice(D.t,0,D.it);D.its.forEach(z=>{z.style.transition="none";z.style.transform=""});rest.forEach(z=>D.par.insertBefore(z,D.ref));void D.par.offsetHeight;D.its.forEach(z=>z.style.transition="");return D.t!==D.a}};
 /* справка: «Открыть КАГ.bat» — скачать через Google (скрипт счётчика берёт файл из папки на Яндекс.Диске) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#arts .row .sti");if(!b)return;e.preventDefault();e.stopPropagation();b.closest(".row").classList.toggle("stopen")});document.addEventListener("mouseover",e=>{const t=e.target;$$("#arts .row.stopen").forEach(r=>{const ae=document.activeElement;if(!r.contains(t)&&!(ae&&r.contains(ae)&&ae.matches("input"))&&!r.querySelector(".pd.on"))r.classList.remove("stopen")})});
+document.addEventListener("click",e=>{
+ const b=e.target.closest(".pre2a,.pre2x");
+ if(!b)return;
+ const g=b.closest(".g-pre"),show=b.classList.contains("pre2a");
+ $(".pre2on",g).checked=show;
+ if(show)$(".eb2",g).focus();
+ else{$(".eb2",g).value="";$(".pre2a",g).focus()}
+ upd();
+});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pb2a,.pb2x");if(!b)return;const g=b.closest(".g-post"),c=g&&g.querySelector(".pb2on");if(!c)return;e.preventDefault();c.checked=b.classList.contains("pb2a");if(c.checked){const i=g.querySelector(".edb2");if(i)setTimeout(()=>i.focus(),0)}upd()});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-dlbat]");if(!a)return;e.preventDefault();if(a.dataset.busy)return;a.dataset.busy=1;
 const GHR="https://raw.githubusercontent.com/djdzde/kag-protocol/main/",GHJ="https://cdn.jsdelivr.net/gh/djdzde/kag-protocol@main/",GHP="https://github.com/djdzde/kag-protocol/blob/main/";const GU="https://script.google.com/macros/s/AKfycbwFSkWdL2leEPQLkhmvBzV3FHJenHr20QwMn8E514GBBChEfTJrkJeBWjxWGGSNW32tSQ/exec",K=a.dataset.dlbat,F={bat:["open.bat","Открыть КАГ.bat"],lnk:["shortcut.bat","Создать ярлык КАГ.bat"],ico:["kag.ico","КАГ.ico"]}[K]||["open.bat","Открыть КАГ.bat"],st=a.closest("li").querySelector(".dlbs"),say=h=>{if(st)st.innerHTML=" "+h};say("— загрузка…");

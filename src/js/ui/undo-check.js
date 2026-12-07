@@ -10,11 +10,13 @@ SEQ=h.seq;for(const k in SYNS)delete SYNS[k];Object.assign(SYNS,JSON.parse(h.syn
 $("#undo").disabled=HIST.length<2;try{window.scrollTo(0,y);$(".out").scrollTop=oy}catch(_){ERR(_)}}
 window.MVAL=kd=>{const f=kd=="ФРК";return $$("#arts .row").some(r=>!r.classList.contains("hid")&&!r.hidden&&$(f?".fr":".mr",r)&&$(f?".fr":".mr",r).checked&&$(f?".fv":".mv",r).value.trim()!=="")||(on("stent")&&$$(".srow:not(.hid) .bifb .bfv").some(i=>i.value.trim()!==""&&(on("frk")?"ФРК":"МРК")==kd&&!(i.closest(".bfrc")||{}).hidden))||(on("stent")&&$$(".srow:not(.hid) .ent .fcc").some(c=>$(".fck",c).value==kd&&$(".fcv",c).value.trim()!==""))};
 function reqMark(){$$(".req").forEach(e=>e.classList.remove("req"));const bad=[],m=(e,c)=>{if(e&&c){e.classList.add("req");bad.push(e)}},em=e=>!!e&&e.value.trim()==="";
+if(on("stent"))$$(".srow:not(.hid) .ent.bap.kiss .kiss-grid input").forEach(e=>m(e,em(e)));
 $$(".row").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const c=q=>$(q,r),k=q=>!!(c(q)&&c(q).checked);
 m(c(".rv"),k(".stn")&&k(".rs")&&em(c(".rv")));m(c(".fv"),on("frk")&&k(".fr")&&em(c(".fv")));m(c(".mv"),on("mrk")&&k(".mr")&&em(c(".mv")));
 const od=c(".occd");if(od&&od.classList.contains("need"))bad.push($(".oc",od))});
 [["frk","ФРК"],["mrk","МРК"]].forEach(([id,kd])=>{const x=$("#"+id);if(x&&on(id)&&!MVAL(kd))m(x.closest("label")||x,true)});
-if(on("stent")){$$(".srow:not(.hid) .ent:not(.bap)").forEach(e=>m($(".ez",e),$(".ez",e).value.replace(/\D/g,"").length<3));
+if(on("stent")){$$(".srow:not(.hid) .ent:not(.bap):not(.inbif) .pre2on:checked").forEach(c=>{const g=c.closest(".g-pre");for(const key of [".eb",".eb2",".eq",".eq2"]){const input=$(key,g);m(input,em(input))}});
+$$(".srow:not(.hid) .ent:not(.bap)").forEach(e=>m($(".ez",e),$(".ez",e).value.replace(/\D/g,"").length<3));
 $$(".srow:not(.hid) .bifb").forEach(b=>{const kk=$(".kk",b).checked,t=$(".bt",b).value;m($(".k1",b),(kk||t=="crush"||t=="dk")&&em($(".k1",b)));m($(".k2",b),kk&&em($(".k2",b)))});
 $$(".srow:not(.hid) .bifb").forEach(b=>{const bmv=$(".bm",b).value,mtv=TRM(bmv)?TRK(bmv):bmv,bsv=$(".bs2",b).value,tech=$(".bt",b).value,mem=$$(".srow:not(.hid) .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b);
 const tg=e=>{const k=e.closest(".srow").dataset.k;return TRM(bmv)&&k==TB(bmv)?(k=="tr"?$(".trs",e).value:$(".etx",e).checked?$(".exb",e).value:k):k=="tr"?"tr":k},pv_=!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),nm0=mem.filter(e=>tg(e)==mtv).length,nm=nm0+(pv_?1:0),ns=mem.filter(e=>tg(e)==bsv).length,oth=mem.length-nm0-ns,ml=mem.length+(pv_?1:0);{const wm=$(".wm",b),ws=$(".ws",b);if(wm){wm.hidden=nm>0;const t_="+ стент в "+BNm(TRM(mtv)?TB(mtv):mtv);if(wm.matches("button")&&wm.textContent!==t_)wm.textContent=t_}if(ws){ws.hidden=tech=="prov"||ns>0;const t_="+ стент в "+BNm(bsv);if(ws.matches("button")&&ws.textContent!==t_)ws.textContent=t_}}
@@ -83,6 +85,7 @@ const z=zp(e.z);if(z&&(z.d<2||z.d>5||z.L<8||z.L>48))add(ez,`${n}: размер �
 if(nums(e.p).some(x=>x<6||x>24))add($(".epp",e.el),`${n}: давление имплантации ${e.p} атм — проверьте`);
 if(nums(e.dp).some(x=>x>30))add($(".edp",e.el),`${n}: давление постдилатации ${e.dp} атм — проверьте`);
 {const bb=e.bf&&bfOfE(e.el),pd_=bd(e.b);if(z&&!(bb&&$(".bpb",bb))&&!isNaN(pd_)&&pd_>z.d)add($(".eb",e.el),`${n}: баллон предилатации ${d1(e.b)} мм больше диаметра стента ${d1(String(z.d))} мм — проверьте`)}
+{const d=bd(e.b2);if(z&&Number.isFinite(d)&&d>z.d)add($(".eb2",e.el),`${n}: второй баллон предилатации ${d1(e.b2)} мм больше диаметра стента ${d1(String(z.d))} мм — проверьте`)}
 {const d=bd(e.db);if(z&&!isNaN(d)&&d<z.d)add($(".edb",e.el),`${n}: баллон постдилатации ${d1(e.db)} мм меньше диаметра стента ${d1(String(z.d))} мм`)}});
 $$(".srow:not(.hid) .bifb").forEach(b=>{const pb=bd($(".pb",b)&&$(".pb",b).value);if(isNaN(pb))return;const sd=$(".bs2",b).value,mem=st.filter(e=>e.bf&&bfOfE(e.el)===b&&e.k!==sd),ds=mem.map(e=>zp(e.z)).filter(Boolean).map(z=>z.d);if(ds.length&&pb<Math.max(...ds))add($(".pb",b),`Бифуркация: баллон ПОТ ${d1($(".pb",b).value)} мм меньше диаметра стента основной ветви ${d1(String(Math.max(...ds)))} мм`)});
 $$(".row:not(.grow)").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const k=r.dataset.k,n=NN(k),f=$(".fr",r),fv=$(".fv",r),m=$(".mr",r),mv=$(".mv",r);

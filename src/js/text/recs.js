@@ -75,7 +75,7 @@ function recScenarioRows(stent, accesses, hours, gp) {
     const n=z.a[1].replace(" в области анатомической «табакерки»","");
     const action=type==="a"?"снять асептическую повязку":type==="f"||type==="b"?"снять давящую повязку":"ослабить давящую повязку";
     const h=hours(k)??d;
-    rows.push({id:"band"+index,access:index,label:multi?REC_ACCESS[type]+" · "+(index===0?"основной":"дополнительный "+index):"",text:`${action} через ${h} ч`,d,k,n,suppressed:!!gp||(multi&&!!z.sut)});
+    rows.push({id:"band"+index,access:index,label:multi?REC_ACCESS[type]+" · "+(index===0?"основной":"дополнительный "+index):"",text:`${action} через ${h} ч`,action,h,d,k,n,suppressed:!!gp||(multi&&!!z.sut)});
   });
   return rows;
 }

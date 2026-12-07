@@ -9,14 +9,61 @@
 /* GM, GMV объявлены в core/data.js (рядом с $) */
 const MKEEP=new Set(["INPUT","SELECT","TEXTAREA","LABEL","B","BUTTON"]),MSKIP=new Set(["SCRIPT","STYLE","TEMPLATE","OPTION","svg","SVG","IFRAME","CANVAS"]);
 let MEL=null;
-function MSER(e){const tg=e.tagName;if(MSKIP.has(tg))return[];const kids=[];for(const c of e.children)for(const x of MSER(c))kids.push(x);
+// Переиспользуем снимки только внутри синхронного ввода процента стеноза.
+// Программное изменение value/checked не порождает MutationRecord:
+// перед повторным чтением сверяем каждое поле сохранённой строки.
+const modelRowCache = new WeakMap();
+const modelElementMap = new WeakMap();
+let modelEditRow = null, modelRowFields = null, modelObserver = null;
+function invalidateModelRows(records) {
+ const changedRows = new Set();
+ for (const record of records) {
+  if (record.type === "attributes") {
+   const name = record.attributeName;
+   if (!["class","id","hidden","type"].includes(name) && !name.startsWith("data-")) continue;
+   if (record.oldValue === record.target.getAttribute(name)) continue;
+  }
+  const row = record.target.closest(".row[data-k]");
+  if (row) changedRows.add(row);
+  if (record.type === "childList" && !row) {
+   for (const node of record.addedNodes) if (node.nodeType === 1 && modelRowCache.has(node)) changedRows.add(node);
+  }
+ }
+ for (const row of changedRows) modelRowCache.delete(row);
+}
+function prepareModelRows() {
+ if (!modelObserver) {
+  const arts = document.getElementById("arts");
+  if (!arts) return;
+  modelObserver = new MutationObserver(invalidateModelRows);
+  modelObserver.observe(arts,{attributes:true,attributeOldValue:true,subtree:true,childList:true});
+ }
+ invalidateModelRows(modelObserver.takeRecords());
+}
+function serializeModelRow(row) {
+ const previous = modelEditRow && row !== modelEditRow && modelRowCache.get(row);
+ if (previous && previous.fields.every(([el,node]) => el.value === node.v &&
+     (node.x === undefined || Number(el.checked) === node.x))) return previous.tree;
+ const fields = [];
+ modelRowFields = fields;
+ try {
+  const tree = serializeModelElement(row);
+  modelRowCache.set(row,{tree,fields});
+  return tree;
+ } finally { modelRowFields = null }
+}
+function MSER(e){
+ if (MEL && e.tagName === "DIV" && e.parentElement && e.parentElement.id === "arts" && e.classList.contains("row")) return serializeModelRow(e);
+ return serializeModelElement(e)
+}
+function serializeModelElement(e){const tg=e.tagName;if(MSKIP.has(tg))return[];const kids=[];for(const c of e.children)for(const x of MSER(c))kids.push(x);
  const fld=tg=="INPUT"||tg=="SELECT"||tg=="TEXTAREA",at=e.attributes;
  if(!at.length&&!fld&&!MKEEP.has(tg))return kids;
  let cls="",id="",d=null,h=0;for(let i=0;i<at.length;i++){const a=at[i],nm=a.name;if(nm=="class")cls=a.value;else if(nm=="id")id=a.value;else if(nm=="hidden")h=1;else if(nm.startsWith("data-")){(d=d||{})[nm.slice(5).replace(/-([a-z])/g,(m,x)=>x.toUpperCase())]=a.value}}
  if(!cls&&!id&&!d&&!fld&&!h&&!MKEEP.has(tg))return kids;
  const n={t:tg.toLowerCase()};if(cls)n.c=cls;if(id)n.i=id;if(d)n.d=d;if(h)n.h=1;
  if(fld){n.v=e.value;if(tg=="INPUT"){n.y=e.type;if(n.y=="checkbox"||n.y=="radio")n.x=e.checked?1:0}}
- if(kids.length)n.n=kids;if(MEL)MEL.set(n,e);return[n]}
+ if(kids.length)n.n=kids;if(MEL)MEL.set(n,e);if(fld&&modelRowFields)modelRowFields.push([e,n]);return[n]}
 function MODEL(){const D=document,M={};const now=new Date();M.t={h:now.getHours(),d:now.getDay()};
  M.focus=D.activeElement&&D.activeElement.id||"";
  M.body=MSER(D.body);

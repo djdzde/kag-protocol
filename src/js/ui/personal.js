@@ -28,7 +28,7 @@ const prev=()=>withD(()=>[`${hl(ATL("pm"),"pm")}: в проксимальной 
 const hints=()=>withD(()=>{$("#pzczx").textContent=`«ТЛБАП со стентированием ${AN("pm")} (см. протокол операции).» — последней строкой заключения`;
 $("#pzinx").textContent=`«…с их полипроекционной ангиографией, далее – ТЛБАП со стентированием ${AN("pm")} (см. протокол операции).»`;
 $("#pzfnx").textContent=`«${ATL("dv").replace(/ \((.*)\)$/,"-1 ($1-1)")}: …», «${AN("dv2")}: …» — вместо «${AN("dv")}-1 – …, ${AN("dv")}-2 – …» в одной строке`});
-const draw=()=>{$("#pzan").innerHTML=Object.keys(ANV).map(f=>`<span class="l">${FT[f]}</span><select data-pzf="${f}" tabindex="-1">${ANV[f].map((v,i)=>`<option value="${i}"${(D.an[f]||0)==i?" selected":""}>${esc(v[0])} — ${esc(v[1])}`).join("")}</select>`).join("");
+const draw=()=>{$("#pzan").innerHTML=Object.keys(ANV).map(f=>`<span class="l">${FT[f]}</span><select data-pzf="${f}" aria-label="${FT[f]}">${ANV[f].map((v,i)=>`<option value="${i}"${(D.an[f]||0)==i?" selected":""}>${esc(v[0])} — ${esc(v[1])}`).join("")}</select>`).join("");
 $("#pzcz").checked=D.cz;$("#pzin").checked=D.intro;$("#pzfn").checked=D.fnl;$("#pzpv").innerHTML=prev();hints()};
 let activeTab="rec";
 const tab=t=>{activeTab=t;$("#pzmod").classList.toggle("pr-active",t==="rec");$("#pzdef").title=t==="rec"?"Восстановить рекомендации текущего пункта":"Восстановить названия и переключатели";$$("#pzmod [data-pzt]").forEach(b=>b.classList.toggle("on",b.dataset.pzt==t));$$("#pzmod [data-pzp]").forEach(p=>p.classList.toggle("off",p.dataset.pzp!=t))};
