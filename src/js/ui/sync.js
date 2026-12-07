@@ -33,6 +33,13 @@ const fields=$$("textarea:not(#idt)");
 fields.forEach(t=>syncUiProp(t.style,"height","auto"));
 const heights=fields.map(t=>Math.max(t.id=="o2"?260:160,t.scrollHeight+4)+"px");
 fields.forEach((t,i)=>syncUiProp(t.style,"height",heights[i]));$$(".tm").forEach(m=>{const t0=$("#"+m.dataset.for);if(!HLA[m.dataset.for]||!t0||t0.value!==m._v){if(m.firstChild)m.replaceChildren();m._v=null;if(t0)t0.classList.remove("hlon");if(HLA[m.dataset.for]){clearTimeout(HLA[m.dataset.for]);delete HLA[m.dataset.for]}}else{const t=t0;if(t){m.style.width=t.clientWidth+"px";m.style.height=t.clientHeight+"px"}}});if(o&&o.scrollTop!==st)o.scrollTop=st;if((window.scrollY||0)!==wy)try{window.scrollTo(0,wy)}catch(_){ERR(_)}}
+// App-окно и шрифты могут определить итоговую ширину уже после первого upd().
+(()=>{let frame=0;const queue=()=>{if(frame)return;frame=requestAnimationFrame(()=>{frame=0;fit()})};
+addEventListener("resize",queue);
+if(document.readyState==="complete")queue();else addEventListener("load",queue,{once:true});
+if(document.fonts)document.fonts.ready.then(queue);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)queue()});
+})();
 const BFO={tr:{m:["tr-pm","tr-ov"],s:["pm","ov"]},pm:{m:["pm","pm-dv","pm-dv2","pm-dv3"],s:["pm","dv","dv2","dv3"]},ov:{m:["ov","ov-vtk","ov-vtk2","ov-vtk3","ov-zbvo","ov-zmo"],s:["ov","vtk","vtk2","vtk3","zbvo","zmo"]},pka:{m:["pka-zmzhv","pka-zbv"],s:["zbv","zmzhv"]}},bfOpt=l=>l.map(k=>`<option value="${k}">${TRM(k)?TNM(k):ag(k).n}`).join("");
 const PAR={dv:"pm",dv2:"pm",dv3:"pm",vtk:"ov",vtk2:"ov",vtk3:"ov",zbvo:"ov",zmo:"ov",zbv:"pka",zbv2:"pka",zbv3:"pka",zmzhv:"pka"};
 const sideFor=(src,v)=>src=="tr"?(TRK(v)=="pm"?"ov":"pm"):src=="pm"?(v=="pm"?SBK.pm[sbAuto("pm")]:"pm"):src=="ov"?(v=="ov"?SBK.ov[sbAuto("ov")]:"ov"):(TRK(v)=="zbv"?"zmzhv":"zbv");
