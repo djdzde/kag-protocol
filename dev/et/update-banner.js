@@ -7,9 +7,12 @@ const {chromium}=require("playwright");
 
 async function run(){
   const file=path.resolve(process.argv[2]||path.join(__dirname,"../../KAG.html"));
+  const version=fs.readFileSync(file,"utf8").match(/версия (\d+\.\d+)<\/div>/)[1];
+  const [major,minor]=version.split(".").map(Number);
+  const newer=`${major}.${minor+1}`, older=`${major}.${minor-1}`;
   const browser=await chromium.launch();
   const errors=[];
-  const html='<!doctype html><html><div>версия 4.13</div></html>';
+  const html=`<!doctype html><html><div>версия ${newer}</div></html>`;
   async function open(version,canDownload=true){
     const page=await browser.newPage({viewport:{width:1366,height:900},acceptDownloads:true});
     page.on("pageerror",error=>errors.push(error.message));
@@ -24,11 +27,11 @@ async function run(){
     return page;
   }
   try{
-    const page=await open("4.13");
+    const page=await open(newer);
     const banner=page.locator("#upbanner"), button=page.locator("#updownload");
     await banner.waitFor({state:"visible"});
-    assert.match(await banner.textContent(),/У вас 4\.12 · доступна 4\.13/);
-    assert.equal(await button.textContent(),"Скачать 4.13");
+    assert.ok((await banner.textContent()).includes(`У вас ${version} · доступна ${newer}`));
+    assert.equal(await button.textContent(),`Скачать ${newer}`);
     for(const width of [390,960,1280,1366,1920]){
       await page.setViewportSize({width,height:900});
       const result=await banner.evaluate(b=>{
@@ -45,20 +48,20 @@ async function run(){
     const pending=page.waitForEvent("download");
     await button.click();
     const downloaded=await pending;
-    assert.equal(downloaded.suggestedFilename(),"KAG v4.13.html");
+    assert.equal(downloaded.suggestedFilename(),`KAG v${newer}.html`);
     assert.equal(fs.readFileSync(await downloaded.path(),"utf8"),html);
     await page.waitForFunction(()=>document.querySelector("#upstatus").textContent.includes("Загрузки"));
     assert.equal(await button.isEnabled(),true);
     await page.close();
 
-    for(const version of ["4.12","4.11","", "нет данных"]){
-      const other=await open(version);
-      if(version==="4.12"||version==="4.11") await other.waitForFunction(()=>document.querySelector("#clnew").className==="ok");
+    for(const available of [version,older,"","нет данных"]){
+      const other=await open(available);
+      if(available===version||available===older) await other.waitForFunction(()=>document.querySelector("#clnew").className==="ok");
       else await other.waitForLoadState("networkidle");
       assert.equal(await other.locator("#upbanner").isHidden(),true);
       await other.close();
     }
-    const failed=await open("4.13",false);
+    const failed=await open(newer,false);
     await failed.locator("#updownload").click();
     await failed.waitForFunction(()=>document.querySelector("#upstatus").textContent.includes("Не удалось"));
     assert.equal(await failed.locator("#updownload").isEnabled(),true);

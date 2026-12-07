@@ -36,15 +36,17 @@ const open=()=>{const p=LS.pz||{};D={an:Object.assign({},p.an||{}),cz:PZ("cz"),i
 const save=()=>{const an={};for(const f in D.an)if(D.an[f])an[f]=D.an[f];const pz={};if(Object.keys(an).length)pz.an=an;if(!D.cz)pz.cz=0;if(!D.intro)pz.intro=0;
 const recommendations=recSettings(D.recs);if(Object.keys(recommendations).length)pz.recs=recommendations;
 if(Object.keys(pz).length)LS.pz=pz;else delete LS.pz;if(D.fnl)LS.fnl=true;else delete LS.fnl;if(window.PERSIST)PERSIST();$("#pzmod").hidden=true;ANSET(an);upd()};
-// Подсказка для этого выпуска гаснет после открытия персонализации из меню.
-const noticeKey="kagPersonalizationSeen412", notice=$$("#cfgm,#pzb");
-try{if(localStorage.getItem(noticeKey)!=="1")notice.forEach(b=>b.classList.add("blink"))}catch(_){ERR(_)}
+// Флаг на documentElement переживает замену содержимого main при сбросе.
+const noticeKey="kagPersonalizationSeen412", noticeClass="pz-attention", root=document.documentElement;
+try{if(localStorage.getItem(noticeKey)!=="1")root.classList.add(noticeClass)}catch(_){ERR(_)}
 const dismissNotice=()=>{
-  if(!notice.some(b=>b.classList.contains("blink")))return;
-  notice.forEach(b=>b.classList.remove("blink"));
+  if(!root.classList.contains(noticeClass))return;
+  root.classList.remove(noticeClass);
   try{localStorage.setItem(noticeKey,"1")}catch(_){ERR(_)}
 };
-document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;if(t.closest("#pzb")){open();dismissNotice();return}if(!t.closest("#pzmod"))return;
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+if(t.closest("#cfgm")&&!$("#cfgdd").hidden){dismissNotice();return}
+if(t.closest("#pzb")){open();return}if(!t.closest("#pzmod"))return;
 if(t.id=="pzmod"||t.closest("#pzno")){$("#pzmod").hidden=true;return}if(t.closest("#pzok")){save();return}
 if(t.closest("#pzdef")){if(activeTab==="rec")PZRECS.reset();else{Object.assign(D,{an:{},cz:true,intro:true,fnl:false});draw()}return}const b=t.closest("[data-pzt]");if(b)tab(b.dataset.pzt)});
 document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#pzmod")||!D)return;if(t.dataset.pzf){const v=+t.value;if(v)D.an[t.dataset.pzf]=v;else delete D.an[t.dataset.pzf];$("#pzpv").innerHTML=prev();hints();return}
