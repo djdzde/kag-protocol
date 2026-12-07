@@ -6,7 +6,7 @@ const STATES={
  empty:async()=>{document.getElementById('addt').click()},
  stent:async()=>{const H=ETR.H;await H.on('stent');await H.on('frk');await H.v('ov',1,'80');await H.pd('ov',3);await H.v('pm',0,'85');await H.v('pm',1,'90');await H.v('dv',0,'80');await H.pd('pm',1);await H.pd('dv',1);await H.bif('pm');await H.bs(0,'bt','T');await H.f('ez',['3018','2515','3015']);upd();document.querySelectorAll('#arts .row .mo').forEach((m,i)=>{if(i<2)m.click()});const sp=document.querySelector('.stpb[data-stpop]');if(sp)sp.click()},
  tor:async()=>{const H=ETR.H;await H.on('synon');await H.on('calL');await H.on('calLv');await H.on('calR');await H.v('pka',2,'80');document.querySelector('#arts .row[data-k=pka] .mo').click();await H.r('pka','tor');await H.r('pka','tsg',2);upd()},
- pz:async()=>{PZOPEN();const s=document.querySelector('#pzan select[data-pzf=pm]');s.value='2';s.dispatchEvent(new Event('change',{bubbles:true}))},
+ pz:async()=>{PZOPEN();document.querySelector('[data-pzt=an]').click();const s=document.querySelector('#pzan select[data-pzf=pm]');s.value='2';s.dispatchEvent(new Event('change',{bubbles:true}))},
  pzo:async()=>{PZOPEN();document.querySelector('[data-pzt=ot]').click()},
  ae:async()=>{const H=ETR.H;await H.v('pka',1,'70');document.querySelector('#arts .row[data-k=pka] .mo').click();await H.r('pka','ane');await H.r('pka','asg',1);await H.r('pka','ect');await H.r('pka','esg',0);await H.r('pka','ath');document.querySelector('#arts .row[data-k=pka] .adm').value='8';await H.r('pm','ane');upd()},
  oks:async()=>{const H=ETR.H;await H.on('stent');await H.on('oks');await H.v('pm',0,'85');await H.pd('pm',1);await H.f('ez',['3018']);await H.ev('ac',null,{ada:'8',adm:'sp'});upd();const m=document.querySelector('#stline .mb');if(m)m.click()},

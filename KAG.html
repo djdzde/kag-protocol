@@ -618,11 +618,11 @@ function add(){document.body.insertBefore(d,document.body.firstChild);document.b
 <p><button class="sm" id="cmadd" type="button">+ должность</button></p>
 <p class="l cmhint"><i class="dd g on"></i> план, <i class="dd r on"></i> ОКС — можно оба. Цифры — порядок в тексте, меняется перетаскиванием за ⠿. Серая строка — как напишется в тексте: подставляется сама, можно поправить. «На поле» выключено — чип в карточке не виден, пока должность не выбрана по кружкам.</p>
 <p><button class="btn" id="cmok" type="button">Сохранить</button> <button class="sm" id="cmno" type="button">Отмена</button> <button class="sm" id="cmdef" type="button" title="должности, смены и праздники — как изначально; ФИО сохраняются">По умолчанию</button></p></div></div>
-<div id="pzmod" hidden><div class="card"><h2>Персонализация</h2>
-<div class="pztabs"><button class="sm on" type="button" data-pzt="an">Названия артерий</button><button class="sm" type="button" data-pzt="ot">Другое</button><button class="sm" type="button" data-pzt="rec">Рекомендации</button></div>
-<div class="pzst"><div class="pzp" data-pzp="an"><div class="pzg" id="pzan"></div><div class="cms">Так будет в протоколе</div><div class="pzpv" id="pzpv"></div><p class="l cmhint">Название меняется везде: в протоколах, заключении, эпикризе, на карточках и в подсказках. Номера сохраняются: ДА-2, АТК-3.</p></div>
+<div id="pzmod" class="pr-active" hidden><div class="card"><h2>Персонализация</h2>
+<div class="pztabs"><button class="sm on" type="button" data-pzt="rec">Рекомендации</button><button class="sm" type="button" data-pzt="an">Названия артерий</button><button class="sm" type="button" data-pzt="ot">Другое</button></div>
+<div class="pzst"><div class="pzp off" data-pzp="an"><div class="pzg" id="pzan"></div><div class="cms">Так будет в протоколе</div><div class="pzpv" id="pzpv"></div><p class="l cmhint">Название меняется везде: в протоколах, заключении, эпикризе, на карточках и в подсказках. Номера сохраняются: ДА-2, АТК-3.</p></div>
 <div class="pzp off" data-pzp="ot"><div class="pzg pzo"><label class="c"><input type="checkbox" id="pzcz" tabindex="-1">вмешательство в заключении КАГ</label><span class="pzx" id="pzczx"></span><label class="c"><input type="checkbox" id="pzin" tabindex="-1">«далее – ТЛБАП…» во вводной части</label><span class="pzx" id="pzinx"></span><label class="c"><input type="checkbox" id="pzfn" tabindex="-1">ветви семейства с новой строки</label><span class="pzx" id="pzfnx"></span></div></div>
-<div class="pzp off" data-pzp="rec" id="pzrec">
+<div class="pzp" data-pzp="rec" id="pzrec">
   <nav id="pzrecnav" aria-label="Сценарии и события"></nav>
   <div class="pr-body">
     <h3 id="pzrectitle"></h3>
@@ -2230,9 +2230,9 @@ $("#pzinx").textContent=`«…с их полипроекционной анги�
 $("#pzfnx").textContent=`«${ATL("dv").replace(/ \((.*)\)$/,"-1 ($1-1)")}: …», «${AN("dv2")}: …» — вместо «${AN("dv")}-1 – …, ${AN("dv")}-2 – …» в одной строке`});
 const draw=()=>{$("#pzan").innerHTML=Object.keys(ANV).map(f=>`<span class="l">${FT[f]}</span><select data-pzf="${f}" tabindex="-1">${ANV[f].map((v,i)=>`<option value="${i}"${(D.an[f]||0)==i?" selected":""}>${esc(v[0])} — ${esc(v[1])}`).join("")}</select>`).join("");
 $("#pzcz").checked=D.cz;$("#pzin").checked=D.intro;$("#pzfn").checked=D.fnl;$("#pzpv").innerHTML=prev();hints()};
-let activeTab="an";
+let activeTab="rec";
 const tab=t=>{activeTab=t;$("#pzmod").classList.toggle("pr-active",t==="rec");$("#pzdef").title=t==="rec"?"Восстановить рекомендации текущего пункта":"Восстановить названия и переключатели";$$("#pzmod [data-pzt]").forEach(b=>b.classList.toggle("on",b.dataset.pzt==t));$$("#pzmod [data-pzp]").forEach(p=>p.classList.toggle("off",p.dataset.pzp!=t))};
-const open=()=>{const p=LS.pz||{};D={an:Object.assign({},p.an||{}),cz:PZ("cz"),intro:PZ("intro"),fnl:!!LS.fnl,recs:recSettings(p.recs)};PZRECS.open(D.recs);$("#cfgdd").hidden=true;tab("an");draw();$("#pzmod").hidden=false};
+const open=()=>{const p=LS.pz||{};D={an:Object.assign({},p.an||{}),cz:PZ("cz"),intro:PZ("intro"),fnl:!!LS.fnl,recs:recSettings(p.recs)};PZRECS.open(D.recs);$("#cfgdd").hidden=true;tab("rec");draw();$("#pzmod").hidden=false};
 const save=()=>{const an={};for(const f in D.an)if(D.an[f])an[f]=D.an[f];const pz={};if(Object.keys(an).length)pz.an=an;if(!D.cz)pz.cz=0;if(!D.intro)pz.intro=0;
 const recommendations=recSettings(D.recs);if(Object.keys(recommendations).length)pz.recs=recommendations;
 if(Object.keys(pz).length)LS.pz=pz;else delete LS.pz;if(D.fnl)LS.fnl=true;else delete LS.fnl;if(window.PERSIST)PERSIST();$("#pzmod").hidden=true;ANSET(an);upd()};

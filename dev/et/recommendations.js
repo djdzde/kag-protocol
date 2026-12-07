@@ -16,7 +16,9 @@ async function run(){
     await page.goto(pathToFileURL(file).href);
     const open=async()=>{
       await page.evaluate(()=>PZOPEN());
-      await page.locator('[data-pzt="rec"]').click();
+      assert.deepEqual(await page.locator("#pzmod [data-pzt]").allTextContents(),["Рекомендации","Названия артерий","Другое"]);
+      assert.equal(await page.locator("#pzmod [data-pzt].on").getAttribute("data-pzt"),"rec");
+      assert.equal(await page.locator("#pzrec").isVisible(),true);
     };
     const select=key=>page.locator(`[data-pr-nav="${key}"]`).click();
     const preview=async()=>{
