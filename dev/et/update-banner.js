@@ -30,6 +30,9 @@ async function run(){
     const page=await open(newer);
     const banner=page.locator("#upbanner"), button=page.locator("#updownload");
     await banner.waitFor({state:"visible"});
+    const label=page.locator("#ver");
+    const still=el=>el.evaluate(v=>!v.classList.contains("blink")&&!v.classList.contains("big")&&getComputedStyle(v).animationName==="none");
+    assert.equal(await still(label),true);
     assert.ok((await banner.textContent()).includes(`У вас ${version} · доступна ${newer}`));
     assert.equal(await button.textContent(),`Скачать ${newer}`);
     for(const width of [390,960,1280,1366,1920]){
@@ -52,6 +55,9 @@ async function run(){
     assert.equal(fs.readFileSync(await downloaded.path(),"utf8"),html);
     await page.waitForFunction(()=>document.querySelector("#upstatus").textContent.includes("Загрузки"));
     assert.equal(await button.isEnabled(),true);
+    await label.click();
+    const versions=await page.locator("#clc .cv").evaluateAll(els=>els.slice(0,4).map(el=>[el.querySelector("b").firstChild.textContent,Array.from(el.querySelectorAll("li"),li=>li.textContent)]));
+    assert.deepEqual(versions,["4.14","4.13","4.12","4.11"].map(v=>[v,["Технические правки."]]));
     await page.close();
 
     for(const available of [version,older,"","нет данных"]){
@@ -59,6 +65,7 @@ async function run(){
       if(available===version||available===older) await other.waitForFunction(()=>document.querySelector("#clnew").className==="ok");
       else await other.waitForLoadState("networkidle");
       assert.equal(await other.locator("#upbanner").isHidden(),true);
+      assert.equal(await still(other.locator("#ver")),true);
       await other.close();
     }
     const failed=await open(newer,false);

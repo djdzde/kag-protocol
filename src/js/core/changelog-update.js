@@ -13,7 +13,7 @@ let h="";for(let k=0;k<B.length;k++){const b=B[k];if(b.sep){h+='<div class="cs">
 if(T(b)){const run=[b];while(k+1<B.length&&B[k+1].v&&T(B[k+1]))run.push(B[++k]);const hi=run[0],lo=run[run.length-1],dd=[...new Set(run.map(x=>x.d))];
 h+='<details class="ctr"><summary><b>'+esc(run.length>1?lo.v+"–"+hi.v:hi.v)+"</b> технические правки<i>"+esc(dd.length>1?dd[dd.length-1]+" – "+dd[0]:dd[0])+"</i></summary>"+run.map(x=>ver(x,1)).join("")+"</details>";continue}
 h+=ver(b,0)}c.innerHTML='<details class="clsp"><summary>Журнал изменений — показать</summary>'+h+"</details>"};
-const v=document.getElementById("ver"),vn=(v.textContent||"").replace(/[^\d.]/g,""),sg=k=>{try{return localStorage.getItem(k)}catch(_){return null}};if(vn&&sg("kagSeenVer")!==vn)v.classList.add("blink");
+const v=document.getElementById("ver"),vn=(v.textContent||"").replace(/[^\d.]/g,"");
 const nv=t=>{const m=String(t).match(/(\d+)\.(\d+)/);return m?[+m[1],+m[2]]:null},gt=(a,b)=>a[0]!=b[0]?a[0]>b[0]:a[1]>b[1];
 (()=>{const me=nv(vn),L=document.getElementById("clnew");if(!me||!L||!window.fetch)return;const pk=L.href,GU="https://script.google.com/macros/s/AKfycbwFSkWdL2leEPQLkhmvBzV3FHJenHr20QwMn8E514GBBChEfTJrkJeBWjxWGGSNW32tSQ/exec";const GHR="https://raw.githubusercontent.com/djdzde/kag-protocol/main/",GHJ="https://cdn.jsdelivr.net/gh/djdzde/kag-protocol@main/",GHP="https://github.com/djdzde/kag-protocol/blob/main/";
 let TOAST=0, updateStatus="";
@@ -38,7 +38,7 @@ window.RENDERUPDATEBANNER=renderUpdateBanner;
 window.addEventListener("resize",()=>{if(L.className==="new")updateHeaderHeight()});
 const show=(nm,via)=>{
 const mx=nv(nm);if(!mx)return false;nm=mx.join(".");if(L.dataset.nm!==nm)updateStatus="";
-L.dataset.via=via;L.dataset.nm=nm;if(gt(mx,me)){L.className="new";v.classList.add("big");L.innerHTML="⬇ Доступна новая версия "+nm+"<small>у вас версия "+vn+" — нажмите, чтобы скачать"+(via=="g"?" (через Google)":via=="h"?" (через GitHub)":"")+"</small>";v.classList.add("blink");v.title="доступна новая версия "+nm+" — журнал изменений";if(TOAST){TOAST=0;try{const m=document.createElement("div");m.className="oktoast";m.textContent="Доступна новая версия "+nm+" — скачайте её в верхней панели";document.body.append(m);setTimeout(()=>m.remove(),4000)}catch(_){ERR(_)}}}
+L.dataset.via=via;L.dataset.nm=nm;if(gt(mx,me)){L.className="new";L.innerHTML="⬇ Доступна новая версия "+nm+"<small>у вас версия "+vn+" — нажмите, чтобы скачать"+(via=="g"?" (через Google)":via=="h"?" (через GitHub)":"")+"</small>";v.title="доступна новая версия "+nm+" — журнал изменений";if(TOAST){TOAST=0;try{const m=document.createElement("div");m.className="oktoast";m.textContent="Доступна новая версия "+nm+" — скачайте её в верхней панели";document.body.append(m);setTimeout(()=>m.remove(),4000)}catch(_){ERR(_)}}}
 else{L.className="ok";L.innerHTML="✓ Версия актуальна<small>"+(via=="h"?"проверено через GitHub":via=="g"?"проверено через Google (GitHub и Яндекс.Диск недоступны)":"проверено через Яндекс.Диск (GitHub недоступен)")+"</small>"}renderUpdateBanner();return true};
 const viaG=()=>fetch(GU+"?a=ver&t="+Date.now(),{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v)show(j.v,"g")}).catch(()=>{});
 const fv=u=>fetch(u,{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const m=String(t).trim().match(/^(\d+\.\d+)$/);return m?m[1]:Promise.reject()});
@@ -54,7 +54,7 @@ hf().catch(yf).catch(gf).then(t=>{const u=URL.createObjectURL(new Blob([t],{type
 L.addEventListener("click",downloadUpdate);
 document.addEventListener("click",e=>{if(e.target.closest("#updownload"))downloadUpdate(e)});
 })();
-const open=()=>{if(!c.innerHTML)build();if(window.CLTAB)CLTAB("log");w.hidden=false;c.scrollTop=0;v.classList.remove("blink","big");try{localStorage.setItem("kagSeenVer",vn)}catch(_){ERR(_)}},close=()=>w.hidden=true;window.CLHOW=()=>{if(!c.innerHTML)build();w.hidden=false;if(window.CLTAB)CLTAB("how");document.getElementById("clh").scrollTop=0};
+const open=()=>{if(!c.innerHTML)build();if(window.CLTAB)CLTAB("log");w.hidden=false;c.scrollTop=0;},close=()=>w.hidden=true;window.CLHOW=()=>{if(!c.innerHTML)build();w.hidden=false;if(window.CLTAB)CLTAB("how");document.getElementById("clh").scrollTop=0};
 v.addEventListener("click",open);
 {const ta=document.getElementById("idt"),bt=document.getElementById("idb"),ms=document.getElementById("idm"),GU2="https://script.google.com/macros/s/AKfycbwFSkWdL2leEPQLkhmvBzV3FHJenHr20QwMn8E514GBBChEfTJrkJeBWjxWGGSNW32tSQ/exec";
 const fit_=()=>{if(!ta.value){ta.style.height="";return}ta.style.height="auto";ta.style.height=Math.min(240,ta.scrollHeight+2)+"px"};
