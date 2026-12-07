@@ -16,16 +16,44 @@ h+=ver(b,0)}c.innerHTML='<details class="clsp"><summary>Журнал измен�
 const v=document.getElementById("ver"),vn=(v.textContent||"").replace(/[^\d.]/g,""),sg=k=>{try{return localStorage.getItem(k)}catch(_){return null}};if(vn&&sg("kagSeenVer")!==vn)v.classList.add("blink");
 const nv=t=>{const m=String(t).match(/(\d+)\.(\d+)/);return m?[+m[1],+m[2]]:null},gt=(a,b)=>a[0]!=b[0]?a[0]>b[0]:a[1]>b[1];
 (()=>{const me=nv(vn),L=document.getElementById("clnew");if(!me||!L||!window.fetch)return;const pk=L.href,GU="https://script.google.com/macros/s/AKfycbwFSkWdL2leEPQLkhmvBzV3FHJenHr20QwMn8E514GBBChEfTJrkJeBWjxWGGSNW32tSQ/exec";const GHR="https://raw.githubusercontent.com/djdzde/kag-protocol/main/",GHJ="https://cdn.jsdelivr.net/gh/djdzde/kag-protocol@main/",GHP="https://github.com/djdzde/kag-protocol/blob/main/";
-let TOAST=0;const show=(nm,via)=>{const mx=nv(nm);if(!mx)return false;L.dataset.via=via;L.dataset.nm=nm;if(gt(mx,me)){L.className="new";v.classList.add("big");L.innerHTML="⬇ Доступна новая версия "+nm+"<small>у вас версия "+vn+" — нажмите, чтобы скачать"+(via=="g"?" (через Google)":via=="h"?" (через GitHub)":"")+"</small>";v.classList.add("blink");v.title="доступна новая версия "+nm+" — журнал изменений";if(TOAST){TOAST=0;try{const m=document.createElement("div");m.className="oktoast";m.textContent="Доступна новая версия "+nm+" — нажмите на номер версии внизу справа";document.body.append(m);setTimeout(()=>m.remove(),4000)}catch(_){ERR(_)}}}
-else{L.className="ok";L.innerHTML="✓ Версия актуальна<small>"+(via=="h"?"проверено через GitHub":via=="g"?"проверено через Google (GitHub и Яндекс.Диск недоступны)":"проверено через Яндекс.Диск (GitHub недоступен)")+"</small>"}return true};
+let TOAST=0, updateStatus="";
+const updateHeaderHeight=()=>{
+  const top=document.querySelector(".topc");
+  if(top)document.documentElement.style.setProperty("--hh",Math.round(top.getBoundingClientRect().height)+"px");
+};
+const renderUpdateBanner=()=>{
+  const banner=document.getElementById("upbanner"), button=document.getElementById("updownload"), status=document.getElementById("upstatus");
+  if(!banner)return;
+  banner.hidden=L.className!=="new";
+  if(!banner.hidden){
+    document.getElementById("upversions").textContent=`У вас ${vn} · доступна ${L.dataset.nm}`;
+    button.textContent=`Скачать ${L.dataset.nm}`;
+    button.disabled=!!L.dataset.busy;
+    status.textContent=updateStatus;
+    status.hidden=!updateStatus;
+  }
+  updateHeaderHeight();
+};
+window.RENDERUPDATEBANNER=renderUpdateBanner;
+window.addEventListener("resize",()=>{if(L.className==="new")updateHeaderHeight()});
+const show=(nm,via)=>{
+const mx=nv(nm);if(!mx)return false;nm=mx.join(".");if(L.dataset.nm!==nm)updateStatus="";
+L.dataset.via=via;L.dataset.nm=nm;if(gt(mx,me)){L.className="new";v.classList.add("big");L.innerHTML="⬇ Доступна новая версия "+nm+"<small>у вас версия "+vn+" — нажмите, чтобы скачать"+(via=="g"?" (через Google)":via=="h"?" (через GitHub)":"")+"</small>";v.classList.add("blink");v.title="доступна новая версия "+nm+" — журнал изменений";if(TOAST){TOAST=0;try{const m=document.createElement("div");m.className="oktoast";m.textContent="Доступна новая версия "+nm+" — скачайте её в верхней панели";document.body.append(m);setTimeout(()=>m.remove(),4000)}catch(_){ERR(_)}}}
+else{L.className="ok";L.innerHTML="✓ Версия актуальна<small>"+(via=="h"?"проверено через GitHub":via=="g"?"проверено через Google (GitHub и Яндекс.Диск недоступны)":"проверено через Яндекс.Диск (GitHub недоступен)")+"</small>"}renderUpdateBanner();return true};
 const viaG=()=>fetch(GU+"?a=ver&t="+Date.now(),{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v)show(j.v,"g")}).catch(()=>{});
 const fv=u=>fetch(u,{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const m=String(t).trim().match(/^(\d+\.\d+)$/);return m?m[1]:Promise.reject()});
 window.VERCHK=(rs)=>{if(L.dataset.busy)return;TOAST=rs?1:0;fv(GHR+"version.txt").catch(()=>fv(GHJ+"version.txt")).then(nm=>{show(nm,"h")},()=>viaY())};const viaY=()=>{fetch("https://cloud-api.yandex.net/v1/disk/public/resources?limit=200&fields=_embedded.items.name&public_key="+encodeURIComponent(pk),{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
 const its=j&&j._embedded&&j._embedded.items;if(!Array.isArray(its))return viaG();let mx=null,nm="";for(const it of its){const m_=String(it.name||"").match(/v\s*(\d+)[._,](\d+)/i),x=m_?[+m_[1],+m_[2]]:null;if(x&&(!mx||gt(x,mx))){mx=x;nm=x.join(".")}}if(!mx)return viaG();show(nm,"y")}).catch(viaG)};VERCHK();
-L.addEventListener("click",e=>{if(L.className!="new")return;e.preventDefault();if(L.dataset.busy)return;L.dataset.busy=1;const sm=L.querySelector("small");if(sm)sm.textContent="загрузка…";
+const downloadUpdate=e=>{
+if(L.className!=="new")return;e.preventDefault();if(L.dataset.busy)return;L.dataset.busy=1;
+const report=(journal,banner=journal)=>{const sm=L.querySelector("small");if(sm)sm.textContent=journal;updateStatus=banner;renderUpdateBanner()};
+report("загрузка…","Загрузка…");
 const er={},isH=k=>t=>{if(/<html|<!doctype/i.test(String(t).slice(0,2000)))return t;er[k]="ответ: «"+String(t).slice(0,120).replace(/\s+/g," ")+"»";return Promise.reject()},cf=k=>x=>{if(!er[k])er[k]=x&&x.message?x.message:"нет доступа";return Promise.reject()},hf=()=>{const f=u=>fetch(u,{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject(new Error("код "+r.status))).then(isH("h"));return f(GHR+"KAG.html").catch(()=>f(GHJ+"KAG.html")).catch(cf("h"))},gf=()=>fetch(GU+"?a=file",{credentials:"omit"}).then(r=>r.ok?r.text():Promise.reject(new Error("код "+r.status))).then(isH("g")).catch(cf("g")),
 yf=()=>fetch("https://cloud-api.yandex.net/v1/disk/public/resources?limit=200&fields=_embedded.items.name&public_key="+encodeURIComponent(pk),{credentials:"omit"}).then(r=>r.json()).then(j=>{const it=((j._embedded||{}).items||[]).find(i=>{const m=String(i.name||"").match(/v\s*(\d+)[._,](\d+)/i);return m&&m[1]+"."+m[2]==L.dataset.nm});if(!it)throw 0;return fetch("https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key="+encodeURIComponent(pk)+"&path="+encodeURIComponent("/"+it.name),{credentials:"omit"})}).then(r=>r.json()).then(j=>fetch(j.href,{credentials:"omit"})).then(r=>r.ok?r.text():Promise.reject(new Error("код "+r.status))).then(isH("y")).catch(cf("y"));
-hf().catch(yf).catch(gf).then(t=>{const u=URL.createObjectURL(new Blob([t],{type:"text/html"})),a=document.createElement("a");a.href=u;a.download="KAG v"+((String(t).match(/версия (\d+\.\d+)<\/div>/)||[])[1]||L.dataset.nm)+".html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);if(sm)sm.textContent="файл сохранён в «Загрузки» — откройте его вместо этого"}).catch(()=>{if(sm)sm.textContent="не удалось скачать: GitHub — "+(er.h||"?")+"; Яндекс — "+(er.y||"?")+"; Google — "+(er.g||"?");const st=document.getElementById("clst");if(st)st.innerHTML=`<a href="${GHP}KAG.html" target="_blank" rel="noopener">⬇ Открыть на GitHub</a> — кнопка «Download raw file» справа над текстом; или <a href="${GU}?a=file&dl=1&t=${Date.now()}" target="_blank" rel="noopener">через Google</a>. Не вышло — перенесите файл с другого компьютера.`}).finally(()=>{delete L.dataset.busy})})})();
+hf().catch(yf).catch(gf).then(t=>{const u=URL.createObjectURL(new Blob([t],{type:"text/html"})),a=document.createElement("a");a.href=u;a.download="KAG v"+((String(t).match(/версия (\d+\.\d+)<\/div>/)||[])[1]||L.dataset.nm)+".html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);report("файл сохранён в «Загрузки» — откройте его вместо этого","Откройте скачанный файл из папки «Загрузки».")}).catch(()=>{report("не удалось скачать: GitHub — "+(er.h||"?")+"; Яндекс — "+(er.y||"?")+"; Google — "+(er.g||"?"),"Не удалось скачать. Запасные ссылки — в журнале изменений.");const st=document.getElementById("clst");if(st)st.innerHTML=`<a href="${GHP}KAG.html" target="_blank" rel="noopener">⬇ Открыть на GitHub</a> — кнопка «Download raw file» справа над текстом; или <a href="${GU}?a=file&dl=1&t=${Date.now()}" target="_blank" rel="noopener">через Google</a>. Не вышло — перенесите файл с другого компьютера.`}).finally(()=>{delete L.dataset.busy;renderUpdateBanner()})};
+L.addEventListener("click",downloadUpdate);
+document.addEventListener("click",e=>{if(e.target.closest("#updownload"))downloadUpdate(e)});
+})();
 const open=()=>{if(!c.innerHTML)build();if(window.CLTAB)CLTAB("log");w.hidden=false;c.scrollTop=0;v.classList.remove("blink","big");try{localStorage.setItem("kagSeenVer",vn)}catch(_){ERR(_)}},close=()=>w.hidden=true;window.CLHOW=()=>{if(!c.innerHTML)build();w.hidden=false;if(window.CLTAB)CLTAB("how");document.getElementById("clh").scrollTop=0};
 v.addEventListener("click",open);
 {const ta=document.getElementById("idt"),bt=document.getElementById("idb"),ms=document.getElementById("idm"),GU2="https://script.google.com/macros/s/AKfycbwFSkWdL2leEPQLkhmvBzV3FHJenHr20QwMn8E514GBBChEfTJrkJeBWjxWGGSNW32tSQ/exec";

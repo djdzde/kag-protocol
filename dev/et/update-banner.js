@@ -1,0 +1,71 @@
+// Проверка уведомления и скачивания без обращения к внешним сервисам.
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const {pathToFileURL}=require("node:url");
+const {chromium}=require("playwright");
+
+async function run(){
+  const file=path.resolve(process.argv[2]||path.join(__dirname,"../../KAG.html"));
+  const browser=await chromium.launch();
+  const errors=[];
+  const html='<!doctype html><html><div>версия 4.13</div></html>';
+  async function open(version,canDownload=true){
+    const page=await browser.newPage({viewport:{width:1366,height:900},acceptDownloads:true});
+    page.on("pageerror",error=>errors.push(error.message));
+    await page.route(/^https?:/,route=>{
+      const pathname=new URL(route.request().url()).pathname;
+      const headers={"access-control-allow-origin":"*"};
+      if(pathname.endsWith("/version.txt")&&version) return route.fulfill({headers,body:version});
+      if(pathname.endsWith("/KAG.html")&&canDownload) return route.fulfill({headers,contentType:"text/html",body:html});
+      return route.abort();
+    });
+    await page.goto(pathToFileURL(file).href);
+    return page;
+  }
+  try{
+    const page=await open("4.13");
+    const banner=page.locator("#upbanner"), button=page.locator("#updownload");
+    await banner.waitFor({state:"visible"});
+    assert.match(await banner.textContent(),/У вас 4\.12 · доступна 4\.13/);
+    assert.equal(await button.textContent(),"Скачать 4.13");
+    for(const width of [390,960,1280,1366,1920]){
+      await page.setViewportSize({width,height:900});
+      const result=await banner.evaluate(b=>{
+        const box=b.getBoundingClientRect(),btn=b.querySelector("button").getBoundingClientRect();
+        const toolbar=b.closest(".topc").getBoundingClientRect();
+        return {fits:box.left>=0&&box.right<=innerWidth&&btn.right<=box.right,top:Math.round(toolbar.height),modeLine:Math.abs(box.top-document.querySelector("#cfgt").getBoundingClientRect().top)<12};
+      });
+      assert.ok(result.fits,`Плашка не поместилась при ширине ${width}`);
+      assert.equal(await page.evaluate(()=>parseInt(document.documentElement.style.getPropertyValue("--hh"),10)),result.top);
+      if(width>=1280) assert.ok(result.modeLine,`Плашка перешла на новую строку при ширине ${width}`);
+    }
+    await page.evaluate(()=>RESET());
+    assert.equal(await banner.isVisible(),true);
+    const pending=page.waitForEvent("download");
+    await button.click();
+    const downloaded=await pending;
+    assert.equal(downloaded.suggestedFilename(),"KAG v4.13.html");
+    assert.equal(fs.readFileSync(await downloaded.path(),"utf8"),html);
+    await page.waitForFunction(()=>document.querySelector("#upstatus").textContent.includes("Загрузки"));
+    assert.equal(await button.isEnabled(),true);
+    await page.close();
+
+    for(const version of ["4.12","4.11","", "нет данных"]){
+      const other=await open(version);
+      if(version==="4.12"||version==="4.11") await other.waitForFunction(()=>document.querySelector("#clnew").className==="ok");
+      else await other.waitForLoadState("networkidle");
+      assert.equal(await other.locator("#upbanner").isHidden(),true);
+      await other.close();
+    }
+    const failed=await open("4.13",false);
+    await failed.locator("#updownload").click();
+    await failed.waitForFunction(()=>document.querySelector("#upstatus").textContent.includes("Не удалось"));
+    assert.equal(await failed.locator("#updownload").isEnabled(),true);
+    assert.equal(await failed.locator("#clst a").count(),2);
+    await failed.close();
+    assert.deepEqual(errors,[]);
+    console.log("Плашка версии: сравнение, размеры, сброс, скачивание и отказ сети — OK.");
+  }finally{await browser.close()}
+}
+run().catch(error=>{console.error(error);process.exitCode=1});
