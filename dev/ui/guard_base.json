@@ -147,14 +147,17 @@
  "BUTTON.bfup.sm@ent": {
   "24|12px|7px": 1
  },
+ "BUTTON.pre2a@ent": {
+  "18|13px|50%": 1
+ },
  "INPUT@Стентировани": {
   "32|14px|7px": 1
  },
  "BUTTON.sm@Стентировани": {
   "27|13px|7px": 1
  },
- "LABEL.tdeg.wrg@Стентировани": {
-  "22|12px|999px": 1
+ "BUTTON@Стентировани": {
+  "22|12px|0px": 1
  },
  "BUTTON.sm@stline": {
   "26|14px|7px": 1
@@ -164,6 +167,9 @@
  },
  "BUTTON.addt@stline": {
   "36|12.5px|9px": 1
+ },
+ "BUTTON.bapb.sm@Стентировани": {
+  "27|13px|7px": 1
  },
  "BUTTON.evb.sm.ta@Стентировани": {
   "27|13px|7px": 1
@@ -252,6 +258,9 @@
  "BUTTON.sm@Персонализац": {
   "27|13px|7px": 1
  },
+ "BUTTON.pz-new-tab.sm@Персонализац": {
+  "27|13px|7px": 1
+ },
  "SELECT@Персонализац": {
   "32|14px|7px": 1
  },
@@ -260,6 +269,12 @@
  },
  "LABEL.c@Персонализац": {
   "27|13px|999px": 1
+ },
+ "INPUT.pz-new-item.pzsli@Персонализац": {
+  "27|13px|7px": 1
+ },
+ "BUTTON.aneinfo@row": {
+  "18|13px|7px": 1
  },
  "INPUT.adm.m@row": {
   "31|13px|7px": 1
@@ -270,22 +285,16 @@
  "SELECT.go@": {
   "31|14px|7px": 1
  },
+ "BUTTON@": {
+  "24|12.5px|0px": 1
+ },
  "SELECT.acsel.evks@": {
   "31|13px|7px": 1
  },
  "INPUT@": {
   "24|12.5px|7px": 1
  },
- "BUTTON@": {
-  "24|12.5px|0px": 1
- },
  "BUTTON.e2tg@": {
   "17|12px|7px": 1
- },
- "BUTTON.pre2a@ent": {
-  "18|13px|50%": 1
- },
- "BUTTON.aneinfo@row": {
-  "18|13px|7px": 1
  }
 }

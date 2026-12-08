@@ -4,7 +4,7 @@ let GM=null,GMV=null,SEM=null;
 const $=(s,e=document)=>(e===document&&GMV?GMV:e).querySelector(s),$$=(s,e=document)=>[...(e===document&&GMV?GMV:e).querySelectorAll(s)],on=id=>$("#"+id).checked;
 const AC=[["правая лучевая артерия в области анатомической «табакерки»","правой лучевой артерии в области анатомической «табакерки»","r"],["правая лучевая артерия","правой лучевой артерии","r"],["левая лучевая артерия в области анатомической «табакерки»","левой лучевой артерии в области анатомической «табакерки»","r"],["левая лучевая артерия","левой лучевой артерии","r"],["правая локтевая артерия","правой локтевой артерии","r"],["левая локтевая артерия","левой локтевой артерии","r"],["правая плечевая артерия","правой плечевой артерии","b"],["левая плечевая артерия","левой плечевой артерии","b"],["правая общая бедренная артерия","правой общей бедренной артерии","f"],["левая общая бедренная артерия","левой общей бедренной артерии","f"]];
 // k|кратко|полное|система|флаги (кратко и полное пусты — берутся из словаря названий, text/grammar.js): b бифуркация, o можно удалить, h скрыта, d диаметр дистального отдела
-const A=["tr|Ствол ЛКА|Ствол ЛКА|L|bo","pm|||L|bdo","dv|||L|ow","dv2|||L|ohw","dv3|||L|ohw","ima|||L|oh","ov|||L|bdo","vtk|||L|ow","vtk2|||L|ohw","vtk3|||L|ohw","zbvo|||L|ohw","zmo|||L|ohw","pka|ПКА|ПРАВАЯ КОРОНАРНАЯ АРТЕРИЯ (ПКА)|R|bdo","zbv|||R|ow","zbv2|||R|ohw","zbv3|||R|ohw","zmzhv|||R|ow"].map(s=>{const p=s.split("|");return{k:p[0],n:p[1],f:p[2],sys:p[3],b:p[4].includes("b"),o:p[4].includes("o"),h:p[4].includes("h"),d:/[dw]/.test(p[4]),w:p[4].includes("w")}});
+const A=["tr|Ствол ЛКА|Ствол ЛКА|L|bo","pm|||L|bdo","dv|||L|ow","dv2|||L|ohw","dv3|||L|ohw","ima|||L|ohw","ov|||L|bdo","vtk|||L|ow","vtk2|||L|ohw","vtk3|||L|ohw","zbvo|||L|ohw","zmo|||L|ohw","pka|ПКА|ПРАВАЯ КОРОНАРНАЯ АРТЕРИЯ (ПКА)|R|bdo","zbv|||R|ow","zbv2|||R|ohw","zbv3|||R|ohw","zmzhv|||R|ow"].map(s=>{const p=s.split("|");return{k:p[0],n:p[1],f:p[2],sys:p[3],b:p[4].includes("b"),o:p[4].includes("o"),h:p[4].includes("h"),d:/[dw]/.test(p[4]),w:p[4].includes("w")}});
 const FO=A.slice();
 const SIDE={tr:["pm","ov"],pm:["dv"],ov:["vtk"],pka:["zbv","zmzhv"]};
 const SG=["П","С","Д"],N1=["проксимальной","средней","дистальной"],N2=["проксимальном","среднем","дистальном"],N3=["проксимального","среднего","дистального"],ORD=["Первый","Второй","Третий","Четвертый","Пятый","Шестой","Седьмой","Восьмой","Девятый","Десятый","Одиннадцатый","Двенадцатый"];
@@ -21,7 +21,9 @@ let LS={};try{LS=JSON.parse(localStorage.getItem("kagL")||"{}")}catch(_){ERR(_)}
 // персонализация: выбранные варианты названий артерий (окно «Персонализация», ui/personal.js)
 try{if(LS.pz&&LS.pz.an)ANSET(LS.pz.an)}catch(_){ERR(_)}
 const PZ=k=>!(LS.pz&&LS.pz[k]===0);
-const LD={cat:["EBU 4,0","EBU 3,5","JL 4,0","JR 4,0","AL1","AL3"],stent:["R-olimus","Metafor","Эверест","Shunmei"],dep:["отделение","ОРИТ-3"]};
+const LD={cat:["EBU 4,0","EBU 3,5","JL 4,0","JR 4,0","AL1","AL3"],stent:["R-olimus","Metafor","Эверест","Shunmei"],dep:["отделение","ОРИТ-3"],
+/* 4.18 (п. 32): катетеры ВСУЗИ и ОКТ (названия — с сайтов производителей) */
+ivm:["OptiCross","OptiCross HD","Eagle Eye Platinum","Refinity","Revolution"],ocm:["Dragonfly OpStar","Dragonfly OPTIS"]};
 function depP(){const l=lst("dep");return l.includes(LS._depP)?LS._depP:(l[0]||"отделение")}function depO(){const l=lst("dep");return l.includes(LS._depO)?LS._depO:(l.find(x=>/ОРИТ|реаним/i.test(x))||l[0]||"ОРИТ-3")}
 const lst=k=>LS[k]&&LS[k].length?LS[k]:LD[k],lopts=k=>lst(k).map(x=>`<option>${x}`).join("");
 const catR=()=>lst("cat").find(x=>/^(JR|AR)/i.test(x))||"JR 4,0",catL=()=>lst("cat").find(x=>!/^(JR|AR|IMA)/i.test(x))||"EBU 4,0";
@@ -40,3 +42,6 @@ const OPTG=A.filter(x=>x.k!="tr").map(x=>`<option value="${x.k}">${x.n}`).join("
 function clrG(g){$$("input",g).forEach(i=>{if(i.type=="checkbox")i.checked=false;else i.value=i.defaultValue});$$("select",g).forEach(x=>{const o=[...x.options].find(o=>o.defaultSelected);x.value=o?o.value:x.options[0]?x.options[0].value:""});$$(".grow textarea",g).forEach(x=>x.value="")}
 const G3=["проксимальная","средняя","дистальная"],XF={pm:["dv","dv2","dv3","pm"],dv:["pm","dv2","dv3","dv"],dv2:["pm","dv","dv3","dv2"],dv3:["pm","dv","dv2","dv3"],ov:["vtk","vtk2","vtk3","zbvo","zmo","ov"],zbvo:["ov","zmo","zbvo"],zmo:["ov","zbvo","zmo"],vtk:["ov","vtk2","vtk3","vtk"],vtk2:["ov","vtk","vtk3","vtk2"],vtk3:["ov","vtk","vtk2","vtk3"],ima:["ima"],pka:["zbv","zbv2","zbv3","zmzhv","pka"],zbv:["pka","zmzhv","zbv2","zbv3","zbv"],zbv2:["pka","zbv","zbv3","zbv2"],zbv3:["pka","zbv","zbv2","zbv3"],zmzhv:["pka","zbv","zmzhv"]};
 const PDT={o:"от устья",0:"проксимальная треть",b0:"граница проксимальной и средней трети",1:"средняя треть",b1:"граница средней и дистальной трети",2:"дистальная треть",a:"анастомоз"},PD=g=>["o","0","b0","1","b1","2"].concat(g?["a"]:[]).map(k=>`<button class="pd" data-pd="${k}" tabindex="-1" title="+ стент: ${PDT[k]}"${k=="a"?' style="grid-column:span 2"':""}>+</button>`).join("");
+/* 4.18 (п. 27): фраза при «замедление пассажа» — своя из ⚙ → «Персонализация» → «Другое» (LS.pz.slow) или стандартная */
+const SLOWDEF="Феномен замедленного контрастирования коронарных артерий.";
+const SLOWT=()=>{const v=(LS&&LS.pz&&typeof LS.pz.slow=="string"?LS.pz.slow:"").trim();if(!v)return SLOWDEF;let t=v.charAt(0).toUpperCase()+v.slice(1);if(!/[.!?…]$/.test(t))t+=".";return t};

@@ -2,9 +2,9 @@
 //  рамка = снимок − снимок с прозрачной рамкой; текст = снимок − снимок с прозрачным текстом;
 //  тумблер (::before) = снимок − снимок со скрытым ::before. Возвращает смещения центров от центра рамки, CSS px.
 const {PNG}=require('pngjs');
-const CSS='.__i_t,.__i_t *{color:transparent!important;-webkit-text-fill-color:transparent!important}.__i_b{border-color:transparent!important;box-shadow:none!important;outline:none!important}.__i_g::before{visibility:hidden!important}.__i_t,.__i_b,.__i_g,.__i_t::before,.__i_b::before,.__i_g::before{transition:none!important}';
+const CSS='*,*::before,*::after{animation:none!important}.__i_t,.__i_t *{color:transparent!important;-webkit-text-fill-color:transparent!important}.__i_b{border-color:transparent!important;box-shadow:none!important;outline:none!important}.__i_g::before{visibility:hidden!important}.__i_t,.__i_b,.__i_g,.__i_t::before,.__i_b::before,.__i_g::before{transition:none!important}';
 module.exports=async(p,els)=>{const out=[];await p.addStyleTag({content:CSS});const dpr=await p.evaluate(()=>devicePixelRatio);
- for(const e of els){if(!(await e.isVisible()))continue;await e.evaluate(el=>el.scrollIntoView({block:'center'}));await p.waitForTimeout(30);
+ for(const e of els){if(!(await e.isVisible()))continue;await e.evaluate(el=>{/* элемент в закреплённой панели: прокрутить страницу в начало, иначе под панелью «просвечивает» содержимое и рамка мерится неверно */let x=el;while(x&&x!==document.body){const ps=getComputedStyle(x).position;if(ps=='sticky'||ps=='fixed'){window.scrollTo(0,0);return}x=x.parentElement}el.scrollIntoView({block:'center'})});await p.waitForTimeout(30);
   const g=await e.evaluate(el=>{const r=el.getBoundingClientRect(),bf=getComputedStyle(el,'::before');return{x:r.x,y:r.y,w:r.width,h:r.height,tg:bf.content&&bf.content!='none'&&parseFloat(bf.width)>8,txt:el.innerText.trim()}});
   const clip={x:Math.max(0,Math.floor(g.x)-3),y:Math.max(0,Math.floor(g.y)-3),width:Math.ceil(g.w)+7,height:Math.ceil(g.h)+7};
   const shot=async c=>{if(c)await e.evaluate((el,c)=>el.classList.add(c),c);const im=PNG.sync.read(await p.screenshot({clip,scale:'device'}));if(c)await e.evaluate((el,c)=>el.classList.remove(c),c);return im};

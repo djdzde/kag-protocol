@@ -614,3 +614,14 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
  .ent.bap.kiss .kiss-controls select{width:100%}
 }
 .srow[data-k=pka] .ent:not(.bap).inbif .g-pre:has(.pre2on:checked) .pre2{display:flex;visibility:hidden}
+
+/* 4.18: «+» второго БК предилатации — по центру кружка (замер: 0 / −0,38 / 0 px при 100/130/150%) */
+.ent .g-pre .pre2a{padding:0 0 1px}
+/* 4.18 (п. 31): «не считать открытия здесь» — квадрат без надписи: пустая рамка / синий с ✓; пояснение — в подсказке */
+#cfgdd #cntoff{align-self:flex-start;box-sizing:border-box;width:27px;min-width:27px;height:27px;padding:0 0 2px;display:inline-grid;place-items:center;text-align:center;font-size:15px;font-weight:700;line-height:1}
+#cfgdd #cntoff[hidden]{display:none}
+/* 4.18: новинка в персонализации — та же оранжевая подсветка, что у «персонализации» (vblink), до открытия вкладки */
+:root.pz-new #cfgm,:root.pz-new #pzb,#pzmod .pztabs .pz-new-tab{animation:vblink 1s ease-in-out infinite}
+#pzmod .pz-new-item{border-color:#ff5a1f!important;box-shadow:0 0 0 3px #ff5a1f55}
+@media (prefers-reduced-motion:reduce){:root.pz-new #cfgm,:root.pz-new #pzb,#pzmod .pztabs .pz-new-tab{animation:none;color:#fff;background:#ff5a1f}}
+.pzsll{font-size:13px}.pzo .pzsli{width:100%;box-sizing:border-box;min-width:0;height:27px;font-size:13px}
