@@ -627,3 +627,4 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .pzsll{font-size:13px}.pzo .pzsli{width:100%;box-sizing:border-box;min-width:0;height:27px;font-size:13px}
 /* 4.20: свой выпадающий список — над карточками событий (#evpop 55), диссекции (#dxpop 47) и окном удаления; ниже меню артерий (#arpop 70) */
 #accpop{z-index:58}
+#appmod{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:21}#appmod[hidden]{display:none}#appmod .card{width:min(640px,96vw);max-height:92vh;overflow:auto;margin:0}#appmod .apst{margin:10px 0 0;padding-left:22px;line-height:1.5}#appmod .apst>li{margin:0 0 6px}#appmod .dls{margin:4px 0 2px;padding-left:18px;list-style:disc}#appmod .dls li{margin:2px 0}#appmod .apnt{margin:10px 0 0}#appmod .apft{margin:14px 0 0;text-align:right}

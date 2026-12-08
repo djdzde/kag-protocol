@@ -12,4 +12,9 @@ await T('ВСУЗИ: характер бляшки',async()=>{await p.evaluate(a
 await T('Ротор: артерия',evOpen('ra'),'#evpop select.evks','ОВ',()=>/атерэктомия[^.]*ОВ/.test(GEN.o2));
 await T('Перфорация: артерия',evOpen('pf'),'#evpop select.evks','ОВ',()=>document.querySelector('#evts .evt[data-t=pf] .evk').value==='ov');
 await T('Доступ: артерия доступа',evOpen('ac'),'#evpop select.acsel','левая общая бедренная',()=>/левой общей бедренной/.test(GEN.o2));
+{await p.evaluate(()=>RESET());await p.waitForTimeout(200);await p.evaluate(async()=>{const H=ETR.H;await H.on('stent');H.v('tr',1,'80');H.v('pm',0,'80');H.pd('tr',1);H.f('ez',['3015']);EVADD('ra','tr');upd()});await p.waitForTimeout(200);await p.locator('#stline .mb.ev').first().click();await p.waitForTimeout(300);
+ const d0=await p.evaluate(()=>{const b=[...document.querySelectorAll('#evpop [data-nk=rwb]')];return b.map(x=>x.textContent+(x.classList.contains('on')?'*':'')).join(' ')});
+ let ok=d0=='ПМЖВ* ОВ'&&/RotaWire Floppy проведен в дистальный отдел передней/.test(await p.evaluate(()=>GEN.o2));
+ if(ok){const bx=await p.locator('#evpop [data-nk=rwb][data-nv=ov]').boundingBox();await p.mouse.click(bx.x+bx.width/2,bx.y+bx.height/2);await p.waitForTimeout(300);ok=await p.evaluate(()=>/RotaWire Floppy проведен в дистальный отдел огибающей[^]*0,014", который проведен в дистальный отдел передней/.test(GEN.o2)&&document.querySelector('#evpop [data-nk=rwb][data-nv=ov]').classList.contains('on'))}
+ res.push(['Ротор в стволе: RotaWire в ПМЖВ / ОВ',ok?'✓':'✗ '+d0])}
 for(const [n,v] of res)console.log(v,n);console.log('ошибки страницы',errs.length,errs.slice(0,2).join('; '));await b.close()})();
