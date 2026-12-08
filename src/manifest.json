@@ -29,6 +29,7 @@
   "js/stent/move.js",
   "js/ui/sync.js",
   "js/bif/bif.js",
+  "js/bif/bifrec.js",
   "js/ui/undo-check.js",
   "js/kag/quick.js",
   "js/ui/upd.js",
