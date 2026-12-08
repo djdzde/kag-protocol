@@ -1,5 +1,5 @@
 function rowHTML(a,g){return`<div class="h"><b class="${g?"gl":""}">${g?"АКШ":a.n}</b><button class="sti" type="button" tabindex="-1" title="поставить стент — показать кружки"></button><span class="sgw${g?" g8":""}"><span class="sg">${cb("ost","устье","ostc")}${V3("П")}${LK}${V3("С")}${LK}${V3("Д")}${g?'<span class="l" style="margin:0 4px" title="анастомоз">анаст.</span><input class="va" inputmode="numeric" placeholder="%" maxlength="3" style="width:46px;text-align:center">':""}</span><span class="sp">${PD(g)}</span></span>
-${cb("occ","окклюзия")}${cb("stn","стент")}${NK}<button class="sm mo" tabindex="-1" title="детали: диаметр, бифуркация, шунт и другое">+</button><label class="mlc" hidden title="множественные участки стеноза"><input type="checkbox" class="mlt" tabindex="-1">мн</label>${!g&&["dv","dv2","dv3","vtk","vtk2","vtk3","zbvo","zmo"].includes(a.k)?`<span class="gfdw" hidden>${cb("gfd","из шунта")}</span>`:""}<span class="more">${!g&&a.d?cb("dia","диаметр"):""}${!g?cb("tor","извитость"):""}${!g&&a.b?cb("bif","бифуркация"):""}${!g&&a.k=="ov"?cb("bt","крупная ВТК"):""}${!g&&a.k=="pka"?cb("wk","слабо развита"):""}${!g&&a.k=="pm"?`<span class="brw">${cb("brg","мостик")}<select class="brs" hidden tabindex="-1" title="треть"><option value="0">П<option value="1" selected>С<option value="2">Д</select><input class="brv" placeholder="%" inputmode="numeric" maxlength="3" hidden style="width:46px" title="сужение в систолу, %"></span>`:""}${!g&&["dv","dv2","dv3","vtk","vtk2","vtk3","zbvo","zmo"].includes(a.k)?`<span class="fstw" hidden>${cb("fst","отходит от стента")}</span>`:""}<span class="gf">${cb("fr","ФРК")}</span><span class="gm">${cb("mr","МРК")}</span>${!g&&a.k!="tr"?cb("cabg",a.k=="pm"?"МКШ":"АКШ")+(a.k=="pm"?'<select class="gtp" hidden tabindex="-1"><option>МКШ<option>АКШ</select>':""):""}${!g?cb("ane","аневризма")+cb("ect","эктазия"):""}${g?`<span class="gsw" hidden>${cb("gsat","удовлетворительно")}</span>`+cb("gdi","ДИ")+cb("grt","ретроградно")+'<button class="sm sqadd" tabindex="-1" title="секвенциальный шунт: продолжить к следующей артерии (до 3 мишеней)">→ далее к</button>'+`<select class="grtb" hidden tabindex="-1">${(XF[a.k]||[a.k]).map(k=>k==a.k?`<option value="${k}">${ag(k).n}`+[0,1,2].map(i=>`<option value="${k}#${i}">${G3[i]} треть ${ag(k).n}`).join(""):`<option value="${k}">${ag(k).n}`).join("")}</select>`:""}<span class="okg"><span class="okl">ОКС:</span><span class="go">${cb("thr","тромбоз")}</span>${TM}</span>
+${cb("occ","окклюзия")}${cb("stn","стент")}${NK}${!g&&["dv","dv2","dv3","vtk","vtk2","vtk3","zbvo","zmo"].includes(a.k)?`<span class="fstw" hidden title="ветвь отходит от ранее установленного стента материнской артерии">${cb("fst","отходит от стента")}</span>`:""}<button class="sm mo" tabindex="-1" title="детали: диаметр, бифуркация, шунт и другое">+</button><label class="mlc" hidden title="множественные участки стеноза"><input type="checkbox" class="mlt" tabindex="-1">мн</label>${!g&&["dv","dv2","dv3","vtk","vtk2","vtk3","zbvo","zmo"].includes(a.k)?`<span class="gfdw" hidden>${cb("gfd","из шунта")}</span>`:""}<span class="more">${!g&&a.d?cb("dia","диаметр"):""}${!g?cb("tor","извитость"):""}${!g&&a.b?cb("bif","бифуркация"):""}${!g&&a.k=="ov"?cb("bt","крупная ВТК"):""}${!g&&a.k=="pka"?cb("wk","слабо развита"):""}${!g&&a.k=="pm"?`<span class="brw">${cb("brg","мостик")}<select class="brs" hidden tabindex="-1" title="треть"><option value="0">П<option value="1" selected>С<option value="2">Д</select><input class="brv" placeholder="%" inputmode="numeric" maxlength="3" hidden style="width:46px" title="сужение в систолу, %"></span>`:""}<span class="gf">${cb("fr","ФРК")}</span><span class="gm">${cb("mr","МРК")}</span>${!g&&a.k!="tr"?cb("cabg",a.k=="pm"?"МКШ":"АКШ")+(a.k=="pm"?'<select class="gtp" hidden tabindex="-1"><option>МКШ<option>АКШ</select>':""):""}${!g?cb("ane","аневризма")+cb("ect","эктазия"):""}${g?`<span class="gsw" hidden>${cb("gsat","удовлетворительно")}</span>`+cb("gdi","ДИ")+cb("grt","ретроградно")+'<button class="sm sqadd" tabindex="-1" title="секвенциальный шунт: продолжить к следующей артерии (до 3 мишеней)">→ далее к</button>'+`<select class="grtb" hidden tabindex="-1">${(XF[a.k]||[a.k]).map(k=>k==a.k?`<option value="${k}">${ag(k).n}`+[0,1,2].map(i=>`<option value="${k}#${i}">${G3[i]} треть ${ag(k).n}`).join(""):`<option value="${k}">${ag(k).n}`).join("")}</select>`:""}<span class="okg"><span class="okl">ОКС:</span><span class="go">${cb("thr","тромбоз")}</span>${TM}</span>
 ${!g&&a.k=="dv"?'<button class="sm" data-add="dv2" tabindex="-1">+'+AN("dv2")+'</button>':""}${!g&&a.k=="dv2"?'<button class="sm" data-add="dv3" tabindex="-1">+'+AN("dv3")+'</button>':""}${!g&&a.k=="vtk"?'<button class="sm" data-add="vtk2" tabindex="-1">+'+AN("vtk2")+'</button>':""}${!g&&a.k=="vtk2"?'<button class="sm" data-add="vtk3" tabindex="-1">+'+AN("vtk3")+'</button>':""}${!g&&a.k=="zbv"?'<button class="sm" data-add="zbv2" tabindex="-1">+'+AN("zbv2")+'</button>':""}${!g&&a.k=="zbv2"?'<button class="sm" data-add="zbv3" tabindex="-1">+'+AN("zbv3")+'</button>':""}</span><label hidden><input type="checkbox" class="lng" tabindex="-1"></label><span class="emp0"><span class="l">не указано</span><label class="c nrmw" title="артерия осмотрена, поражений нет"><input type="checkbox" class="nrm" tabindex="-1">норма</label></span>${g?'<button class="sm gdel rx" tabindex="-1" title="убрать шунт">✕</button>':""}${!g&&a.o?`<button class="sm rx" data-add="${a.k}" tabindex="-1" title="убрать артерию">✕</button>`:""}</div>${g?'<div class="sqd" hidden></div>':""}
 <div class="det"><span class="stnd dr" hidden><b class="dk">Стент</b><span class="dv"><span class="sg3">${a.k=="tr"&&!g?cb("sost","от устья"):""}${SG.map(s=>cb("ss",s)).join("")}</span>${a.k=="tr"&&!g?cb("str","переход")+'<select class="strb" tabindex="-1"><option value="ПМЖВ">ПМЖВ<option value="ОВ">ОВ</select>':""}${!g&&({pm:1,ov:1,pka:1})[a.k]?cb("str","переход")+`<select class="strb" tabindex="-1">${({pm:["ДВ","ДВ-2","ДВ-3"],ov:["ВТК","ВТК-2","ВТК-3","ЗБВ ОВ","ЗМЖВ ОВ"],pka:["ЗМЖВ","ЗБВ"]})[a.k].map(x=>`<option value="${x}">${x}`).join("")}</select>`:""}${cb("rs","рестеноз")}<input class="rv" placeholder="%" hidden>${g?"":`<span class="sopw" hidden><span class="cap">в одной трети со стенозом</span><span class="tdeg sopseg" role="group" aria-label="Положение ранее установленного стента"><label><input type="checkbox" class="sop1" tabindex="-1"><span>за стенозом</span></label><label><input type="checkbox" class="sop2" tabindex="-1"><span>перед стенозом</span></label></span></span>`}</span></span>
 <span class="occd dr" hidden><b class="dk">Окклюзия</b><span class="dv"><span class="sg3">${cb("oost","от устья")}${SG.map(s=>cb("oc",s)).join("")}${g?"":cb("oterm","терм. отделы")}</span><span class="ocsw" hidden>${cb("ocs","в стенте")}<select class="ocsg" hidden tabindex="-1" title="где окклюзирован стент"><option value="e">от пр. края<option value="0">П<option value="1">С<option value="2">Д</select></span><span class="ocxw" hidden>${cb("ocx","в стенте")}<select class="ocxg" hidden tabindex="-1" title="где окклюзирован стент"><option value="e">от пр. края<option value="0">П<option value="1">С<option value="2">Д</select></span><span class="lab"><select class="ot"><option value="c">хроническая<option value="a">острая${g?"":'<option value="k">конкурентный кровоток'}</select></span>
@@ -37,9 +37,15 @@ const dc=(c,t,x="")=>`<label class="dc"><input type="checkbox" class="${c}" ${x}
 const PRESSURES=(()=>{
  const key="kag.pressures.v1";
  const types={eq:"pre",eq2:"pre2",epp:"implant",edp:"post",edp2:"post2",
-   bpq:"bifPre",k1p:"kissMain",k2p:"kissSide",pp:"pot",v_infp:"perforationBalloon",v_papp:"coveredStent"};
+   bpq:"bifPre",k1p:"kissMain",k2p:"kissSide",pp:"pot",v_infp:"perforationBalloon",v_papp:"coveredStent",
+   eb:"preDiameter"};
+ // 4.24: размер БК предилатации стента (eb) запоминается так же; подставляется ещё в предилатацию карточки бифуркации (bpb)
+ // и в диаметры киссинг-БАП (kb1, kb2) — сами эти поля не запоминаются.
+ const DIA=new Set(["preDiameter"]),USE={bpb:"preDiameter",kb1:"preDiameter",kb2:"preDiameter"};
+ const normDia=v=>{const m=String(v).trim().replace(/\./g,",").match(/^(\d{1,2})(?:,(\d{1,2}))?$/);if(!m)return "";const n=+(m[1]+"."+(m[2]||"0"));if(!(n>=0.5&&n<=10))return "";return m[2]?m[1]+","+(m[2].length==2&&m[2][1]=="0"?m[2][0]:m[2]):m[1]+",0"};
  const fields=Object.keys(types).map(c=>"input."+c).join(",");
  const kind=field=>types[[...field.classList].find(c=>Object.hasOwn(types,c))];
+ const nv=(type,v)=>DIA.has(type)?normDia(v):normalize(v);
  const read=()=>{try{const data=JSON.parse(localStorage.getItem(key)||"{}");return data&&typeof data==="object"&&!Array.isArray(data)?data:{}}catch(_){return {}}};
  const normalize=value=>{
    const m=value.trim().replace(/,/g,".").match(/^(\d+(?:\.\d+)?)(?:\s*[-–—−]\s*(\d+(?:\.\d+)?))?$/);
@@ -49,21 +55,22 @@ const PRESSURES=(()=>{
    return parts.join("-").replace(/\./g,",");
  };
  let initial=read();
+ const get=type=>{if(window._ETR)return "";const pair=initial[type];return Array.isArray(pair)&&pair.length===2&&pair[0]&&pair[0]===pair[1]&&nv(type,String(pair[0]))===pair[0]?pair[0]:""};
  function apply(card){
    if(window._ETR)return;
-   for(const field of card.querySelectorAll(fields)){
-     const pair=initial[kind(field)];
-     if(Array.isArray(pair)&&pair.length===2&&pair[0]&&pair[0]===pair[1]&&normalize(String(pair[0]))===pair[0])field.value=pair[0];
-   }
+   const ok=type=>{const pair=initial[type];return Array.isArray(pair)&&pair.length===2&&pair[0]&&pair[0]===pair[1]&&nv(type,String(pair[0]))===pair[0]?pair[0]:""};
+   for(const field of card.querySelectorAll(fields)){if(field.classList.contains("eb")&&field.closest(".ent.bap"))continue;const v=ok(kind(field));if(v)field.value=v}
+   for(const [c,type] of Object.entries(USE))for(const field of card.querySelectorAll("input."+c)){const v=ok(type);if(v)field.value=v}
  }
  function edit(field,event){
-   if(event.isTrusted&&field&&field.matches(fields))field.setAttribute("data-pressure-manual",normalize(field.value));
+   if(event.isTrusted&&field&&field.matches(fields))field.setAttribute("data-pressure-manual",nv(kind(field),field.value));
  }
  function finish(){
    if(window._ETR)return;
    const samples=new Map();
    for(const field of document.querySelectorAll("main [data-pressure-manual]")){
-     const type=kind(field), value=normalize(field.value);
+     const type=kind(field), value=nv(type,field.value);
+     if(type==="preDiameter"&&field.closest(".ent.bap"))continue;
      if(!type||!value||value!==field.getAttribute("data-pressure-manual"))continue;
      const ent=field.closest(".ent");
      if(ent&&((type==="pre2"&&!ent.querySelector(".pre2on:checked"))||
@@ -81,5 +88,5 @@ const PRESSURES=(()=>{
  // pagehide also fires on bfcache entry; a resumed document is the same protocol.
  addEventListener("pagehide",e=>{if(!e.persisted)finish()});
  document.addEventListener("input",e=>edit(e.target,e),true);
- return {apply,edit,finish};
+ return {apply,edit,finish,get};
 })();

@@ -56,7 +56,10 @@ function KISSUI(e,enabled){
   e.dataset.kissReady="1";
  }
  if(enabled&&!was){
-  $(".kb1",e).value=$(".eb",e).value;
+  {const rm=typeof PRESSURES!="undefined"&&PRESSURES.get?PRESSURES.get("preDiameter"):"",eb=$(".eb",e);
+   /* 4.24: киссинг-БАП — диаметры из запомненного БК предилатации; БК, введённый в БАП вручную, сохраняется для основной */
+   $(".kb1",e).value=rm&&!eb.dataset.u&&!eb.hasAttribute("data-pressure-manual")?rm:eb.value;
+   if(rm&&!$(".kb2",e).value.trim())$(".kb2",e).value=rm}
   $(".kp1",e).value=$(".eq",e).value;
  }else if(!enabled&&was){
   $(".eb",e).value=$(".kb1",e).value;

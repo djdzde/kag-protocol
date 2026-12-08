@@ -11,7 +11,7 @@ const SC=JSON.parse(fs.readFileSync(__dirname+'/../et/good.json')).scenarios.fil
   const chk=()=>p.evaluate(()=>BIFCHK());const impl=()=>p.evaluate(()=>BIFIMPL());
   while(q.length){const s=q.shift();res.n++;await play(s);const c=await chk();c.forEach(x=>add(res.base,x.replace(/^[^:]*?(\d+\/)?/,''),s.name));
    const nb=await p.evaluate(()=>document.querySelectorAll('.bifb').length);if(!nb)continue;res.nb++;res.impl=(res.impl||0)+(await impl()?1:0);
-   const ops=await p.evaluate(()=>{const o=[];document.querySelectorAll('.bifb').forEach((b,bi)=>{for(const c of ['bt','bm','bs2']){const s=b.querySelector('select.'+c);if(!s)continue;[...s.options].filter(x=>!x.hidden&&x.value!=s.value).forEach(x=>o.push({bi,c,v:x.value,t:x.textContent.trim()}))}});
+   const ops=await p.evaluate(()=>{const o=[];document.querySelectorAll('.bifb').forEach((b,bi)=>{for(const c of ['bt','bm','bs2']){const s=b.querySelector('select.'+c);if(!s)continue;[...s.options].filter(x=>!x.hidden&&!x.disabled&&x.value!=s.value).forEach(x=>o.push({bi,c,v:x.value,t:x.textContent.trim()}))}});
      [...document.querySelectorAll('.srow .ent:not(.bap)')].forEach((e,ei)=>{if(e.querySelector('.ebf').checked)o.push({ei,off:1,k:e.closest('.srow').dataset.k})});return o});
    for(const op of ops){await play(s);res.ops++;let tag;
     if(op.off){tag='тумблер выкл ('+op.k+')';await p.evaluate(ei=>{const e=[...document.querySelectorAll('.srow .ent:not(.bap)')][ei];e.querySelector('.ebf').click()},op.ei);await p.waitForTimeout(80);(await chk()).forEach(x=>add(res.act,tag+' → '+x,s.name));
