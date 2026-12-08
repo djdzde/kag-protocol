@@ -625,3 +625,5 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 #pzmod .pz-new-item{border-color:#ff5a1f!important;box-shadow:0 0 0 3px #ff5a1f55}
 @media (prefers-reduced-motion:reduce){:root.pz-new #cfgm,:root.pz-new #pzb,#pzmod .pztabs .pz-new-tab{animation:none;color:#fff;background:#ff5a1f}}
 .pzsll{font-size:13px}.pzo .pzsli{width:100%;box-sizing:border-box;min-width:0;height:27px;font-size:13px}
+/* 4.20: свой выпадающий список — над карточками событий (#evpop 55), диссекции (#dxpop 47) и окном удаления; ниже меню артерий (#arpop 70) */
+#accpop{z-index:58}

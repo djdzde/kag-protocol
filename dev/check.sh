@@ -14,6 +14,8 @@ if [ "$M" = "quick" ]; then
  (cd st0 && KIND=act node run.js check 2>/dev/null)
  echo "=== 3. Грамматический аудитор ==="
  (cd gr && python3 gaud.py ../et/good.json | head -40)
+ echo "=== 4. Списки в карточках событий — настоящими щелчками ==="
+ (cd et && node selclick.js 2>/dev/null)
  exit
 fi
 echo "=== 1. Тексты, интерфейс, «Отменить», сценарии действий ==="
@@ -25,5 +27,7 @@ echo "=== 3. Грамматический аудитор ==="
 [ "$M" = "base" ] && exit
 echo "=== 4. Сборка текста: модель, чтения и записи страницы (этап 3) ==="
 (cd m3 && timeout 1500 node all.js 2>/dev/null)
-echo "=== 5. Модель → текст (сохранённые модели) ==="
+echo "=== 5. Списки в карточках событий — настоящими щелчками ==="
+(cd et && node selclick.js 2>/dev/null)
+echo "=== 6. Модель → текст (сохранённые модели) ==="
 (cd m3 && timeout 600 node fx.js 2>/dev/null)
