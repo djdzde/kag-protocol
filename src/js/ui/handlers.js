@@ -211,3 +211,6 @@ let DBL=null;(async()=>{try{const c=window.claude;if(!c||!c.use)return;const[db,
    Только явный диапазон: две части, первая меньше второй, вторая не больше 40 атм. */
 const ATMN=v=>{const s=String(v).trim(),m=s.match(/^(\d{1,2})(?:\s*[-–—\/ ]\s*|)(\d{2})$/);if(!m)return s===String(v)?v:s;const a=+m[1],b=+m[2];if(!m[0].match(/\D/)&&s.length<3)return v;return a>=4&&a<b&&b<=40?a+"-"+b:v};
 document.addEventListener("change",e=>{const t=e.target;if(!t||!t.matches||!t.matches("input.atm"))return;const v=ATMN(t.value);if(v===t.value)return;t.value=v;if(t.hasAttribute("data-pressure-manual"))t.setAttribute("data-pressure-manual",v);t.dispatchEvent(new Event("input",{bubbles:true}))},true);
+
+/* 4.27: «2 этап» выключен — «без описания КАГ» тоже выключается (до общего обработчика, чтобы отмена была одним шагом) */
+document.addEventListener("change",e=>{if(e.target&&e.target.id=="st2"){const n=$("#nkg");if(n){if(!e.target.checked)n.checked=false;n.disabled=!e.target.checked}}},true);

@@ -635,3 +635,13 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 #cfgdd #appb{white-space:nowrap}
 #wrw .wpale{opacity:.35}
 #accpop .aci.dsep{border-top:1px solid var(--bd);margin-top:4px}
+
+/* 4.27: общий овал «2 этап | без описания КАГ» */
+.s2w{display:inline-flex;align-items:stretch;border:1px solid var(--bd);border-radius:999px;overflow:hidden;background:var(--card)}
+.s2w>label{border:0!important;border-radius:0!important}
+.s2w>label+label{border-left:1px solid var(--bd)!important}
+.s2w>label:has(input:checked)+label{border-left-color:#fff6!important}
+.s2w>label:has(input:disabled){opacity:.48;cursor:default}
+.s2w>label:has(input:disabled):hover{border-color:var(--bd)}
+.s2w>label.two{padding-top:0;padding-bottom:0;height:25px;box-sizing:border-box;font-size:11.5px;text-align:center}
+.s2w>label.two>span{display:block;line-height:12px;padding-top:1px}
