@@ -641,7 +641,9 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .s2w>label{border:0!important;border-radius:0!important}
 .s2w>label+label{border-left:1px solid var(--bd)!important}
 .s2w>label:has(input:checked)+label{border-left-color:#fff6!important}
-.s2w>label:has(input:disabled){opacity:.48;cursor:default}
-.s2w>label:has(input:disabled):hover{border-color:var(--bd)}
 .s2w>label.two{padding-top:0;padding-bottom:0;height:25px;box-sizing:border-box;font-size:11.5px;text-align:center}
 .s2w>label.two>span{display:block;line-height:12px;padding-top:1px}
+/* 4.28: мигание «проверьте» при первом «Копировать» */
+@keyframes wblink{0%,100%{background:var(--midbg);color:var(--mid);box-shadow:0 0 0 0 #ff5a1f00}50%{background:#ff5a1f;color:#fff;border-color:#ff5a1f;box-shadow:0 0 0 4px #ff5a1f55,0 0 14px 2px #ff5a1f99}}
+#warn.wblink{animation:wblink .9s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){#warn.wblink{animation-duration:1.2s}}
