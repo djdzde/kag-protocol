@@ -28,7 +28,7 @@ fi
 # Каждая часть — свой браузер; общий только файл kag2.html (чтение). Длинные части — первыми.
 T=$(mktemp -d)
 J1='echo "=== 1. Тексты, интерфейс, «Отменить», сценарии действий ==="; (cd st0 && node run.js '$M' 2>/dev/null)'
-J2='echo "=== 2. Аудитор интерфейса ==="; (cd ui && timeout 900 node guard.js '$M' 2>&1 | tail -4)'
+J2='echo "=== 2. Аудитор интерфейса ==="; (cd ui && timeout 1800 node guard.js '$M' 2>&1 | tail -4)'
 J3='echo "=== 3. Грамматический аудитор ==="; (cd gr && python3 gaud.py ../et/good.json | head -40)'
 J4='echo "=== 4. Сборка текста: модель, чтения и записи страницы (этап 3) ==="; (cd m3 && timeout 1500 node all.js 2>/dev/null)'
 J5='echo "=== 5. Списки, бифуркация, запоминание БК — настоящими щелчками ==="; (cd et && node selclick.js 2>/dev/null)'
