@@ -633,3 +633,5 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 #arts .row .h>.fstw>label.c:not(:has(input:checked)){border-color:transparent}
 #arts .row .h>.fstw:not([hidden]){display:contents}#arts .row .h>.fstw>.c{margin-top:3px}
 #cfgdd #appb{white-space:nowrap}
+#wrw .wpale{opacity:.35}
+#accpop .aci.dsep{border-top:1px solid var(--bd);margin-top:4px}

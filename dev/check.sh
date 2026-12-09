@@ -37,3 +37,5 @@ echo "=== 5. Списки, бифуркация, запоминание БК —
 (cd et && node selclick.js 2>/dev/null)
 echo "=== 6. Модель → текст (сохранённые модели) ==="
 (cd m3 && timeout 600 node fx.js 2>/dev/null)
+echo "=== 7. Проводники 1-2-3: выделен вариант из текста, бледные не меняют текст ==="
+(cd m3 && timeout 900 node wires.js 2>/dev/null)

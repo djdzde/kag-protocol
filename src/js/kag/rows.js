@@ -42,7 +42,8 @@ const PRESSURES=(()=>{
  // 4.24: размер БК предилатации стента (eb) запоминается так же; подставляется ещё в предилатацию карточки бифуркации (bpb)
  // и в диаметры киссинг-БАП (kb1, kb2) — сами эти поля не запоминаются.
  const DIA=new Set(["preDiameter"]),USE={bpb:"preDiameter",kb1:"preDiameter",kb2:"preDiameter"};
- const normDia=v=>{const m=String(v).trim().replace(/\./g,",").match(/^(\d{1,2})(?:,(\d{1,2}))?$/);if(!m)return "";const n=+(m[1]+"."+(m[2]||"0"));if(!(n>=0.5&&n<=10))return "";return m[2]?m[1]+","+(m[2].length==2&&m[2][1]=="0"?m[2][0]:m[2]):m[1]+",0"};
+ /* 4.25: сокращения — как в тексте (d1 в stent/add-format.js): «2» → 2,0, «25» → 2,5, «225» → 2,25 (раньше «25» не запоминалось) */
+ const normDia=v=>{let q=String(v).trim().replace(/\./g,",");if(/^\d$/.test(q))q+=",0";else if(/^\d{2}$/.test(q))q=q[0]+","+q[1];else if(/^\d{3}$/.test(q))q=q[0]+","+q.slice(1);const m=q.match(/^(\d{1,2})(?:,(\d{1,2}))?$/);if(!m)return "";const n=+(m[1]+"."+(m[2]||"0"));if(!(n>=0.5&&n<=10))return "";return m[2]?m[1]+","+(m[2].length==2&&m[2][1]=="0"?m[2][0]:m[2]):m[1]+",0"};
  const fields=Object.keys(types).map(c=>"input."+c).join(",");
  const kind=field=>types[[...field.classList].find(c=>Object.hasOwn(types,c))];
  const nv=(type,v)=>DIA.has(type)?normDia(v):normalize(v);
