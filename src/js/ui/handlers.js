@@ -89,6 +89,15 @@ if(t.matches(".cabg")){delete t.dataset.auto;if(!t.checked){const kk=t.closest("
 }if(t.matches(".sop1,.sop2")&&t.checked){const o_=$(t.matches(".sop1")?".sop2":".sop1",t.closest(".row"));if(o_)o_.checked=false}
 if(t.matches(".occ")&&!t.closest(".grow")&&t.closest(".row").dataset.k=="tr"){const tr=row("tr"),L=A.filter(a=>a.sys=="L"&&a.k!="tr").map(a=>a.k),hasG=k=>{const c=$(".cabg",row(k));return!!c&&c.checked};
 if(t.checked){const vis_=L.filter(k=>!row(k).classList.contains("hid"));tr.dataset.hk=vis_.join(",");vis_.forEach(k=>row(k).classList.add("hid"))}else{(tr.dataset.hk?tr.dataset.hk.split(","):["pm","dv","ov","vtk"]).forEach(k=>row(k).classList.remove("hid"));tr.dataset.hk=""}}
+if(t.id=="dom"){
+ const left=t.value=="л",tr=row("tr"),trOc=$(".occ",tr).checked;
+ row("zmo").classList.toggle("hid",!left||trOc);
+ if(trOc){
+  const visibleBeforeOcclusion=new Set((tr.dataset.hk||"pm,dv,ov,vtk").split(","));
+  if(left)visibleBeforeOcclusion.add("zmo");else visibleBeforeOcclusion.delete("zmo");
+  tr.dataset.hk=[...visibleBeforeOcclusion].join(",");
+ }
+}
 if(t.id=="dom"||(t.matches(".occ")&&!t.closest(".grow")&&t.closest(".row").dataset.k=="pka")){const h=$("#dom").value=="л"||$(".occ",row("pka")).checked;if(h&&$(".occ",row("pka")).checked&&!row("pka").dataset.hk)row("pka").dataset.hk=["zbv","zbv2","zbv3","zmzhv"].filter(z=>!row(z).classList.contains("hid")).join(",")||"zbv,zmzhv";if(!$(".occ",row("pka")).checked)row("pka").dataset.hk="";["zbv","zmzhv"].forEach(z=>row(z).classList.toggle("hid",h));if(!h)["zbv2","zbv3"].forEach(z=>{if((row("pka").dataset.hk0||"").split(",").includes(z))row(z).classList.remove("hid")});if(h)["zbv2","zbv3"].forEach(z=>row(z).classList.add("hid"))}
 if(t.matches(".sb1,.sb2,.sb3"))t.closest(".sbw").dataset.m=1;
 if(t.matches(".lk")){const r=t.closest(".row");$(".lng",r).checked=$$(".lk",r).some(x=>x.checked)}
