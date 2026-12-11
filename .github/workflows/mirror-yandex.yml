@@ -39,6 +39,9 @@ jobs:
           ANCHOR = "KAG v4.30.html"
           RELEASES = "https://api.github.com/repos/djdzde/kag-protocol/releases/"
           LIMIT = 8 * 1024 * 1024
+          # Однократное обновление 4.32 без номера: никакой другой файл не перезаписывается.
+          V432_OLD = "5c1f303bcb68a54cde8f22ddff8bb80d1813e024ae07457988b5ae073a1b8103"
+          V432_NEW = "bc948767eb2357cc1dad4a8815dc7194b128993ed5f73772acfb71f20d40981f"
 
           def stop(message):
               raise SystemExit(message)
@@ -120,12 +123,14 @@ jobs:
               if not re.fullmatch(r"[a-f0-9]{64}", digest) or asset.get("browser_download_url") != expected_url:
                   stop("GitHub asset URL or digest is invalid")
 
+              allow_replace = tag == "v4.32" and digest == V432_NEW
               existing = public_file(filename)
               if existing is not None:
                   if same(existing, digest):
                       print(filename + " already matches GitHub on the public mirror.")
                       return
-                  stop("A public file already uses this name with different content; no overwrite.")
+                  if not (allow_replace and same(existing, V432_OLD)):
+                      stop("A public file already uses this name with different content; no overwrite.")
 
               token = os.environ.get("YANDEX_DISK_TOKEN", "").strip()
               if not token:
@@ -145,12 +150,12 @@ jobs:
               dest = FOLDER + "/" + filename
               present = disk("resources", "Check target filename", token=token,
                              missing_ok=True, path=dest)
-              if present is not None:
-                  if not same(present, digest):
-                      stop("The target file already exists with different content; no overwrite.")
-              else:
+              replace = allow_replace and same(existing, V432_OLD) and same(present, V432_OLD)
+              if present is not None and not same(present, digest) and not replace:
+                  stop("The target file already exists with different content; no overwrite.")
+              if present is None or replace:
                   upload = disk("resources/upload", "Request upload URL", token=token,
-                                path=dest, overwrite="false")
+                                path=dest, overwrite="true" if replace else "false")
                   href = upload.get("href", "")
                   parts = urlsplit(href)
                   if (parts.scheme != "https" or parts.username or parts.password
@@ -165,7 +170,8 @@ jobs:
                       if same(published, digest):
                           print(filename + " verified in the public folder; SHA-256 matches GitHub.")
                           return
-                      stop("Public file exists but its contents do not match GitHub.")
+                      if not (replace and same(published, V432_OLD)):
+                          stop("Public file exists but its contents do not match GitHub.")
                   time.sleep(5)
               stop("Upload not yet verifiable through the public mirror.")
 
