@@ -40,8 +40,8 @@ jobs:
           RELEASES = "https://api.github.com/repos/djdzde/kag-protocol/releases/"
           LIMIT = 8 * 1024 * 1024
           # Однократное обновление 4.32 без номера: никакой другой файл не перезаписывается.
-          V432_OLD = "5c1f303bcb68a54cde8f22ddff8bb80d1813e024ae07457988b5ae073a1b8103"
-          V432_NEW = "bc948767eb2357cc1dad4a8815dc7194b128993ed5f73772acfb71f20d40981f"
+          V432_PREVIOUS = {"5c1f303bcb68a54cde8f22ddff8bb80d1813e024ae07457988b5ae073a1b8103", "bc948767eb2357cc1dad4a8815dc7194b128993ed5f73772acfb71f20d40981f"}
+          V432_NEW = "4b3989f9eaf76313fb788da02c3ddec521981069aab0a61e5e49690867241535"
 
           def stop(message):
               raise SystemExit(message)
@@ -125,11 +125,12 @@ jobs:
 
               allow_replace = tag == "v4.32" and digest == V432_NEW
               existing = public_file(filename)
+              previous_digest = (existing or {}).get("sha256") or ""
               if existing is not None:
                   if same(existing, digest):
                       print(filename + " already matches GitHub on the public mirror.")
                       return
-                  if not (allow_replace and same(existing, V432_OLD)):
+                  if not (allow_replace and previous_digest in V432_PREVIOUS and same(existing, previous_digest)):
                       stop("A public file already uses this name with different content; no overwrite.")
 
               token = os.environ.get("YANDEX_DISK_TOKEN", "").strip()
@@ -150,7 +151,7 @@ jobs:
               dest = FOLDER + "/" + filename
               present = disk("resources", "Check target filename", token=token,
                              missing_ok=True, path=dest)
-              replace = allow_replace and same(existing, V432_OLD) and same(present, V432_OLD)
+              replace = allow_replace and previous_digest in V432_PREVIOUS and same(existing, previous_digest) and same(present, previous_digest)
               if present is not None and not same(present, digest) and not replace:
                   stop("The target file already exists with different content; no overwrite.")
               if present is None or replace:
@@ -170,7 +171,7 @@ jobs:
                       if same(published, digest):
                           print(filename + " verified in the public folder; SHA-256 matches GitHub.")
                           return
-                      if not (replace and same(published, V432_OLD)):
+                      if not (replace and same(published, previous_digest)):
                           stop("Public file exists but its contents do not match GitHub.")
                   time.sleep(5)
               stop("Upload not yet verifiable through the public mirror.")

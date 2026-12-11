@@ -1,0 +1,79 @@
+name: Update KAG 4.32 journal
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-kag-v432-journal.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: kag-release-v432
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.repository == 'djdzde/kag-protocol' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verify, replace the existing release download, and start the mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          old='bc948767eb2357cc1dad4a8815dc7194b128993ed5f73772acfb71f20d40981f'
+          new='4b3989f9eaf76313fb788da02c3ddec521981069aab0a61e5e49690867241535'
+          repo='djdzde/kag-protocol'
+          tag='v4.32'
+          target='KAG_v4.32.html'
+          archive='KAG_v4.32_journal_rollback.html'
+          stage='KAG_v4.32_journal_pending.html'
+          release="repos/$repo/releases/tags/$tag"
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/src"
+          curl -fsSL --retry 3 "https://codeload.github.com/${repo}/tar.gz/${GITHUB_SHA}" | tar -xz -C "$tmp/src" --strip-components=1
+          cd "$tmp/src"
+          test "$(cat version.txt)" = '4.32'
+          node build.js "$tmp/$stage"
+          cmp KAG.html "$tmp/$stage"
+          echo "$new  $tmp/$stage" | sha256sum --check
+          data="$(gh api "$release")"
+          jq -e '.id == 477913586 and .tag_name == "v4.32" and (.draft|not) and (.prerelease|not) and (.immutable|not)' <<<"$data" >/dev/null
+          asset() { jq -r --arg n "$1" '.assets[] | select(.name == $n) | [.id,.digest] | @tsv' <<<"$data"; }
+          rename() { gh api --method PATCH "repos/$repo/releases/assets/$1" -f name="$2" -f label="$3" >/dev/null; }
+          IFS=$'\t' read -r old_id current < <(asset "$target")
+          if [[ "$current" != "sha256:$new" ]]; then
+            test "$old_id" = 864669815
+            test "$current" = "sha256:$old"
+            test -z "$(asset "$archive")"
+            if [[ -z "$(asset "$stage")" ]]; then
+              gh release upload "$tag" "$tmp/$stage" -R "$repo"
+            fi
+            data="$(gh api "$release")"
+            IFS=$'\t' read -r new_id staged < <(asset "$stage")
+            test "$staged" = "sha256:$new"
+            rename "$old_id" "$archive" 'Резерв прежнего файла 4.32'
+            if ! rename "$new_id" "$target" 'Скачать КАГ 4.32'; then
+              rename "$old_id" "$target" ''
+              exit 1
+            fi
+          fi
+          data="$(gh api "$release")"
+          IFS=$'\t' read -r current_id current < <(asset "$target")
+          test -n "$current_id"
+          test "$current" = "sha256:$new"
+          jq -r '.body // ""' <<<"$data" > "$tmp/old-notes"
+          sed '/Снимок статистики случая/d' "$tmp/old-notes" > "$tmp/notes"
+          if ! cmp -s "$tmp/old-notes" "$tmp/notes"; then
+            gh release edit "$tag" -R "$repo" --notes-file "$tmp/notes"
+          fi
+          # The previous bytes remain available in the pinned main commit and in Library.
+          if [[ -n "$(asset "$archive")" ]]; then
+            IFS=$'\t' read -r backup_id backup < <(asset "$archive")
+            test "$backup_id" = 864669815
+            test "$backup" = "sha256:$old"
+            gh api --method DELETE "repos/$repo/releases/assets/$backup_id"
+          fi
+          gh workflow run mirror-yandex.yml --ref main -R "$repo"
+          echo "https://github.com/$repo/releases/tag/$tag"
