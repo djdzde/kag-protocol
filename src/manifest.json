@@ -4,11 +4,9 @@
   "html/head.html",
   "css/fonts.css",
   "css/main.css",
-  "css/tour.css",
   {
    "t": "</style></head><body><script>"
   },
-  "js/core/tour-env.js",
   "js/core/errors.js",
   {
    "t": "</script><script>"
@@ -71,15 +69,7 @@
   },
   "js/core/etalons.js",
   {
-   "t": "</script><script>"
-  },
-  "js/ui/tour.js",
-  {
-   "t": "</script>\n<script>\n"
-  },
-  "js/ui/protocol-modes.js",
-  {
-   "t": "</script>\n</body></html>\n"
+   "t": "</script></body></html>\n"
   }
  ]
 }

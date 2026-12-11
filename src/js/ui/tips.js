@@ -28,7 +28,7 @@ document.addEventListener("input",e=>{if(cur&&e.target===cur&&cur.matches(".sg .
 document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("select.bt,select.bm,select.bs2"))return;const s_=t.closest(".bifb")&&$(".bt",t.closest(".bifb")),f=s_&&find(s_);if(f&&(cur===s_||t===s_))setTimeout(()=>show(s_,f),0)});
 addEventListener("scroll",()=>{if(cur&&!tip.hidden){const r=cur.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)hide();else place()}},{passive:true,capture:true});document.addEventListener("keydown",e=>{if(e.key=="Escape")hide()});
 let was=null;
-window.TIPSYNC=()=>{const tb=$("#tipsb"),n=off().size||(window.KTHIDDEN&&window.KTHIDDEN());tb.hidden=!n;if(n&&was===false){tb.classList.remove("bl");void tb.offsetWidth;tb.classList.add("bl")}was=!!n};
+window.TIPSYNC=()=>{const tb=$("#tipsb"),n=off().size;tb.hidden=!n;if(n&&was===false){tb.classList.remove("bl");void tb.offsetWidth;tb.classList.add("bl")}was=!!n};
 document.addEventListener("animationend",e=>{if(e.target.id=="tipsb")e.target.classList.remove("bl")});document.addEventListener("click",e=>{if(e.target.id=="tipsb")saveTips([])});
 function saveTips(a){LS._tips=a;try{localStorage.setItem("kagL",JSON.stringify(LS))}catch(_){ERR(_)}if(DBL)DBL.set({L:JSON.stringify(LS)}).catch(()=>{});TIPSYNC()}
 TIPSYNC()})()

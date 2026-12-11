@@ -43,7 +43,7 @@ else{L.className="ok";L.innerHTML="✓ Версия актуальна<small>"+(
 const viaG=()=>fetch(GU+"?a=ver&t="+Date.now(),{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.v)show(j.v,"g")}).catch(()=>{});
 const fv=u=>fetch(u,{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const m=String(t).trim().match(/^(\d+\.\d+)$/);return m?m[1]:Promise.reject()});
 window.VERCHK=(rs)=>{if(L.dataset.busy)return;TOAST=rs?1:0;fv(GHR+"version.txt").catch(()=>fv(GHJ+"version.txt")).then(nm=>{show(nm,"h")},()=>viaY())};const viaY=()=>{fetch("https://cloud-api.yandex.net/v1/disk/public/resources?limit=200&fields=_embedded.items.name&public_key="+encodeURIComponent(pk),{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
-const its=j&&j._embedded&&j._embedded.items;if(!Array.isArray(its))return viaG();let mx=null,nm="";for(const it of its){const m_=String(it.name||"").match(/v\s*(\d+)[._,](\d+)/i),x=m_?[+m_[1],+m_[2]]:null;if(x&&(!mx||gt(x,mx))){mx=x;nm=x.join(".")}}if(!mx)return viaG();show(nm,"y")}).catch(viaG)};if(!KAG_TOUR_DEMO)VERCHK();
+const its=j&&j._embedded&&j._embedded.items;if(!Array.isArray(its))return viaG();let mx=null,nm="";for(const it of its){const m_=String(it.name||"").match(/v\s*(\d+)[._,](\d+)/i),x=m_?[+m_[1],+m_[2]]:null;if(x&&(!mx||gt(x,mx))){mx=x;nm=x.join(".")}}if(!mx)return viaG();show(nm,"y")}).catch(viaG)};VERCHK();
 const downloadUpdate=e=>{
 if(L.className!=="new")return;e.preventDefault();if(L.dataset.busy)return;L.dataset.busy=1;
 const report=(journal,banner=journal)=>{const sm=L.querySelector("small");if(sm)sm.textContent=journal;updateStatus=banner;renderUpdateBanner()};

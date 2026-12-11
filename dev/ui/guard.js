@@ -2,38 +2,11 @@
 // Правила: высоты/шрифты из допустимых наборов, подсказки у значков, обрезка текста, вертикальная симметрия соседей, «прыгающий» интерфейс (сдвиги при переключении), окна выпадающих списков (в экране, не выше трети, в масштабе страницы).
 // Ширина содержимого поля — от offsetWidth (в Chromium 158 clientWidth у <input> уже без отступов).
 // Этап 6: все допуски, наборы и исключения — в справочнике rules.json (R1–R9); здесь только способы замера. `node guard.js rules` — список правил словами.
-const {chromium}=require('playwright');const auditTour=require('./tour-icons.js');const auditHelp=require('./help-menu.js');const auditModes=require('./mode-labels.js');const {pathToFileURL}=require('url');const INK=require('./inkm3.js');const PL=require('./plex.js');const fs=require('fs');const MODE=process.argv[2]||'check';
+const {chromium}=require('playwright');const INK=require('./inkm3.js');const PL=require('./plex.js');const fs=require('fs');const MODE=process.argv[2]||'check';
 const RU=JSON.parse(fs.readFileSync(__dirname+'/rules.json','utf8'));
 // замечание правила r: не выводится, если в нём есть строка из «исключения» этого правила
 const keep=(r,t)=>!(RU[r].исключения||[]).some(x=>t.includes(x));
 if(MODE=='rules'){for(const [k,v] of Object.entries(RU)){if(k[0]=='_')continue;console.log('\n'+k+' — '+v.что);for(const [a,b] of Object.entries(v))if(a!='что')console.log('   '+a+': '+(typeof b=='object'?JSON.stringify(b):b))}process.exit(0)}
-const KAG=pathToFileURL(process.env.KAG||'/mnt/user-data/outputs/kag2.html').href;
-const guideRule=RU.R11_крестики_тура,modeRule=RU.R12_надписи_режима;
-async function modeIssues(p){
- const el=p.locator('#km-toggle');if(!(await el.count()))return [];
- await el.click();
- try{return await p.evaluate(auditModes,modeRule)}finally{await el.click()}
-}
-async function helpIssues(p){
- const el=p.locator('#kt-help-more');if(!(await el.count())||!(await el.isVisible()))return [];
- await el.click();
- try{return await p.evaluate(auditHelp,RU.R13_меню_подсказок)}finally{await p.keyboard.press('Escape')}
-}
-if(MODE==='tour'){
- (async()=>{const b=await chromium.launch();let n=0;
- try{for(const z of guideRule.масштабы){
-  const [w,h]=RU.среда.окно_px,p=await b.newPage({viewport:{width:Math.round(w/z),height:Math.round(h/z)},deviceScaleFactor:z,offline:true,reducedMotion:'reduce'});
-  await p.goto(KAG);
-  if(!(await p.locator('[data-kt-label]').count()))throw Error('в этой сборке нет подсказок тура');
-  if(process.env.TOUR_TEST_SHIFT)await p.addStyleTag({content:'[data-kt-dismiss="quick"] svg,#kt-help-more svg {transform: translate(3px, 2px)!important}'});
-  for(const x of await ((await p.locator('#kt-help-more').count())?helpIssues(p):p.evaluate(auditTour,guideRule))){console.log(Math.round(z*100)+'%: '+x);n++}
-  if(process.env.MODE_TEST_SHIFT)await p.addStyleTag({content:'[data-kmode=dual] .km-doc svg {transform:translateY(4px)!important}'});
-  for(const x of await modeIssues(p)){console.log(Math.round(z*100)+'%: '+x);n++}
-  await p.close();
- }}finally{await b.close()}
- console.log('Подсказки тура и меню режима — замечаний: '+n);process.exitCode=n?1:0;
- })().catch(e=>{console.error(e.message);process.exitCode=2});
-}else{
 const STATES={
  empty:async()=>{document.getElementById('addt').click()},
  stent:async()=>{const H=ETR.H;await H.on('stent');await H.on('frk');await H.v('ov',1,'80');await H.pd('ov',3);await H.v('pm',0,'85');await H.v('pm',1,'90');await H.v('dv',0,'80');await H.pd('pm',1);await H.pd('dv',1);await H.bif('pm');await H.bs(0,'bt','T');await H.f('ez',['3018','2515','3015']);upd();document.querySelectorAll('#arts .row .mo').forEach((m,i)=>{if(i<2)m.click()});const sp=document.querySelector('.stpb[data-stpop]');if(sp)sp.click()},
@@ -44,7 +17,7 @@ const STATES={
  oks:async()=>{const H=ETR.H;await H.on('stent');await H.on('oks');await H.v('pm',0,'85');await H.pd('pm',1);await H.f('ez',['3018']);await H.ev('ac',null,{ada:'8',adm:'sp'});upd();const m=document.querySelector('#stline .mb');if(m)m.click()},
 };
 (async()=>{const b=await chromium.launch();const all={};const issues=[];
-for(const Z of RU.среда.масштабы||[1])for(const st of RU.среда.состояния){const ZP=Z==1?'':Math.round(Z*100)+'% ';const fn=STATES[st];if(!fn){console.log('СТОП: в guard.js нет состояния «'+st+'» из rules.json');process.exit(2)}const p=await b.newPage({viewport:{width:Math.round(RU.среда.окно_px[0]/Z),height:Math.round(RU.среда.окно_px[1]/Z)},deviceScaleFactor:RU.среда.масштаб_снимка*Z});await PL(p);await p.goto(KAG);await p.waitForTimeout(1200);if(!(await p.evaluate(()=>document.fonts.check('14px "IBM Plex Sans"','ПСДпсд')))){console.log('СТОП: шрифт IBM Plex Sans не загрузился — проверка недостоверна');process.exit(2)}await p.evaluate(`(${fn.toString()})()`);await p.addStyleTag({content:'#tip{display:none!important}'});await p.waitForTimeout(400);await p.mouse.move(1,1);
+for(const Z of RU.среда.масштабы||[1])for(const st of RU.среда.состояния){const ZP=Z==1?'':Math.round(Z*100)+'% ';const fn=STATES[st];if(!fn){console.log('СТОП: в guard.js нет состояния «'+st+'» из rules.json');process.exit(2)}const p=await b.newPage({viewport:{width:Math.round(RU.среда.окно_px[0]/Z),height:Math.round(RU.среда.окно_px[1]/Z)},deviceScaleFactor:RU.среда.масштаб_снимка*Z});await PL(p);await p.goto('file:///mnt/user-data/outputs/kag2.html');await p.waitForTimeout(1200);if(!(await p.evaluate(()=>document.fonts.check('14px "IBM Plex Sans"','ПСДпсд')))){console.log('СТОП: шрифт IBM Plex Sans не загрузился — проверка недостоверна');process.exit(2)}await p.evaluate(`(${fn.toString()})()`);await p.addStyleTag({content:'#tip{display:none!important}'});await p.waitForTimeout(400);await p.mouse.move(1,1);
  const r=await p.evaluate(RU=>{const vis=e=>{const s=getComputedStyle(e);if(s.display=='none'||s.visibility=='hidden')return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1};
   const ctx=e=>e.closest('.row')?'row':e.closest('.bifb')?'bif':e.closest('#stline')?'stline':e.closest('.line.acl')?'acl':e.closest('.ent')?'ent':(e.closest('.card')?.querySelector('h2')?.firstChild?.textContent||'').trim().slice(0,12);
   const sig=e=>{const cls=typeof e.className=='string'?e.className.trim().split(/\s+/).filter(c=>!RU.R1_размеры.не_различать_классы.includes(c)).sort().slice(0,3).join('.'):'';return e.tagName+(cls?'.'+cls:'')+'@'+ctx(e)};
@@ -58,8 +31,6 @@ for(const Z of RU.среда.масштабы||[1])for(const st of RU.среда
   new Set(C.map(e=>e.parentElement)).forEach(pa=>{const K=[...pa.children].filter(x=>C.includes(x));for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++){const a=K[i].getBoundingClientRect(),c=K[j].getBoundingClientRect();const ov=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);if(ov>Math.min(a.height,c.height)*RU.R4_соседи.доля_перекрытия){const d=Math.abs((a.top+a.bottom)/2-(c.top+c.bottom)/2);if(d>=RU.R4_соседи.допуск_px)I.R4_соседи.push('сдвиг '+d.toFixed(1)+'px: '+sig(K[i])+' / '+sig(K[j]))}}});
   return {pass,I}},RU);
  r.iss=[];for(const [k,a] of Object.entries(r.I))a.forEach(x=>{if(keep(k,x))r.iss.push(x)});
- if(await p.locator('#kt-help-more').count()){if(st==='empty')for(const x of await helpIssues(p)){if(keep('R13_меню_подсказок',x))r.iss.push(x)}}else for(const x of await p.evaluate(auditTour,guideRule)){if(keep('R11_крестики_тура',x))r.iss.push(x)}
- if(st==='empty')for(const x of await modeIssues(p)){if(keep('R12_надписи_режима',x))r.iss.push(x)}
  // правило R5 (rules.json): заглавные/цифры, одиночные строчные и значки, строчные слова — по центру рамки; тумблер переключателя — отдельно. Допуски и история — в rules.json.
  // Замер вычитанием снимков (inkm3.js): рамка, заливка и скругления не мешают. Шрифт IBM Plex Sans встроен в файл (4.02) — проверяется ровно то, что видят все.
  // Буквы с «ножками» не проверяются (список — rules.json)
@@ -114,5 +85,3 @@ for(const [k,v] of Object.entries(all)){const old=base[k];for(const vk of Object
 const newIss=[...new Set(issues)].filter(x=>!baseIss.has(x));
 console.log('— новые/изменённые элементы:',out.length);out.forEach(x=>console.log('  '+x));console.log('— новые замечания:',newIss.length);newIss.forEach(x=>console.log('  ⚠ '+x));
 })();
-
-}

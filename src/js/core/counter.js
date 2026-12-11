@@ -8,30 +8,14 @@ const paint=()=>{const off=ls.g(K_OFF)=="1",show=off||unl,btn=G_("cntoff"),pw=G_
 document.addEventListener("input",e=>{const pw=e.target;if(pw.id=="cntpw"&&hs(pw.value.trim())=="1bowf04"){unl=true;pw.value="";paint()}});
 document.addEventListener("click",e=>{if(e.target.id!="cntoff")return;ls.s(K_OFF,ls.g(K_OFF)=="1"?null:"1");if(ls.g(K_OFF)!="1")unl=false;paint()});
 const toast=t=>{let e=document.getElementById("cnttoast");if(!e){e=document.createElement("div");e.id="cnttoast";document.body.append(e)}e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
-if(KAG_TOUR_DEMO||KAG_PREVIEW_BUILD||!CNT_URL||location.protocol!=="file:"||ls.g(K_OFF)=="1")return;
+if(!CNT_URL||location.protocol!=="file:"||ls.g(K_OFF)=="1")return;
 let id=ls.g(K_ID);if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,36);ls.s(K_ID,id)}
 const ver=((document.getElementById("ver")||{}).textContent||"").replace(/[^\d.]/g,"");
 setTimeout(()=>{try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({v:ver,id})}).catch(()=>{})}catch(_){ERR(_)}},5000);
-/* Снимок случая только по выбранной кнопке «Копировать». Сброс начинает новый случай без отправки. */
-const NK=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const newCase=()=>({key:NK(),last:"",pending:Promise.resolve()});let current=newCase();
-const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);current=newCase();return x};
-document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||ls.g(K_OFF)=="1"||!window.STATC||!window.STATF)return;
- const target=on("st2")&&on("stent")?"o2":"o3";
- if(b.dataset.c!==target||b.closest("[hidden]")||!b.getClientRects().length||!G_(target).value?.trim())return;
- let c;try{
-  const detail=STATF(),total=detail.find(x=>x.startsWith("стентов: ")),count=Number(total?.slice(9)||0);
-  const basic=STATC(count),mode=basic.find(x=>x.startsWith("Режим: "));
-  // Эти две метки не теряются даже при большом числе категорий.
-  c=[...new Set([total,mode,...[...basic,...detail].sort()].filter(Boolean))];
- }catch(_){ERR(_);return}
- const j=JSON.stringify(c),entry=current;
- if(entry.last===j)return;entry.last=j;
- const payload=JSON.stringify({t:"s",v:ver,id,s:entry.key,snapshot:1,c});
- // Сохраняем порядок снимков одного случая при быстром повторном копировании.
- entry.pending=entry.pending.then(()=>{
-  if(ls.g(K_OFF)=="1"){if(entry.last===j)entry.last="";return}
-  return fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:payload});
- }).catch(()=>{if(entry.last===j)entry.last=""});
-},true)})();
+/* статистика по категориям: одна сессия = от «Сброс» до «Сброс». При «Копировать» отправляется, только если появились новые категории (досылаются в ту же строку). Отправляются только названия категорий. */
+const NK=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);let sent=new Set(),sk=NK(),cop=0;
+/* 4.27: итог сессии — артерии, число стентов, бифуркации — отправляется один раз, по итоговому состоянию: на «Сброс» или при закрытии окна, если в сессии нажимали «Копировать» */
+const FIN=()=>{if(!cop||ls.g(K_OFF)=="1"||!window.STATF)return;cop=0;let c=[];try{c=STATF()}catch(_){return}c=c.filter(x=>!sent.has(x));if(!c.length)return;c.forEach(x=>sent.add(x));try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({t:"s",v:ver,id,s:sk,c:[...sent]})}).catch(()=>{})}catch(_){ERR(_)}};
+addEventListener("pagehide",FIN);
+const r0=window.RESET;if(r0)window.RESET=(...a)=>{FIN();const x=r0(...a);sent=new Set();sk=NK();cop=0;return x};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||ls.g(K_OFF)=="1"||!window.STATC)return;cop=1;let c=[];try{c=STATC()}catch(_){return}if(c.every(x=>sent.has(x)))return;c.forEach(x=>sent.add(x));try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({t:"s",v:ver,id,s:sk,c:[...sent]})}).catch(()=>{})}catch(_){ERR(_)}},true)})();

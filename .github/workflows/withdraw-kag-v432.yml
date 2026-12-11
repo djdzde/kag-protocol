@@ -1,0 +1,103 @@
+name: Withdraw KAG 4.32
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/withdraw-kag-v432.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v432
+  cancel-in-progress: false
+jobs:
+  withdraw:
+    if: github.repository == 'djdzde/kag-protocol' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify 4.31 and take 4.32 off GitHub downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo='djdzde/kag-protocol'
+          stable='ef7c5c945f30f84a544b476b95c435762b4d941b81de6eacc07eb20e1ef583a1'
+          test "$(curl -fsSL --retry 2 "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/version.txt")" = 4.31
+          tmp="$(mktemp)"
+          curl -fsSL --retry 2 "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/KAG.html" > "$tmp"
+          echo "$stable  $tmp" | sha256sum --check
+          gh api "repos/$repo/releases/476638037" | jq -e --arg d "sha256:$stable" '.tag_name=="v4.31" and (.draft|not) and (.prerelease|not) and any(.assets[];.name=="KAG_v4.31.html" and .digest==$d)' >/dev/null
+          gh api "repos/$repo/releases/477913586" | jq -e '.tag_name=="v4.32" and (.immutable|not)' >/dev/null
+          gh api --method PATCH "repos/$repo/releases/477913586" -F draft=true -f make_latest=false | jq -e '.tag_name=="v4.32" and .draft' >/dev/null
+          gh api --method PATCH "repos/$repo/releases/476638037" -f make_latest=true | jq -e '.tag_name=="v4.31" and (.draft|not)' >/dev/null
+          gh api "repos/$repo/releases/latest" | jq -e '.tag_name=="v4.31"' >/dev/null
+          echo '4.32 is retained as an unpublished draft; 4.31 is latest.'
+      - name: Withdraw only the 4.32 HTML from the public mirror
+        env:
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, time
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
+          API = "https://cloud-api.yandex.net/v1/disk/"
+          PUBLIC = "https://disk.yandex.ru/d/Hyz8fHXI3cCvpQ"
+          FOLDER = "disk:/Генератор протоколов/"
+          STABLE = "KAG_v4.31.html"
+          TARGET = "KAG_v4.32.html"
+          STABLE_HASH = "ef7c5c945f30f84a544b476b95c435762b4d941b81de6eacc07eb20e1ef583a1"
+          ALLOW = {
+              "5c1f303bcb68a54cde8f22ddff8bb80d1813e024ae07457988b5ae073a1b8103",
+              "bc948767eb2357cc1dad4a8815dc7194b128993ed5f73772acfb71f20d40981f",
+              "4b3989f9eaf76313fb788da02c3ddec521981069aab0a61e5e49690867241535",
+          }
+          token = os.environ.get("YANDEX_DISK_TOKEN", "").strip()
+          if not token:
+              raise SystemExit("Missing mirror authorization.")
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = build_opener(NoRedirect)
+          def call(endpoint, *, method="GET", private=False, **query):
+              headers = {"User-Agent": "KAG-withdrawal"}
+              if private:
+                  headers["Authorization"] = "OAuth " + token
+              req = Request(API + endpoint + "?" + urlencode(query), headers=headers, method=method)
+              try:
+                  with opener.open(req, timeout=12) as response:
+                      return json.load(response) if method == "GET" else response.status
+              except HTTPError as exc:
+                  if exc.code == 404:
+                      return None
+                  raise SystemExit(f"Yandex {method} returned HTTP {exc.code}") from None
+          def public(name):
+              return call("public/resources", public_key=PUBLIC, path="/" + name)
+          def private(name):
+              return call("resources", private=True, path=FOLDER + name)
+          def digest(item):
+              return (item or {}).get("sha256") if (item or {}).get("type") == "file" else None
+          if digest(public(STABLE)) != STABLE_HASH or digest(private(STABLE)) != STABLE_HASH:
+              raise SystemExit("Public and authorized folders do not match known 4.31; no change.")
+          visible = public(TARGET)
+          present = private(TARGET)
+          if present is not None:
+              expected = digest(present)
+              if expected not in ALLOW or (visible is not None and digest(visible) != expected):
+                  raise SystemExit("The target is not a known 4.32 build; no change.")
+              status = call("resources", method="DELETE", private=True, path=FOLDER + TARGET,
+                            permanently="false", md5=present["md5"])
+              if status not in (202, 204, None):
+                  raise SystemExit(f"Unexpected withdrawal response: HTTP {status}")
+          for _ in range(18):
+              if public(TARGET) is None and private(TARGET) is None:
+                  if digest(public(STABLE)) != STABLE_HASH:
+                      raise SystemExit("Unable to verify mirrored 4.31.")
+                  print("No public 4.32; mirrored 4.31 hash verified.")
+                  break
+              time.sleep(4)
+          else:
+              raise SystemExit("Public withdrawal not yet confirmed.")
+          PY
