@@ -1,0 +1,38 @@
+name: Publish KAG 4.32
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kag-v432.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v432
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the build and publish its HTML
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v4.32 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v4.32 already exists. Not replacing it."
+            exit 0
+          fi
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/src"
+          curl -fsSL --retry 3 "https://codeload.github.com/${GITHUB_REPOSITORY}/tar.gz/${GITHUB_SHA}" | tar -xz -C "$tmp/src" --strip-components=1
+          cd "$tmp/src"
+          test "$(cat version.txt)" = "4.32"
+          node build.js "$tmp/KAG_v4.32.html"
+          cmp KAG.html "$tmp/KAG_v4.32.html"
+          printf '%s  %s\n' '5c1f303bcb68a54cde8f22ddff8bb80d1813e024ae07457988b5ae073a1b8103' "$tmp/KAG_v4.32.html" | sha256sum --check
+          grep -q 'версия 4.32' "$tmp/KAG_v4.32.html"
+          python3 -c 'from pathlib import Path; s=Path("src/changelog.txt").read_text(); print(s.split("4.32 — ",1)[1].split("\n4.31 —",1)[0].split("\n",1)[1].strip())' > "$tmp/notes"
+          gh release create v4.32 "$tmp/KAG_v4.32.html" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "КАГ и ЧКВ 4.32" --notes-file "$tmp/notes"

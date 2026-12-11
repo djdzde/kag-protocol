@@ -111,7 +111,7 @@ document.addEventListener("focusout",e=>{const t=e.target;if(t&&t.matches&&t.mat
 document.addEventListener("focusout",e=>{const t=e.target;if(!(t&&t.matches&&t.matches("input.eb,input.eb2,input.edb,input.edb2,input.bpb,input.k1,input.k2,input.pb,input.kb1,input.kb2")))return;const v=t.value.trim();if(/^\d{1,3}$/.test(v)||/^\d+\.\d+$/.test(v)){const z=d1(v);if(z!==v){t.value=z;t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
 document.addEventListener("focusout",e=>{const t=e.target;if(!(t&&t.matches&&t.matches("input.ez")))return;const v=t.value.trim();if(/^\d{3,5}$/.test(v)){const z=zs(v);if(z!==v&&/×/.test(z)){t.value=z;t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
 const BAL=["eb","eq","edb","edp"],sysEnts=en=>{const sy=ag(en.closest(".srow").dataset.k).sys;return $$(".srow").filter(r=>ag(r.dataset.k).sys==sy).flatMap(r=>$$(".ent:not(.bap)",r)).sort((a,b)=>a.dataset.seq-b.dataset.seq)};
-relist();$("#qhp").innerHTML=QHT(0);
+relist();$("#qhp").innerHTML='<p class="kt-quicklead"><b>Например:</b> 80 в поле «С» напротив ПМЖВ → стеноз средней трети ПМЖВ 80%.</p>'+QHT(0);
 const d1=s=>{s=String(s).trim().replace(".",",");return/^\d$/.test(s)?s+",0":/^\d{2}$/.test(s)?s[0]+","+s[1]:/^\d{3}$/.test(s)?s[0]+","+s.slice(1):s};
 const zs=s=>{s=String(s).trim();const m=s.match(/^(\d+[.,]?\d*)\s*[xхXХ*×]\s*(\d+)$/);if(m)return d1(m[1])+" × "+m[2];s=s.replace(/\D/g,"");return s.length==3?s[0]+",0 × "+s.slice(1):s.length==4?s[0]+","+s[1]+" × "+s.slice(2):s.length==5?s[0]+","+s.slice(1,3)+" × "+s.slice(3):d1(s)};
 const zo=s=>zs(s);

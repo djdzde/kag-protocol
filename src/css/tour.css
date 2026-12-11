@@ -1,0 +1,90 @@
+
+/* Экскурсии КАГ: свои классы, без изменений компоновки карточек. */
+.kt-help.sm{color:var(--acc);border-color:var(--acc);white-space:nowrap;vertical-align:middle}
+.kt-help.sm:focus-visible,#kt-panel button:focus-visible{outline:2px solid #e27932;outline-offset:3px}
+#kt-start{margin-left:4px;text-transform:none;font-weight:600}
+#kt-start.kt-new,[data-kt-tour].kt-new{animation:kt-pulse 1.2s ease-out 3}
+@keyframes kt-pulse{50%{box-shadow:0 0 0 5px rgba(38,114,190,.23)}}
+@media(prefers-reduced-motion:reduce){#kt-start.kt-new,[data-kt-tour].kt-new{animation:none}}
+#stline[hidden]+#kt-ribbon{display:none}
+#kt-ribbon{margin:5px 0 0}
+#kt-host{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--card,#fff);color:var(--fg,#172637);overflow:hidden}
+#kt-host iframe{display:block;border:0;width:100%;height:100%}
+#kt-loading{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:18px;text-align:center;background:var(--card,#fff)}
+#kt-loading[hidden]{display:none}
+.kt-demo *, .kt-demo *::before,.kt-demo *::after{animation-duration:0s!important;scroll-behavior:auto!important}
+.kt-demo #kt-help-more,.kt-demo #kt-start,.kt-demo [data-kt-tour]{display:none!important}
+.kt-demo #cfgm{animation:none!important}
+#kt-layer{position:fixed;inset:0;z-index:2147483000;font:14px/1.42 system-ui,sans-serif;color:#16263a;pointer-events:none;isolation:isolate;zoom:1}
+#kt-shade{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#kt-mark{position:absolute;border:2px solid #61baff;border-radius:10px;box-shadow:0 0 0 200vmax rgba(10,23,39,.67);pointer-events:none;box-sizing:border-box}
+#kt-layer.kt-no-target #kt-shade{background:rgba(10,23,39,.67)}
+#kt-layer.kt-no-target #kt-mark{display:none}
+#kt-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#kt-badge{position:absolute;top:6px;left:50%;transform:translateX(-50%);padding:4px 11px;border-radius:999px;color:white;background:#173f64;font-size:11px;font-weight:700;white-space:nowrap}
+#kt-panel{position:absolute;width:min(345px,calc(100vw - 22px));max-height:min(335px,55vh);overflow:auto;box-sizing:border-box;border:1px solid #85b7dc;border-radius:13px;padding:12px 14px;background:#fff;box-shadow:0 10px 32px #0a17295c;pointer-events:auto}
+#kt-panel p{margin:7px 0 0}
+#kt-panel h2{font:700 17px/1.23 system-ui,sans-serif;text-transform:none;letter-spacing:0;margin:5px 24px 0 0;color:#142a40}
+#kt-progress{font-size:11px;color:#395877;letter-spacing:.04em;font-weight:700}
+#kt-example{background:#f0f6fc;border-left:3px solid #397caa;padding:6px 8px;border-radius:0 6px 6px 0;font-size:12px;white-space:pre-line}
+#kt-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+#kt-panel button,#kt-loading button{font:600 13px/1.2 system-ui,sans-serif;padding:7px 10px;min-height:32px;border:1px solid #c2d4e4;border-radius:7px;background:#f8fafc;color:#173f64;cursor:pointer}
+#kt-panel #kt-next{background:#195789;color:#fff;border-color:#195789;margin-left:auto}
+#kt-panel #kt-close{position:absolute;right:7px;top:7px;border:0;background:transparent;font-size:17px;padding:3px 7px;min-width:28px;min-height:28px}
+#kt-hit{position:absolute;border:0;background:transparent;pointer-events:auto;cursor:pointer}
+@media(max-width:570px){#kt-panel{max-height:min(320px,47vh)}#kt-panel h2{font-size:15px}}
+.kt-demo body{padding-bottom:45vh}
+.kt-demo #stline .kt-demo-pill .ctl{opacity:1}
+#kt-panel{display:flex;flex-direction:column;overflow:hidden}
+#kt-content{overflow:auto;flex:0 1 auto;min-height:0;overscroll-behavior:contain}
+#kt-progress,#kt-actions{flex:none}
+#kt-title:focus{outline:none}
+#kt-panel.kt-long{width:min(450px,calc(100vw - 22px));max-height:min(420px,64vh)}
+#kt-panel.kt-long #kt-example{font-size:13px}
+.kt-quicklead{margin:6px 0;color:var(--fg);font-size:13px}
+
+.kt-label{display:inline-flex;position:relative;vertical-align:middle;margin:2px 6px 2px 0;}
+.kt-label[hidden]{display:none}
+#kt-start{margin-left:0}
+.kt-label.kt-seen>.sm{color:var(--mut);border-color:var(--bd);background:var(--card)}
+.kt-label.kt-seen>.sm:hover,.kt-label.kt-seen>.sm:focus-visible{color:var(--acc);border-color:var(--acc)}
+#kt-help-more{display:inline-grid;place-items:center;vertical-align:middle;box-sizing:border-box;width:28px;min-height:26px;margin:2px 0;padding:0;color:var(--mut)}
+#kt-help-more svg{display:block;fill:currentColor;pointer-events:none}
+#kt-help-more:hover,#kt-help-more:focus-visible,#kt-help-more[aria-expanded=true]{color:var(--acc);border-color:var(--acc)}
+#kt-help-menu{position:fixed;z-index:68;box-sizing:border-box;width:max-content;max-width:min(300px,calc(100vw - 16px));display:grid;gap:2px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 6px 20px #0002;text-transform:none;font-weight:400;letter-spacing:normal}
+#kt-help-menu button{all:unset;box-sizing:border-box;padding:6px 9px;border-radius:5px;font:400 12px/1.35 system-ui;color:var(--fg);cursor:pointer;overflow-wrap:anywhere}
+#kt-help-menu button:hover,#kt-help-menu button:focus-visible{background:var(--soft);color:var(--acc)}
+#tipsb.kt-restore-pulse{animation:kt-pulse 1.2s ease-out 3}
+@media(prefers-reduced-motion:reduce){#tipsb.kt-restore-pulse{animation:none}}
+#kt-mark-2,#kt-mark-3{position:absolute;border:2px solid #61baff;border-radius:10px;pointer-events:none;box-sizing:border-box}
+#kt-mask-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#kt-layer.kt-two #kt-mark{box-shadow:none}
+#kt-layer:not(.kt-two) #kt-mark-2,#kt-layer:not(.kt-three) #kt-mark-3,#kt-layer:not(.kt-two) #kt-mask-layer{display:none}
+
+
+#st2w[hidden],#km-popup[hidden]{display:none!important}
+.km-group{column-gap:8px}
+/* Подпись ОКС выровнена по центру без изменения общей высоты. */
+.km-group>label:has(>#oks){padding-top:4.5px;padding-bottom:3.5px}
+.km-div{width:1px;height:20px;background:var(--bd);margin-inline:2px}
+#km-wrap{position:relative;display:inline-flex}
+#km-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:28px;padding:3px 9px;color:var(--acc);border-color:var(--acc);font-weight:600;white-space:nowrap;line-height:1.15}
+#km-toggle svg{width:12px;height:12px;flex:none;pointer-events:none}
+#km-value,#km-popup *{pointer-events:none}
+#km-popup button{pointer-events:auto}
+#km-popup{position:absolute;left:0;top:calc(100% + 6px);display:block;box-sizing:border-box;z-index:18;width:min(436px,calc(100vw - 40px));max-height:var(--km-h,60vh);overflow:auto;overscroll-behavior:contain;border:1px solid var(--bd);border-radius:11px;padding:6px;background:var(--card);box-shadow:0 10px 24px #17263838}
+.km-heading{display:block;color:var(--mut);padding:4px 7px 6px;font-size:12px;font-weight:600}
+.km-option{display:grid;grid-template-columns:16px minmax(0,1fr) max-content;align-items:center;gap:8px;box-sizing:border-box;width:100%;min-height:47px;margin:0;padding:5px 7px;border:1px solid transparent;border-radius:7px;background:var(--card);color:var(--fg);text-align:left;cursor:pointer}
+.km-option:hover,.km-option[aria-pressed=true]{background:var(--soft);border-color:var(--bd)}
+.km-option:focus-visible,#km-toggle:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.km-copy{display:grid;gap:2px;min-width:0}
+.km-copy b,.km-copy small{display:block;overflow-wrap:normal;line-height:1.2}
+.km-copy b{font-size:13px;font-weight:600}
+.km-copy small{font-size:11.5px;color:var(--mut)}
+.km-check{display:grid;place-items:center;visibility:hidden;color:var(--acc)}
+.km-check svg{width:13px;height:13px}
+.km-option[aria-pressed=true] .km-check{visibility:visible}
+.km-docs{display:flex;align-items:center;gap:4px}
+.km-doc{display:flex;align-items:center;gap:4px;box-sizing:border-box;padding:2px 5px 2px 4px;min-height:23px;border:1px solid var(--bd);border-radius:5px;background:var(--card);color:var(--acc);font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
+.km-doc svg{width:12px;height:12px;flex:none}
+@media(max-width:420px){.km-option{grid-template-columns:14px minmax(0,1fr)}.km-docs{grid-column:2}}
