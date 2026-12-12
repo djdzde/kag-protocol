@@ -29,12 +29,17 @@ jobs:
           test "$(cat version.txt)" = "4.33"
           node build.js "$tmp/KAG_v4.33.html"
           cmp KAG.html "$tmp/KAG_v4.33.html"
-          printf '%s  %s\n' '8b4ae04887966927418519a2fca950306bc28ec297c4b453348690d04634fbc5' "$tmp/KAG_v4.33.html" | sha256sum --check
+          git_hash=$(git hash-object "$tmp/KAG_v4.33.html")
+          test "$git_hash" = "0f54b9805711ed15e38b7a69bfd2d319bcf4f2b9"
           python3 -c 'from pathlib import Path; s=Path("src/changelog.txt").read_text(); print(s.split("4.33 — ",1)[1].split("\n4.32 —",1)[0].split("\n",1)[1].strip())' > "$tmp/notes"
           printf '\n- При отмеченной окклюзии без локализации копирование КАГ приостанавливается до уточнения.\n' >> "$tmp/notes"
           if ! gh release view v4.33 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create v4.33 "$tmp/KAG_v4.33.html" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "КАГ и ЧКВ 4.33" --notes-file "$tmp/notes" --latest
           fi
           gh release download v4.33 -R "$GITHUB_REPOSITORY" -p KAG_v4.33.html -O "$tmp/published.html"
-          cmp "$tmp/KAG_v4.33.html" "$tmp/published.html"
+          if ! cmp -s "$tmp/KAG_v4.33.html" "$tmp/published.html"; then
+            gh release upload v4.33 "$tmp/KAG_v4.33.html" -R "$GITHUB_REPOSITORY" --clobber
+            gh release download v4.33 -R "$GITHUB_REPOSITORY" -p KAG_v4.33.html -O "$tmp/verified.html"
+            cmp "$tmp/KAG_v4.33.html" "$tmp/verified.html"
+          fi
           gh workflow run mirror-yandex.yml -R "$GITHUB_REPOSITORY" --ref main

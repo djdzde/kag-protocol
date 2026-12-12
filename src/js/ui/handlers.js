@@ -214,7 +214,23 @@ document.addEventListener("dragover",e=>{if(!DRG)return;const t=dropT(e);if(!t)r
 document.addEventListener("drop",e=>{if(!DRG)return;const t=dropT(e);if(t){e.preventDefault();const af=t.classList.contains("dpa"),a=entBy(DRG.dataset.seq),b=entBy(t.dataset.seq);DRG=null;$$(".dpa,.dpb,.drg").forEach(x=>x.classList.remove("dpa","dpb","drg"));if(a&&b)stMove(a,b,af)}});
 document.addEventListener("dragend",()=>{$$(".dpa,.dpb,.drg").forEach(x=>x.classList.remove("dpa","dpb","drg"));DRG=null});
 {let SD=null;const ln=()=>$("#stline");
-const lflip=(mut,skip)=>{const L=ln(),ok=stAnimOk(L),f=ok?new Map([...L.children].map(e=>[e,e.getBoundingClientRect()])):null;mut();if(!ok)return;[...L.children].forEach(e=>{if(e===skip||!f.has(e))return;const a=f.get(e),b=e.getBoundingClientRect(),Z_=window.ZM||1,dx=(a.left-b.left)/Z_,dy=(a.top-b.top)/Z_;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:200,easing:SEASE})})};
+const previewAnimations=new WeakMap();
+const lflip=(mut,skip,smooth=false)=>{
+ const L=ln(),ok=stAnimOk(L);
+ const first=ok?new Map([...L.children].map(el=>[el,el.getBoundingClientRect()])):null;
+ mut();
+ if(!ok)return;
+ for(const el of L.children){
+  if(el===skip||!first.has(el))continue;
+  if(smooth)previewAnimations.get(el)?.cancel();
+  const from=first.get(el),to=el.getBoundingClientRect(),zoom=window.ZM||1;
+  const dx=(from.left-to.left)/zoom,dy=(from.top-to.top)/zoom;
+  if(Math.abs(dx)<1&&Math.abs(dy)<1)continue;
+  const animation=el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],
+   {duration:smooth?280:200,easing:SEASE});
+  if(smooth)previewAnimations.set(el,animation);
+ }
+};
 const place=e=>{const lr=ln().getBoundingClientRect(),el=SD.el,Z_=window.ZM||1;el.style.transform=`translate(${(e.clientX-SD.ox-lr.left)/Z_-el.offsetLeft}px,${(e.clientY-SD.oy-lr.top)/Z_-el.offsetTop}px) scale(1.04)`};
 const ivPDMatch=(iv,pd)=>iv&&pd&&iv.anchors.every(([,ids])=>pd.L.some(x=>ids.includes(x.sq)));
 const ivPDAt=el=>(window.PDL||[]).find(x=>"p-"+x.L[0].sq===el.dataset.seq);
@@ -248,29 +264,53 @@ document.addEventListener("pointerdown",e=>{
  const targets=iv?blocks.flatMap(block=>{
   if(!block.classList.contains("pdk"))return [];
   const pd=ivPDAt(block);
-  return ivPDMatch(iv,pd)?[{block,iv,pd}]:[];
+  return ivPDMatch(iv,pd)?[{block,iv,pd,rect:block.getBoundingClientRect()}]:[];
  }):pd?blocks.flatMap(block=>{
   if(!block.classList.contains("ivpre"))return [];
   const iv=ivAt(block);
   return ivPDMatch(iv,pd)?[{block,iv,pd,rect:block.getBoundingClientRect()}]:[];
  }):[];
  if(isIV&&!targets.length)return;
- SD={el,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,on:false,id:e.pointerId,i0,lk:null,iv,targets};
+ SD={el,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,on:false,id:e.pointerId,i0,lk:null,iv,targets,
+  width:r.width,height:r.height,originalNext:el.nextElementSibling,origin:ln().getBoundingClientRect()};
 });
+function previewIV(d,reference){
+ const L=ln();
+ if(d.el.nextElementSibling!==reference)lflip(()=>L.insertBefore(d.el,reference),d.el,true);
+}
+function restoreIV(d){
+ const next=d.originalNext;
+ previewIV(d,next?.parentNode===ln()?next:null);
+}
 document.addEventListener("pointermove",e=>{if(!SD||e.pointerId!==SD.id)return;if(!SD.el.isConnected){SD=null;return}
 if(!SD.on){if(Math.hypot(e.clientX-SD.sx,e.clientY-SD.sy)<4)return;SD.on=true;SD.el.classList.add("drag");try{SD.el.setPointerCapture(SD.id)}catch(_){ERR(_)}}
 e.preventDefault();
+ const previousDrop=SD.ivDrop;
  SD.ivDrop=null;
- for(const target of SD.targets){
-  const current=target.block.getBoundingClientRect();
-  const r=ivHit(e.clientX,e.clientY,current)?current:target.rect;
-  const hit=!!r&&ivHit(e.clientX,e.clientY,r);
-  const right=hit&&e.clientX>r.left+r.width/2;
-  target.block.classList.toggle("dpa",hit&&right);
-  target.block.classList.toggle("dpb",hit&&!right);
-  if(hit&&!SD.ivDrop)SD.ivDrop={iv:target.iv,pd:target.pd,after:SD.iv?right:!right};
+ if(SD.targets.length){
+  // Use the pre-drag geometry so moving a neighbor does not move the threshold.
+  const layout=ln().getBoundingClientRect();
+  const x=e.clientX-layout.left+SD.origin.left+(SD.iv?0:SD.width/2-SD.ox);
+  const y=e.clientY-layout.top+SD.origin.top+(SD.iv?0:SD.height/2-SD.oy);
+  for(const target of SD.targets){
+   const r=target.rect;
+   const hit=ivHit(x,y,r),offset=x-(r.left+r.width/2);
+   const right=SD.iv&&previousDrop?.block===target.block&&Math.abs(offset)<6
+    ?previousDrop.after:offset>=0;
+   target.block.classList.toggle("dpa",hit&&right);
+   target.block.classList.toggle("dpb",hit&&!right);
+   if(hit&&!SD.ivDrop)SD.ivDrop={...target,right,after:SD.iv?right:!right};
+  }
+  if(SD.ivDrop){
+   const {block,right}=SD.ivDrop;
+   const reference=right?block.nextElementSibling:block;
+   if(reference!==SD.el)previewIV(SD,reference);
+   place(e);
+   return;
+  }
+  if(SD.iv||previousDrop)restoreIV(SD);
+  if(SD.iv){place(e);return;}
  }
- if(SD.iv||SD.ivDrop){place(e);return;}
 const Z_=window.ZM||1,L=ln(),lr=L.getBoundingClientRect(),px=(e.clientX-lr.left)/Z_,py=(e.clientY-lr.top)/Z_,S=[...L.children].filter(x=>x!==SD.el).map(x=>({x,l:x.offsetLeft,t:x.offsetTop,w:x.offsetWidth,h:x.offsetHeight}));
 const rows=[];S.forEach((s,i)=>{const r=rows[rows.length-1];if(!r||s.l<=S[i-1].l)rows.push({b:s.t+s.h,it:[s]});else{r.b=Math.max(r.b,s.t+s.h);r.it.push(s)}});
 let idx=0;for(let ri=0;ri<rows.length;ri++){const r=rows[ri];if(py>r.b+4&&ri<rows.length-1){idx+=r.it.length;continue}r.it.forEach(s=>{if(s.l+s.w/2<px)idx++});break}
@@ -280,15 +320,19 @@ place(e)});
 const end=e=>{if(!SD||(e&&e.pointerId!==SD.id))return;const d=SD;SD=null;if(!d.on)return;const el=d.el,L=ln();el.classList.remove("drag");
 const once=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener("click",once,{capture:true,once:true});setTimeout(()=>document.removeEventListener("click",once,true),0);
 d.targets.forEach(x=>x.block.classList.remove("dpa","dpb"));
-if(d.ivDrop){
+if(d.iv&&!d.ivDrop||d.ivDrop&&e?.type==="pointercancel"){
+ restoreIV(d);
+ const transform=el.style.transform;
  el.style.transform="";
- if(e?.type==="pointercancel"){L.dataset.h="";stRows()}else{
-  const {iv,pd,after}=d.ivDrop;
-  moveIVAtPD(iv,pd,after);
- }
+ if(stAnimOk(L))el.animate([{transform},{transform:"none"}],{duration:280,easing:SEASE});
  return;
 }
-if(d.iv){el.style.transform="";return}
+if(d.ivDrop){
+ el.style.transform="";
+ const {iv,pd,after}=d.ivDrop;
+ moveIVAtPD(iv,pd,after);
+ return;
+}
 const children=[...L.children],i1=children.indexOf(el);
 const a=entBy(el.dataset.seq);
 let pv=el.previousElementSibling,nx=el.nextElementSibling;
