@@ -6,8 +6,6 @@ on:
   push:
     branches: [main]
     paths: ['.github/workflows/mirror-yandex.yml']
-  schedule:
-    - cron: '23 */3 * * *'
 
 permissions: {}
 concurrency:
