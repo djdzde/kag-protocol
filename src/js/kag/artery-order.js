@@ -11,7 +11,7 @@ function sync(){if(window.TIPSYNC)TIPSYNC();$$(".btn.cpd[data-c]").forEach(b=>{c
 window.ORDSYNC=()=>{if(!locked()&&Array.isArray(LS._ord)){applyOrd(LS._ord);fresh()}sync()};
 if(Array.isArray(LS._ord)){applyOrd(LS._ord);fresh()}sync();
 const INIT={dom:$("main").cloneNode(true),vals:flds().map(e=>e.type=="checkbox"?e.checked:e.value)};setTimeout(()=>{window.HLON=1},800);
-window.RESET=()=>{PRESSURES.finish();window._hadSt=0;UNDOING=1;window.EVL=[];window.EVBY={};try{$("main").replaceChildren(...INIT.dom.cloneNode(true).childNodes);flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!INIT.vals[i];else e.value=INIT.vals[i]});SEQ=0;for(const k in SYNS)delete SYNS[k];SYNSIG="";for(const k in BH)delete BH[k];relist();ACCDEF();applyOrd(Array.isArray(LS._ord)?LS._ord:DEF);upd(1)}finally{UNDOING=0}fresh();sync();if(window.RENDERUPDATEBANNER)RENDERUPDATEBANNER();if(window.CNTPAINT)CNTPAINT();try{window.scrollTo(0,0)}catch(_){ERR(_)}};
+window.RESET=()=>{$("#evpop.ivpop")?.remove();PRESSURES.finish();window._hadSt=0;UNDOING=1;window.EVL=[];window.EVBY={};try{$("main").replaceChildren(...INIT.dom.cloneNode(true).childNodes);flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!INIT.vals[i];else e.value=INIT.vals[i]});SEQ=0;for(const k in SYNS)delete SYNS[k];SYNSIG="";for(const k in BH)delete BH[k];relist();ACCDEF();applyOrd(Array.isArray(LS._ord)?LS._ord:DEF);upd(1)}finally{UNDOING=0}fresh();sync();if(window.RENDERUPDATEBANNER)RENDERUPDATEBANNER();if(window.CNTPAINT)CNTPAINT();try{window.scrollTo(0,0)}catch(_){ERR(_)}};
 ["click","input","change","keyup"].forEach(e=>document.addEventListener(e,()=>setTimeout(sync,0)));
 let D=null;
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#arts .row:not(.grow)>.h>b");if(!b||!document.body.classList.contains("ordok")||e.button>0||KID[b.closest(".row").dataset.k])return;e.preventDefault();D=b.closest(".row");D.classList.add("odrag");document.body.classList.add("odrg");try{b.setPointerCapture(e.pointerId)}catch(_){ERR(_)}});
@@ -27,7 +27,7 @@ move(D,cy){const {its,a,tp,hs,H}=D,dy=Math.max(tp[0]-tp[a],Math.min(tp[its.lengt
 its.forEach((z,j)=>{if(j==a)return;const sh=a<t&&j>a&&j<=t?-H:t<a&&j>=t&&j<a?H:0;z.style.transform=sh?`translateY(${sh}px)`:""})},
 end(D){const rest=D.its.filter(z=>z!==D.it);rest.splice(D.t,0,D.it);D.its.forEach(z=>{z.style.transition="none";z.style.transform=""});rest.forEach(z=>D.par.insertBefore(z,D.ref));void D.par.offsetHeight;D.its.forEach(z=>z.style.transition="");return D.t!==D.a}};
 /* справка: «Открыть КАГ.bat» — скачать через Google (скрипт счётчика берёт файл из папки на Яндекс.Диске) */
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#arts .row .sti");if(!b)return;e.preventDefault();e.stopPropagation();b.closest(".row").classList.toggle("stopen")});document.addEventListener("mouseover",e=>{const t=e.target;$$("#arts .row.stopen").forEach(r=>{const ae=document.activeElement;if(!r.contains(t)&&!(ae&&r.contains(ae)&&ae.matches("input"))&&!r.querySelector(".pd.on"))r.classList.remove("stopen")})});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#arts .row .sti");if(!b)return;e.preventDefault();e.stopPropagation();b.closest(".row").classList.toggle("stopen")});
 document.addEventListener("click",e=>{
  const b=e.target.closest(".pre2a,.pre2x");
  if(!b)return;
@@ -162,11 +162,11 @@ const place=()=>{const r=sel.getBoundingClientRect(),zh=sel.closest("main>*"),z=
 const pr=pop.getBoundingClientRect(),w=pr.width,h=pr.height;pop.style.left=Math.max(4,Math.min(r.left,innerWidth-w-8))/z+"px";pop.style.top=(r.bottom+4+h>innerHeight&&r.top-4-h>0?r.top-4-h:r.bottom+4)/z+"px";const on_=pop.querySelector(".aci.on");if(on_&&pop.scrollHeight>pop.clientHeight)on_.scrollIntoView({block:"nearest"})};
 const open=e=>{if(kindOf(e)=="acc")ACCSYNC();sel=e;kind=kindOf(e);flt="";pop=document.createElement("div");pop.id="accpop";document.body.append(pop);render();place();if(kind!="cat"&&kind!="dep")try{e.focus({preventScroll:true})}catch(_){ERR(_)}
 addEventListener("scroll",onScr,true);addEventListener("resize",close)};
-document.addEventListener("mousedown",e=>{const t=e.target,k=kindOf(t);if(k&&e.button==0&&!t.disabled){if(k!="cat"&&k!="dep")e.preventDefault();if(pop&&sel===t){if(k!="cat"&&k!="dep")close()}else{close();open(t)}return}
+document.addEventListener("mousedown",e=>{const t=e.target;if(e.defaultPrevented){if(pop)close();return}const k=kindOf(t);if(k&&e.button==0&&!t.disabled){if(k!="cat"&&k!="dep")e.preventDefault();if(pop&&sel===t){if(k!="cat"&&k!="dep")close()}else{close();open(t)}return}
 if(pop&&pop.contains(t)){e.preventDefault();return}if(pop)close()},true);
 document.addEventListener("input",e=>{if(pop&&e.target===sel&&(kind=="cat"||kind=="dep")&&e.isTrusted){flt=sel.value;render();place()}});
 document.addEventListener("focusout",e=>{if(pop&&e.target===sel&&(kind=="cat"||kind=="dep")&&!(e.relatedTarget&&pop.contains(e.relatedTarget)))setTimeout(()=>{if(pop&&document.activeElement!==sel)close()},0)});
-document.addEventListener("keydown",e=>{const t=e.target,nt=k=>!!k&&k!="cat"&&k!="dep";
+document.addEventListener("keydown",e=>{const t=e.target;if(e.defaultPrevented){if(pop)close();return}const nt=k=>!!k&&k!="cat"&&k!="dep";
 if(!pop&&(kindOf(t)=="cat"||kindOf(t)=="dep")&&(e.key=="ArrowDown"||e.key=="ArrowUp")){e.preventDefault();open(t);return}
 if(!pop&&nt(kindOf(t))&&!t.disabled&&(e.key==" "||e.key=="F4"||(e.altKey&&(e.key=="ArrowDown"||e.key=="ArrowUp")))){e.preventDefault();e.stopPropagation();open(t);return}
 if(!pop)return;if(e.key=="Escape"){e.stopPropagation();e.preventDefault();const s_=sel;close();if(s_)s_.focus();return}

@@ -27,3 +27,156 @@ const e_=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");let h="",on_=false;B.fo
 const cs=getComputedStyle(t);["font","letterSpacing","lineHeight","paddingTop","paddingRight","paddingBottom","paddingLeft","textAlign","wordSpacing","tabSize"].forEach(k=>mr.style[k]=cs[k]);mr.style.width=t.clientWidth+"px";mr.style.height=t.clientHeight+"px";
 mr.classList.remove("fade");mr.innerHTML=h+"\n";mr._v=b;t.classList.add("hlon");clearTimeout(HLA[t.id]);HLA[t.id]=setTimeout(()=>{mr.classList.add("fade");HLA[t.id]=setTimeout(()=>{mr.innerHTML="";mr._v=null;mr.classList.remove("fade");t.classList.remove("hlon");delete HLA[t.id]},1000)},29000)}catch(_){ERR(_)}}
 ["input","focusin","mousedown"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t.matches&&t.matches("textarea[id^=o]")&&t.classList.contains("hlon")||(ev=="input"&&t.matches&&t.matches("textarea[id^=o]"))){const m=t.parentNode&&t.parentNode.classList.contains("tw")&&$(".tm",t.parentNode);if(m){m.innerHTML="";m._v=null;clearTimeout(HLA[t.id]);delete HLA[t.id]}t.classList.remove("hlon")}},true));
+const manualTextReview=(()=>{
+ const dialog=$("#manual-text-review");
+ const comparison=$("#manual-text-compare");
+ const names=$("#manual-text-fields");
+ const compare=$("#manual-text-show");
+ const baselines=new WeakMap();
+ const ids=["o1","o3","o6","o2","o4","o5"];
+ let pending=[],timer=0;
+
+ function label(field){
+  return field.closest(".card").querySelector("h2").firstChild.textContent.trim();
+ }
+
+ // Сохраняем исходные пробелы, пунктуацию и десятичные числа.
+ const tokens=text=>text.match(/\d+(?:[,.]\d+)*|[\p{L}\p{M}]+|\s+|[^\s]/gu)||[];
+ function differences(left,right){
+  const before=tokens(left),after=tokens(right);
+  let start=0,end=0;
+  while(start<Math.min(before.length,after.length)&&before[start]===after[start])start++;
+  while(end<Math.min(before.length,after.length)-start&&before.at(-1-end)===after.at(-1-end))end++;
+  const A=before.slice(start,before.length-end),B=after.slice(start,after.length-end);
+  const old=[],fresh=[];
+  const push=(list,text,changed)=>{
+   if(!text)return;
+   const last=list.at(-1);
+   if(last?.changed===changed)last.text+=text;
+   else list.push({text,changed});
+  };
+  const shared=text=>{push(old,text,false);push(fresh,text,false)};
+  shared(before.slice(0,start).join(""));
+  if(A.length&&B.length&&A.length*B.length<=2_000_000){
+   const rows=Array.from({length:A.length+1},()=>new Uint32Array(B.length+1));
+   for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)
+    rows[i][j]=A[i]===B[j]?1+rows[i+1][j+1]:Math.max(rows[i+1][j],rows[i][j+1]);
+   let i=0,j=0;
+   while(i<A.length||j<B.length){
+    if(i<A.length&&j<B.length&&A[i]===B[j]){shared(A[i]);i++;j++}
+    else if(i<A.length&&(j===B.length||rows[i+1][j]>=rows[i][j+1]))push(old,A[i++],true);
+    else push(fresh,B[j++],true);
+   }
+  }else{
+   push(old,A.join(""),true);
+   push(fresh,B.join(""),true);
+  }
+  if(end)shared(before.slice(-end).join(""));
+  return [old,fresh];
+ }
+
+ function render(showComparison,jump=false){
+  const scroll=comparison.scrollTop;
+  const location=pending.length===1?"В этом поле":"В этих полях";
+  $("#manual-text-message").textContent=location+" есть ручные правки. Последние изменения конструктора пока не отражены в вашем тексте. Обновление заменит ручной текст.";
+  names.replaceChildren(...pending.map(field=>{
+   const item=document.createElement("li");
+   item.textContent=label(field);
+   return item;
+  }));
+  comparison.hidden=!showComparison;
+  compare.setAttribute("aria-expanded",String(showComparison));
+  compare.textContent=showComparison?"Скрыть сравнение":"Сравнить тексты";
+  comparison.replaceChildren();
+  if(!showComparison)return;
+  for(const field of pending){
+   const section=document.createElement("section");
+   const heading=document.createElement("h3");
+   heading.textContent=label(field);
+   const columns=document.createElement("div");
+   columns.className="manual-text-columns";
+   const sides=differences(field.value,GEN[field.id]||"");
+   for(const [side,title,style] of [[0,"Ваш текст","manual-text-old"],[1,"Из конструктора","manual-text-new"]]){
+    const column=document.createElement("div");
+    const caption=document.createElement("h4");
+    caption.textContent=title;
+    const content=document.createElement("pre");
+    content.className=style;
+    for(const {text,changed} of sides[side]){
+     if(changed){
+      const mark=document.createElement("mark");
+      mark.textContent=text;
+      if(/^\s+$/.test(text))mark.className="manual-text-spacing";
+      content.append(mark);
+     }else content.append(document.createTextNode(text));
+    }
+    if(!sides[side].length)content.textContent="Пустой текст";
+    column.append(caption,content);
+    columns.append(column);
+   }
+   section.append(heading,columns);
+   comparison.append(section);
+  }
+  comparison.scrollTop=jump?0:scroll;
+  if(jump){
+   const first=$$("mark",comparison).map(mark=>mark.getBoundingClientRect().top-(mark.closest(".manual-text-columns").querySelector("h4").offsetHeight+12));
+   if(first.length)comparison.scrollTop=Math.max(0,Math.min(...first)-comparison.getBoundingClientRect().top);
+  }
+ }
+
+ function update(){
+  const next=[];
+  for(const id of ids){
+   const field=$("#"+id);
+   const generated=GEN[id]?.trim();
+   if(UNDOING||!field.dataset.d)baselines.delete(field);
+   if(field.dataset.d&&(!baselines.has(field)||generated===field.value.trim()))baselines.set(field,generated);
+   const changed=field.dataset.d&&generated!==baselines.get(field);
+   field.classList.toggle("manual-text-conflict",!!changed);
+   if(changed)next.push(field);
+  }
+  pending=next;
+  clearTimeout(timer);
+  if(!pending.length){
+   if(dialog.open)dialog.close();
+   comparison.replaceChildren();
+   return;
+  }
+  if(dialog.open){
+   render(!comparison.hidden);
+   return;
+  }
+  timer=setTimeout(()=>{
+   render(false);
+   dialog.showModal();
+  },500);
+ }
+
+ function edited(field){
+  if(field.dataset.d&&!baselines.has(field))baselines.set(field,GEN[field.id]?.trim());
+  if(pending.includes(field))update();
+ }
+
+ function resolve(replace){
+  const fields=pending.slice();
+  if(replace)snap();
+  for(const field of fields){
+   if(replace)delete field.dataset.d;
+   baselines.set(field,GEN[field.id]?.trim());
+   field.classList.remove("manual-text-conflict");
+  }
+  pending=[];
+  dialog.close();
+  comparison.replaceChildren();
+  if(replace)upd();
+ }
+
+ compare.addEventListener("click",()=>render(comparison.hidden,comparison.hidden));
+ $("#manual-text-keep").addEventListener("click",()=>resolve(false));
+ $("#manual-text-update").addEventListener("click",()=>resolve(true));
+ dialog.addEventListener("cancel",event=>{
+  event.preventDefault();
+  resolve(false);
+ });
+ return {edited,update};
+})();

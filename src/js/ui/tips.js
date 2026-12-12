@@ -6,7 +6,7 @@ const QHC=(g,pm)=>`<span class="qq" title="код + пробел или Enter; �
 const T=[["quick",".sg .v",t=>QHC(!!t.closest(".grow"),(t.closest(".row")||{dataset:{}}).dataset.k=="pm")],["medina",".bifd input.m",()=>MED],
 ["stent","input.ez",()=>"<b>Размер стента</b><div class=\"qt\"><b class=\"qc\">3015</b><span>3,0 × 15 мм</span><b class=\"qc\">27518</b><span>2,75 × 18 мм</span><b class=\"qc\">4038</b><span>4,0 × 38 мм</span><b class=\"qc\">324</b><span>3,0 × 24 мм</span></div><div class=\"mu\">Красная рамка – размер не введён.</div>"],
 ["balloon","input.eb,input.eb2,input.edb,input.k1,input.k2,input.pb,input.bpb",()=>"<b>Диаметр баллона, мм</b><div class=\"qt\"><b class=\"qc\">25</b><span>2,5</span><b class=\"qc\">3</b><span>3,0</span><b class=\"qc\">275</b><span>2,75</span></div>"],
-["ffr","input.fv,input.mv",()=>"<b>ФРК / МРК</b><div class=\"qt\"><b class=\"qc\">079</b><span>0,79</span><b class=\"qc\">88</b><span>0,88</span><b class=\"qc\">100</b><span>1,00</span></div>"],
+["ffr","input.fv,input.mv,input.phys-extra",()=>"<b>ФРК / МРК</b><div class=\"qt\"><b class=\"qc\">079</b><span>0,79</span><b class=\"qc\">88</b><span>0,88</span><b class=\"qc\">100</b><span>1,00</span></div>"],
 ["rs","input.rv",()=>"<b>Рестеноз, %</b><div class=\"mu\">Красная рамка – значение не введено.</div>"],["w2","#wrw .wrg,#wrw .wrg *,#wrw>.l",()=>"<b>Разные артерии: один или два проводника</b><div class=\"qt\" style=\"grid-template-columns:auto 1fr\"><b class=\"qc\">1</b><span>работа одним проводником — его переводят из артерии в артерию; при возврате — «проводник 0,014\" повторно проведен…»</span><b class=\"qc\">2</b><span>работа двумя проводниками — второй проводят и оставляют: «Далее, второй проводник 0,014\" проведен…»</span></div>"],["bifs","select.bt",t=>window.BIFS?window.BIFS(t):""]];
 const off=()=>new Set(Array.isArray(LS._tips)?LS._tips:[]);
 const find=t=>{if(!t||!t.matches)return null;for(const e of T)if(t.matches(e[1]))return off().has(e[0])?null:e;return null};
@@ -23,12 +23,23 @@ document.addEventListener("mouseout",e=>{if(tip.contains(e.relatedTarget))return
 document.addEventListener("focusin",e=>{const f=find(e.target);if(f&&f[0]!="quick"&&TCH){clearTimeout(tm);const t=e.target;tm=setTimeout(()=>{if(document.activeElement===t)show(t,f)},350)}else if(!tip.contains(e.target))hide()});
 document.addEventListener("focusout",e=>{if(TCH&&!tip.contains(e.relatedTarget))later()});
 tip.addEventListener("pointerdown",e=>e.preventDefault());
-tip.addEventListener("click",e=>{const b=e.target.closest("[data-tipoff]");if(!b){hide();return}const o=off();o.add(b.dataset.tipoff);hide();saveTips([...o])});
+tip.addEventListener("click",e=>{const b=e.target.closest("[data-tipoff]");if(!b){hide();return}const o=off();o.add(b.dataset.tipoff);hide();saveTips([...o]);window.TIPRESTOREPULSE()});
 document.addEventListener("input",e=>{if(cur&&e.target===cur&&cur.matches(".sg .v"))hide()},true);
 document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("select.bt,select.bm,select.bs2"))return;const s_=t.closest(".bifb")&&$(".bt",t.closest(".bifb")),f=s_&&find(s_);if(f&&(cur===s_||t===s_))setTimeout(()=>show(s_,f),0)});
 addEventListener("scroll",()=>{if(cur&&!tip.hidden){const r=cur.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)hide();else place()}},{passive:true,capture:true});document.addEventListener("keydown",e=>{if(e.key=="Escape")hide()});
-let was=null;
-window.TIPSYNC=()=>{const tb=$("#tipsb"),n=off().size;tb.hidden=!n;if(n&&was===false){tb.classList.remove("bl");void tb.offsetWidth;tb.classList.add("bl")}was=!!n};
-document.addEventListener("animationend",e=>{if(e.target.id=="tipsb")e.target.classList.remove("bl")});document.addEventListener("click",e=>{if(e.target.id=="tipsb")saveTips([])});
+const restorePulseKey="kagRestoreTipsPulsed1";
+let restorePulsed=false;
+try{restorePulsed=localStorage.getItem(restorePulseKey)==="1"}catch(_){}
+window.TIPSYNC=()=>{$("#tipsb").hidden=!(off().size||window.KTHIDDEN?.())};
+window.TIPRESTOREPULSE=()=>{
+ const button=$("#tipsb");
+ if(restorePulsed||button.hidden)return;
+ try{if(localStorage.getItem(restorePulseKey)==="1"){restorePulsed=true;return}}catch(_){}
+ restorePulsed=true;
+ try{localStorage.setItem(restorePulseKey,"1")}catch(_){}
+ button.classList.add("kt-restore-pulse");
+};
+document.addEventListener("animationend",e=>{if(e.target.id==="tipsb"&&e.animationName==="kt-pulse")e.target.classList.remove("kt-restore-pulse")});
+document.addEventListener("click",e=>{if(e.target.id==="tipsb"){e.target.classList.remove("kt-restore-pulse");saveTips([])}});
 function saveTips(a){LS._tips=a;try{localStorage.setItem("kagL",JSON.stringify(LS))}catch(_){ERR(_)}if(DBL)DBL.set({L:JSON.stringify(LS)}).catch(()=>{});TIPSYNC()}
 TIPSYNC()})()

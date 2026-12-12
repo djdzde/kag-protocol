@@ -4,15 +4,21 @@ const HIST=[];let UNDOING=0,MISS=[];
 const flds=()=>$$("main input:not(.nofl),main select:not(.nofl),main textarea");
 function snap(){if(UNDOING)return;const vals=flds().map(e=>e.type=="checkbox"?e.checked:e.value),sig=JSON.stringify(vals)+"|"+$$("main .hid").length+"|"+$$("main .ent,main .bifb").length,top=HIST[HIST.length-1];
 if(!(top&&top.sig===sig)){{const html=$("main").innerHTML,h0=HIST.find(x=>x.html===html);HIST.push({sig,vals,html:h0?h0.html:html,seq:SEQ,syns:JSON.stringify(SYNS),ssig:SYNSIG})}if(HIST.length>40)HIST.shift()}$("#undo").disabled=HIST.length<2}
-function undo(){if(HIST.length<2)return;HIST.pop();const h=HIST[HIST.length-1],y=window.scrollY||0,oy=$(".out").scrollTop;UNDOING=1;
+function undo(){if(HIST.length<2)return;$("#evpop.ivpop")?.remove();HIST.pop();const h=HIST[HIST.length-1],y=window.scrollY||0,oy=$(".out").scrollTop;UNDOING=1;
 try{$("main").innerHTML=h.html;flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!h.vals[i];else e.value=h.vals[i]});
 SEQ=h.seq;for(const k in SYNS)delete SYNS[k];Object.assign(SYNS,JSON.parse(h.syns));SYNSIG=h.ssig;relist();upd(1)}finally{UNDOING=0}if(window.CNTPAINT)CNTPAINT();
 $("#undo").disabled=HIST.length<2;try{window.scrollTo(0,y);$(".out").scrollTop=oy}catch(_){ERR(_)}}
-window.MVAL=kd=>{const f=kd=="ФРК";return $$("#arts .row").some(r=>!r.classList.contains("hid")&&!r.hidden&&$(f?".fr":".mr",r)&&$(f?".fr":".mr",r).checked&&$(f?".fv":".mv",r).value.trim()!=="")||(on("stent")&&$$(".srow:not(.hid) .bifb .bfv").some(i=>i.value.trim()!==""&&(on("frk")?"ФРК":"МРК")==kd&&!(i.closest(".bfrc")||{}).hidden))||(on("stent")&&$$(".srow:not(.hid) .ent .fcc").some(c=>$(".fck",c).value==kd&&$(".fcv",c).value.trim()!==""))};
+window.MVAL=kd=>{const f=kd=="ФРК";return $$("#arts .row").some(r=>!r.classList.contains("hid")&&!r.hidden&&$(f?".fr":".mr",r)&&$(f?".fr":".mr",r).checked&&(physReadings(r)?.some(x=>x.kind===kd)??($(f?".fv":".mv",r).value.trim()!=="")))||(on("stent")&&$$(".srow:not(.hid) .bifb .bfv").some(i=>i.value.trim()!==""&&(on("frk")?"ФРК":"МРК")==kd&&!(i.closest(".bfrc")||{}).hidden))||(on("stent")&&$$(".srow:not(.hid) .ent .fcc").some(c=>$(".fck",c).value==kd&&$(".fcv",c).value.trim()!==""))};
 function reqMark(){$$(".req").forEach(e=>e.classList.remove("req"));const bad=[],m=(e,c)=>{if(e&&c){e.classList.add("req");bad.push(e)}},em=e=>!!e&&e.value.trim()==="";
 if(on("stent"))$$(".srow:not(.hid) .ent.bap.kiss .kiss-grid input").forEach(e=>m(e,em(e)));
 $$(".row").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const c=q=>$(q,r),k=q=>!!(c(q)&&c(q).checked);
-m(c(".rv"),k(".stn")&&k(".rs")&&em(c(".rv")));m(c(".fv"),on("frk")&&k(".fr")&&em(c(".fv")));m(c(".mv"),on("mrk")&&k(".mr")&&em(c(".mv")));
+m(c(".rv"),k(".stn")&&k(".rs")&&em(c(".rv")));
+const readings=physReadings(r);
+for(const [kind,toggle,check,cls] of PHYS){
+ if(!on(toggle)||!k("."+check))continue;
+ m(c("."+cls),em(c("."+cls))&&!readings?.some(x=>x.kind===kind));
+ $$(`.${check}d .phys-slot input[data-physeg=""]`,r).forEach(field=>m(field,!em(field)));
+}
 const od=c(".occd");if(od&&od.classList.contains("need"))bad.push($(".oc",od))});
 [["frk","ФРК"],["mrk","МРК"]].forEach(([id,kd])=>{const x=$("#"+id);if(x&&on(id)&&!MVAL(kd))m(x.closest("label")||x,true)});
 if(on("stent")){$$(".srow:not(.hid) .ent:not(.bap):not(.inbif) .pre2on:checked").forEach(c=>{const g=c.closest(".g-pre");for(const key of [".eb",".eb2",".eq",".eq2"]){const input=$(key,g);m(input,em(input))}});
@@ -89,7 +95,7 @@ if(nums(e.dp).some(x=>x>30))add($(".edp",e.el),`${n}: давление пост�
 {const d=bd(e.db);if(z&&!isNaN(d)&&d<z.d)add($(".edb",e.el),`${n}: баллон постдилатации ${d1(e.db)} мм меньше диаметра стента ${d1(String(z.d))} мм`)}});
 $$(".srow:not(.hid) .bifb").forEach(b=>{const pb=bd($(".pb",b)&&$(".pb",b).value);if(isNaN(pb))return;const sd=$(".bs2",b).value,mem=st.filter(e=>e.bf&&bfOfE(e.el)===b&&e.k!==sd),ds=mem.map(e=>zp(e.z)).filter(Boolean).map(z=>z.d);if(ds.length&&pb<Math.max(...ds))add($(".pb",b),`Бифуркация: баллон ПОТ ${d1($(".pb",b).value)} мм меньше диаметра стента основной ветви ${d1(String(Math.max(...ds)))} мм`)});
 $$(".row:not(.grow)").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const k=r.dataset.k,n=NN(k),f=$(".fr",r),fv=$(".fv",r),m=$(".mr",r),mv=$(".mv",r);
-if(on("stent")&&cov(k)){if(on("frk")&&f&&f.checked&&fv&&num(fv.value)>0.8)add(fv,`${n}: ФРК ${fv.value} (незначимый), но артерия стентирована`);if(on("mrk")&&m&&m.checked&&mv&&num(mv.value)>0.89)add(mv,`${n}: МРК ${mv.value} (незначимый), но артерия стентирована`)}
+if(on("stent")&&cov(k)&&!physReadings(r)){if(on("frk")&&f&&f.checked&&fv&&num(fv.value)>0.8)add(fv,`${n}: ФРК ${fv.value} (незначимый), но артерия стентирована`);if(on("mrk")&&m&&m.checked&&mv&&num(mv.value)>0.89)add(mv,`${n}: МРК ${mv.value} (незначимый), но артерия стентирована`)}
 const oc=$(".occ",r),ot=$(".ot",r),acu=oc&&oc.checked&&ot&&ot.value=="a";
 if(acu&&on("oks")&&$("#oksT").value=="s"&&on("stent")&&!cov(k))add(oc,`${n}: острая окклюзия (инфаркт-зависимая артерия) не стентирована`);
 {const tm=$(".timi",r);if(tm&&tm.checked&&!on("oks"))add(tm,`${n}: указан TIMI — не ОКС ли это?`)}

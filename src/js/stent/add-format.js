@@ -106,12 +106,12 @@ PRESSURES.apply(d);BAL.forEach(c=>{const m=sysEnts(d).find(x=>x!==d&&$("."+c,x).
 /* 3.8: «✎ изменить список…» в списке стентов; размер «3028» → «3,0 × 28» после ввода */
 ["pointerdown","focusin"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches("select.en")&&t.value!=="__ed")t.dataset.pv=t.value},true));
 ["input","change"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!(t&&t.matches&&t.matches("select.en"))||t.value!=="__ed")return;e.stopImmediatePropagation();if(ev=="input")return;t.value=t.dataset.pv||(t.options[0]||{}).value||"";{const b=t.closest(".ent,.bent");const ed=b&&b.querySelector("[data-ed=stent]");if(ed)setTimeout(()=>ed.click(),0)}},true));
-document.addEventListener("focusout",e=>{const t=e.target;if(t&&t.matches&&t.matches("input.bfv,input.fv,input.mv,input.fcv")&&window.frv){const v=t.value.trim(),n=frv(v);if(v&&n!==v){t.value=n;t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
+document.addEventListener("focusout",e=>{const t=e.target;if(t&&t.matches&&t.matches("input.bfv,input.fv,input.mv,input.fcv,input.phys-extra")&&window.frv){const v=t.value.trim(),n=frv(v);if(v&&n!==v){t.value=n;t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
 /* 4.25: размер баллона — как у стента: «25» → 2,5, «225» → 2,25, «3» → 3,0, «2.5» → 2,5 (при выходе из поля) */
 document.addEventListener("focusout",e=>{const t=e.target;if(!(t&&t.matches&&t.matches("input.eb,input.eb2,input.edb,input.edb2,input.bpb,input.k1,input.k2,input.pb,input.kb1,input.kb2")))return;const v=t.value.trim();if(/^\d{1,3}$/.test(v)||/^\d+\.\d+$/.test(v)){const z=d1(v);if(z!==v){t.value=z;t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
 document.addEventListener("focusout",e=>{const t=e.target;if(!(t&&t.matches&&t.matches("input.ez")))return;const v=t.value.trim();if(/^\d{3,5}$/.test(v)){const z=zs(v);if(z!==v&&/×/.test(z)){t.value=z;t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
 const BAL=["eb","eq","edb","edp"],sysEnts=en=>{const sy=ag(en.closest(".srow").dataset.k).sys;return $$(".srow").filter(r=>ag(r.dataset.k).sys==sy).flatMap(r=>$$(".ent:not(.bap)",r)).sort((a,b)=>a.dataset.seq-b.dataset.seq)};
-relist();$("#qhp").innerHTML=QHT(0);
+relist();$("#qhp").innerHTML='<p class="kt-quicklead"><b>Например:</b> 80 в поле «С» напротив ПМЖВ → стеноз средней трети ПМЖВ 80%.</p>'+QHT(0);
 const d1=s=>{s=String(s).trim().replace(".",",");return/^\d$/.test(s)?s+",0":/^\d{2}$/.test(s)?s[0]+","+s[1]:/^\d{3}$/.test(s)?s[0]+","+s.slice(1):s};
 const zs=s=>{s=String(s).trim();const m=s.match(/^(\d+[.,]?\d*)\s*[xхXХ*×]\s*(\d+)$/);if(m)return d1(m[1])+" × "+m[2];s=s.replace(/\D/g,"");return s.length==3?s[0]+",0 × "+s.slice(1):s.length==4?s[0]+","+s[1]+" × "+s.slice(2):s.length==5?s[0]+","+s.slice(1,3)+" × "+s.slice(3):d1(s)};
 const zo=s=>zs(s);

@@ -1,0 +1,40 @@
+name: Publish KAG 4.33
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kag-v433.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: kag-release-v433
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the build and publish its HTML
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          mkdir -p "$tmp/src"
+          curl -fsSL --retry 3 "https://codeload.github.com/${GITHUB_REPOSITORY}/tar.gz/${GITHUB_SHA}" | tar -xz -C "$tmp/src" --strip-components=1
+          cd "$tmp/src"
+          test "$(cat version.txt)" = "4.33"
+          node build.js "$tmp/KAG_v4.33.html"
+          cmp KAG.html "$tmp/KAG_v4.33.html"
+          printf '%s  %s\n' '8b4ae04887966927418519a2fca950306bc28ec297c4b453348690d04634fbc5' "$tmp/KAG_v4.33.html" | sha256sum --check
+          python3 -c 'from pathlib import Path; s=Path("src/changelog.txt").read_text(); print(s.split("4.33 — ",1)[1].split("\n4.32 —",1)[0].split("\n",1)[1].strip())' > "$tmp/notes"
+          printf '\n- При отмеченной окклюзии без локализации копирование КАГ приостанавливается до уточнения.\n' >> "$tmp/notes"
+          if ! gh release view v4.33 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create v4.33 "$tmp/KAG_v4.33.html" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "КАГ и ЧКВ 4.33" --notes-file "$tmp/notes" --latest
+          fi
+          gh release download v4.33 -R "$GITHUB_REPOSITORY" -p KAG_v4.33.html -O "$tmp/published.html"
+          cmp "$tmp/KAG_v4.33.html" "$tmp/published.html"
+          gh workflow run mirror-yandex.yml -R "$GITHUB_REPOSITORY" --ref main

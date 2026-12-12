@@ -1,7 +1,22 @@
-function IVD(k,mk){let d=$(`#ivd .ivk[data-k="${k}"]`);if(!d&&mk){d=document.createElement("div");d.className="ivk";d.dataset.k=k;d.innerHTML=IVF.map(f=>`<input class="iv_${f}">`).join("");{const m0=$$("#ivd .ivk .iv_mod").map(x=>x.value).find(Boolean);if(m0)$(".iv_mod",d).value=m0}$("#ivd").append(d)}return d}
+function IVD(k,mk){let d=$(`#ivd .ivk[data-k="${k}"]`);if(!d&&mk){d=document.createElement("div");d.className="ivk";d.dataset.k=k;d.innerHTML=IVF.map(f=>`<input class="iv_${f}">`).join("");{const m0=$$("#ivd .ivk .iv_mod").map(x=>x.value).find(Boolean);if(m0&&!IVSPLIT().includes(k))$(".iv_mod",d).value=m0}$("#ivd").append(d)}return d}
 function IVG(k){const d=IVD(k);const g=f=>d?$(".iv_"+f,d).value.trim():"";const n=f=>{const v=g(f).replace(",",".");if(v==="")return NaN;if((f=="rpd"||f=="rdd")&&/^\d{2}$/.test(v))return +v/10;return parseFloat(v)};return{d,rpd:n("rpd"),rpa:n("rpa"),rdd:n("rdd"),rda:n("rda"),la:n("la"),mla:n("mla"),ca:n("ca"),pl:g("pl"),x:IVX.filter(x=>g("x_"+x[0])=="1").map(x=>x[0]),msa:n("msa")}}
 function IVN(x){return String(Math.round(x*10)/10).replace(".",",")}window.IVN=IVN;
 function ivPre_(k){const d=IVD(k);return !!d&&["rpd","rpa","rdd","rda","mla","ca","pl","x_rup","x_ero","x_nod","x_thr"].some(f=>$(".iv_"+f,d).value.trim()!=="")}
+function IVCLUSTERS(){
+ const raw=$("#ivsplit")?.value||"";
+ if(!raw)return [];
+ if(!raw.startsWith("["))return [raw.split(",").filter(Boolean)];
+ try{return JSON.parse(raw)}catch(_){return []}
+}
+const IVSPLIT=()=>IVCLUSTERS().flat();
+const IVCLUSTER=k=>IVCLUSTERS().find(g=>g.includes(k));
+const IVCHIP=k=>IVCLUSTER(k)?k:IVGROUP(k)?.ks.find(key=>!IVCLUSTER(key))||k;
+function IVCANJOIN(group,cluster){
+ if(!group||!cluster)return false;
+ const active=cluster.filter(IVGROUP);
+ return active.length>1&&active.every(key=>group.ks.includes(key));
+}
+const IVGROUP=k=>(window.IVL||[]).find(x=>x.ph==="pre"&&x.ks.includes(k));
 function IVOC(){return on("oct")&&!on("ivus")}
 function IVEXP(k){const v=IVG(k);const r=[v.rpa,v.rda].filter(x=>!isNaN(x));if(isNaN(v.msa))return{msa:NaN,ex:NaN,thr:NaN,ok:null};const ex=r.length?v.msa/(r.reduce((a,b)=>a+b,0)/r.length)*100:NaN,thr=k=="tr"?12:IVOC()?4.5:5.5,ok=!(v.msa<thr)&&!(ex<80);return{msa:v.msa,ex,thr,ok}}
 window.IVD=IVD;window.IVG=IVG;window.IVEXP=IVEXP;
@@ -39,17 +54,54 @@ else{const g=x.prim?$(".gpd",sr):$(".gpd",x.d);h=`<div class="evh"><span>Бло�
 p.innerHTML=h;p.dataset.id=id;if(["pf","ca","ra","nr","ac","ta","gp","de"].includes(x.t))p.className="ev2";document.body.append(p);const r=(pill||$("#stline")).getBoundingClientRect();p.style.top=Math.min(r.bottom+6,innerHeight-p.offsetHeight-8)+"px";p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+"px"}
 window.EVPOP=EVPOP;
 const esc_=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
-function IVPOP(k,ph){let p=$("#evpop");if(p)p.remove();const d=IVD(k,1),pill=$(`#stline .ivch[data-ivk="${k}"][data-ivph="${ph}"]`);p=document.createElement("div");p.id="evpop";p.className="ivpop";p.dataset.iv=k+"|"+ph;const m=IVOC()?"ОКТ":"ВСУЗИ",v=f=>$(".iv_"+f,d).value,PHD={rpd:"диаметр",rdd:"диаметр",rpa:"площадь",rda:"площадь",la:"площадь",mla:"площадь",ca:"дуга",msa:"площадь"},inp=(f,u)=>`<input class="ivi" data-f="${f}" value="${v(f)}" inputmode="decimal" placeholder="${PHD[f]||""}"><span class="u">${u}</span>`;let h;
+function IVPOP(k,ph){let p=$("#evpop");if(p)p.remove();const d=IVD(k,1),pill=$(`#stline .ivch[data-ivk="${ph==="pre"?IVCHIP(k):k}"][data-ivph="${ph}"]`);p=document.createElement("div");p.id="evpop";p.className="ivpop";p.dataset.iv=k+"|"+ph;const m=IVOC()?"ОКТ":"ВСУЗИ",v=f=>$(".iv_"+f,d).value,PHD={rpd:"диаметр",rdd:"диаметр",rpa:"площадь",rda:"площадь",la:"площадь",mla:"площадь",ca:"дуга",msa:"площадь"},inp=(f,u)=>`<input class="ivi" data-f="${f}" value="${v(f)}" inputmode="decimal" placeholder="${PHD[f]||""}"><span class="u">${u}</span>`;let h;
 if(ph=="pre"){const L=IVPL[on("oct")?"oc":"iv"];h=`<div class="evh"><span>${m} ${BNm(k)} · до</span><button class="sm" data-evx="1" title="закрыть">×</button></div><div class="ivr"><span class="l">катетер</span><span class="r"><select class="ivmod" data-f="mod"><option value="">–</option>${lst(IVOC()?"ocm":"ivm").map(x=>`<option${v("mod")==x?" selected":""}>${esc_(x)}</option>`).join("")}${v("mod")&&!lst(IVOC()?"ocm":"ivm").includes(v("mod"))?`<option selected>${esc_(v("mod"))}</option>`:""}</select><button class="sm" data-ed="${IVOC()?"ocm":"ivm"}" tabindex="-1" title="изменить список катетеров">✎</button></span><span class="l">референс прокс.</span><span class="r">${inp("rpd","мм")}${inp("rpa","мм²")}</span><span class="l">референс дист.</span><span class="r">${inp("rdd","мм")}${inp("rda","мм²")}</span><span class="l">MLA</span><span class="r">${inp("mla","мм²")}</span><span class="l">дуга кальция</span><span class="r">${inp("ca","°")}</span><span class="l">характер бляшки</span><span class="r"><select class="ivpl" data-f="pl"${v("pl")=="att"?` title="${IVATT}"`:""}><option value="">–</option>${L.map(x=>`<option value="${x[0]}"${x[0]=="att"?` title="${IVATT}"`:""}${v("pl")==x[0]?" selected":""}>${x[1]}</option>`).join("")}</select></span><span class="l">дополнительно</span><span class="r">${IVX.filter(x=>x[0]!="ero"||on("oct")).map(x=>`<label class="c"><input type="checkbox" class="ivx" data-f="x_${x[0]}"${v("x_"+x[0])=="1"?" checked":""}>${x[1]}</label>`).join("")}</span></div><div class="ivh ivatt"${v("pl")=="att"?"":" hidden"}>«С затуханием сигнала» — ${IVATT}.</div><div class="ivh">Пустые поля в текст не попадают.</div>`}
 else{h=`<div class="evh"><span>${m} ${BNm(k)} · после</span><button class="sm" data-evx="1" title="закрыть">×</button></div><div class="ivr"><span class="l">MSA</span><span class="r">${inp("msa","мм² — минимальная площадь стента")}</span></div><div class="ivres" hidden></div><div class="ivh">Экспансия = MSA / среднее референсных площадей просвета из «до». Без площадей референса не считается и не пишется.<br>Пороги: экспансия ≥ 80%; MSA ${k=="tr"?"ствола ЛКА > 12":IVOC()?"ОКТ > 4,5":"ВСУЗИ > 5,5"} мм².</div>`}
-p.innerHTML=h;document.body.append(p);const r=(pill||$("#stline")).getBoundingClientRect(),H_=p.offsetHeight;p.style.top=(r.bottom+6+H_<=innerHeight-8?r.bottom+6:r.top-H_-6>=8?r.top-H_-6:Math.max(8,innerHeight-H_-8))+"px";p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+"px";IVRES();const f=$("input.ivi",p);if(f)try{f.focus();f.select()}catch(_){ERR(_)}}
+p.innerHTML=h;
+const group=ph==="pre"&&IVGROUP(k);
+if(group){
+ const head=$(".evh",p),cluster=IVCLUSTER(k);
+ const visible=cluster?[k]:group.ks.filter(key=>!IVCLUSTER(key));
+ head.firstElementChild.textContent=m+" "+visible.map(BNm).join(" + ")+(group.bap?" · до БАП":" · до стента");
+ if(cluster||visible.length>1){
+  const controls=document.createElement("span");controls.className="ivactions";
+  const btn=document.createElement("button");btn.className="sm";
+  if(cluster){
+   btn.dataset.ivjoin="1";btn.textContent="Соединить";
+   btn.disabled=!IVCANJOIN(group,cluster);
+   const hint=btn.disabled?"Соединить можно плашки, стоящие в одном месте ленты":"Объединить плашки без изменения текста";
+   btn.title=hint;controls.title=hint;
+  }else{
+   btn.dataset.ivsplit="1";btn.textContent="Разделить";btn.title="Разделить плашку без изменения текста";
+  }
+  const close=$("[data-evx]",head);close.replaceWith(controls);controls.append(btn,close);
+ }
+ if(visible.length>1){
+  const tabs=document.createElement("div");tabs.className="ivactions ivarteries";
+  for(const key of visible){const btn=document.createElement("button");btn.className="sm"+(key===k?" ivselected":"");btn.dataset.ivartery=key;btn.textContent=BNm(key);tabs.append(btn)}
+  head.after(tabs);
+ }
+}
+document.body.append(p);const r=(pill||$("#stline")).getBoundingClientRect(),H_=p.offsetHeight;p.style.top=(r.bottom+6+H_<=innerHeight-8?r.bottom+6:r.top-H_-6>=8?r.top-H_-6:Math.max(8,innerHeight-H_-8))+"px";p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+"px";IVRES();const f=$("input.ivi",p);if(f)try{f.focus();f.select()}catch(_){ERR(_)}}
 function IVRES(){const p=$("#evpop");if(!p||!p.dataset.iv)return;const [k,ph]=p.dataset.iv.split("|"),b=$(".ivres",p);if(!b)return;const r=IVEXP(k);if(isNaN(r.msa)){b.hidden=true;return}b.hidden=false;b.className="ivres"+(r.ok===false?" bad":"");b.textContent=(isNaN(r.ex)?"":`экспансия ${Math.round(r.ex)}%${r.ex<80?" < 80%":""} · `)+`MSA ${IVN(r.msa)} мм² ${r.msa<r.thr?"< "+String(r.thr).replace(".",","):"≥ "+String(r.thr).replace(".",",")} мм²`+(r.ok===false?"":" ✓")}
 window.IVPOP=IVPOP;
-document.addEventListener("input",e=>{const t=e.target,p=$("#evpop");if(!p||!p.dataset.iv||!p.contains(t)||!t.dataset.f)return;const k=p.dataset.iv.split("|")[0],d=IVD(k,1);$(".iv_"+t.dataset.f,d).value=t.type=="checkbox"?(t.checked?"1":""):t.value;if(t.dataset.f=="mod")$$("#ivd .ivk .iv_mod").forEach(x=>{x.value=t.value});if(t.dataset.f=="pl"){t.title=t.value=="att"?IVATT:"";const a=$(".ivatt",p);if(a)a.hidden=t.value!="att"}upd();IVRES()});
+document.addEventListener("input",e=>{const t=e.target,p=$("#evpop");if(!p||!p.dataset.iv||!p.contains(t)||!t.dataset.f)return;const k=p.dataset.iv.split("|")[0],d=IVD(k,1);$(".iv_"+t.dataset.f,d).value=t.type=="checkbox"?(t.checked?"1":""):t.value;if(t.dataset.f=="mod"){const group=IVGROUP(k);if(group&&!IVCLUSTER(k)&&group.ks.length>1)group.ks.filter(key=>!IVCLUSTER(key)).forEach(key=>{$(".iv_mod",IVD(key,1)).value=t.value})}if(t.dataset.f=="pl"){t.title=t.value=="att"?IVATT:"";const a=$(".ivatt",p);if(a)a.hidden=t.value!="att"}upd();IVRES()});
 document.addEventListener("change",e=>{const t=e.target,p=$("#evpop");if(!p||!p.dataset.iv||!p.contains(t)||!t.dataset.f)return;if(t.type=="checkbox"||t.tagName=="SELECT")t.dispatchEvent(new Event("input",{bubbles:true}))});
 {const ch=(fn)=>{const p=$("#evpop");if(!p)return;const id=p.dataset.id,x=(window.EVL||[]).find(z=>z.id==id);if(!x){p.remove();return}const r=fn(x,x.prim?$(`.srow[data-k=${x.k}]`):null);upd();if(r==="close")p.remove();else EVPOP(id)};
 document.addEventListener("click",e=>{const p=$("#evpop");if(!p)return;const t=e.target;if(!p.contains(t)){if(!(t.closest&&t.closest("#stline .mb.ev,#stline .ivch,[data-addev],#dxpop")))p.remove();return}const b=t.closest("button");if(!b)return;const D=b.dataset;
 if(D.evx){p.remove();return}
+if(D.ivartery){IVPOP(D.ivartery,"pre");return}
+if(D.ivsplit){
+ const k=p.dataset.iv.split("|")[0],group=IVGROUP(k);if(!group||group.ks.length<2)return;
+ $("#ivsplit").value=JSON.stringify(IVCLUSTERS().filter(g=>!g.some(key=>group.ks.includes(key))).concat([group.ks]));
+ upd();IVPOP(k,"pre");return;
+}
+if(D.ivjoin){
+ const k=p.dataset.iv.split("|")[0],group=IVGROUP(k),cluster=IVCLUSTER(k);
+ if(!IVCANJOIN(group,cluster))return;
+ $("#ivsplit").value=JSON.stringify(IVCLUSTERS().filter(g=>!g.includes(k)));
+ upd();IVPOP(k,"pre");return;
+}
 if(D.eam!=null)ch((x,sr)=>{if(x.prim){$(".thr2",sr).value=D.eam}else $(".eva",x.d).value=D.eam});if(D.ptat!=null)ch((x,sr)=>{if(sr)$(".ptat",sr).value=D.ptat});if(D.ptae!=null)ch((x,sr)=>{if(sr)$(".ptae",sr).value=D.ptae});
 if(D.eix!=null)ch(x=>{$(".evi",x.d).value=D.eix});
 if(D.nrk!=null)ch(x=>{$(".nrk",x.d).value=D.nrk});
