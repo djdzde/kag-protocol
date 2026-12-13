@@ -5,7 +5,7 @@
    Страница не пересобирается: если выделение меняется, текст не меняется по построению. */
 let WIRET=0,WIREG=0;
 /* в паузе — по частям: модель, затем каждый вариант отдельной задачей, чтобы ввод мог вклиниться; новое обновление отменяет сравнение */
-function WIRESCHED(){clearTimeout(WIRET);const g=++WIREG;if(window._ETR)return;WIRET=setTimeout(()=>WIREA(g),200)}
+function WIRESCHED(){clearTimeout(WIRET);const g=++WIREG;if(window._ETR||document.querySelector('.draft14')&&on('stent'))return;WIRET=setTimeout(()=>WIREA(g),200)}
 function WIREA(g){const w=$("#wrw");if(g!==WIREG)return;if(!w||w.hidden){WIRECMP();return}
  const tri=!$("#wireTriple").hidden,ns=tri?[1,2,3]:[1,2],cur=on("w3")?3:on("w2")?2:1,order=ns.filter(x=>x!==cur).concat(cur),T={},SL=window.WIRESL=[];let M=null,els=null;
  const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:500}):setTimeout(f,0));

@@ -6,7 +6,7 @@
 // Переименование готового интерфейса: текст и подсказки (title). Не трогает поля ввода, тексты протоколов,
 // журнал изменений, само окно «Персонализация» и места с классом nrn (там перечислены все варианты).
 const RNSKIP=el=>el.closest&&el.closest("textarea,script,style,#clc,#pzmod,.nrn");
-window.RELABEL=(root)=>{root=root||document.body;if(!root||(root.nodeType==1&&RNSKIP(root)))return;
+window.RELABEL=(root)=>{root=root||document.body;if(!root||RNSKIP(root.nodeType===1?root:root.parentElement||root))return;
 if(root.nodeType==3){const v=root.nodeValue,t=RNM(v);if(t!==v&&!RNSKIP(root.parentElement||root))root.nodeValue=t;return}
 const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType==1&&RNSKIP(n)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
 for(let n=w.currentNode;n;n=w.nextNode()){if(n.nodeType==3){const v=n.nodeValue;if(v&&/[А-ЯЁа-яё]/.test(v)){const t=RNM(v);if(t!==v)n.nodeValue=t}}else if(n.title){const t=RNM(n.title);if(t!==n.title)n.title=t}}};

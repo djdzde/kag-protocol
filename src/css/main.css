@@ -504,7 +504,13 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 
 /* Персонализация (⚙ → «персонализация») — окно по образцу «Консилиума» */
 #pzmod{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:21}
-#pzmod .card{width:min(860px,96vw);max-height:92vh;overflow:auto;margin:0}
+#pzmod .card{width:min(860px,96vw);max-height:92vh;overflow:hidden;margin:0;display:flex;flex-direction:column}
+#pzmod .card>h2,#pzmod .card>.pztabs,#pzmod .card>p{flex:none}
+#pzmod .pzst{display:block;position:relative;min-height:0;overflow:hidden}
+#pzmod [data-pzp="an"]{display:block!important}
+#pzmod [data-pzp="an"].off{visibility:hidden}
+#pzmod .pzst:has([data-pzp="an"]:not(.off)){overflow:auto}
+#pzmod .pzp:not([data-pzp="an"]){position:absolute;inset:0;overflow:auto}
 .pztabs{display:flex;gap:4px;border-bottom:1px solid var(--bd);margin:4px 0 12px}
 .pztabs button{border-radius:7px 7px 0 0;border-bottom-color:transparent;margin-bottom:-1px}
 .pztabs button.on{color:var(--acc);border-color:var(--acc);font-weight:600;background:var(--card)}

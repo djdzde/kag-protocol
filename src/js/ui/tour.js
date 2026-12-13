@@ -5,7 +5,7 @@ const q=(s,r=document)=>r.querySelector(s), qa=(s,r=document)=>Array.from(r.quer
 const titles={start:'Как начать',bif:'Бифуркация',ribbon:'Лента событий'};
 const seenKey='kagTourSeen1';
 if(!KAG_TOUR_DEMO){
- if(KAG_PREVIEW_BUILD)document.title+=' · тест';
+
  let state=null;
  const read=k=>{try{return localStorage.getItem(k)==='1'}catch(_){return false}};
  const write=(k,on)=>{try{on?localStorage.setItem(k,'1'):localStorage.removeItem(k)}catch(_){}};

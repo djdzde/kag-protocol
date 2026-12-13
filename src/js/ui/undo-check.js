@@ -2,7 +2,7 @@ let TAB="in";const TY={in:0,out:0};
 function setTab(m){if(m==TAB)return;TY[TAB]=window.scrollY||0;TAB=m;document.body.classList.toggle("mOut",m=="out");$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab==m));fit();try{window.scrollTo(0,TY[m])}catch(_){ERR(_)}}
 const HIST=[];let UNDOING=0,MISS=[];
 const flds=()=>$$("main input:not(.nofl),main select:not(.nofl),main textarea");
-function snap(){if(UNDOING)return;const vals=flds().map(e=>e.type=="checkbox"?e.checked:e.value),sig=JSON.stringify(vals)+"|"+$$("main .hid").length+"|"+$$("main .ent,main .bifb").length,top=HIST[HIST.length-1];
+function snap(){if(UNDOING)return;const vals=flds().map(e=>e.type=="checkbox"?e.checked:e.value),sig=JSON.stringify(vals)+($(".draft14")?.dataset.model||"")+"|"+$$("main .hid").length+"|"+$$("main .ent,main .bifb").length,top=HIST[HIST.length-1];
 if(!(top&&top.sig===sig)){{const html=$("main").innerHTML,h0=HIST.find(x=>x.html===html);HIST.push({sig,vals,html:h0?h0.html:html,seq:SEQ,syns:JSON.stringify(SYNS),ssig:SYNSIG})}if(HIST.length>40)HIST.shift()}$("#undo").disabled=HIST.length<2}
 function undo(){if(HIST.length<2)return;$("#evpop.ivpop")?.remove();HIST.pop();const h=HIST[HIST.length-1],y=window.scrollY||0,oy=$(".out").scrollTop;UNDOING=1;
 try{$("main").innerHTML=h.html;flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!h.vals[i];else e.value=h.vals[i]});

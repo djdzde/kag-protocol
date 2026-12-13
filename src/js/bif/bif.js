@@ -9,28 +9,156 @@ first.forEach((f,q)=>{if(seen.has(q)||!f.r.width)return;const g=f.el;g.removeAtt
 const bifName=b=>{const t=$(".bt",b),m=$(".bm",b).value,sd=$(".bs2",b).value;return`${t.options[t.selectedIndex].text} ${TRM(m)?TNM(m):ag(m).n} + ${ag(sd).n}`};
 const BTD=["prov","T","rT","tt","rtt","crush","dk","cul"],BTL={prov:"провизорное",tt:"T-стентирование",rtt:"обр. T-стентирование",T:"TAP-стентирование",rT:"обр. TAP-стентирование",crush:"crush",dk:"DK-crush",cul:"culotte"},BTO=()=>{const o=LS._bt;return Array.isArray(o)&&o.length==BTD.length&&BTD.every(v=>o.includes(v))?o:BTD};
 window.BTSYNC=()=>$$(".bifb select.bt").forEach(q=>{const v=q.value,hd={};[...q.options].forEach(o=>hd[o.value]=o.hidden);q.innerHTML=BTO().map(x=>`<option value="${x}"${hd[x]?" hidden":""}>${BTL[x]}`).join("");q.value=v});
-function addBif(k){const sr=$(`.srow[data-k=${k}]`),d=document.createElement("div");d.className="bifb line";d.dataset.src=k;d.dataset.seq=++SEQ;
-d.innerHTML=`<div class="bhd"><b class="l bt0">Бифуркация</b><button type="button" class="sm kt-help" data-kt-tour="bif" aria-label="Как заполнить бифуркацию" title="Как заполнить бифуркацию">?</button><b class="bnm"></b><select class="bt" tabindex="-1">${BTO().map(v=>`<option value="${v}">${BTL[v]}`).join("")}</select><span class="bfg"><span class="bf"><span class="l lbm">осн.</span><span class="br"><select class="bm" tabindex="-1">${bfOpt(BFO[k].m)}</select><button class="bw wm bwa" type="button" hidden data-bfadd="m" tabindex="-1">+ стент</button></span><label class="c swc bpv" hidden title="в основной ветви — ранее установленный стент: боковая ветвь отходит от стентированного участка, новый стент только в боковую"><input type="checkbox" class="bprv" tabindex="-1">ранее уст. стент</label></span><span class="bf"><span class="l lbs">бок.</span><span class="br"><select class="bs2" tabindex="-1">${bfOpt(BFO[k].s||BFO[k].m)}</select><button class="bw ws bwa" type="button" hidden data-bfadd="s" tabindex="-1">+ стент</button></span></span></span><span class="bsp"></span><input class="bord" placeholder="порядок" tabindex="-1" hidden><b class="bnum" hidden title="номера стентов этой бифуркации на ленте «Стентирование». Порядок в протоколе меняется стрелками ‹ › или перетаскиванием на ленте"></b><button class="sm bxd" data-delbf="1" tabindex="-1" title="убрать бифуркацию">✕</button></div>
+function addBif(k,explicit=false){const sr=$(`.srow[data-k=${k}]`),d=document.createElement("div");d.className="bifb line";d.dataset.src=k;d.dataset.seq=++SEQ;if(explicit)d.dataset.bfPick="1";
+d.innerHTML=`<div class="bhd"><b class="l bt0">Бифуркация</b><button type="button" class="sm kt-help" data-kt-tour="bif" aria-label="Как заполнить бифуркацию" title="Как заполнить бифуркацию">?</button><b class="bnm"></b><select class="bt" tabindex="-1">${BTO().map(v=>`<option value="${v}">${BTL[v]}`).join("")}</select><span class="bfg"><span class="bf"><span class="l lbm">осн.</span><span class="br"><select class="bm" tabindex="-1">${bfOpt(BFO[k].m)}</select><button class="bw wm bwa" type="button" hidden data-bfadd="m" tabindex="-1">+ стент</button></span><label class="c swc bpv" hidden title="в основной ветви — ранее установленный стент: боковая ветвь отходит от стентированного участка, новый стент только в боковую"><input type="checkbox" class="bprv" tabindex="-1">ранее уст. стент</label></span><span class="bf"><span class="l lbs">бок.</span><span class="br"><select class="bs2" tabindex="-1">${bfOpt(BFO[k].s||BFO[k].m)}</select><button class="bw ws bwa" type="button" hidden data-bfadd="s" tabindex="-1">+ стент</button></span></span></span><span class="bsp"></span><input class="bord" placeholder="порядок" tabindex="-1" hidden><button class="sm bxd" data-delbf="1" tabindex="-1" title="убрать бифуркацию">✕</button></div>
 <div class="bb4"><div class="bc"><span class="bh3">Предилатация</span><div class="brw"><span class="u"><input class="bpb" value="2,0" title="баллон предилатации бифуркации, мм"><i>мм</i></span><span class="u"><input class="bpq atm" value="12" tabindex="-1" title="давление предилатации, атм"><i>атм</i></span></div></div><div class="bc kc"><span class="bh3">«Киссинг» ${cb("kk","","ksw").replace('type="checkbox"','type="checkbox" checked')}</span><div class="brw kc1"><span class="bk">осн.</span><span class="u"><input class="k1" title="БК в основную ветвь, мм"><i>мм</i></span><span class="u"><input class="k1p atm" value="12" tabindex="-1" title="давление, атм"><i>атм</i></span></div><div class="brw kc2"><span class="bk">бок.</span><span class="u"><input class="k2" title="БК в боковую ветвь, мм"><i>мм</i></span><span class="u"><input class="k2p atm" value="12" tabindex="-1" title="давление, атм"><i>атм</i></span></div><span class="kno">не выполнялся</span></div><div class="bc"><span class="bh3">ПОТ</span><div class="brw"><span class="bnc">NC</span><span class="u"><input class="pb" title="баллон NC для проксимальной оптимизации, мм"><i>мм</i></span><span class="u"><input class="pp atm" value="12" tabindex="-1" title="давление, атм"><i>атм</i></span></div></div></div><div class="bfrc" hidden><span class="bh3 bfrl">ФРК бок.</span><span class="u"><input class="bfv" inputmode="decimal" title="ФРК/МРК боковой ветви после стента основной ветви"></span><span class="bfs_"></span></div>`;
-PRESSURES.apply(d);$(".bfs",sr).append(d);const t0=$(".srow[data-k=tr] .trs"),bm0=k=="tr"?"tr-"+(t0?t0.value:"pm"):k=="pka"?"pka-zmzhv":k;$(".bm",d).value=bm0;$(".bs2",d).value=sideFor(k,bm0);$$(".ebf",sr).forEach(x=>x.checked=true)}
+PRESSURES.apply(d);$(".bfs",sr).append(d);const t0=$(".srow[data-k=tr] .trs"),bm0=k=="tr"?"tr-"+(t0?t0.value:"pm"):k=="pka"?"pka-zmzhv":k;$(".bm",d).value=bm0;$(".bs2",d).value=sideFor(k,bm0);if(!explicit)$$(".ebf",sr).forEach(x=>x.checked=true)}
 function bifPrev(C,ent){const M=PAR[C];if(!M||!BFO[M])return null;const msr=$(`.srow[data-k=${M}]`);if(!msr)return null;let b=$$(".bifb").find(x=>x.dataset.src==M&&$(".bs2",x).value==C);if(!b){addBif(M);b=$$(`.bifb[data-src=${M}]`,msr).pop()}if(!b)return null;
 const sr=$(`.srow[data-k=${C}]`),es=sr?$$(".ent:not(.bap)",sr):[],e=ent||es.find(x=>$(".eo2",x)&&$(".eo2",x).checked&&!$(".ebf",x).checked)||es.find(x=>!$(".ebf",x).checked);es.forEach(x=>{if(x!==e&&$(".ebf",x).checked&&bfOfE(x)===b)$(".ebf",x).checked=false});if(e){e.dataset.bfx=b.dataset.seq;$(".ebf",e).checked=true}
 const pv=$(".bprv",b);if(pv)pv.checked=true;
 setV($(".bm",b),M);setV($(".bs2",b),C);{const bt=$(".bt",b),o=[...bt.options].find(o=>o.value=="T");if(o)setV(bt,"T")}upd();if(pv&&!pv.checked){pv.checked=true;upd()}return b}
 document.addEventListener("change",e=>{const t=e.target;if(t.matches&&t.matches(".ent .ebf")&&!t.checked){const en=t.closest(".ent"),k=en.closest(".srow").dataset.k;/* 4.22: тумблер «бифуркация» выключен — карточка этой бифуркации и её автоматически добавленные стенты убираются, остальные её стенты становятся обычными; один шаг «Отменить» */const bo=bfOfE(en);if(bo){setTimeout(()=>{if(!bo.isConnected||$(".ebf",en).checked)return;const oth=$$(".srow .ent:not(.bap)").filter(x=>x!==en&&$(".ebf",x).checked&&bfOfE(x)===bo);let nd=0;oth.forEach(x=>{if(x.dataset.bfauto){x.remove();nd++}else{$(".ebf",x).checked=false;delete x.dataset.bfx}});bo.remove();if(typeof HIST!="undefined"&&HIST.length>1)HIST.pop();upd();try{$$(".oktoast.bfoff").forEach(x=>x.remove());const m=document.createElement("div");m.className="oktoast bfoff";m.innerHTML=`Бифуркация убрана${nd?" вместе с "+nd+(nd==1?" стентом":" стентами"):""} <button class="sm" type="button">Отменить</button>`;$("button",m).onclick=()=>{m.remove();undo()};document.body.append(m);setTimeout(()=>m.remove(),6000)}catch(_){ERR(_)}},0);return}setTimeout(()=>{$$(".bifb").filter(b=>b.dataset.src==k&&$(".bt",b).value=="prov"&&![".k1",".k2",".pb"].some(c=>(($(c,b)||{}).value||"").trim())&&!$$(".srow .ent").some(x=>$(".ebf",x).checked&&bfOfE(x)===b)).forEach(b=>b.remove());upd()},0);return}if(!t.matches||!t.matches(".ent .ebf")||!t.checked)return;const en=t.closest(".ent"),k=en.closest(".srow").dataset.k,r=row(k),f=r&&$(".fst",r);if((k=="tr"||XB[k])&&!bfCands(k).length&&!(PAR[k]&&f&&f.checked&&!(f.closest(".fstw")||{}).hidden)){const sr_=en.closest(".srow"),pre_=$$(".ebf",sr_).filter(x=>x!==t).map(x=>[x,x.checked]);addBif(k);pre_.forEach(([x,c])=>x.checked=c);t.checked=true;upd();return}if(!PAR[k]||!f||!f.checked||(f.closest(".fstw")||{}).hidden||bfCands(k).length)return;setTimeout(()=>bfBlink(bifPrev(k,en)),0)});
 function bfBlink(b2){if(!b2)return;if(TAB=="out")setTab("in");try{b2.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){ERR(_)}b2.classList.remove("bfblink");void b2.offsetWidth;b2.classList.add("bfblink");setTimeout(()=>b2.classList.remove("bfblink"),2600)}
-function bifFill(b){if(!b||$(".bt",b).value=="prov")return;const mem=()=>$$(".srow:not(.hid) .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b),own=e=>{e.dataset.bfx=b.dataset.seq;$(".ebf",e).checked=true};
+function bifFill(b){if(!b||b.dataset.bfPick||$(".bt",b).value=="prov")return;const mem=()=>$$(".srow:not(.hid) .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b),own=e=>{e.dataset.bfx=b.dataset.seq;$(".ebf",e).checked=true};
 const bm=$(".bm",b).value,pv_=!!($(".bprv",b)&&$(".bprv",b).checked),ks=pv_?[$(".bs2",b).value]:[$(".bs2",b).value,TRM(bm)?TB(bm):bm];
 if(PTY(bm)&&!pv_){const sr=$(`.srow[data-k=${TB(bm)}]`);if(sr&&!sr.classList.contains("hid")){const c=$$(".ent:not(.bap)",sr).filter(e=>!$(".ebf",e).checked);while(mem().length<2&&c.length)own(c.shift())}return}
 for(const k of ks){if(mem().length>=(pv_?1:2))break;const sr=$(`.srow[data-k=${k}]`);if(!sr||sr.classList.contains("hid")||!bfCands(k).includes(b)||mem().some(e=>e.closest(".srow")===sr))continue;const cs_=$$(".ent:not(.bap)",sr).filter(e=>!$(".ebf",e).checked),c=pv_&&cs_.find(e=>$(".eo2",e)&&$(".eo2",e).checked)||cs_[0];if(c)own(c)}}
+function bfPickInfo(b,role,e){
+ const bm=$(".bm",b).value,side=$(".bs2",b).value,route=TRM(bm);
+ const rowKey=e.closest(".srow").dataset.k;
+ const target=role==="main"?(route?TRK(bm):bm):side;
+ const host=role==="main"&&route?TB(bm):rowKey;
+ const toggle=$(rowKey==="tr"?".tr1":".etx",e);
+ const branch=$(rowKey==="tr"?".trs":".exb",e);
+ const destination=toggle?.checked&&branch?.value||rowKey;
+ const exact=destination===target&&(role!=="main"||!route||rowKey===host);
+ const canSet=role==="main"&&route&&rowKey===host&&destination===rowKey&&toggle&&
+  [...branch.options].some(option=>option.value===target);
+ return {exact,canSet,toggle,branch,target};
+}
+function bfPickClear(e){
+ const saved=e.dataset.bfPickTransition;
+ if(saved){
+  const isTrunk=e.closest(".srow").dataset.k==="tr";
+  const toggle=$(isTrunk?".tr1":".etx",e),branch=$(isTrunk?".trs":".exb",e);
+  const [wasChecked,wasBranch,appliedBranch]=JSON.parse(saved);
+  if(toggle?.checked&&branch?.value===appliedBranch){toggle.checked=wasChecked;branch.value=wasBranch}
+  delete e.dataset.bfPickTransition;
+ }
+ $(".ebf",e).checked=false;
+ delete e.dataset.bfx;
+ delete e.dataset.bfside;
+ delete e.dataset.bfPickRole;
+}
+function bfPickLink(b,role,e){
+ const {exact,canSet,toggle,branch,target}=bfPickInfo(b,role,e);
+ if(!exact){
+  if(!canSet)return false;
+  e.dataset.bfPickTransition=JSON.stringify([toggle.checked,branch.value,target]);
+  toggle.checked=true;
+  branch.value=target;
+ }
+ e.dataset.bfx=b.dataset.seq;
+ e.dataset.bfPickRole=role;
+ if(role==="side")e.dataset.bfside="1";else delete e.dataset.bfside;
+ $(".ebf",e).checked=true;
+ return true;
+}
+function bfPickSync(b){
+ const group=$(".bfg",b);
+ if(!group)return;
+ if(!$(".bf-pick",group)){
+  for(const [role,branch,label] of [["main",".bm","основной"],["side",".bs2","боковой"]]){
+   const slot=document.createElement("span");
+   slot.className="bf-pick";
+   slot.innerHTML=`<select data-bf-pick="${role}" aria-label="Стент ${label} ветви"></select><button type="button" class="sm">+ Стент</button>`;
+   const select=$("select",slot);
+   $("button",slot).onclick=()=>{select.value="__new";select.dispatchEvent(new Event("change",{bubbles:true}))};
+   $(branch,group).closest(".br").after(slot);
+  }
+ }
+ const two=$(".bt",b).value!=="prov",previous=$(".bprv",b).checked;
+ const entries=$$(".srow:not(.hid) .ent:not(.bap)");
+ const linked=entries.filter(e=>e.dataset.bfx===b.dataset.seq&&e.dataset.bfPickRole&&$(".ebf",e).checked);
+ const valid=(role,e)=>role==="main"?!previous:two;
+ linked.forEach(e=>{const role=e.dataset.bfPickRole;if(!valid(role,e)||!bfPickInfo(b,role,e).exact)bfPickClear(e)});
+ for(const select of $$("[data-bf-pick]",group)){
+  const role=select.dataset.bfPick;
+  const addButton=$("button",select.parentNode);
+  select.required=valid(role);
+  select.hidden=!valid(role);
+  select.disabled=!valid(role);
+  addButton.hidden=true;
+  if(!valid(role))continue;
+  let selected=linked.find(e=>e.dataset.bfPickRole===role&&$(".ebf",e).checked);
+  const available=entries.filter(e=>{
+   if($(".ebf",e).checked)return false;
+   const {exact,canSet}=bfPickInfo(b,role,e);
+   return exact||canSet;
+  });
+  const other=role==="main"?"side":"main";
+  const roleConflict=available.length===1&&valid(other)&&
+   !linked.some(e=>e.dataset.bfPickRole===other&&$(".ebf",e).checked)&&
+   (()=>{const info=bfPickInfo(b,other,available[0]);return info.exact||info.canSet})();
+  if(!selected&&available.length===1&&!roleConflict&&b.dataset["bfNoAuto"+role]!=="1"){
+   if(bfPickLink(b,role,available[0])){selected=available[0];linked.push(selected)}
+  }
+  const options=[new Option("Выбрать","")];
+  for(const e of entries){
+   if(e!==selected&&$(".ebf",e).checked)continue;
+   const {exact,canSet,target}=bfPickInfo(b,role,e);
+   if(!exact&&!canSet)continue;
+   const segment=[...$$(".es,.egb",e)].filter(i=>i.checked).map(i=>i.closest("label")?.textContent.trim()||i.title).filter(Boolean).join(", ");
+   const k=e.closest(".srow").dataset.k;
+const number=$(".enum",e)?.textContent.trim()||e.dataset.on;
+   const size=$(".ez",e).value.trim();
+   const option=new Option([number?"№ "+number:"",BNm(k),segment,size,canSet?"с переходом в "+BNm(target):""].filter(Boolean).join(" · "),e.dataset.seq);
+   option.label=number?"№ "+number:BNm(k);
+   options.push(option);
+  }
+  addButton.hidden=!!selected||options.length>1;
+  if(!addButton.hidden){const command=new Option("Добавить стент","__new");command.hidden=true;options.push(command)}
+  if([...select.options].map(o=>o.outerHTML).join("")!==options.map(o=>o.outerHTML).join(""))select.replaceChildren(...options);
+  select.value=selected?.dataset.seq||"";
+ }
+}
+document.addEventListener("change",e=>{
+ const select=e.target;
+ if(!select.matches?.("[data-bf-pick]"))return;
+ const b=select.closest(".bifb"),role=select.dataset.bfPick;
+ const entries=$$(".srow .ent:not(.bap)");
+ let next=entries.find(e=>e.dataset.seq===select.value);
+ if(select.value==="__new"){
+  const route=$(".bm",b).value;
+  const key=role==="main"?TB(route):$(".bs2",b).value;
+  const targetRow=$(`.srow[data-k="${key}"]`);
+  if(targetRow){
+   $("#stent").checked=true;
+   addSt(targetRow,"0");
+   next=$$(".ent",targetRow).at(-1);
+   if(next)next.dataset.bfauto="1";
+  }
+  if(!next){bfPickSync(b);return}
+  if(role==="main"&&TRM(route)){
+   const toggle=$(key==="tr"?".tr1":".etx",next),branch=$(key==="tr"?".trs":".exb",next);
+   next.dataset.bfPickTransition=JSON.stringify([toggle.checked,branch.value,TRK(route)]);
+   toggle.checked=true;
+   branch.value=TRK(route);
+  }
+ }
+ if(next&&!bfPickLink(b,role,next)){bfPickSync(b);return}
+ if(next)delete b.dataset["bfNoAuto"+role];else b.dataset["bfNoAuto"+role]="1";
+ entries.filter(e=>e.dataset.bfx===b.dataset.seq&&e.dataset.bfPickRole===role&&e!==next).forEach(bfPickClear);
+ upd();
+},true);
 function autoBif(){$$(".bifb").forEach(b=>{const src=b.dataset.src,bm=$(".bm",b),bs=$(".bs2",b),cu=$(".bt",b).value=="cul";$(".lbm",b).textContent=cu?"1-й стент":"осн.";$(".lbs",b).textContent=cu?"2-й стент":"бок.";{const nm=$(".bnm",b);if(nm){const o_=$(".bm",b).selectedOptions[0],sd=$(".bs2",b).value;nm.textContent=(o_?o_.textContent:"")+(sd?" / "+BNm(sd):"")}}
 [bm,bs].forEach(sel=>{[...sel.options].forEach(o=>{const kk=TRM(o.value)?TRK(o.value):o.value;o.hidden=!(vis(kk)||ohid(kk))});if(sel.selectedOptions[0]&&sel.selectedOptions[0].hidden){const f=[...sel.options].find(o=>!o.hidden);if(f)sel.value=f.value}});
 if((TRM(bm.value)?TRK(bm.value):bm.value)==bs.value){const pm_=b.dataset.pm,ps_=b.dataset.ps,mk=TRM(bm.value)?TRK(bm.value):bm.value;
 if(pm_&&ps_&&mk!==pm_){const o=[...bs.options].find(o=>o.value==pm_&&!o.hidden);if(o)bs.value=pm_}
 else if(pm_&&ps_&&bs.value!==ps_){const o=[...bm.options].find(o=>!o.hidden&&(TRM(o.value)?TRK(o.value):o.value)==ps_);if(o)bm.value=o.value}}
 if((TRM(bm.value)?TRK(bm.value):bm.value)==bs.value){const sv=sideFor(src,bm.value),op=[...bs.options].find(o=>o.value==sv&&!o.hidden)||[...bs.options].find(o=>!o.hidden&&o.value!=bm.value);if(op)bs.value=op.value}
-if(src=="tr")$$(".srow[data-k=tr] .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b).forEach((e,i)=>{$(".tr1",e).checked=true;$(".trs",e).value=i==0?TRK(bm.value):bs.value});
-if(src=="pka"&&TRM(bm.value))$$(".srow[data-k=pka] .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b).forEach((e,i)=>{const x=$(".etx",e);if(x){x.checked=true;$(".exb",e).value=i==0?TRK(bm.value):bs.value}});
+if(!b.dataset.bfPick&&src=="tr")$$(".srow[data-k=tr] .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b).forEach((e,i)=>{$(".tr1",e).checked=true;$(".trs",e).value=i==0?TRK(bm.value):bs.value});
+if(!b.dataset.bfPick&&src=="pka"&&TRM(bm.value))$$(".srow[data-k=pka] .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b).forEach((e,i)=>{const x=$(".etx",e);if(x){x.checked=true;$(".exb",e).value=i==0?TRK(bm.value):bs.value}});
 b.dataset.pm=TRM(bm.value)?TRK(bm.value):bm.value;b.dataset.ps=bs.value;
 {const bt=$(".bt",b),pt=PTY(bm.value);const iv_=pt&&TB(bm.value)==bs.value;[...bt.options].forEach(o=>o.hidden=pt&&!["prov","tt","T","cul"].concat(iv_?["rT","rtt"]:[]).includes(o.value));if(bt.selectedOptions[0]&&bt.selectedOptions[0].hidden)bt.value="prov";/* 4.24 (А): основная ветвь, для которой нет выбранной техники, — серая, с подсказкой (раньше техника молча становилась «провизорной») */{const tv=bt.value,PV=!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),PVT="основная и боковая ветви заданы ранее установленным стентом — чтобы поменять, выключите «ранее уст. стент»",tb=o=>PTY(o.value)&&(tv=="crush"||tv=="dk"),mk=TRM(bm.value)?TRK(bm.value):bm.value;
 /* 4.24 (А) + 4.25: основная ветвь, для которой нет выбранной техники, — серая с подсказкой; при «ранее уст. стенте» ветви не меняются */
@@ -38,7 +166,7 @@ const set=(o,bad,ti)=>{if(o.disabled!==bad)o.disabled=bad;ti=bad?ti:"";if(o.titl
 [...bm.options].forEach(o=>{if(o.value===bm.value)return set(o,false);set(o,PV||tb(o),PV?PVT:BTL[tv]+" недоступен для "+o.textContent.trim())});
 /* 4.25: боковая, выбор которой поменял бы основную на недоступную (как в autoBif: боковая = ветвь основной → основная становится той, что ведёт в прежнюю боковую) */
 [...bs.options].forEach(o=>{if(o.value===bs.value)return set(o,false);let bad=PV,ti=PVT;if(!bad&&o.value===mk){const t2=[...bm.options].find(x=>!x.hidden&&(TRM(x.value)?TRK(x.value):x.value)==bs.value);if(t2&&tb(t2)){bad=true;ti=BTL[tv]+" недоступен для "+t2.textContent.trim()}}set(o,bad,ti)})}
-if(pt&&TB(bm.value)==src){const me=$$(`.srow[data-k=${src}] .ent`).filter(e=>$(".ebf",e).checked&&bfOfE(e)===b),mn=e=>{const a=$$(".es",e).map((x,i)=>x.checked?i:9).concat($$(".egb",e).map((x,i)=>x.checked?i+.5:9));return Math.min(...a)};const mi=me.length?me.reduce((a,e)=>mn(e)<mn(a)?e:a,me[0]):null;me.forEach(e=>{const x=$(".etx",e);if(!x)return;x.checked=e===mi;if(e===mi)$(".exb",e).value=TRK(bm.value)})}}});
+if(!b.dataset.bfPick&&pt&&TB(bm.value)==src){const me=$$(`.srow[data-k=${src}] .ent`).filter(e=>$(".ebf",e).checked&&bfOfE(e)===b),mn=e=>{const a=$$(".es",e).map((x,i)=>x.checked?i:9).concat($$(".egb",e).map((x,i)=>x.checked?i+.5:9));return Math.min(...a)};const mi=me.length?me.reduce((a,e)=>mn(e)<mn(a)?e:a,me[0]):null;me.forEach(e=>{const x=$(".etx",e);if(!x)return;x.checked=e===mi;if(e===mi)$(".exb",e).value=TRK(bm.value)})}}if(b.dataset.bfPick)bfPickSync(b);});
 $$(".srow[data-k=tr] .ent").forEach(e=>{const inb=$(".ebf",e).checked&&!!bfOfE(e);$(".tr1",e).closest("label").hidden=false;$(".tr1",e).closest("label").classList.toggle("bfoff",inb);$(".trs",e).hidden=false;$(".trs",e).classList.toggle("bfoff",inb)})}
 window.BIFS=sel=>{const b=sel.closest(".bifb");if(!b)return"";const tech=sel.value,bm=$(".bm",b).value,bs=$(".bs2",b).value,tr=TRM(bm),pn=k=>k=="tr"?"ствол ЛКА":ag(k).n;
 const P=tr?(TB(bm)=="tr"?"Ствол ЛКА":ag(TB(bm)).n):ag(bm).n,D=tr?ag(TRK(bm)).n:ag(bm).n,Sd=ag(bs).n,M=tr?pn(TB(bm))+"-"+ag(TRK(bm)).n:ag(bm).n,S=Sd;
@@ -51,4 +179,4 @@ cul:{a:"M66 52H300",b:"M66 61H196L316 120",n:[1,2],t:`первый стент в
 crush:{a:"M66 53H300",b:"M168 62H198L316 120",n:[2,1],t:`первым стент в ${S} с протрузией в ${M}, протрузия сминается баллоном, затем стент в ${M}.`},
 dk:{a:"M66 53H300",b:"M168 62H198L316 120",n:[2,1],t:`как crush, но с двумя киссингами: после сминания и после стента в ${M}.`}}[tech];if(!G)return"";
 const nm=sel.options[sel.selectedIndex].text;
-return`<svg viewBox="0 34 420 114" role="img" aria-label="Схема стентов: ${nm}"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M16 56H404" stroke="var(--bd)" stroke-width="24"/><path d="M196 60L336 130" stroke="var(--bd)" stroke-width="18"/><path d="${G.a}" stroke="var(--acc)" stroke-width="3.5" stroke-dasharray="2 6"/>${G.b?`<path d="${G.b}" stroke="var(--ok)" stroke-width="3.5" stroke-dasharray="2 6"/>`:""}</g><g font-family="inherit" font-size="11" font-weight="600" text-anchor="middle"><circle cx="66" cy="56" r="9" fill="var(--acc)"/><text x="66" y="60" fill="var(--card)">${G.n[0]}</text>${G.b?`<circle cx="316" cy="120" r="9" fill="var(--ok)"/><text x="316" y="124" fill="var(--card)">${G.n[1]}</text>`:""}</g><g font-family="inherit" font-size="11.5" fill="var(--mut)"><text x="18" y="88">${P}</text><text x="402" y="88" text-anchor="end">${D}</text><text x="346" y="140">${Sd}</text></g></svg><div><b>${cap(nm)}:</b> ${G.t}</div><div class="bsl"><span><i style="border-color:var(--acc)"></i>основная ветвь</span>${G.b?`<span><i style="border-color:var(--ok)"></i>боковая ветвь</span>`:""}<span>цифра – порядок имплантации</span></div>`};
+return window.bifArt(b,tech)+`<div><b>${cap(nm)}</b> · ${G.t}</div><div>Цифры обозначают порядок имплантации</div>`};

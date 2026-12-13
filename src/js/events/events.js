@@ -16,7 +16,7 @@ function IVCANJOIN(group,cluster){
  const active=cluster.filter(IVGROUP);
  return active.length>1&&active.every(key=>group.ks.includes(key));
 }
-const IVGROUP=k=>(window.IVL||[]).find(x=>x.ph==="pre"&&x.ks.includes(k));
+const IVGROUP=k=>$('.draft14')?.dualIVGroups?.find(x=>x.ks.includes(k))||(window.IVL||[]).find(x=>x.ph==="pre"&&x.ks.includes(k));
 function IVOC(){return on("oct")&&!on("ivus")}
 function IVEXP(k){const v=IVG(k);const r=[v.rpa,v.rda].filter(x=>!isNaN(x));if(isNaN(v.msa))return{msa:NaN,ex:NaN,thr:NaN,ok:null};const ex=r.length?v.msa/(r.reduce((a,b)=>a+b,0)/r.length)*100:NaN,thr=k=="tr"?12:IVOC()?4.5:5.5,ok=!(v.msa<thr)&&!(ex<80);return{msa:v.msa,ex,thr,ok}}
 window.IVD=IVD;window.IVG=IVG;window.IVEXP=IVEXP;
@@ -62,7 +62,7 @@ const group=ph==="pre"&&IVGROUP(k);
 if(group){
  const head=$(".evh",p),cluster=IVCLUSTER(k);
  const visible=cluster?[k]:group.ks.filter(key=>!IVCLUSTER(key));
- head.firstElementChild.textContent=m+" "+visible.map(BNm).join(" + ")+(group.bap?" · до БАП":" · до стента");
+ head.firstElementChild.textContent=m+" "+visible.map(BNm).join(" + ")+(group.dual&&group.after?" · после предилатации, до стента":group.bap?" · до БАП":" · до стента");
  if(cluster||visible.length>1){
   const controls=document.createElement("span");controls.className="ivactions";
   const btn=document.createElement("button");btn.className="sm";
@@ -80,6 +80,23 @@ if(group){
   const tabs=document.createElement("div");tabs.className="ivactions ivarteries";
   for(const key of visible){const btn=document.createElement("button");btn.className="sm"+(key===k?" ivselected":"");btn.dataset.ivartery=key;btn.textContent=BNm(key);tabs.append(btn)}
   head.after(tabs);
+ }
+ if(group.dual&&group.canAfter){
+  const placement=document.createElement("div");placement.className="ivactions dualIVPlace";
+  placement.setAttribute("role","group");placement.setAttribute("aria-label","Положение исследования относительно предилатации");
+  for(const [value,title] of [["before","До предилатации"],["after","После предилатации"]]){
+   const btn=document.createElement("button");btn.type="button";btn.className="sm";
+   btn.dataset.dualIvPlace=value;btn.textContent=title;
+   btn.setAttribute("aria-pressed",String((value==="after")===group.after));
+   btn.onclick=e=>{
+    e.stopPropagation();
+    const current=IVGROUP(k);if(!current?.dual||!current.canAfter)return;
+    for(const key of current.ks)$(".iv_pos",IVD(key,1)).value=value;
+    upd();IVPOP(k,"pre");
+   };
+   placement.append(btn);
+  }
+  ($(".ivarteries",p)||head).after(placement);
  }
 }
 document.body.append(p);const r=(pill||$("#stline")).getBoundingClientRect(),H_=p.offsetHeight;p.style.top=(r.bottom+6+H_<=innerHeight-8?r.bottom+6:r.top-H_-6>=8?r.top-H_-6:Math.max(8,innerHeight-H_-8))+"px";p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+"px";IVRES();const f=$("input.ivi",p);if(f)try{f.focus();f.select()}catch(_){ERR(_)}}
