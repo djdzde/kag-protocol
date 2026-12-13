@@ -415,3 +415,16 @@ dialog.dualA[open]{height:fit-content}
   .bifb:not(.fold14).line>.bhd>.bfg{grid-area:3/1/4/-1}
   .bifb:not(.fold14).line>.bhd>.bifKissMissing{grid-area:4/1/5/-1}
 }
+
+/* The endpoints of a routed stent are independent. */
+#bfch .wiz-route{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:end;gap:7px;background:var(--acc2);border:1px solid var(--bd);padding:8px;border-radius:8px}
+#bfch .wform .wiz-route label{grid-column:auto}
+#bfch .wiz-route>span{text-align:center;line-height:32px;color:var(--acc);font-weight:700;font-size:17px}
+#bfch .wiz-route-preview,#bfch .wiz-existing{grid-column:1/-1;font-size:12px}
+#bfch .wiz-route-preview{display:grid;gap:2px;border-left:3px solid var(--acc);padding:4px 8px;line-height:1.35;color:var(--fg)}
+#bfch .wiz-route-preview b{min-height:0}
+@media(max-width:620px){#bfch .wiz-route{grid-template-columns:minmax(0,1fr)}#bfch .wiz-route>span{display:none}}
+/* Reserve the footer and scroll the form when a short window cannot fit it. */
+#bfch .card>.wgrid{min-height:0;grid-template-rows:minmax(0,1fr)}
+#bfch .card>.wgrid>.wbody{min-height:0;align-self:stretch}
+#bfch .card>.wfoot{flex-shrink:0}

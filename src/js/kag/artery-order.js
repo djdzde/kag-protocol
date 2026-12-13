@@ -79,6 +79,34 @@ function diagram(b,tech){
  const id="kag10"+(++drawingId)+"_";
  return ('<svg viewBox="0 48 558 190">'+drawDefs+(art||drawParts[tech])+'</svg>').replace(/id="(v|m1|m2|culotte-side)"/g,'id="'+id+'$1"').replace(/url\(#/g,'url(#'+id).replace('ПМЖВ',wizEscape(inv?side:main)).replace('ДВ',wizEscape(inv?main:side))
 }
+function bfChoiceDiagram(b,tech){
+ const frag=document.createElement("template");frag.innerHTML=diagram(b,tech);
+ for(const e of frag.content.querySelectorAll("text")){
+  const label=e.textContent.trim();
+  if(/[А-ЯЁ]{2,}/u.test(label)){
+   const upper=Number(e.getAttribute("y"))<150;
+   e.setAttribute("font-size",label.length>6?"29":"34");
+   e.setAttribute("font-weight","750");
+   e.setAttribute("text-anchor","end");
+   e.setAttribute("x",upper?"550":"552");
+   e.setAttribute("y",upper?"83":"229");
+   e.setAttribute("paint-order","stroke");
+   e.setAttribute("stroke","#f3f6f9");
+   e.setAttribute("stroke-width","2.1");
+  }else if(/^\d$/.test(label)){
+   const c=e.previousElementSibling;
+   if(c?.localName!=="circle")continue;
+   c.setAttribute("r","22");c.setAttribute("stroke-width","3");
+   e.setAttribute("x",c.getAttribute("cx"));
+   e.setAttribute("y",Number(c.getAttribute("cy"))+1);
+   e.setAttribute("text-anchor","middle");
+   e.setAttribute("dominant-baseline","central");
+   e.setAttribute("font-size","27");
+   e.setAttribute("font-weight","750");
+  }
+ }
+ return frag.innerHTML;
+}
 window.bifArt=diagram;
 window.bifMini=(b,nums)=>{
  const head=$(".bhd",b),tech=$(".bt",b).value,side=$(".bs2",b).value;
@@ -141,6 +169,21 @@ function wizard(b,tech){
  const keys={main:TB(route),side:$(".bs2",b).value};
  const labels={main:TRM(route)?TNM(route):ag(route).n,side:ag(keys.side).n};
  const chosen={},draft={};
+ const isTransition=role=>role==="main"&&TRM(route);
+ const firstBranch=ag(keys.main).n,lastBranch=isTransition("main")?BNm(TRK(route)):"";
+ const endInput=e=>$(keys.main==="tr"?".trt":".ext",e);
+ const locNames={o:"Устье",0:"Проксимальная треть",b0:"Граница П/С",1:"Средняя треть",b1:"Граница С/Д",2:"Дистальная треть"};
+ const locKeys=["o","0","b0","1","b1","2"],endKeys=["0","1","2"];
+ const locOptions=arr=>arr.map(i=>`<option value="${i}">${locNames[i]}</option>`).join("");
+ function setStart(e,loc){
+  if(!locKeys.includes(loc))return;
+  $$(".es,.egb",e).forEach(c=>c.checked=false);
+  $(".eo2",e).checked=loc==="o"||keys.main==="tr";
+  if(loc==="o")$$(".es",e)[0].checked=true;
+  else if(loc[0]==="b")$$(".egb",e)[+loc[1]].checked=true;
+  else $$(".es",e)[+loc].checked=true;
+  e.dataset.m="1";
+ }
  const titles=roles.map(r=>r==="main"?"Основная ветвь":"Боковая ветвь").concat("Дилатация");
  const params={kk:$(".kk",b).checked};
  for(const field of ["bpb","bpq","k1","k2","k1p","k2p","pb","pp"])params[field]=$("."+field,b).value;
@@ -191,8 +234,19 @@ function wizard(b,tech){
     $(".ez",e).value=choice.size?zs(choice.size):"";
     $(".en",e).value=choice.model;
     $(".epp",e).value=choice.pressure;
+    if(isTransition(role)&&keys.main==="tr"){
+     const toggle=$(".tr1",e),target=$(".trs",e),dest=TRK(route);
+     if(toggle.checked&&target.value!==dest){
+      e.dataset.bfPickTransition=JSON.stringify([toggle.checked,target.value,dest]);
+      target.value=dest;
+     }
+    }
    }
-   bfPickLink(b,role,e);
+   if(bfPickLink(b,role,e)&&isTransition(role)){
+    if(choice.el&&choice.loc)setStart(e,choice.loc);
+    const end=endInput(e);
+    if(end&&endKeys.includes(choice.end))end.value=choice.end;
+   }
   }
   for(const [field,value] of Object.entries(params)){
    const el=$("."+field,b);
@@ -239,7 +293,7 @@ function wizard(b,tech){
    const btn=document.createElement("button"),name="№ "+$(".enum",e).textContent;
    btn.textContent=[name,ag(e.closest(".srow").dataset.k).n,locS(e),$(".en",e).selectedOptions[0]?.textContent,$(".ez",e).value,info.canSet?"с переходом в "+ag(info.target).n:""].filter(Boolean).join(" · ");
    btn.dataset.seq=e.dataset.seq;
-   btn.onclick=()=>accept({el:e,name});
+   btn.onclick=()=>isTransition(role)?form(e,name):accept({el:e,name});
    options.append(btn);
   }
   const rows=[...options.children];
@@ -249,21 +303,41 @@ function wizard(b,tech){
     const next=document.createElement("button");next.className="create11";next.textContent="Далее →";next.onclick=btn.onclick;options.append(next);
    }else btn.append("   Выбрать →");
   }
-  function form(){
-   const back=!!options.children.length;
-   options.innerHTML=`<form class="wform"><label>Сегмент<select name="loc"><option value="o">Устье</option><option value="0">Проксимальная треть</option><option value="b0">Граница П/С</option><option value="1">Средняя треть</option><option value="b1">Граница С/Д</option><option value="2">Дистальная треть</option></select></label>
-   <label>Стент<select name="model">${lopts("stent")}</select></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>
+  function form(existing=null,number=""){
+   const back=!!options.children.length,isRoute=isTransition(role);
+   const name=existing?number:"новый";
+   const oldLoc=existing?locS(existing)||"из карточки":"";
+   const keep=existing?`<option value="">Не менять (${wizEscape(oldLoc)})</option>`:"";
+   const loc=title=>`<label>${wizEscape(title)}<select name="loc">${keep}${locOptions(locKeys)}</select></label>`;
+   const routeFields=`<div class="wiz-route">${loc("Начало в "+firstBranch)}<span aria-hidden="true">→</span><label>${wizEscape("Конец в "+lastBranch)}<select name="end">${locOptions(endKeys)}</select></label></div>`;
+   options.innerHTML=`<form class="wform">${isRoute?routeFields:loc("Сегмент")}
+   ${existing?`<div class="wiz-existing">${wizEscape(number)} · ${wizEscape($(".en",existing).selectedOptions[0]?.textContent||"")} · ${wizEscape($(".ez",existing).value)}</div>`:`<label>Стент<select name="model">${lopts("stent")}</select></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
+   ${isRoute?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
    <button type="submit">Далее →</button></form>`;
-   const f=$("form",options);
-   f.elements.loc.value=keys[role]==="tr"?"o":"0";
-   if(chosen[role]&&!chosen[role].el)for(const el of f.elements)if(el.name)el.value=chosen[role][el.name];
-   if(draft[role])for(const el of f.elements)if(el.name)el.value=draft[role][el.name];
-   f.oninput=f.onchange=()=>draft[role]=Object.fromEntries(new FormData(f));
-   f.onsubmit=ev=>{ev.preventDefault();accept({...Object.fromEntries(new FormData(f)),name:"новый"})};
-   if(back){const btn=document.createElement("button");btn.textContent="К списку стентов";btn.onclick=show;options.append(btn)}
+   const f=$("form",options),source=role+":"+(existing?.dataset.seq||"new");
+   f.elements.loc.value=existing?"":keys[role]==="tr"?"o":"0";
+   if(isRoute)f.elements.end.value=(existing&&bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||"0";
+   const restore=draft[source]||(chosen[role]?.el===(existing||undefined)?chosen[role]:null);
+   if(restore)for(const el of f.elements)if(el.name&&restore[el.name]!=null)el.value=restore[el.name];
+   function preview(){
+    if(!isRoute)return;
+    const v=f.elements.loc.value,end=f.elements.end.value;
+    const k=keys.main,trunk=k==="tr";
+    const oldBoundary=existing?$$(".egb",existing).findIndex(e=>e.checked):-1;
+    const gr=v?v.startsWith("b"):oldBoundary>=0;
+    const ix=v?(gr?[+v[1],+v[1]+1]:[v==="o"?0:+v]):gr?[oldBoundary,oldBoundary+1]:$$(".es",existing).flatMap((e,i)=>e.checked?[i]:[]);
+    const ost=v?v==="o"||trunk:!!$(".eo2",existing)?.checked;
+    const part=ix.length?spS(ix,k,gr):"в выбранном сегменте";
+    const begin=ost?(trunk?"от устья":gr?"от устья до "+part.replace(/^на границе /,"границы "):"от устья в "+spaS([Math.max(...ix,0)],k)):trunk&&ix.length?"от "+N3[Math.min(...ix)]+" сегмента":part;
+    $(".wiz-route-preview span",f).textContent=`…${begin} ${sh(k)} ${trunk?"в":"с переходом в"} ${SA[0][+end]} треть ${trunk?sh(TRK(route)):shB(TRK(route))}.`;
+   }
+   f.oninput=f.onchange=()=>{draft[source]=Object.fromEntries(new FormData(f));preview()};
+   preview();
+   f.onsubmit=ev=>{ev.preventDefault();accept({...Object.fromEntries(new FormData(f)),...(existing?{el:existing}:{}),name})};
+   if(back){const btn=document.createElement("button");btn.type="button";btn.textContent="К списку стентов";btn.onclick=show;options.append(btn)}
   }
   if(!options.children.length)form();
-  else{const btn=document.createElement("button");btn.textContent="+ Новый стент";btn.onclick=form;options.append(btn)}
+  else{const btn=document.createElement("button");btn.type="button";btn.textContent="+ Новый стент";btn.onclick=()=>form();options.append(btn)}
  }
  show();
 }
@@ -297,7 +371,7 @@ const invOK=k=="tr"||k=="pka"||[...bm.options].some(o=>o.value==k+"-"+c.side&&!o
 const cur=bt.value,techs=[...bt.options].filter(o=>!o.hidden);if(!techs.some(o=>o.value==FT))FT="prov";
 const cards=[...techs,...[...bt.options].filter(o=>o.hidden)].map(o=>{
  bt.value=o.value;
- const sv=diagram(b,o.value);
+ const sv=bfChoiceDiagram(b,o.value);
  const content=`<span class="bfv">${sv}</span><b>${cap(o.text)}</b><i>${o.value=="prov"?"1 стент":"2 стента"}</i>`;
  if(o.hidden)return `<div class="bfc bfch-placeholder" aria-hidden="true">${content}</div>`;
  return `<button type="button" class="bfc${o.value==FT?" on":""}" data-bfch-t="${o.value}">${content}</button>`;
