@@ -1,0 +1,44 @@
+name: Publish KAG 4.34
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kag-v434.yml']
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: kag-release-v434
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild, verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 1 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat version.txt)" = "4.33"
+          if gh release view v4.34 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v4.34 already exists"
+            exit 1
+          fi
+          python3 .github/kag-434/rebuild.py
+          node build.js "$RUNNER_TEMP/KAG_v4.34.html"
+          cmp KAG.html "$RUNNER_TEMP/KAG_v4.34.html"
+          printf '%s  %s\n' '2c7f98ac4ded568485fe404a9e80d00c9a65374679100324aeece631b48cd455' "$RUNNER_TEMP/KAG_v4.34.html" | sha256sum --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KAG.html src version.txt
+          git commit -m "Выпуск КАГ и ЧКВ 4.34"
+          git push origin HEAD:main
+          gh release create v4.34 "$RUNNER_TEMP/KAG_v4.34.html" -R "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" --title "КАГ и ЧКВ 4.34" --notes "Мастер обычной бифуркации, уточнение формулировки множественных сужений и вывод TIMI при ОКС." --latest
+          gh release download v4.34 -R "$GITHUB_REPOSITORY" -p KAG_v4.34.html -O "$RUNNER_TEMP/published.html"
+          cmp "$RUNNER_TEMP/KAG_v4.34.html" "$RUNNER_TEMP/published.html"
+          gh workflow run mirror-yandex.yml -R "$GITHUB_REPOSITORY" --ref main
