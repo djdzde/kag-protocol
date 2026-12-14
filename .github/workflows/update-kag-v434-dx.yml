@@ -1,0 +1,50 @@
+name: Publish KAG 4.34 dissection and endpoint correction
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-kag-v434-dx.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v434
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify and replace only the 4.34 files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 1 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat version.txt)" = "4.34"
+          tmp="$RUNNER_TEMP/kag-434"
+          mkdir -p "$tmp/old" "$tmp/new"
+          gh release download v4.34 -R "$GITHUB_REPOSITORY" -p KAG_v4.34.html -D "$tmp/old"
+          cmp KAG.html "$tmp/old/KAG_v4.34.html"
+          printf '%s  %s\n' '3e4e62ae71962d440a33bcb50869709259595bc0a5f8a9dd6d9d13017c3993ae' "$tmp/old/KAG_v4.34.html" | sha256sum --check
+          python3 .github/kag-434-dx/mirror.py preflight
+          python3 .github/kag-434-dx/rebuild.py
+          node build.js "$tmp/new/KAG_v4.34.html"
+          cmp KAG.html "$tmp/new/KAG_v4.34.html"
+          printf '%s  %s\n' 'fec599a49b8cc5d4a27c1977446b76b95b52e686ff1bfdbb049b66c906a14991' "$tmp/new/KAG_v4.34.html" | sha256sum --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KAG.html src
+          git commit -m "КАГ 4.34: описание диссекции и редактирование конца стента"
+          if ! gh release upload v4.34 "$tmp/new/KAG_v4.34.html" -R "$GITHUB_REPOSITORY" --clobber; then
+            gh release upload v4.34 "$tmp/old/KAG_v4.34.html" -R "$GITHUB_REPOSITORY" --clobber
+            exit 1
+          fi
+          gh release download v4.34 -R "$GITHUB_REPOSITORY" -p KAG_v4.34.html -O "$tmp/verified.html"
+          cmp "$tmp/new/KAG_v4.34.html" "$tmp/verified.html"
+          python3 .github/kag-434-dx/mirror.py
+          git push origin HEAD:main
