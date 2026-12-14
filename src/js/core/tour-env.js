@@ -1,5 +1,5 @@
 /* Изолированная демонстрация: не читает и не пишет настройки рабочего окна. */
-const KAG_PREVIEW_BUILD=true;
+const KAG_PREVIEW_BUILD=false;
 const KAG_TOUR_DEMO=window!==window.top&&/^#kag-demo:(start|bif|ribbon):[a-f0-9]+:(auto|[0-9.]+)$/.test(location.hash);
 if(KAG_TOUR_DEMO){
  const makeStorage=()=>{const m=new Map();return {get length(){return m.size},key:i=>[...m.keys()][i]??null,
