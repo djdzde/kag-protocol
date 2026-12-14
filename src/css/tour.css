@@ -215,6 +215,8 @@ dialog.dual14,dialog.pick15{color:var(--fg);background:var(--card);border:1px so
 .draft14 small,.dual14 small{color:#92540f}
 /* Only hide manual controls for an implant already assigned to a bifurcation. */
 .ent:is(.inbif,[data-dual-role]) .g-loc :is(label:has(>.ebf,>.tr1,>.etx),.ebs,.trs,.trt,.exb,.ext){display:none!important}
+.ent.inbif:not([data-dual-role]) .g-loc .bf-route-end{display:inline-flex;align-items:center;gap:4px;padding-inline-start:5px;font-size:inherit;color:var(--fg);white-space:nowrap;flex-shrink:0}
+.ent.inbif:not([data-dual-role]) .g-loc .bf-route-end>select{display:inline-block!important;visibility:visible;pointer-events:auto;opacity:1;min-width:36px}
 #stline .dualStep{flex:none;user-select:none;position:relative}
 #stline .dualStep[hidden],#stline [data-dual-hidden]{display:none!important}
 #stline .dualStep:not(.pdk,.ivpre){border-left:4px solid var(--dual-color);cursor:grab}

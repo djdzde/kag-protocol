@@ -485,9 +485,14 @@ pot:()=>{if(PREPOT){const x_=PREPOT();PREPOT=null;if(x_)t.push(x_)}if(G(".pb"))t
 const PLAN={prov:["M","comp","rcK","K","pot"],tt:["M","rc","cell","S","K","pot"],rtt:["S","M","rc","K","pot"],T:["M","rc","cell","S","K","pot"],rT:["S","K","M","rcK","K","pot"],crush:["S","crush","M","rcK","K","pot"],dk:["S","crush","rc","K","M","rcK","K","pot"],cul:["M","rc","K","S","rcK","K","pot"]};
 const X=u.X||[],m0=Math.min(...u.L.map(LK)),XB=X.filter(e=>LK(e)<m0),XA=X.filter(e=>!XB.includes(e));let PREPOT=G(".pb")&&X.some(e=>e.db)?()=>postE((Bf.prv?S:M).concat(X)):null;
 if(!preDone[sys]){const a=M.concat(X).filter(e=>!PDs.has(e)),b=tech=="prov"?null:S.filter(e=>!PDs.has(e));if(a.length)t.push(preT(a,b));else if(b&&b.length)t.push(preT(b))}else{const rM=M.concat(X).filter(e=>!PDs.has(e)),rS=S.filter(e=>!PDs.has(e));if(rM.length||rS.length){rM.concat(rS).forEach(e=>PDs.add(e));t.push(preT(rM.length?rM:rS,rM.length&&tech!="prov"&&rS.length?rS:null))}}
-XB.forEach(e=>t.push(stT(e)));
+const writeExtra=e=>{
+ const lead=dxR(e)?dxLead(e,{loc:loc(e)}):"",implant=stT(e);
+ if(!lead){t.push(implant);return}
+ const src=CURS;CURS="dx";t.push(lead.trimEnd());CURS=src;t.push(lcF(implant));
+};
+XB.forEach(writeExtra);
 (Bf.prv?({T:["S","K","pot"],tt:["S","K","pot"],cul:["S","rc","K","pot"]}[tech]||["S","K","pot"]):S.some(e=>dxR(e))&&(tech=="tt"||tech=="T")?["M","rc","K","S","K","pot"]:tech=="prov"&&Bf.bfr?["M","comp","FR","K","pot"]:PLAN[tech]).forEach(x=>{if(x=="pot"&&XA.length)return;STEP[x]()});
-if(XA.length){XA.forEach(e=>t.push(stT(e)));if(G(".pb"))STEP.pot();else t.push(post((Bf.prv?S:M).concat(X)))}else if(XB.length&&!G(".pb"))t.push(post((Bf.prv?S:M).concat(X)));
+if(XA.length){XA.forEach(writeExtra);if(G(".pb"))STEP.pot();else t.push(post((Bf.prv?S:M).concat(X)))}else if(XB.length&&!G(".pb"))t.push(post((Bf.prv?S:M).concat(X)));
 };
 const ivDone=new Set();
 const ivChoice=k=>{const d=IVD(k);return d?$(".iv_pos",d)?.value||"":""};

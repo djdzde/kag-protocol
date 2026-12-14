@@ -939,6 +939,8 @@ dialog.dual14,dialog.pick15{color:var(--fg);background:var(--card);border:1px so
 .draft14 small,.dual14 small{color:#92540f}
 /* Only hide manual controls for an implant already assigned to a bifurcation. */
 .ent:is(.inbif,[data-dual-role]) .g-loc :is(label:has(>.ebf,>.tr1,>.etx),.ebs,.trs,.trt,.exb,.ext){display:none!important}
+.ent.inbif:not([data-dual-role]) .g-loc .bf-route-end{display:inline-flex;align-items:center;gap:4px;padding-inline-start:5px;font-size:inherit;color:var(--fg);white-space:nowrap;flex-shrink:0}
+.ent.inbif:not([data-dual-role]) .g-loc .bf-route-end>select{display:inline-block!important;visibility:visible;pointer-events:auto;opacity:1;min-width:36px}
 #stline .dualStep{flex:none;user-select:none;position:relative}
 #stline .dualStep[hidden],#stline [data-dual-hidden]{display:none!important}
 #stline .dualStep:not(.pdk,.ivpre){border-left:4px solid var(--dual-color);cursor:grab}
@@ -2648,9 +2650,14 @@ pot:()=>{if(PREPOT){const x_=PREPOT();PREPOT=null;if(x_)t.push(x_)}if(G(".pb"))t
 const PLAN={prov:["M","comp","rcK","K","pot"],tt:["M","rc","cell","S","K","pot"],rtt:["S","M","rc","K","pot"],T:["M","rc","cell","S","K","pot"],rT:["S","K","M","rcK","K","pot"],crush:["S","crush","M","rcK","K","pot"],dk:["S","crush","rc","K","M","rcK","K","pot"],cul:["M","rc","K","S","rcK","K","pot"]};
 const X=u.X||[],m0=Math.min(...u.L.map(LK)),XB=X.filter(e=>LK(e)<m0),XA=X.filter(e=>!XB.includes(e));let PREPOT=G(".pb")&&X.some(e=>e.db)?()=>postE((Bf.prv?S:M).concat(X)):null;
 if(!preDone[sys]){const a=M.concat(X).filter(e=>!PDs.has(e)),b=tech=="prov"?null:S.filter(e=>!PDs.has(e));if(a.length)t.push(preT(a,b));else if(b&&b.length)t.push(preT(b))}else{const rM=M.concat(X).filter(e=>!PDs.has(e)),rS=S.filter(e=>!PDs.has(e));if(rM.length||rS.length){rM.concat(rS).forEach(e=>PDs.add(e));t.push(preT(rM.length?rM:rS,rM.length&&tech!="prov"&&rS.length?rS:null))}}
-XB.forEach(e=>t.push(stT(e)));
+const writeExtra=e=>{
+ const lead=dxR(e)?dxLead(e,{loc:loc(e)}):"",implant=stT(e);
+ if(!lead){t.push(implant);return}
+ const src=CURS;CURS="dx";t.push(lead.trimEnd());CURS=src;t.push(lcF(implant));
+};
+XB.forEach(writeExtra);
 (Bf.prv?({T:["S","K","pot"],tt:["S","K","pot"],cul:["S","rc","K","pot"]}[tech]||["S","K","pot"]):S.some(e=>dxR(e))&&(tech=="tt"||tech=="T")?["M","rc","K","S","K","pot"]:tech=="prov"&&Bf.bfr?["M","comp","FR","K","pot"]:PLAN[tech]).forEach(x=>{if(x=="pot"&&XA.length)return;STEP[x]()});
-if(XA.length){XA.forEach(e=>t.push(stT(e)));if(G(".pb"))STEP.pot();else t.push(post((Bf.prv?S:M).concat(X)))}else if(XB.length&&!G(".pb"))t.push(post((Bf.prv?S:M).concat(X)));
+if(XA.length){XA.forEach(writeExtra);if(G(".pb"))STEP.pot();else t.push(post((Bf.prv?S:M).concat(X)))}else if(XB.length&&!G(".pb"))t.push(post((Bf.prv?S:M).concat(X)));
 };
 const ivDone=new Set();
 const ivChoice=k=>{const d=IVD(k);return d?$(".iv_pos",d)?.value||"":""};
@@ -2912,6 +2919,26 @@ const locS=e=>{{const q=$(".esq",e);if(q&&!q.hidden&&q.value&&q.selectedOptions[
 if(k(".ean"))return"анастомоз";const seg=gb[0]?"граница П/С":gb[1]?"граница С/Д":es||"П";
 if(k(".tr1"))return(k(".eo2")?"от устья":seg)+" → "+tx(".trs")+" "+tx(".trt");return(k(".eo2")?"от устья, ":"")+seg+(k(".etx")?" → "+tx(".exb")+" "+tx(".ext"):"")};
 function EAL(e,sr){const q_=c=>{const x=$(c,e);return x&&x.checked},v_=c=>{const x=$(c,e);return x?x.value:""},base=e.classList.contains("kiss")?BNm(kissInfo(e).pair.artery):$("b",sr).textContent,bb_=q_(".ebf")&&bfOfE(e),bmv_=bb_&&$(".bm",bb_)?$(".bm",bb_).value:"",tg_=e.classList.contains("bap")?"":bb_?(TRM(bmv_)&&TB(bmv_)==sr.dataset.k&&(sr.dataset.k=="tr"?q_(".tr1")||!!v_(".trs"):q_(".etx"))?TRK(bmv_):""):q_(".tr1")&&v_(".trs")?v_(".trs"):q_(".etx")&&v_(".exb")?v_(".exb"):"",lb=base+(tg_?"-"+BNm(tg_):""),ea=$(".ea",e);if(!ea)return;syncUiProp(ea.dataset,"b",base);if(ea.textContent!==lb)ea.textContent=lb;{const k_=sr.dataset.k,cs_=[base].concat((k_=="tr"?["pm","ov"]:XB[k_]||[]).map(x=>base+"-"+BNm(x))),key_=cs_.join("|");if(ea.dataset.wk!==key_){ea.dataset.wk=key_;const cx_=EAW.c||(EAW.c=document.createElement("canvas").getContext("2d")),st_=getComputedStyle(ea);cx_.font=`${st_.fontWeight} ${st_.fontSize} ${st_.fontFamily}`;let m_="";cs_.forEach(x=>{if(cx_.measureText(x).width>cx_.measureText(m_).width)m_=x});ea.dataset.w=m_}}}const EAW={};
+function bfEndField(e){
+ const old=$(".bf-route-end",e),b=e.classList.contains("inbif")&&!e.matches(".bap,[data-dual-role]")&&bfOfE(e),r=b&&$(".bm",b).value,k=e.closest(".srow").dataset.k;
+ const ok=!!(r&&TRM(r)&&TB(r)===k&&$(k==="tr"?".tr1":".etx",e)?.checked&&$(k==="tr"?".trs":".exb",e)?.value===TRK(r));
+ const end=$(k==="tr"?".trt":".ext",e);
+ if(!end)return;
+ const title=ok?"Конец в "+AN(TRK(r)):"";
+ if(!ok){
+  if(old){old.before(end);old.remove();end.tabIndex=-1;end.title=end.dataset.bfOriginalTitle||"";delete end.dataset.bfOriginalTitle}
+  return;
+ }
+ let label=old;
+ if(!label){
+  label=document.createElement("label");label.className="bf-route-end";
+  end.before(label);label.append(document.createElement("span"),end);
+  end.dataset.bfOriginalTitle=end.title;
+  end.tabIndex=0;
+ }
+ syncUiProp($("span",label),"textContent",title);
+ syncUiProp(end,"title",title);
+}
 function stRows(){const vs=SRL().filter(x=>!x.classList.contains("hid")),ents=$$(".srow:not(.hid) .ent"),bq={};ents.forEach(e=>{bq[e.dataset.seq]=e;e.classList.remove("inbif")});
 const stColors=new Map(),usedColors=new Set();
 const regular=ents.filter(e=>!e.matches(".bap,.kiss")&&!$(".ebf",e)?.checked);
@@ -2927,7 +2954,7 @@ ents.forEach(e=>{const v=stInk(e.dataset.seq);
 if(v)e.style.setProperty("--sc",v);else e.style.removeProperty("--sc");
 const on=e.dataset.on==null||!on_("stent")?900:+e.dataset.on,sr=e.closest(".srow");syncUiProp(e.style,"order",String(Math.round((on*10+10)*1000)));syncUiProp($(".enum",e),"textContent",e.classList.contains("bap")?"БАП":on<900?String(on+1):"");EAL(e,sr);syncUiProp($(".el_",e),"textContent",e.classList.contains("kiss")?"Киссинг-дилатация":locS(e));
 const z=$(".ez",e).value.trim();if(e.classList.contains("bap")){syncUiProp($(".es_",e),"textContent",e.classList.contains("kiss")?kissInfo(e).paths.map(x=>kissPathName(x)).join(" / "):"БК "+d1($(".eb",e).value)+" мм");$(".es_",e).classList.remove("l")}else{syncUiProp($(".es_",e),"textContent",$(".en",e).value+(z?" "+zs(z):""));$(".es_",e).classList.toggle("l",!z)}});
-$$(".srow .bifb").forEach(b=>{(b.dataset.mem||"").split(",").map(x=>bq[x]).filter(Boolean).forEach(m=>m.classList.add("inbif"))});$$(".srow:not(.hid) .bent").forEach(e=>{const sr=e.closest(".srow"),sq=+e.dataset.seq,nx=$$(".ent",sr).filter(x=>+x.dataset.seq>sq)[0]||$$(".ent",sr)[0];syncUiProp(e.style,"order",String(nx?(parseInt(nx.style.order)||0)-1:9000));syncUiProp($(".enum",e),"textContent","–");EAL(e,sr);syncUiProp($(".el_",e),"textContent",locS(e));const z=$(".ez",e).value.trim();syncUiProp($(".es_",e),"textContent",$(".en",e).value+(z?" "+zs(z):""));$(".es_",e).classList.toggle("l",!z)});
+$$(".srow .bifb").forEach(b=>{(b.dataset.mem||"").split(",").map(x=>bq[x]).filter(Boolean).forEach(m=>m.classList.add("inbif"))});ents.forEach(bfEndField);$$(".srow:not(.hid) .bent").forEach(e=>{const sr=e.closest(".srow"),sq=+e.dataset.seq,nx=$$(".ent",sr).filter(x=>+x.dataset.seq>sq)[0]||$$(".ent",sr)[0];syncUiProp(e.style,"order",String(nx?(parseInt(nx.style.order)||0)-1:9000));syncUiProp($(".enum",e),"textContent","–");EAL(e,sr);syncUiProp($(".el_",e),"textContent",locS(e));const z=$(".ez",e).value.trim();syncUiProp($(".es_",e),"textContent",$(".en",e).value+(z?" "+zs(z):""));$(".es_",e).classList.toggle("l",!z)});
 const DXM=e=>dxOf(e)?`<i class="mdx" title="стент имплантирован в область диссекции"></i>`:"";const chipR=e=>`<span class="mc" data-seq="${e.dataset.seq}"><b class="enum">${$(".enum",e).textContent}</b><b>${$(".ea",e).dataset.b||$(".ea",e).textContent}</b><span class="ml">${$(".el_",e).textContent}</span><span class="ms${$(".ez",e).value.trim()?"":" l"}">${$(".es_",e).textContent}</span>${DXM(e)}</span>`,chip1=e=>`<span class="mc${e.classList.contains("bap")?" bapc":""}" data-seq="${e.dataset.seq}"><span class="t1"><b class="enum">${$(".enum",e).textContent}</b><b>${$(".ea",e).dataset.b||$(".ea",e).textContent}</b><span class="ml">${$(".el_",e).textContent}</span>${DXM(e)}</span><span class="t2 ms${$(".ez",e).value.trim()||e.classList.contains("bap")?"":" l"}">${$(".es_",e).textContent}</span></span>`,mvF=bf=>`<span class="ctl"><button class="sm" data-mv="-1" tabindex="-1" title="раньше">‹</button><button class="sm" data-mv="1" tabindex="-1" title="позже">›</button><button class="sm" data-ins="1" tabindex="-1" title="добавить стент / событие после этого шага">+</button><button class="sm xs" data-xs="1" tabindex="-1" title="${bf?"убрать бифуркацию (стенты останутся)":"удалить стент"}">✕</button></span>`;
 const fcp=e=>{const c=$(".fcc",e),v=c&&$(".fcv",c).value.trim();if(!v)return"";const kd=$(".fck",c).value,q=frv(v),g=window.fcOpt?fcOpt(kd,q):null;return`<span class="mfp in ffr${g===false?" s":""}" title="контроль ${kd} после стента – ${g==null?"":g?"оптимальный":"субоптимальный"} результат"><span class="fjv">${kd} ${q}</span></span>`};
 const bfp=b=>{const w=$(".bfrc",b),i=$(".bfv",b);if(!w||w.hidden||!i||!i.value.trim())return"";const kd=on("frk")?"ФРК":"МРК",v=frv(i.value),g=FSIG(kd,v);return`<span class="mfp in${g?" s":""}" title="${kd} ${BNm($(".bs2",b).value)} ${v}${g==null?"":" – гемодинамически "+(g?"значимый":"незначимый")}">${BNm($(".bs2",b).value)} ${v}</span>`};
@@ -3524,7 +3551,8 @@ const st=on("stent")?sl().filter(e=>!e.bap):[],cov=k=>st.some(e=>e.k==k||(e.tr1&
 st.forEach(e=>{if(e.k.startsWith("g_")){const r=row(e.k);if(r&&!r.classList.contains("hid")){const o=R(r);if(!(o.v.some(x=>x!=null&&x>0)||!isNaN(o.va)||o.occ||o.th||e.sqx))add($(".ez",e.el),`${NN(e.k)}: стент в шунт, но в шунте не отмечено поражение (стеноз, окклюзия, тромбоз)`)}return}const r=row(e.k);if(!r||(r.classList.contains("hid")&&!ohid(e.k)))return;const o=R(r),n=NN(e.k),dx=window.dxOf&&dxOf(e.el),ez=$(".ez",e.el),les=LES(o);
 if(!les.length&&!(o.stn&&o.rs)&&!dx&&!ohid(e.k)&&!((e.tr1&&LES(R(row(e.tb))).length)||(e.xt&&e.xb&&LES(R(row(e.xb))).length)))add(ez,`${n}: стент, но в ${n} не отмечено поражение (стеноз, окклюзия) и нет диссекции`);
 if(dx&&!les.length&&!(o.stn&&o.rs)&&!ohid(e.k)&&!bfOfE(e.el)&&!st.some(x=>x!==e&&x.k==e.k&&!(window.dxOf&&dxOf(x.el))))add($(".dxo",dx),`${n}: стент по поводу диссекции, но в ${n} не отмечено исходное поражение (стеноз, окклюзия) — диссекция без вмешательства в этой артерии маловероятна, а в тексте окажется «предилатация стеноза». Отметьте поражение в ${n}`);
-if(dx){const bb=bfOfE(e.el);if(bb&&e.k!==$(".bs2",bb).value)add($(".dxo",dx),`${n}: диссекция привязана к стенту основной ветви бифуркации — в тексте она окажется до первого стента. Обычно стент по поводу диссекции — в боковую ветвь`)}
+if(dx&&e.bf){const bb=bfOfE(e.el),dest=e.tr1?e.tb:e.xt?e.xb:e.k,side=bb&&$(".bs2",bb).value,role=e.el.dataset.bfPickRole||(dest===side?"side":"main");
+if(bb&&role==="main")add($(".dxo",dx),`${n}: диссекция привязана к стенту основной ветви бифуркации — в тексте она будет описана перед имплантацией этого стента`)}
 if(o.stn&&e.ix.some(i=>o.ss[i])&&!o.rs&&!(o.occ&&(o.ocs||o.ocx))&&!(o.th&&o.ths))add(ez,`${n}: новый стент в ранее установленный стент без рестеноза, окклюзии или тромбоза`);
 {const bg=$(".brg",r);if(bg&&bg.checked&&e.ix.includes(+$(".brs",r).value))add(ez,`${n}: стент в зоне миокардиального мостика`)}
 {const dc=$(".dia",r);if(dc&&dc.checked&&$(".dsel",r).value=="менее 2 мм")add(ez,`${n}: стент в артерию диаметром менее 2 мм`)}
