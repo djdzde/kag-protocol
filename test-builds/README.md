@@ -64,6 +64,7 @@
 | `KAG_v4.33_pre-release5.html` | Штатные ВСУЗИ/ОКТ вместо повторной кнопки внизу | [HTML](04-double-bifurcation/KAG_v4.33_pre-release5.html) · [Заметка](04-double-bifurcation/KAG_v4.33_pre-release5.md) |
 | `KAG_v4.33_pre-release6.html` | Контроль ВСУЗИ/ОКТ на карточке конкретного стента | [HTML](04-double-bifurcation/KAG_v4.33_pre-release6.html) · [Заметка](04-double-bifurcation/KAG_v4.33_pre-release6.md) |
 | `KAG_v4.33_pre-release7.html` | Подсветка незаполненных полей и уточнение привязки ВСУЗИ | [HTML](04-double-bifurcation/KAG_v4.33_pre-release7.html) · [Заметка](04-double-bifurcation/KAG_v4.33_pre-release7.md) |
+| `KAG_v4.33_test15.html` | Ранний мастер и лента двойной бифуркации | [HTML](04-double-bifurcation/KAG_v4.33_test15.html) · [Заметка](04-double-bifurcation/KAG_v4.33_test15.md) |
 | `KAG_v4.33_test16.html` | Раннее соединение мастера двойной бифуркации с лентой | [HTML](04-double-bifurcation/KAG_v4.33_test16.html) · [Заметка](04-double-bifurcation/KAG_v4.33_test16.md) |
 | `KAG_v4.33_test17.html` | Ранний вариант ленты двойной бифуркации | [HTML](04-double-bifurcation/KAG_v4.33_test17.html) · [Заметка](04-double-bifurcation/KAG_v4.33_test17.md) |
 | `KAG_v4.33_test18.html` | Промежуточный мастер и лента | [HTML](04-double-bifurcation/KAG_v4.33_test18.html) · [Заметка](04-double-bifurcation/KAG_v4.33_test18.md) |
