@@ -81,4 +81,4 @@
 | `KAG_v4.34_corrected.html` | Промежуточная сборка перед выпуском обычного мастера | [HTML](05-stable-fixes-preview/KAG_v4.34_corrected.html) · [Заметка](05-stable-fixes-preview/KAG_v4.34_corrected.md) |
 | `KAG_v4.34_test_диссекция.html` | Описание диссекции перед конкретным стентом и редактирование конца | [HTML](05-stable-fixes-preview/KAG_v4.34_test_%D0%B4%D0%B8%D1%81%D1%81%D0%B5%D0%BA%D1%86%D0%B8%D1%8F.html) · [Заметка](05-stable-fixes-preview/KAG_v4.34_test_%D0%B4%D0%B8%D1%81%D1%81%D0%B5%D0%BA%D1%86%D0%B8%D1%8F.md) |
 | `KAG_v4.34_test(1).html` | Редактирование конца связанного стента после мастера | [HTML](05-stable-fixes-preview/KAG_v4.34_test%281%29.html) · [Заметка](05-stable-fixes-preview/KAG_v4.34_test%281%29.md) |
-
+| `KAG_v4.35_test_schemes-and-pulse.html` | Крупная схема выбора (вариант Б) и три мигания при копировании | [HTML](05-stable-fixes-preview/KAG_v4.35_test_schemes-and-pulse.html) · [Заметка](05-stable-fixes-preview/KAG_v4.35_test_schemes-and-pulse.md) |
