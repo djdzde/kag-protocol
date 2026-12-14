@@ -1,0 +1,52 @@
+name: Update KAG 4.35 diagrams and warning pulses
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-kag-v435-ui.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v435
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify and replace only the 4.35 files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 1 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat version.txt)" = "4.35"
+          tmp="$RUNNER_TEMP/kag-434"
+          mkdir -p "$tmp/old" "$tmp/new"
+          gh release download v4.35 -R "$GITHUB_REPOSITORY" -p KAG_v4.35.html -D "$tmp/old"
+          cmp KAG.html "$tmp/old/KAG_v4.35.html"
+          printf '%s  %s\n' 'f9cae81b5fed3585433c45e1f2b51a2f77abf9dd382042c0eca7528f63f628aa' "$tmp/old/KAG_v4.35.html" | sha256sum --check
+          python3 .github/kag-435-ui/mirror.py preflight
+          python3 .github/kag-435-ui/rebuild.py
+          node build.js "$tmp/new/KAG_v4.35.html"
+          cmp KAG.html "$tmp/new/KAG_v4.35.html"
+          printf '%s  %s\n' '78a35e136a35f169f367bf3714e38068334e8cd1659943d32b27668d9e852f2f' "$tmp/new/KAG_v4.35.html" | sha256sum --check
+          git diff --exit-code -- src/changelog.txt version.txt
+          grep -Fx 'const KAG_PREVIEW_BUILD=false;' src/js/core/tour-env.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KAG.html src
+          git commit -m "КАГ 4.35: крупные схемы и три мигания"
+          if ! gh release upload v4.35 "$tmp/new/KAG_v4.35.html" -R "$GITHUB_REPOSITORY" --clobber; then
+            gh release upload v4.35 "$tmp/old/KAG_v4.35.html" -R "$GITHUB_REPOSITORY" --clobber
+            exit 1
+          fi
+          gh release download v4.35 -R "$GITHUB_REPOSITORY" -p KAG_v4.35.html -O "$tmp/verified.html"
+          cmp "$tmp/new/KAG_v4.35.html" "$tmp/verified.html"
+          python3 .github/kag-435-ui/mirror.py
+          git push origin HEAD:main
