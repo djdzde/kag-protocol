@@ -1,0 +1,58 @@
+name: Add historical test 15 to the KAG archive
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/archive-kag-test15.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-test-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify and append the historical build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 1 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat version.txt)" = "4.35"
+          python3 - <<'PYTHON'
+          import json,base64,lzma,hashlib
+          from pathlib import Path
+          d=json.loads(lzma.decompress(base64.b64decode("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")))
+          h=lambda b:hashlib.sha256(b).hexdigest()
+          root=Path("test-builds")
+          path="04-double-bifurcation/KAG_v4.33_test15.html"
+          f=root/path
+          assert root.is_dir() and not f.exists()
+          a=f.with_name("KAG_v4.33_test16.html").read_bytes()
+          assert h(a)==d["a"]
+          b=b"".join(a[x[0]:x[1]] if isinstance(x,list) else base64.b64decode(x) for x in d["ops"])
+          assert h(b)==d["b"]
+          f.write_bytes(b)
+          f.with_suffix(".md").write_text(d["note"],encoding="utf-8")
+          idx=root/"README.md"
+          text=idx.read_text()
+          needle="| `KAG_v4.33_test16.html`"
+          assert text.count(needle)==1
+          pos=text.index(needle)
+          record=f"| `{f.name}` | Ранний мастер и лента двойной бифуркации | [HTML]({path}) · [Заметка]({path[:-5]}.md) |\n"
+          idx.write_text(text[:pos]+record+text[pos:])
+          with (root/"SHA256SUMS").open("a") as out:out.write(f"{d['b']}  {path}\n")
+          PYTHON
+          ( cd test-builds && sha256sum -c SHA256SUMS )
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add test-builds
+          git rm .github/workflows/archive-kag-test15.yml
+          git diff --cached --exit-code -- KAG.html version.txt src
+          git commit -m "Добавить в архив раннюю тестовую сборку 15"
+          git push origin HEAD:main
