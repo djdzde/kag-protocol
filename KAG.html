@@ -667,7 +667,7 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .s2w>label.two>span{display:block;line-height:12px;padding-top:1px}
 /* 4.28: мигание «проверьте» при первом «Копировать» */
 @keyframes wblink{0%,100%{background:var(--midbg);color:var(--mid);box-shadow:0 0 0 0 #ff5a1f00}50%{background:#ff5a1f;color:#fff;border-color:#ff5a1f;box-shadow:0 0 0 4px #ff5a1f55,0 0 14px 2px #ff5a1f99}}
-#warn.wblink{animation:wblink .9s ease-in-out 2}
+#warn.wblink{animation:wblink .9s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){#warn.wblink{animation-duration:1.2s}}
 
 #stline .mfp.iv.ivch{font-family:inherit;cursor:pointer}
@@ -1003,13 +1003,13 @@ dialog.dual14,dialog.pick15{color:var(--fg);background:var(--card);border:1px so
 #bfch .bfStartLayout .dualStart b,#bfch .bfStartLayout .dualStart small{grid-column:1;min-height:0;line-height:1.22}
 #bfch .bfStartLayout .dualStart small{font-size:11px;color:var(--mut)}
 #bfch .bfStartLayout .dualArrow{grid-column:2;grid-row:1/4;align-self:center;text-align:right;font-size:16px}
-#bfch .bfStartLayout .bfch-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#bfch .bfStartLayout .bfch-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #bfch .bfStartLayout .bfc{
- display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:50px auto auto;
- gap:3px;min-height:100px;border:1px solid var(--bd);border-radius:10px;padding:6px 8px 7px;text-align:left;background:var(--card)
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto) auto auto;
+ gap:4px;min-height:100px;border:1px solid var(--bd);border-radius:10px;padding:6px 8px 7px;text-align:left;background:var(--card)
 }
-#bfch .bfStartLayout .bfc .bfv{display:grid;place-items:center;min-height:44px;background:var(--soft);border-radius:6px}
-#bfch .bfStartLayout .bfc .bfv svg{max-width:100%;max-height:45px;padding:0 3px}
+#bfch .bfStartLayout .bfc .bfv{display:grid;place-items:center;min-height:0;min-width:0;background:#f2f6f9;border-radius:6px;padding:3px}
+#bfch .bfStartLayout .bfc .bfv svg{display:block;width:100%;height:auto;max-width:100%;max-height:112px;padding:0}
 #bfch .bfStartLayout .bfc b{min-height:0;font-size:12.5px;line-height:1.2}
 #bfch .bfStartLayout .bfc i{justify-self:start;font-size:11px;line-height:1.2;border:1px solid var(--bd);border-radius:20px;padding:1px 5px}
 #bfch .bfStartLayout .bfc:is(.on,:hover){border-color:var(--acc)}
@@ -1017,6 +1017,7 @@ dialog.dual14,dialog.pick15{color:var(--fg);background:var(--card);border:1px so
 #bfch .bfStartLayout button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #bfch .bfStartLayout .bfch-f{margin:0;padding:7px 16px;background:var(--card);border-top:1px solid var(--bd);font-size:11px}
 @media (max-width:720px){#bfch .bfStartLayout .bfch-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){#bfch .bfStartLayout .bfch-g{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){#bfch .bfStartTop{grid-template-columns:1fr}#bfch .bfStartLayout .dualStart{min-height:65px}}
 .bifb.fold14>:not(.bhd),.bifb.fold14>.bhd>:not(.mini11,.foldButton14,.bxd,.bifKissMissing){display:none!important}
 .bifKissMissing:not([hidden]),.dualKissMissing{color:#9e2525;background:#fff0ee;border:1px solid #e7b5b1;padding:2px 6px;border-radius:4px;font:inherit}
@@ -3590,9 +3591,10 @@ t.value="3";setC(c(".thr"),false);upd();
 try{const m=document.createElement("div");m.className="oktoast";m.textContent=`TTG 5 — отмечена острая окклюзия${inS?" в стенте":" ("+"ПСД"[i]+")"}, ОКС с подъёмом ST`;document.body.append(m);setTimeout(()=>m.remove(),2600)}catch(_){ERR(_)}});
 const QMAP={x:"х",c:"с",o:"о",p:"р",d:"д",m:"м"},KMAP={q:"й",w:"ц",e:"у",r:"к",t:"е",y:"н",u:"г",i:"ш",o:"щ",p:"з","[":"х","{":"х","]":"ъ",a:"ф",s:"ы",d:"в",f:"а",g:"п",h:"р",j:"о",k:"л",l:"д",";":"ж","'":"э",z:"я",x:"ч",c:"с",v:"м",b:"и",n:"т",m:"ь",",":"б",".":"ю"},qnorm=v=>{v=v.trim().toLowerCase();const a=v.replace(/[xcopdm]/g,m=>QMAP[m]);if(isQ(a))return a;const b=v.replace(/[a-z\[\]{};',.]/g,m=>KMAP[m]||m);return isQ(b)?b:a},QCODES=["х","ш","шди","с","ср","со","о"],isQ=v=>QCODES.includes(v)||v=="ст"||/^т\d{0,2}$/.test(v)||/^дм?\d{1,2}$/.test(v)||/^м\d{0,2}$/.test(v)||/^ср\d{1,2}$/.test(v)||/^мн(\d{2})?$/.test(v);
 
-/* 4.28: «Копировать», а в «проверьте» есть замечание, которое ещё не видели (список не открывали, пока оно там было) — кнопка мигает два раза; за одно и то же — один раз; разовые подсказки не в счёт */
-(()=>{let bl=new Set();window.WSEENS=new Set();const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);bl=new Set();WSEENS=new Set();return x};
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b)return;const w=$("#warn");if(!w||w.hidden)return;const nu=(WARN||[]).filter(x=>!x.once&&!WSEENS.has(x.t)&&!bl.has(x.t));if(!nu.length)return;nu.forEach(x=>bl.add(x.t));w.classList.remove("wblink");void w.offsetWidth;w.classList.add("wblink");setTimeout(()=>w.classList.remove("wblink"),1900)},true)})();
+/* 4.28: «Копировать», а в «проверьте» есть замечание, которое ещё не видели (список не открывали, пока оно там было) — кнопка мигает три раза; за одно и то же — один раз; разовые подсказки не в счёт */
+(()=>{let bl=new Set();window.WSEENS=new Set();const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);bl=new Set();WSEENS=new Set();$("#warn")?.classList.remove("wblink");return x};
+document.addEventListener("animationend",e=>{if(e.animationName==="wblink"&&e.target.id==="warn")e.target.classList.remove("wblink")});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b)return;const w=$("#warn");if(!w||w.hidden)return;const nu=(WARN||[]).filter(x=>!x.once&&!WSEENS.has(x.t)&&!bl.has(x.t));if(!nu.length)return;nu.forEach(x=>bl.add(x.t));w.classList.remove("wblink");void w.offsetWidth;w.classList.add("wblink")},true)})();
 function flash(i){i.classList.remove("okf");void i.offsetWidth;i.classList.add("okf");setTimeout(()=>i.classList.remove("okf"),750)}
 function quick(t,code){const r=t.closest(".row"),G=r.classList.contains("grow"),i=$$(".v",r).indexOf(t),c=q=>$(q,r);let foc=null;QK=1;
 try{t.value="";const oksS=()=>{if(!on("oks"))$("#oks").dataset.auto=1;setC($("#oks"),true);setV($("#oksT"),"s")},occ=()=>{setC(c(".occ"),true);setC($$(".oc",r)[i],true)},stn=()=>{setC(c(".stn"),true);setC($$(".ss",r)[i],true)};
@@ -4649,11 +4651,13 @@ function diagram(b,tech){
 }
 function bfChoiceDiagram(b,tech){
  const frag=document.createElement("template");frag.innerHTML=diagram(b,tech);
+ frag.content.querySelector("svg")?.setAttribute("viewBox","0 32 558 220");
  for(const e of frag.content.querySelectorAll("text")){
   const label=e.textContent.trim();
   if(/[А-ЯЁ]{2,}/u.test(label)){
+   e.setAttribute("fill","#153e5e");
    const upper=Number(e.getAttribute("y"))<150;
-   e.setAttribute("font-size",label.length>6?"29":"34");
+   e.setAttribute("font-size",label.length>6?"37":"49");
    e.setAttribute("font-weight","750");
    e.setAttribute("text-anchor","end");
    e.setAttribute("x",upper?"550":"552");
@@ -4664,13 +4668,13 @@ function bfChoiceDiagram(b,tech){
   }else if(/^\d$/.test(label)){
    const c=e.previousElementSibling;
    if(c?.localName!=="circle")continue;
-   c.setAttribute("r","22");c.setAttribute("stroke-width","3");
+   c.setAttribute("r","34");c.setAttribute("stroke-width","3");
    e.setAttribute("x",c.getAttribute("cx"));
    e.setAttribute("y",Number(c.getAttribute("cy"))+1);
    e.setAttribute("text-anchor","middle");
    e.setAttribute("dominant-baseline","central");
-   e.setAttribute("font-size","27");
-   e.setAttribute("font-weight","750");
+   e.setAttribute("font-size","45");
+   e.setAttribute("font-weight","850");
   }
  }
  return frag.innerHTML;

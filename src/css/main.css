@@ -656,7 +656,7 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .s2w>label.two>span{display:block;line-height:12px;padding-top:1px}
 /* 4.28: мигание «проверьте» при первом «Копировать» */
 @keyframes wblink{0%,100%{background:var(--midbg);color:var(--mid);box-shadow:0 0 0 0 #ff5a1f00}50%{background:#ff5a1f;color:#fff;border-color:#ff5a1f;box-shadow:0 0 0 4px #ff5a1f55,0 0 14px 2px #ff5a1f99}}
-#warn.wblink{animation:wblink .9s ease-in-out 2}
+#warn.wblink{animation:wblink .9s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){#warn.wblink{animation-duration:1.2s}}
 
 #stline .mfp.iv.ivch{font-family:inherit;cursor:pointer}

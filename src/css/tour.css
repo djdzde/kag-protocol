@@ -279,13 +279,13 @@ dialog.dual14,dialog.pick15{color:var(--fg);background:var(--card);border:1px so
 #bfch .bfStartLayout .dualStart b,#bfch .bfStartLayout .dualStart small{grid-column:1;min-height:0;line-height:1.22}
 #bfch .bfStartLayout .dualStart small{font-size:11px;color:var(--mut)}
 #bfch .bfStartLayout .dualArrow{grid-column:2;grid-row:1/4;align-self:center;text-align:right;font-size:16px}
-#bfch .bfStartLayout .bfch-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#bfch .bfStartLayout .bfch-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 #bfch .bfStartLayout .bfc{
- display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:50px auto auto;
- gap:3px;min-height:100px;border:1px solid var(--bd);border-radius:10px;padding:6px 8px 7px;text-align:left;background:var(--card)
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto) auto auto;
+ gap:4px;min-height:100px;border:1px solid var(--bd);border-radius:10px;padding:6px 8px 7px;text-align:left;background:var(--card)
 }
-#bfch .bfStartLayout .bfc .bfv{display:grid;place-items:center;min-height:44px;background:var(--soft);border-radius:6px}
-#bfch .bfStartLayout .bfc .bfv svg{max-width:100%;max-height:45px;padding:0 3px}
+#bfch .bfStartLayout .bfc .bfv{display:grid;place-items:center;min-height:0;min-width:0;background:#f2f6f9;border-radius:6px;padding:3px}
+#bfch .bfStartLayout .bfc .bfv svg{display:block;width:100%;height:auto;max-width:100%;max-height:112px;padding:0}
 #bfch .bfStartLayout .bfc b{min-height:0;font-size:12.5px;line-height:1.2}
 #bfch .bfStartLayout .bfc i{justify-self:start;font-size:11px;line-height:1.2;border:1px solid var(--bd);border-radius:20px;padding:1px 5px}
 #bfch .bfStartLayout .bfc:is(.on,:hover){border-color:var(--acc)}
@@ -293,6 +293,7 @@ dialog.dual14,dialog.pick15{color:var(--fg);background:var(--card);border:1px so
 #bfch .bfStartLayout button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #bfch .bfStartLayout .bfch-f{margin:0;padding:7px 16px;background:var(--card);border-top:1px solid var(--bd);font-size:11px}
 @media (max-width:720px){#bfch .bfStartLayout .bfch-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){#bfch .bfStartLayout .bfch-g{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){#bfch .bfStartTop{grid-template-columns:1fr}#bfch .bfStartLayout .dualStart{min-height:65px}}
 .bifb.fold14>:not(.bhd),.bifb.fold14>.bhd>:not(.mini11,.foldButton14,.bxd,.bifKissMissing){display:none!important}
 .bifKissMissing:not([hidden]),.dualKissMissing{color:#9e2525;background:#fff0ee;border:1px solid #e7b5b1;padding:2px 6px;border-radius:4px;font:inherit}

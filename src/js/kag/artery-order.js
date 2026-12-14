@@ -81,11 +81,13 @@ function diagram(b,tech){
 }
 function bfChoiceDiagram(b,tech){
  const frag=document.createElement("template");frag.innerHTML=diagram(b,tech);
+ frag.content.querySelector("svg")?.setAttribute("viewBox","0 32 558 220");
  for(const e of frag.content.querySelectorAll("text")){
   const label=e.textContent.trim();
   if(/[А-ЯЁ]{2,}/u.test(label)){
+   e.setAttribute("fill","#153e5e");
    const upper=Number(e.getAttribute("y"))<150;
-   e.setAttribute("font-size",label.length>6?"29":"34");
+   e.setAttribute("font-size",label.length>6?"37":"49");
    e.setAttribute("font-weight","750");
    e.setAttribute("text-anchor","end");
    e.setAttribute("x",upper?"550":"552");
@@ -96,13 +98,13 @@ function bfChoiceDiagram(b,tech){
   }else if(/^\d$/.test(label)){
    const c=e.previousElementSibling;
    if(c?.localName!=="circle")continue;
-   c.setAttribute("r","22");c.setAttribute("stroke-width","3");
+   c.setAttribute("r","34");c.setAttribute("stroke-width","3");
    e.setAttribute("x",c.getAttribute("cx"));
    e.setAttribute("y",Number(c.getAttribute("cy"))+1);
    e.setAttribute("text-anchor","middle");
    e.setAttribute("dominant-baseline","central");
-   e.setAttribute("font-size","27");
-   e.setAttribute("font-weight","750");
+   e.setAttribute("font-size","45");
+   e.setAttribute("font-weight","850");
   }
  }
  return frag.innerHTML;
