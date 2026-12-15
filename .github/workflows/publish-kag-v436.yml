@@ -1,0 +1,50 @@
+name: Publish KAG 4.36
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kag-v436.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v436
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify the tested HTML and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+          EXPECTED_NEW: 8a829f304a774d6018922fdad542e61d40ff83c425f930f79585b26d5e8a3c54
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 1 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat version.txt)" = "4.35"
+          printf '%s  %s\n' '78a35e136a35f169f367bf3714e38068334e8cd1659943d32b27668d9e852f2f' KAG.html | sha256sum --check
+          if git ls-remote --exit-code origin refs/tags/v4.36 >/dev/null; then exit 1; else test "$?" -eq 2; fi
+          python3 .github/kag-436/mirror.py preflight
+          python3 .github/kag-436/rebuild.py
+          node build.js "$RUNNER_TEMP/KAG_v4.36.html"
+          cmp KAG.html "$RUNNER_TEMP/KAG_v4.36.html"
+          test "$(cat version.txt)" = "4.36"
+          printf '%s  %s\n' '8a829f304a774d6018922fdad542e61d40ff83c425f930f79585b26d5e8a3c54' "$RUNNER_TEMP/KAG_v4.36.html" | sha256sum --check
+          printf '%s  %s\n' 'f4ea60e01f28ef895d058db7574beab88a983f34bf53cf72061603e4233097ce' src/changelog.txt | sha256sum --check
+          git diff --exit-code -- src/changelog.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KAG.html src version.txt
+          git diff --cached --exit-code -- src/changelog.txt test-builds
+          git commit -m "Выпуск КАГ и ЧКВ 4.36"
+          git push origin HEAD:refs/tags/v4.36
+          gh release create v4.36 "$RUNNER_TEMP/KAG_v4.36.html" -R "$GITHUB_REPOSITORY" --verify-tag --title "КАГ и ЧКВ 4.36" --notes "" --latest
+          gh release download v4.36 -R "$GITHUB_REPOSITORY" -p KAG_v4.36.html -O "$RUNNER_TEMP/published.html"
+          cmp "$RUNNER_TEMP/KAG_v4.36.html" "$RUNNER_TEMP/published.html"
+          python3 .github/kag-436/mirror.py
+          git push origin HEAD:main
