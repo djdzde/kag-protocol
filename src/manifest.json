@@ -5,6 +5,7 @@
   "css/fonts.css",
   "css/main.css",
   "css/tour.css",
+  "css/season-winter.css",
   {
    "t": "</style></head><body><script>"
   },
@@ -79,6 +80,10 @@
    "t": "</script>\n<script>\n"
   },
   "js/ui/protocol-modes.js",
+  {
+   "t": "</script>\n<script>\n"
+  },
+  "js/ui/season-winter.js",
   {
    "t": "</script>\n</body></html>\n"
   }
