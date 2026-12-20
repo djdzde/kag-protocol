@@ -71,7 +71,7 @@ if(oks&&on("stent")&&o.timi&&["0","I","II"].includes(o.tm)&&E.some(e=>covK(e,a.k
 }if(occNeedsSite(o))occDraft.push(BNm(a.k));T[a.k]=x.items.length?x.items.join(", ")+(dl_?", "+dl_:"")+".":(dl_?dl_+", стенотического поражения не выявлено.":"стенотического поражения не выявлено.");if(x.patentStentWithoutStenosis)T[a.k]+=" Стенотического поражения не выявлено.";for(const item of o.fistulas||[]){T[a.k]+=" "+fistulaWording(a.k,item);if(item.conclusion)FIST.push(fistulaConclusion(a.k,item))}if(o.tor){const ti=torIx(o),tr_=a.k=="tr";T[a.k]=`${o.tmd?"":"выраженно "}извит${AGR(a.k,"","а")} ${ti.length==3?"на всём протяжении":"в "+j(ti.map(i=>(tr_?N2:N1)[i]))+SEGW(a.k,ti,"п")}, `+T[a.k]}if(x.o.fst){const mk=PAR[a.k]||"tr";T[a.k]=`отходит от ранее стентированного ${mk=="tr"?"ствола ЛКА":"участка "+sh(mk)}, `+T[a.k].charAt(0).toLowerCase()+T[a.k].slice(1)}
 const lgF=x.fi.length>1&&lkG(o).some(g=>x.fi.every(i=>g.includes(i)))&&a.k!="tr",mx=x.fi.length?(lgF?rngE(x.fi.map(i=>o.v[i])):Math.max(...x.fi.map(i=>o.v[i]))):0;INFO[a.k]={mx,mlt:!!(o.mlt&&x.fi.length&&lkG(o).some(g=>g.length>1&&x.fi.every(i=>g.includes(i)))),occ:x.oci.length||x.occInStent,occT:o.ot=="a"&&oks?"острая":"хроническая",occD:o.ot=="a"&&oks&&o.post=="s"?"":null,fr:o.fr,mr:o.mr,phys:o.phys,ois:x.occInStent&&!o.ocx,ocr:x.occInStent&&o.ocx,sth:o.stn&&o.th&&o.ths,th:o.th&&!o.ths,rs:o.stn&&o.rs?(o.rv||"?"):""};const b=[];
 INFO[a.k].epic={o,thirds:x.fi,oc:x.oci};
-const hasOc=x.oci.length&&!x.occInStent,ocT=o.ot=="a"&&oks?(o.post=="s"?"":"острая"):"хроническая",dzT=o.dia&&o.dzc?` (диаметр ${o.darea==="1"?"в средней трети":o.darea==="2"?"в дистальной трети":"артерии"} ${o.ds})`:"";INFO[a.k].dz=dzT;
+const hasOc=x.oci.length&&!x.occInStent,ocT=o.ot=="a"&&oks?(o.post=="s"?"":"острая"):"хроническая",dzT=a.k!=="tr"&&o.dia&&o.dzc?` (диаметр ${o.darea==="1"?"в средней трети":o.darea==="2"?"в дистальной трети":"артерии"} ${o.ds})`:"";INFO[a.k].dz=dzT;
 const physThirdSet=[0,1,2].filter(i=>!x.oci.includes(i)&&physAt(o,i).length);
 const localStenoses=physThirdSet.length?physStenoses(a.k,o,[...new Set(x.fi.concat(physThirdSet))].sort()):[];
 const nmPhys=a.k=="tr"?"ствол ЛКА":BNm(a.k);
@@ -414,7 +414,10 @@ const wireClause=(h,wire,target)=>{
  const site=o.ocs||o.ocx?"в ранее установленном стенте "+sh(k):o.oost?"устья "+sh(k):sp(ix,k)+" "+sh(k);
  return wire+(e.support?" при поддержке "+ab("БК","баллонного катетера"):"")+" проведен через окклюзию "+site+" в дистальный отдел "+(target===k?"артерии":sh(target));
 };
-let OCC1=null;const wt_=()=>{if(miss.length==1&&!cch&&RW_(miss[0]))return`проводник 0,014\u0022 повторно проведен в дистальный отдел ${sh(miss[0])}`;const w0=wt0_();return W2n?w0.replace(/^проводник 0,014/,"второй проводник 0,014"):w0};const wt0_=()=>{
+let OCC1=null;const wt_=()=>{
+ const retry=miss.length===1&&u.L.some(e=>!e.bap&&e.k===miss[0]&&done.some(old=>old.recan&&old.k===e.k&&e.ix.includes(old.recan.segment)));
+ if(retry)return "при повторной попытке проводник проведён за область окклюзии в дистальный отдел "+sh(miss[0]);
+ if(miss.length==1&&!cch&&RW_(miss[0]))return`проводник 0,014\u0022 повторно проведен в дистальный отдел ${sh(miss[0])}`;const w0=wt0_();return W2n?w0.replace(/^проводник 0,014/,"второй проводник 0,014"):w0};const wt0_=()=>{
  if((isKiss||ready.length)&&miss.length>=2)return miss.map((k,i)=>`${["первый","второй","третий"][i]} проводник 0,014" проведен в дистальный отдел ${sh(k)}`).join(", ");
  if(wireHit&&miss.length===1)return wireClause(wireHit,'проводник 0,014"',miss[0]);
  if(wireHit&&miss.length===2&&u.bi>=0&&(wireHit.k===miss[0]||wireHit.e.tr1&&wireHit.e.tb===miss[0])){

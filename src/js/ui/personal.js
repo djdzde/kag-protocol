@@ -28,12 +28,12 @@ const prev=()=>withD(()=>[`${hl(ATL("pm"),"pm")}: в проксимальной 
 const hints=()=>withD(()=>{$("#pzczx").textContent=`«ТЛБАП со стентированием ${AN("pm")} (см. протокол операции).» — последней строкой заключения`;
 $("#pzinx").textContent=`«…с их полипроекционной ангиографией, далее – ТЛБАП со стентированием ${AN("pm")} (см. протокол операции).»`;
 $("#pzfnx").textContent=`«${ATL("dv").replace(/ \((.*)\)$/,"-1 ($1-1)")}: …», «${AN("dv2")}: …» — вместо «${AN("dv")}-1 – …, ${AN("dv")}-2 – …» в одной строке`});
-const draw=()=>{$("#pzan").innerHTML=Object.keys(ANV).map(f=>`<span class="l">${FT[f]}</span><select data-pzf="${f}" aria-label="${FT[f]}">${ANV[f].map((v,i)=>`<option value="${i}"${(D.an[f]||0)==i?" selected":""}>${esc(v[0])} — ${esc(v[1])}`).join("")}</select>`).join("");
+const draw=()=>{$("#pzan").innerHTML=Object.keys(ANV).map(f=>`<span class="l">${FT[f]}</span><select data-pzf="${f}" aria-label="${FT[f]}">${ANV[f].map((v,i)=>`<option value="${i}"${(D.an[f]||0)==i?" selected":""}>${esc(v[0])} — ${esc(v[1])}`).join("")}</select>`).join("")+`<span class="l">Название шунта к ПМЖВ</span><select data-pzlvga data-pzf="" aria-label="Название шунта к ПМЖВ"><option value="0"${D.lvga?"":" selected"}>Маммарокоронарный шунт</option><option value="1"${D.lvga?" selected":""}>Шунт из левой внутренней грудной артерии</option></select>`;
 $("#pzcz").checked=D.cz;$("#pzin").checked=D.intro;$("#pzfn").checked=D.fnl;{const f=$("#pzslow");f.placeholder=SLOWDEF;f.value=D.slow||""}$("#pzpv").innerHTML=prev();hints()};
 let activeTab="rec";
 const tab=t=>{activeTab=t;PZNEWSEEN(t);$("#pzmod").classList.toggle("pr-active",t==="rec");$("#pzdef").title=t==="rec"?"Восстановить рекомендации текущего пункта":"Восстановить названия и переключатели";$$("#pzmod [data-pzt]").forEach(b=>b.classList.toggle("on",b.dataset.pzt==t));$$("#pzmod [data-pzp]").forEach(p=>p.classList.toggle("off",p.dataset.pzp!=t))};
-const open=()=>{const p=LS.pz||{};D={an:Object.assign({},p.an||{}),cz:PZ("cz"),intro:PZ("intro"),fnl:!!LS.fnl,slow:typeof p.slow=="string"?p.slow:"",recs:recSettings(p.recs)};PZRECS.open(D.recs);$("#cfgdd").hidden=true;tab("rec");draw();$("#pzmod").hidden=false;dismissNotice()};
-const save=()=>{const an={};for(const f in D.an)if(D.an[f])an[f]=D.an[f];const pz={};if(Object.keys(an).length)pz.an=an;if(!D.cz)pz.cz=0;if(!D.intro)pz.intro=0;{const v=(D.slow||"").trim();if(v&&v!==SLOWDEF)pz.slow=v}
+const open=()=>{const p=LS.pz||{};D={an:Object.assign({},p.an||{}),lvga:!!p.lvga,cz:PZ("cz"),intro:PZ("intro"),fnl:!!LS.fnl,slow:typeof p.slow=="string"?p.slow:"",recs:recSettings(p.recs)};PZRECS.open(D.recs);$("#cfgdd").hidden=true;tab("rec");draw();$("#pzmod").hidden=false;dismissNotice()};
+const save=()=>{const an={};for(const f in D.an)if(D.an[f])an[f]=D.an[f];const pz={};if(D.lvga)pz.lvga=1;if(Object.keys(an).length)pz.an=an;if(!D.cz)pz.cz=0;if(!D.intro)pz.intro=0;{const v=(D.slow||"").trim();if(v&&v!==SLOWDEF)pz.slow=v}
 const recommendations=recSettings(D.recs);if(Object.keys(recommendations).length)pz.recs=recommendations;
 if(Object.keys(pz).length)LS.pz=pz;else delete LS.pz;if(D.fnl)LS.fnl=true;else delete LS.fnl;if(window.PERSIST)PERSIST();($("#pzmod").hidden=true,PZNEWR());ANSET(an);upd()};
 // Сохраняем прежний ключ: уже погашенная подсказка не включается снова.
@@ -57,7 +57,7 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
 if(t.closest("#pzb")){open();return}if(!t.closest("#pzmod"))return;
 if(t.id=="pzmod"||t.closest("#pzno")){($("#pzmod").hidden=true,PZNEWR());return}if(t.closest("#pzok")){save();return}
 if(t.closest("#pzdef")){if(activeTab==="rec")PZRECS.reset();else{Object.assign(D,{an:{},cz:true,intro:true,fnl:false,slow:""});draw()}return}const b=t.closest("[data-pzt]");if(b)tab(b.dataset.pzt)});
-document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#pzmod")||!D)return;if(t.dataset.pzf){const v=+t.value;if(v)D.an[t.dataset.pzf]=v;else delete D.an[t.dataset.pzf];$("#pzpv").innerHTML=prev();hints();return}
+document.addEventListener("change",e=>{const t=e.target;if(!t.closest||!t.closest("#pzmod")||!D)return;if(t.hasAttribute("data-pzlvga")){D.lvga=t.value==="1";return}if(t.dataset.pzf){const v=+t.value;if(v)D.an[t.dataset.pzf]=v;else delete D.an[t.dataset.pzf];$("#pzpv").innerHTML=prev();hints();return}
 if(t.id=="pzcz")D.cz=t.checked;else if(t.id=="pzin")D.intro=t.checked;else if(t.id=="pzfn")D.fnl=t.checked;else if(t.id=="pzslow")D.slow=t.value});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!$("#pzmod").hidden)($("#pzmod").hidden=true,PZNEWR())});
 window.PZOPEN=open;window.PZSAVE=save;})();
