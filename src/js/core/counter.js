@@ -6,10 +6,10 @@ const G_=id=>document.getElementById(id)||{};let unl=false;
 const PERSONAL_URL="https://script.google.com/macros/s/AKfycbzD2YuP76zvdhZ5-Kr69b2B5GoKVfdG0pDT9NBJNlTaCilNndhV8OEDLmpzDV8BcMyM1Q/exec";
 let personalPassword="";
 const hs=t=>{let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
-const paint=()=>{const off=ls.g(K_OFF)=="1",show=off||unl,btn=G_("cntoff"),pw=G_("cntpw");btn.hidden=!show;pw.hidden=unl;G_("etrun").hidden=!unl;
-if(btn.classList){btn.classList.toggle("on",off);btn.textContent=off?"✓":"";btn.setAttribute("aria-label","не считать открытия здесь");btn.setAttribute("aria-pressed",String(off))}};paint();window.CNTPAINT=paint;
+const paint=()=>{const off=ls.g(K_OFF)=="1",active=unl&&!!personalPassword,btn=G_("cntoff"),pw=G_("cntpw");btn.hidden=!(off||active);pw.hidden=active;G_("etrun").hidden=!active;
+if(btn.classList){btn.classList.toggle("on",active);btn.textContent=active?"✓ Личная статистика":"Включить общую статистику";btn.title=active?"Личная статистика активна: нажмите, чтобы выйти в общий режим":"Возобновить общий счётчик";btn.setAttribute("aria-label",active?"Личная статистика":"Включить общую статистику");btn.setAttribute("aria-pressed",String(active))}};paint();window.CNTPAINT=paint;
 document.addEventListener("input",e=>{const pw=e.target;if(pw.id=="cntpw"&&hs(pw.value.trim())=="1bowf04"){unl=true;personalPassword=pw.value.trim();pw.value="";paint()}});
-document.addEventListener("click",e=>{if(e.target.id!="cntoff")return;ls.s(K_OFF,ls.g(K_OFF)=="1"?null:"1");if(ls.g(K_OFF)!="1"){unl=false;personalPassword=""}paint()});
+document.addEventListener("click",e=>{if(e.target.id!="cntoff")return;unl=false;personalPassword="";ls.s(K_OFF,null);paint()});
 const toast=t=>{let e=document.getElementById("cnttoast");if(!e){e=document.createElement("div");e.id="cnttoast";document.body.append(e)}e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
 if(KAG_TOUR_DEMO||KAG_PREVIEW_BUILD||!CNT_URL||location.protocol!=="file:")return;
 let id=ls.g(K_ID);if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,36);ls.s(K_ID,id)}
