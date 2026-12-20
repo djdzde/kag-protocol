@@ -91,11 +91,13 @@ jobs:
                 await step(p,['q','pm',0,'мн90']);await step(p,['v','pm',1,'95']);
                 const before=await out(p);
                 assert(/множественными участками сужения до 90[-–]95%/.test(before.o3)&&/множественными участками (стеноза|сужения) до 90[-–]95%/.test(before.o1),before.o1);
-                await step(p,['q','pm',1,'мн']);
+                const middle=p.locator('.row[data-k=pm] .sg .v').nth(1);
+                const bare=async()=>{await middle.click();await middle.press('Control+A');await p.keyboard.insertText('мн');await middle.press('Space');await p.waitForTimeout(100);assert.equal(await middle.inputValue(),'95')};
+                await bare();
                 const after=await out(p);
                 assert(!after.o1.includes('множественными участками'));
                 assert(/90[-–]95%/.test(after.o1),after.o1);
-                await step(p,['q','pm',1,'мн']);const restored=await out(p);
+                await bare();const restored=await out(p);
                 assert(/множественными участками сужения до 90[-–]95%/.test(restored.o3)&&/множественными участками (стеноза|сужения) до 90[-–]95%/.test(restored.o1),restored.o1);
                 return {before,after,restored};
               });
