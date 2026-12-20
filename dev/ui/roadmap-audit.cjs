@@ -1,6 +1,6 @@
 // Targeted acceptance for the new controls. Offline file, actual clicks, no real statistics.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
-const rules=require('./rules.json');
+const rules=require('./rules.json'),{PNG}=require('pngjs');
 const report=process.env.REPORT_DIR||'/tmp/kag-roadmap-audit';
 fs.mkdirSync(report,{recursive:true});
 const results=[],errors=[];
@@ -20,11 +20,26 @@ const results=[],errors=[];
   return r;
  };
  async function run(name,z,fn){
-  const p=await b.newPage({viewport:{width:Math.round(1366/z),height:Math.round(900/z)},deviceScaleFactor:z});
+  const p=await b.newPage({viewport:{width:Math.round(1366/z),height:Math.round(900/z)},deviceScaleFactor:4*z});
   p.on('pageerror',e=>errors.push(name+' '+z+': '+e.message));await p.route(/^https?:/,r=>r.abort());
   try{await p.goto(pathToFileURL(process.env.KAG_UI_HTML).href);await p.evaluate(()=>{window._ETR=1;RESET()});await p.waitForTimeout(100);
    const evidence=await fn(p);results.push({name,z,pass:true,evidence});console.log(name,z,'PASS');
   }catch(e){results.push({name,z,pass:false,error:String(e),text:await out(p).catch(()=>({}))});console.log(name,z,'FAIL',String(e).slice(0,500));await p.screenshot({path:path.join(report,name+'-'+z+'-FAIL.png')}).catch(()=>{})}finally{await p.close()}
+ }
+ async function ink(p,l,name,z,verticalOnly=false){
+  await l.scrollIntoViewIfNeeded();
+  await p.addStyleTag({content:'.audit-hide-icon::before,.audit-hide-icon::after{visibility:hidden!important;transition:none!important}'});
+  const a=PNG.sync.read(await l.screenshot({animations:'disabled'}));
+  await l.evaluate(x=>x.classList.add('audit-hide-icon'));
+  const b=PNG.sync.read(await l.screenshot({animations:'disabled'}));
+  await l.evaluate(x=>x.classList.remove('audit-hide-icon'));
+  assert.equal(a.width,b.width);assert.equal(a.height,b.height);
+  let minX=a.width,minY=a.height,maxX=-1,maxY=-1;
+  for(let y=0;y<a.height;y++)for(let x=0;x<a.width;x++){let i=4*(y*a.width+x);if(Math.abs(a.data[i]-b.data[i])+Math.abs(a.data[i+1]-b.data[i+1])+Math.abs(a.data[i+2]-b.data[i+2])>60){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}}
+  assert(maxX>=0&&maxY>=0,name+' icon not measured');
+  const dx=(minX+maxX+1-a.width)/(8*z),dy=(minY+maxY+1-a.height)/(8*z),lim=verticalOnly?rules.R5_центровка.тумблер_px:rules.R5_центровка.одиночная_строчная_и_значки_px;
+  assert((verticalOnly||Math.abs(dx)<=lim)&&Math.abs(dy)<=lim,name+' offset '+dx+','+dy);
+  return {dx,dy};
  }
  function screenshot(l,name,z){return l.screenshot({path:path.join(report,name+'-'+z+'.png')})}
  try{
@@ -39,13 +54,14 @@ const results=[],errors=[];
     const plus=await audit(p,add,'plus'),sw=await audit(p,pb,'switch'),cross=await audit(p,g.locator('.phys-remove').first(),'cross');
     assert(await pb.evaluate(e=>getComputedStyle(e,'::before').width==='22px'));
     assert(plus.y<sw.y||plus.x<sw.x,'third plus not before Pullback');
+    const centered=[await ink(p,add,'plus',z),await ink(p,g.locator('.phys-remove').first(),'cross',z),await ink(p,pb,'switch',z,true)];
     await screenshot(g,'phys-'+toggle+'-two',z);
     await pb.click();assert(await pb.locator('input').isChecked());await add.click();assert.equal(await slots.count(),3);
     const vals={'0':'0,94','1':'0,87','2':'0,77'};for(let i=0;i<3;i++){let f=slots.nth(i);await f.fill(vals[await f.getAttribute('data-physeg')]);}
     await screenshot(g,'phys-'+toggle+'-three',z);
     const txt=await out(p);assert(txt.o3.includes('0,77')&&!txt.o3.includes('0,94'),txt.o3);
     await g.locator('.phys-remove').last().click();assert.equal(await slots.count(),2);await p.locator('#undo').click();assert.equal(await slots.count(),3);
-    return {plus,sw,cross,txt};
+    return {plus,sw,cross,centered,txt};
    });
   }
   await run('shared-balloon',z,async p=>{
@@ -70,13 +86,31 @@ const results=[],errors=[];
    const cut=p.locator('.srow[data-k=pm] .ent.bap'),same=p.locator('.srow[data-k=pm] .ent:not(.bap)').nth(0),diff=p.locator('.srow[data-k=pm] .ent:not(.bap)').nth(1),other=p.locator('.srow[data-k=ov] .ent:not(.bap)').first();
    await cut.locator('.eb').fill('2,75');await same.locator('.eb').fill('2,25');
    const original=await same.locator('.eb').inputValue(),d=await diff.locator('.eb').inputValue(),o=await other.locator('.eb').inputValue();
-   const switcher=cut.locator('.bap-cut-label');await audit(p,switcher,'cut switch');await switcher.click();assert(await switcher.locator('input').isChecked());
+   const switcher=cut.locator('.bap-cut-label');await audit(p,switcher,'cut switch');const switchInk=await ink(p,switcher,'cut switch',z,true);await switcher.click();assert(await switcher.locator('input').isChecked());
    assert.equal(await same.locator('.eb').inputValue(),'');assert.equal(await same.locator('.eq').inputValue(),'');assert(await same.locator('.eb').evaluate(e=>e.readOnly));
    assert.equal(await diff.locator('.eb').inputValue(),d);assert.equal(await other.locator('.eb').inputValue(),o);
-   const text=await out(p);assert.equal((text.o2.match(/режущим БК/gi)||[]).length,1,text.o2);
+   const text=await out(p);assert.equal((text.o2.match(/режущим (?:баллонным катетером|БК)/gi)||[]).length,1,text.o2);assert(!/выполнена предилатация стеноза средней трети ПМЖВ/i.test(text.o2),text.o2);
    await screenshot(cut,'cut',z);await screenshot(same.locator('.g-pre'),'cut-empty-pre',z);
    await switcher.click();assert.equal(await same.locator('.eb').inputValue(),original);await p.locator('#undo').click();assert.equal(await same.locator('.eb').inputValue(),'');
-   return {text,original,d,o};
+   return {text,original,d,o,switchInk};
+  });
+  await run('artery-shunt-plus',z,async p=>{
+   await step(p,['v','ov',0,'75']);
+   const r=p.locator('.row[data-k=ov]');await r.hover();
+   const a=r.locator('.mo');await audit(p,a,'artery plus');const A=await ink(p,a,'artery plus',z);
+   await step(p,['q','pm',0,'ш']);const g=p.locator('.grow[data-k=g_pm]');await g.hover();
+   const b=g.locator('.mo');await audit(p,b,'shunt plus');const B=await ink(p,b,'shunt plus',z);
+   await screenshot(r.locator('.h'),'artery-row',z);await screenshot(g.locator('.h'),'shunt-row',z);
+   return {A,B};
+  });
+  await run('fistula-diameter',z,async p=>{
+   await step(p,['v','ov',0,'75']);await step(p,['v','ov',1,'85']);
+   const row=p.locator('.row[data-k=ov]');await row.hover();await row.locator('.mo').click();await row.locator('.c:has(.dia)').click();await row.locator('[data-fistula-add]:visible').first().click();
+   const card=row.locator('.fistula-card');assert(await card.isVisible());const details=card.locator('details > summary');if(await details.count())await details.click();
+   assert(await row.locator('.diad').isVisible());assert.match(await row.locator('.diad .dk').textContent(),/Диаметр/);
+   const overflow=await card.evaluate(e=>{const r=e.getBoundingClientRect();return [...e.querySelectorAll('input,select,textarea,button,label')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden'&&getComputedStyle(x).opacity!=='0').map(x=>[x.getBoundingClientRect(),x.className]).filter(([q])=>q.left<r.left-1||q.right>r.right+1).map(([,s])=>s)});
+   assert.deepEqual(overflow,[]);await screenshot(row.locator('.det'),'fistula-diameter',z);
+   return {overflow};
   });
   await run('clear-pci',z,async p=>{
    await step(p,['v','pm',0,'85']);const base=await out(p);assert(!(await p.locator('#clear-pci').isVisible()));
