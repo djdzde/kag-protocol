@@ -19,7 +19,7 @@ function kissHeader(k){
  return `<div class="kiss-controls">
  <select class="kiss-pair" aria-label="Бифуркация">${options}</select>
  <button class="sm kiss-swap" type="button" title="Поменять основную и боковую ветви">⇅</button>
- <label class="bap-cut-label"><input type="checkbox" class="bap-cut"><span>Режущий БК</span></label>
+ <label class="c swc bap-cut-label"><input type="checkbox" class="bap-cut" role="switch"><span class="swt">Режущий БК</span></label>
  <button class="kiss-toggle" type="button" role="switch" aria-checked="false" title="Переключить БАП / киссинг-дилатацию">Киссинг</button>
  </div>`;
 }
@@ -102,7 +102,7 @@ if(loc=="o"||loc=="0")$$(".es",d)[0].checked=true;else if(loc=="1"||loc=="2")$$(
 else{const o=R(row(s.dataset.k)),ls=LES(o),rs=$$(".ent",s);
 if(rs.length==1)ls.forEach(i=>$$(".es",d)[i].checked=true);if(s.dataset.k.startsWith("g_")&&!isNaN(o.va)&&!ls.length)$(".ean",d).checked=true;
 else if(ls.length>=2&&!rs.some(x=>x.dataset.m)){rs.forEach((x,n)=>{$$(".es,.egb",x).forEach(c=>c.checked=false);const g=ls[ls.length-1-n];if(g!=null)$$(".es",x)[g].checked=true})}}
-PRESSURES.apply(d);BAL.forEach(c=>{const m=sysEnts(d).find(x=>x!==d&&$("."+c,x).dataset.u);if(m)$("."+c,d).value=$("."+c,m).value});bifFill(blkOf(s.dataset.k))}
+PRESSURES.apply(d);BAL.forEach(c=>{const m=sysEnts(d).find(x=>x!==d&&!("cutPre" in x.dataset&&["eb","eq"].includes(c))&&$("."+c,x).dataset.u);if(m)$("."+c,d).value=$("."+c,m).value});bifFill(blkOf(s.dataset.k))}
 
 /* 3.8: «✎ изменить список…» в списке стентов; размер «3028» → «3,0 × 28» после ввода */
 ["pointerdown","focusin"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches("select.en")&&t.value!=="__ed")t.dataset.pv=t.value},true));
@@ -116,9 +116,49 @@ relist();$("#qhp").innerHTML='<p class="kt-quicklead"><b>Например:</b> 8
 const d1=s=>{s=String(s).trim().replace(".",",");return/^\d$/.test(s)?s+",0":/^\d{2}$/.test(s)?s[0]+","+s[1]:/^\d{3}$/.test(s)?s[0]+","+s.slice(1):s};
 function balloonRecipients(entry,field){
  if(entry.classList.contains("bap")||!BAL.includes(field))return [];
- const entries=sysEnts(entry),selector="."+field;
+ const isPre=["eb","eq"].includes(field);
+ if(isPre&&"cutPre" in entry.dataset)return [];
+ const entries=sysEnts(entry).filter(x=>!isPre||!("cutPre" in x.dataset)),selector="."+field;
  const leader=entries.find(x=>$(selector,x).dataset.u);
  return leader&&leader!==entry?[]:entries.filter(x=>x!==entry&&!$(selector,x).dataset.u);
+}
+// A standalone cutting balloon replaces the automatic ordinary predilatation
+// only where the actual selected segments are fully covered in the same artery.
+// Preserve the user's prior values for toggling off, changing location and Undo.
+function cutPreSites(e){
+ const a=new Set($$(".es",e).map((x,i)=>x.checked?i:-1).filter(i=>i>=0));
+ $$(".egb",e).forEach((x,i)=>{if(x.checked){a.add(i);a.add(i+1)}});
+ if(!a.size)a.add(0);
+ if($(".eo2",e)?.checked)a.add("ost");
+ if($(".ean",e)?.checked)a.add("an");
+ return a;
+}
+function syncCutPredilatation(){
+ for(const row of $$(".srow")){
+  const entries=$$(".ent",row);
+  const cuts=entries.filter(e=>e.classList.contains("bap")&&!e.classList.contains("kiss")&&!e.classList.contains("recan")&&$(".bap-cut",e)?.checked).map(cutPreSites);
+  for(const entry of entries){
+   // A group-owned bifurcation BК is not a standalone stent field.
+   const sites=cutPreSites(entry);
+   const covered=!entry.classList.contains("bap")&&!entry.classList.contains("recan")&&!($(".ebf",entry)?.checked&&bfOfE(entry))&&cuts.some(c=>[...sites].every(i=>c.has(i)));
+   const was="cutPre" in entry.dataset;
+   if(covered&&!was)entry.dataset.cutPre="1";
+   if(!covered&&!was)continue;
+   for(const name of ["eb","eq","eb2","eq2"]){
+    const f=$("."+name,entry);
+    if(!f)continue;
+    if(covered){
+     if(!was)f.dataset.cutPrevious=f.value;
+     f.value="";f.readOnly=true;
+    }else{
+     f.value=f.dataset.cutPrevious??f.value;delete f.dataset.cutPrevious;f.readOnly=false;
+    }
+   }
+   const second=$(".pre2on",entry),plus=$(".pre2a",entry);
+   if(covered){if(!was)entry.dataset.cutSecond=String(second.checked);second.checked=false;plus.disabled=true;plus.title="Режущий БК уже указан для этой трети";}
+   else{second.checked=entry.dataset.cutSecond==="true";delete entry.dataset.cutSecond;delete entry.dataset.cutPre;plus.disabled=false;plus.title="Добавить второй БК предилатации";}
+  }
+ }
 }
 function syncBalloonScope(){
  $$(".srow .ent").forEach(entry=>{
@@ -137,7 +177,8 @@ function syncBalloonScope(){
      return BNm(x.closest(".srow").dataset.k)+(number?" № "+number:"")
     }).join(", "):"Только этот стент";
     wrapper?.classList.toggle("balloon-shared",!!recipients.length);
-    if(show){input.setAttribute("aria-description",label);if(wrapper)wrapper.title=label}
+    if("cutPre" in entry.dataset&&["eb","eq","eb2","eq2"].includes(name)){input.setAttribute("aria-description","Предилатация указана отдельным режущим БК");if(wrapper)wrapper.title="Предилатация указана отдельным режущим БК"}
+    else if(show){input.setAttribute("aria-description",label);if(wrapper)wrapper.title=label}
     else{input.removeAttribute("aria-description");if(wrapper)wrapper.removeAttribute("title")}
    }
   }
