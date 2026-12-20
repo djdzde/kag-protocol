@@ -42,7 +42,7 @@ function convertRecanAttempt(e,segment,recordUndo=true){
  if(recordUndo)snap();
  e.classList.add("recan");
  for(const f of $$(".tr1,.etx,.eo2,.ov,.ebf",e))f.checked=false;
- $(".eh",e).insertAdjacentHTML("beforeend",'<b>Попытка реканализации</b><label><input type="checkbox" class="rc-sub"> Субинтимально</label><input type="hidden" class="rc-seg">');
+ $(".eh",e).insertAdjacentHTML("beforeend",'<b>Попытка реканализации</b><label class="c swc recan-sub-toggle"><input type="checkbox" class="rc-sub" role="switch"><span class="swt">Субинтимально</span></label><input type="hidden" class="rc-seg">');
  $(".rc-seg",e).value=String(segment);
  $("[data-del]",e).title="Удалить попытку реканализации";
  BAPT(e,true);

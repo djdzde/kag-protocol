@@ -82,6 +82,7 @@ const results=[],errors=[];
    await screenshot(e.locator('.g-pre'),'shared-pre',z);
    await e.locator('.pb2a').click();
    for(const [a,b] of [['edb','edb2'],['edp','edp2']])assert.notEqual((await rect(e.locator('.'+a))).bg,(await rect(e.locator('.'+b))).bg,'post '+a+' not colored');
+   const crosses=[await ink(p,e.locator('.pre2x'),'second pre cross',z),await ink(p,e.locator('.pb2x'),'second post cross',z)];
    await screenshot(e.locator('.g-post'),'shared-post',z);
    const ov=p.locator('.srow[data-k=ov] .ent').first(),pka=p.locator('.srow[data-k=pka] .ent').first();
    await e.locator('.eb').fill('2,75');await e.locator('.eq').fill('14');
@@ -94,7 +95,7 @@ const results=[],errors=[];
    await ov.locator('.eb').fill('3,0');await ov.locator('.eb').blur();assert(!(await marked(ov.locator('.eb'))));assert(!(await marked(e.locator('.eb'))));assert(await marked(ov.locator('.eq'))); // independent diameter override
    await p.locator('#undo').click();assert(await marked(ov.locator('.eb')));
    await e.locator('.pre2x').click();assert(await marked(e.locator('.eb'))&&await marked(ov.locator('.eb')));
-   return pre;
+   return {pre,crosses};
   });
   await run('cutting',z,async p=>{
    await step(p,['on','stent']);await step(p,['v','pm',1,'80']);await step(p,['v','ov',1,'85']);
@@ -122,18 +123,48 @@ const results=[],errors=[];
   await run('fistula-diameter',z,async p=>{
    await step(p,['v','ov',0,'75']);await step(p,['v','ov',1,'85']);
    const row=p.locator('.row[data-k=ov]');await row.hover();await row.locator('.mo').click();await row.locator('.c:has(.dia)').click();await row.locator('[data-fistula-add]:visible').first().click();
-   const card=row.locator('.fistula-card');assert(await card.isVisible());const details=card.locator('details > summary');if(await details.count())await details.click();
+   const card=row.locator('.fistula-card');assert(await card.isVisible());
+   const drain=card.locator('[data-fistula-field=drainage]');await drain.click();const popup=p.locator('#accpop');assert(await popup.isVisible(),'custom fistula list not opened');await popup.locator('[data-v=pt]').click();
+   const conclusion=card.locator('.fistula-toggle:has([data-fistula-field=conclusion])');await audit(p,conclusion,'fistula conclusion switch');const fInk=await ink(p,conclusion,'fistula conclusion switch',z,true);
+   await conclusion.click();assert(await conclusion.locator('input').isChecked());assert(/коронарно-лёгочная фистула/i.test((await out(p)).o3));
+   await conclusion.click();assert(!(await conclusion.locator('input').isChecked()));assert(!/коронарно-лёгочная фистула/i.test((await out(p)).o3));
+   const details=card.locator('details > summary');if(await details.count())await details.click();
+   for(const name of ['feeder','aneurysm']){
+    const label=card.locator('.fistula-toggle:has([data-fistula-field='+name+'])');await audit(p,label,name);await ink(p,label,name,z,true);await label.click();assert(await label.locator('input').isChecked());assert(await card.locator('details').evaluate(e=>e.open));
+   }
+   const remove=card.locator('[data-fistula-remove]');await audit(p,remove,'fistula cross');const cross=await ink(p,remove,'fistula cross',z);
+   assert.equal(await card.locator('input[type=checkbox]').count(),await card.locator('input[type=checkbox][role=switch]').count(),'bare checkbox remains');
    assert(await row.locator('.diad').isVisible());assert.match(await row.locator('.diad .dk').textContent(),/Диаметр/);
    const overflow=await card.evaluate(e=>{const r=e.getBoundingClientRect();return [...e.querySelectorAll('input,select,textarea,button,label')].filter(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden'&&getComputedStyle(x).opacity!=='0').map(x=>[x.getBoundingClientRect(),x.className]).filter(([q])=>q.left<r.left-1||q.right>r.right+1).map(([,s])=>s)});
    assert.deepEqual(overflow,[]);await screenshot(row.locator('.det'),'fistula-diameter',z);
-   return {overflow};
+   return {overflow,fInk,cross};
+  });
+  await run('recan-toggle',z,async p=>{
+   await step(p,['q','pka',1,'х']);await step(p,['on','stent']);
+   await p.locator('.srow[data-k=pka] [data-addrecan]:visible').click();
+   const e=p.locator('.srow .ent.recan'),label=e.locator('.recan-sub-toggle');await audit(p,label,'subintimal switch');const center=await ink(p,label,'subintimal switch',z,true);
+   await label.click();assert(await label.locator('input').isChecked());assert.match((await out(p)).o2,/субинтимальный ход/);
+   await screenshot(e,'recan-toggle',z);await p.locator('#undo').click();assert(!(await label.locator('input').isChecked()));
+   return center;
+  });
+  await run('graft-multiple',z,async p=>{
+   await step(p,['q','ov',0,'ш']);await step(p,['r','g_ov','gdm']);await step(p,['rs','g_ov','gma','12']);await step(p,['rs','g_ov','gmp','85']);
+   const g=p.locator('.grow[data-k=g_ov]'),label=g.locator('.graft-multiple-toggle');await audit(p,label,'graft multiple switch');const center=await ink(p,label,'graft multiple switch',z,true);await label.click();assert(await label.locator('input').isChecked());assert.match((await out(p)).o1,/множественными участками сужения просвета до 85%/);
+   await screenshot(g.locator('.gmod'),'graft-multiple',z);
+   return center;
+  });
+  await run('graft-chooser',z,async p=>{
+   await p.locator('#addt').click();await p.locator('#addg').click();const d=p.locator('#graft-targets');assert(await d.isVisible());
+   const opts=d.locator('.graft-target-option');assert(await opts.count()>=2);await audit(p,opts.first(),'graft target row');await opts.first().click();await opts.nth(1).click();assert.equal(await d.locator('input[type=checkbox]:checked').count(),2);await screenshot(d,'graft-choice',z);await d.locator('button[value=apply]').click();assert.equal(await p.locator('.row:not(.grow) .cabg:checked').count(),2);return true;
   });
   await run('clear-pci',z,async p=>{
    await step(p,['v','pm',0,'85']);const base=await out(p);assert(!(await p.locator('#clear-pci').isVisible()));
    await step(p,['on','stent']);await step(p,['pd','pm',1]);await step(p,['f','ez',['3018']]);await step(p,['on','ivus']);
    const btn=p.locator('#clear-pci'),r=await audit(p,btn,'clear PCI');assert(await btn.evaluate(e=>e.nextElementSibling.id==='rst'));
    await screenshot(p.locator('.tbar'),'reset-buttons',z);
-   const before=await out(p);await btn.click();assert.equal(await p.locator('.srow .ent').count(),0);assert.equal((await out(p)).o1,base.o1);
+   const before=await out(p);await btn.click();assert.equal(await p.locator('.srow .ent').count(),1);assert.equal((await out(p)).o2,before.o2);assert.match(await btn.textContent(),/Точно сбросить ЧКВ/);assert(await btn.evaluate(e=>e.classList.contains('dng')));
+   if(z===1){await p.waitForTimeout(3600);assert.equal(await btn.textContent(),'Сброс ЧКВ');assert.equal(await p.locator('.srow .ent').count(),1);await btn.click();}
+   await btn.click();assert.equal(await p.locator('.srow .ent').count(),0);assert.equal((await out(p)).o1,base.o1);
    await p.locator('#undo').click();assert.equal((await out(p)).o2,before.o2);
    return r;
   });

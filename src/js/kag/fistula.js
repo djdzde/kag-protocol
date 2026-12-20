@@ -72,13 +72,14 @@ function fistulaRender(r){
    input.className="nofl";
    input.dataset.fistulaField=name;
    if(Array.isArray(options)){
-    input.dataset.pzf="";
     for(const [value,title] of options)input.add(new Option(title,value));
    }else if(options==="checkbox")input.type="checkbox";
    else if(options==="decimal")input.inputMode="decimal";
-   if(input.type==="checkbox")input.checked=!!item[name];
-   else input.value=item[name]||"";
-   wrap.append(caption,input);
+   if(input.type==="checkbox"){
+    input.checked=!!item[name];input.setAttribute("role","switch");
+    wrap.className="c swc fistula-toggle";caption.className="swt";
+    wrap.append(input,caption);
+   }else{input.value=item[name]||"";wrap.append(caption,input);}
    parent.append(wrap);
    return wrap;
   }
@@ -104,11 +105,10 @@ function fistulaRender(r){
   add(extras,"note","Дополнение","textarea");
   const remove=document.createElement("button");
   remove.type="button";
-  remove.className="sm";
+  remove.className="sm roadmap-cross";
   remove.dataset.fistulaRemove="";
   remove.title="Удалить фистулу";
   remove.setAttribute("aria-label","Удалить фистулу");
-  remove.textContent="✕";
   const head=document.createElement("div");
   head.className="fistula-head";
   head.append(label,remove);
@@ -126,7 +126,10 @@ function fistulaSave(row,items,redraw,openId){
  const state=$(".fistula-state",row),panel=$(".fistula-panel",row);
  state.value=items.length?JSON.stringify(items):"";
  if(redraw){
+  const opened=new Set($$(".fistula-card",panel).filter(x=>$("details",x).open).map(x=>x.dataset.fistulaId));
+  if(openId)opened.add(openId);
   fistulaRender(row);
+  $$(".fistula-card",panel).forEach(x=>{if(opened.has(x.dataset.fistulaId))$("details",x).open=true});
   const field=$$(".fistula-card",panel).find(x=>x.dataset.fistulaId===openId);
   if(field)$("details",field).open=true;
  }else fistulaRendered.set(panel,state.value);
@@ -159,6 +162,7 @@ document.addEventListener("change",event=>{
  if(!item)return;
  item[name]=input.type==="checkbox"?input.checked:input.value;
  if(name==="extra"&&item.feederSource!==r.dataset.k)item.feederSource="";
- const redraw=["drainage","extra","feeder"].includes(name);
+ const redraw=["drainage","extra","feeder"].includes(name),focused=document.activeElement===input;
  fistulaSave(r,items,redraw,name==="drainage"?null:id);
+ if(redraw&&focused){const field=$$(".fistula-card",r).find(x=>x.dataset.fistulaId===id);field?.querySelector('[data-fistula-field="'+name+'"]')?.focus({preventScroll:true})}
 },true);

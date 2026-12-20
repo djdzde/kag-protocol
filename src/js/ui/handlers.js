@@ -40,7 +40,7 @@ function openGraftTargets(){
   for(const artery of available){
    if(![BNm(artery.k),artery.f].some(name=>String(name||"").toLocaleLowerCase("ru").includes(query)))continue;
    const label=document.createElement("label"),box=document.createElement("input");
-   label.style.display="block";box.type="checkbox";box.checked=selected.has(artery.k);
+   label.className="graft-target-option";box.type="checkbox";box.checked=selected.has(artery.k);
    box.addEventListener("change",()=>{if(box.checked)selected.add(artery.k);else selected.delete(artery.k);count()});
    label.append(box,document.createTextNode(" "+BNm(artery.k)));list.append(label);
   }
@@ -112,10 +112,20 @@ function clearPci(){
  }
  upd();
 }
+let pciClearTimer;
+function disarmPciClear(){
+ const b=$("#clear-pci");if(!b)return;
+ clearTimeout(pciClearTimer);delete b.dataset.arm;b.textContent="Сброс ЧКВ";b.classList.remove("dng");
+}
 function requestPciClear(){
- if($("#clear-pci-dialog"))return;
+ const b=$("#clear-pci");if(!b||!on("stent"))return;
+ if(!b.dataset.arm){
+  b.dataset.arm="1";b.textContent="Точно сбросить ЧКВ?";b.classList.add("dng");
+  pciClearTimer=setTimeout(disarmPciClear,3500);return;
+ }
+ disarmPciClear();
  const edited=["o2","o3","o4","o5","o6"].some(id=>$("#"+id)?.dataset.d);
- if(edited&&!window.confirm("Очистить ЧКВ и пересобрать связанные тексты? Ручные правки можно вернуть через «Отменить»."))return;
+ if(edited&&!window.confirm("Очистить ЧКВ и пересобрать связанные тексты? КАГ сохранится. Ручные правки можно вернуть через «Отменить»."))return;
  clearPci();
 }
 document.addEventListener("click",event=>{if(event.target.closest?.("#clear-pci"))requestPciClear()});
@@ -270,7 +280,7 @@ if(t.id=="mno"){$("#mod").hidden=true;if(window._IVED&&window.IVPOP){const [k_,p
 if(t.id=="mok"){if(cur=="dep"){const gv=$$("#mls .mi").find(m=>$(".dd.g.on",m)),rv=$$("#mls .mi").find(m=>$(".dd.r.on",m));if(gv&&$("input",gv).value.trim())LS._depP=$("input",gv).value.trim();else delete LS._depP;if(rv&&$("input",rv).value.trim())LS._depO=$("input",rv).value.trim();else delete LS._depO}LS[cur]=[...new Set($$("#mls input").map(x=>x.value.trim()).filter(Boolean))];try{localStorage.setItem("kagL",JSON.stringify(LS))}catch(_){ERR(_)}if(DBL)DBL.set({L:JSON.stringify(LS)}).catch(()=>{});
 relist();$("#mod").hidden=true;if(cur=="dep")depDef();if(window._IVED&&window.IVPOP){const [k_,ph_]=window._IVED.split("|");window._IVED=null;IVPOP(k_,ph_)}upd()}
 if(t.dataset.rf){delete $("#"+t.dataset.rf).dataset.d;upd()}
-if(t.id=="rst"){if(t.dataset.arm){$$(".draft14").forEach(box=>box.remove());if(window.RESET)RESET();else location.reload();if(window.SXARM)SXARM();try{if(window.VERCHK)VERCHK(1)}catch(_){ERR(_)}}else{t.dataset.arm=1;t.textContent="Точно сбросить?";t.classList.add("dng");setTimeout(()=>{delete t.dataset.arm;t.textContent="Сброс";t.classList.remove("dng")},3500)}}
+if(t.id=="rst"){disarmPciClear();if(t.dataset.arm){$$(".draft14").forEach(box=>box.remove());if(window.RESET)RESET();else location.reload();if(window.SXARM)SXARM();try{if(window.VERCHK)VERCHK(1)}catch(_){ERR(_)}}else{t.dataset.arm=1;t.textContent="Точно сбросить?";t.classList.add("dng");setTimeout(()=>{delete t.dataset.arm;t.textContent="Сброс";t.classList.remove("dng")},3500)}}
 
 if(t.id=="cfgm")$("#cfgdd").hidden=!$("#cfgdd").hidden;else if(!t.closest("#cfgdd"))$("#cfgdd").hidden=true;
 if(t.matches(".mo")){const r=t.closest(".row");t.setAttribute("aria-expanded",String(r.classList.toggle("open")))}
