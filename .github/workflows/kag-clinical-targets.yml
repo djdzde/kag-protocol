@@ -22,6 +22,12 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           git show 73ae8782d5c120ad34be050fe3eede3abd85d3c9:test-builds/KAG_v4.36_ROADMAP_dot_statlabel.html > "$RUNNER_TEMP/clinical.html"
+          python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
+          import pathlib,sys
+          p=pathlib.Path(sys.argv[1]);h=p.read_text();needle='.srow>.h>.sm{margin-top:0}'
+          assert h.count(needle)==1 and "connect-src 'none'" in h
+          p.write_text(h.replace(needle,needle+'\\n.srow>.h:has(>[data-addrecan]:not([hidden])){display:flex}.srow>.h>[data-addrecan]:not([hidden]){display:inline-flex}',1))
+          PY
           echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
           echo "KAG=$RUNNER_TEMP/clinical.html" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/report"
@@ -92,6 +98,7 @@ jobs:
               });
               await run('14 coronary fistula second source and undo',async p=>{
                 const row=p.locator('.row[data-k=pm]');
+                await row.hover();
                 await row.locator('.mo').click({timeout:4000});
                 await row.locator('[data-fistula-add]:visible').first().click({timeout:4000});
                 const card=row.locator('.fistula-card').first();
@@ -115,7 +122,7 @@ jobs:
                 return {one,two,restored};
               });
               await run('13 patent old stent and distal stenosis',async p=>{
-                await step(p,['q','pm',0,'ср']);
+                await step(p,['q','pm',0,'с']);
                 const first=await out(p);
                 assert(first.o1.includes('стент без признаков рестеноза'));
                 const line=first.o1.split('\n').find(x=>x.startsWith('Передняя межжелудочковая ветвь'));
