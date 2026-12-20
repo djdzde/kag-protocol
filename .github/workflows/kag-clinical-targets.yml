@@ -22,7 +22,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source"
-          git archive 114d2561ecffbd3ff1c8100367570db5d2409dcc src build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive 82553155ac1a029b953fc2266621746dc45ff283 src build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
@@ -35,7 +35,7 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
           echo "KAG=$RUNNER_TEMP/clinical.html" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/report"
-          cp "$RUNNER_TEMP/clinical.html" "$RUNNER_TEMP/report/KAG_v4.36_ROADMAP_dot_recanfix2.html"
+          cp "$RUNNER_TEMP/clinical.html" "$RUNNER_TEMP/report/KAG_v4.36_ROADMAP_dot_clinical_fix.html"
       - name: Actual new clinical mechanics and text
         run: |
           cat > "$RUNNER_TEMP/clinical.cjs" <<'JS'
