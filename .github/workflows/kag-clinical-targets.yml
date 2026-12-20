@@ -22,7 +22,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source"
-          git archive 82553155ac1a029b953fc2266621746dc45ff283 src build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive c7bb4cfd0ada6e23681ed2b3af733c1a8ad13530 src build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
@@ -35,7 +35,7 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
           echo "KAG=$RUNNER_TEMP/clinical.html" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/report"
-          cp "$RUNNER_TEMP/clinical.html" "$RUNNER_TEMP/report/KAG_v4.36_ROADMAP_dot_clinical_fix.html"
+          cp "$RUNNER_TEMP/clinical.html" "$RUNNER_TEMP/report/KAG_v4.36_ROADMAP_dot_diameter_fistula.html"
       - name: Actual new clinical mechanics and text
         run: |
           cat > "$RUNNER_TEMP/clinical.cjs" <<'JS'
@@ -179,6 +179,48 @@ jobs:
                 assert(!line2.includes('Стенотического поражения не выявлено'));
                 assert(line2.includes('40%'));
                 return {first:line,second:line2};
+              });
+              await run('03 localized diameter excludes only selected stenosis',async p=>{
+                await step(p,['v','ov',0,'75']);await step(p,['v','ov',1,'85']);
+                const row=p.locator('.row[data-k=ov]');
+                await row.hover();await row.locator('.mo').click({timeout:4000});
+                if(!await row.locator('.dia').isChecked())await row.locator('.c:has(.dia)').click();
+                const scope=key=>row.locator('[data-dia-field=darea][data-dia-value="'+key+'"]').click({timeout:4000});
+                const off=async()=>{if(await row.locator('.dzc').isChecked())await row.locator('label:has(.dzc)').click()};
+                await scope('1');await off();let middle=await out(p);
+                assert(middle.o3.includes('ОВ – стеноз до 75%'),middle.o3);
+                assert(!middle.o3.includes('85%'));
+                assert(middle.o1.includes('75%')&&middle.o1.includes('85%')&&middle.o1.includes('менее 2 мм'));
+                await scope('2');let noTarget=await out(p);
+                assert(noTarget.o3.includes('ОВ – стеноз до 85%'));
+                await step(p,['v','ov',2,'90']);let distal=await out(p);
+                assert(distal.o3.includes('ОВ – стеноз до 85%')&&!distal.o3.includes('90%'));
+                await scope('all');let whole=await out(p);
+                assert(!whole.o3.includes('ОВ –'));
+                await row.locator('label:has(.dzc)').click();let enabled=await out(p);
+                assert(enabled.o3.includes('90%')&&enabled.o3.includes('диаметр артерии менее 2 мм'));
+                return {middle,noTarget,distal,whole,enabled};
+              });
+              await run('14 fistula button appearance and independent diameter heading',async p=>{
+                await step(p,['v','ov',0,'75']);await step(p,['v','ov',1,'85']);
+                const row=p.locator('.row[data-k=ov]');
+                await row.hover();await row.locator('.mo').click({timeout:4000});
+                await row.locator('.c:has(.dia)').click();
+                await row.locator('[data-dia-field=darea][data-dia-value="1"]').click();
+                const trigger=row.locator('.more > .fistula-trigger'),adjacent=row.locator('.more > .c:has(.ane)');
+                const look=e=>{const s=getComputedStyle(e);return ['color','backgroundColor','borderColor','padding','fontSize','borderRadius'].map(k=>s[k])};
+                const x=await trigger.evaluate(look),y=await adjacent.evaluate(look);
+                assert.deepEqual(x,y,'fistula trigger style differs from adjacent inactive feature');
+                await trigger.click();
+                const title=row.locator('.diad .dk'),dia=row.locator('.diad .dv'),panel=row.locator('.fistula-panel');
+                assert(await title.isVisible());
+                assert((await title.innerText()).includes('Диаметр'));
+                const tb=await title.boundingBox(),db=await dia.boundingBox(),fb=await panel.boundingBox(),rb=await row.boundingBox();
+                assert(tb.x<db.x,'diameter heading not in its own grid column');
+                assert(fb.y>=Math.max(tb.y+tb.height,db.y+db.height)-1,'fistula overlaps diameter row');
+                assert(fb.x+fb.width<=rb.x+rb.width+1,'fistula exceeds artery card');
+                await p.screenshot({path:process.env.RUNNER_TEMP+'/report/fistula-diameter.png'});
+                return {title:await title.innerText(),inactiveStyle:x,active:await trigger.evaluate(look),tb,db,fb,rb};
               });
               fs.writeFileSync(process.env.RUNNER_TEMP+'/report/clinical.json',JSON.stringify({all,errors},null,2));
               console.log('CLINICAL TARGETS',JSON.stringify({total:all.length,passed:all.filter(x=>x.pass).length,failures:all.filter(x=>!x.pass).map(x=>({name:x.name,error:x.error})),errors}));
