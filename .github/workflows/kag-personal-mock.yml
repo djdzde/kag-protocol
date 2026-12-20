@@ -24,7 +24,7 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
       - name: Prepare offline mock from exact candidate
         run: |
-          git show d6b281eb4492ff1b7f4eff57c15a698282a4d87c:test-builds/KAG_v4.36_ROADMAP_dot_startup.html > "$RUNNER_TEMP/mock.html"
+          git show 73ae8782d5c120ad34be050fe3eede3abd85d3c9:test-builds/KAG_v4.36_ROADMAP_dot_statlabel.html > "$RUNNER_TEMP/mock.html"
           echo "KAG=$RUNNER_TEMP/mock.html" >> "$GITHUB_ENV"
       - name: Test copy routing in real browser without external requests
         run: |
@@ -72,8 +72,15 @@ jobs:
               await click('o3');let rows=await posts();
               assert.equal(rows.length,1);assert.equal(rows[0].route,'public.invalid');assert(!('password' in rows[0].body));
               await click('o3');assert.equal((await posts()).length,1);
-              await p.evaluate(pw=>{const el=document.getElementById('cntpw');el.value=pw;el.dispatchEvent(new Event('input',{bubbles:true}))},password);
+              await p.locator('#cfgm').click();
+              await p.locator('#cntpw').fill(password);
               assert(await p.locator('#cntpw').evaluate(e=>e.hidden),'mock password did not unlock');
+              const indicator=p.locator('#cntoff');
+              assert(await indicator.isVisible());
+              assert.equal(await indicator.innerText(),'✓ Личная статистика');
+              assert.equal(await indicator.getAttribute('aria-pressed'),'true');
+              assert(await indicator.evaluate(e=>e.classList.contains('on')&&e.scrollWidth<=e.clientWidth));
+              await p.locator('#cfgm').click();
               await click('o3');rows=await posts();
               assert.equal(rows.length,2);assert.equal(rows[1].route,'personal.invalid');assert.equal(rows[1].body.password,password);assert.equal(rows[1].body.rev,1);
               await click('o3');assert.equal((await posts()).length,2);
@@ -91,6 +98,19 @@ jobs:
               await p.waitForTimeout(250);
               await click('o3');rows=await posts();
               assert.notEqual(rows.at(-1).body.s,oldKey);
+              await p.locator('#cfgm').click();
+              await indicator.click();
+              assert(await indicator.isHidden());
+              assert(await p.locator('#cntpw').isVisible());
+              await p.evaluate(()=>{localStorage.setItem('kagCntOff','1');CNTPAINT()});
+              assert.equal(await indicator.innerText(),'Включить общую статистику');
+              assert.equal(await indicator.getAttribute('aria-pressed'),'false');
+              assert(await indicator.evaluate(e=>!e.classList.contains('on')));
+              await indicator.click();
+              assert(await indicator.isHidden());
+              await p.locator('#cfgm').click();
+              await click('o3');rows=await posts();
+              assert.equal(rows.at(-1).route,'public.invalid');
               assert.deepEqual(errors,[]);
               console.log('PERSONAL MOCK PASS',JSON.stringify({casePosts:rows.length,public:rows.filter(x=>x.route==='public.invalid').length,personal:rows.filter(x=>x.route==='personal.invalid').length,externalRequests:0,errors}));
             }finally{await b.close()}
