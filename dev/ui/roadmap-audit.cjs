@@ -20,6 +20,7 @@ const results=[],errors=[];
   return r;
  };
  async function run(name,z,fn){
+  if(process.env.KAG_AUDIT_ONLY&&!process.env.KAG_AUDIT_ONLY.split(",").includes(name))return;
   const p=await b.newPage({viewport:{width:Math.round(1366/z),height:Math.round(900/z)},deviceScaleFactor:4*z});
   p.on('pageerror',e=>errors.push(name+' '+z+': '+e.message));await p.route(/^https?:/,r=>r.abort());
   try{await p.goto(pathToFileURL(process.env.KAG_UI_HTML).href);await p.evaluate(()=>{window._ETR=1;RESET()});await p.waitForTimeout(100);
@@ -149,13 +150,13 @@ const results=[],errors=[];
   });
   await run('graft-multiple',z,async p=>{
    await step(p,['q','ov',0,'ш']);await step(p,['r','g_ov','gdm']);await step(p,['rs','g_ov','gma','12']);await step(p,['rs','g_ov','gmp','85']);
-   const g=p.locator('.grow[data-k=g_ov]'),label=g.locator('.graft-multiple-toggle');await audit(p,label,'graft multiple switch');const center=await ink(p,label,'graft multiple switch',z,true);await label.click();assert(await label.locator('input').isChecked());assert.match((await out(p)).o1,/множественными участками сужения просвета до 85%/);
-   await screenshot(g.locator('.gmod'),'graft-multiple',z);
+   const g=p.locator('.grow[data-k=g_ov]'),label=g.locator('.graft-multiple-toggle');await label.evaluate(e=>{document.activeElement?.blur();e.scrollIntoView({block:'center'})});await p.waitForTimeout(150);await audit(p,label,'graft multiple switch');const center=await ink(p,label,'graft multiple switch',z,true);await label.click();assert(await label.locator('input').isChecked());assert.match((await out(p)).o1,/множественными участками сужения просвета до 85%/);
+   await screenshot(label,'graft-multiple',z);
    return center;
   });
   await run('graft-chooser',z,async p=>{
    await p.locator('#addt').click();await p.locator('#addg').click();const d=p.locator('#graft-targets');assert(await d.isVisible());
-   const opts=d.locator('.graft-target-option');assert(await opts.count()>=2);await audit(p,opts.first(),'graft target row');await opts.first().click();await opts.nth(1).click();assert.equal(await d.locator('input[type=checkbox]:checked').count(),2);await screenshot(d,'graft-choice',z);await d.locator('button[value=apply]').click();assert.equal(await p.locator('.row:not(.grow) .cabg:checked').count(),2);return true;
+   const opts=d.locator('.graft-target-option');assert(await opts.count()>=2);await audit(p,opts.first(),'graft target row');await opts.first().click();await opts.nth(1).click();assert.equal(await d.locator('input[type=checkbox]:checked').count(),2);await screenshot(d,'graft-choice',z);await d.locator('button[value=apply]').click();await p.waitForFunction(()=>document.querySelectorAll('.row:not(.grow) .cabg:checked').length===2);assert.equal(await p.locator('.row:not(.grow) .cabg:checked').count(),2);return true;
   });
   await run('clear-pci',z,async p=>{
    await step(p,['v','pm',0,'85']);const base=await out(p);assert(!(await p.locator('#clear-pci').isVisible()));
