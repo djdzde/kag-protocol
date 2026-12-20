@@ -21,13 +21,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
-          git show 73ae8782d5c120ad34be050fe3eede3abd85d3c9:test-builds/KAG_v4.36_ROADMAP_dot_statlabel.html > "$RUNNER_TEMP/clinical.html"
-          python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
-          import pathlib,sys
-          p=pathlib.Path(sys.argv[1]);h=p.read_text();needle='.srow>.h>.sm{margin-top:0}'
-          assert h.count(needle)==1 and "connect-src 'none'" in h
-          p.write_text(h.replace(needle,needle+'\\n.srow>.h:has(>[data-addrecan]:not([hidden])){display:flex}.srow>.h>[data-addrecan]:not([hidden]){display:inline-flex}',1))
-          PY
+          git show 16348829bfa49323237262f50e4b388087486157:test-builds/KAG_v4.36_ROADMAP_dot_recanfix.html > "$RUNNER_TEMP/clinical.html"
           echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
           echo "KAG=$RUNNER_TEMP/clinical.html" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/report"
@@ -61,9 +55,12 @@ jobs:
               await run('18 isolated failed recanalization',async p=>{
                 await step(p,['q','pka',1,'х']);
                 await step(p,['on','stent']);
+                const diag=await p.evaluate(()=>{const e=document.querySelector('.srow[data-k=pka] [data-addrecan]');return {sites:recanSites('pka'),hidden:e.hidden,buttonDisplay:getComputedStyle(e).display,headDisplay:getComputedStyle(e.parentElement).display,rowDisplay:getComputedStyle(e.closest('.srow')).display,stent:document.getElementById('stent').checked}});
+                console.log('standalone button',JSON.stringify(diag));
                 await p.locator('.srow[data-k=pka] [data-addrecan]:visible').click({timeout:4000});
                 let text=await out(p);
                 assert.equal(await p.locator('.srow .ent.recan').count(),1);
+                assert.equal(await p.locator('.srow .ent.recan .enum').innerText(),'ПР');
                 assert(text.o6.includes('Попытка реканализации ПКА'));
                 assert(text.o2.includes('безуспешны'));
                 assert(!text.o2.includes('Имплантирован'));
@@ -73,7 +70,45 @@ jobs:
                 assert(sub.o2.includes('субинтимальный ход'));
                 await undo(p);
                 assert.equal(await p.locator('.srow .ent.recan .rc-sub').isChecked(),false);
+                await undo(p);
+                assert.equal(await p.locator('.srow .ent').count(),0,'undo standalone attempt must not leave a phantom stent');
                 return {before:text,sub};
+              });
+              await run('18 menu conversion in place and menu drag',async p=>{
+                await step(p,['q','pm',1,'х']);await step(p,['on','stent']);await step(p,['pd','pm',3]);await step(p,['f','ez',['3018']]);
+                const card=p.locator('.srow[data-k=pm] .ent').first();
+                const seq=await card.getAttribute('data-seq'),before=await out(p);
+                assert((await p.evaluate(()=>STATF())).includes('стентов: 1'));
+                await card.locator('.dxin').click({timeout:4000});
+                const menu=p.locator('#emenu'),rc=menu.locator('button[data-m=rc]');
+                assert(await rc.isEnabled(),'attempt menu should be enabled for one occluded segment');
+                const order=()=>menu.locator('button[data-m]').evaluateAll(es=>es.map(e=>e.dataset.m));
+                const firstOrder=await order();
+                const from=await rc.locator('.emg').boundingBox();
+                const last=await menu.locator('button[data-m]').last().boundingBox();
+                assert(from&&last);
+                await p.mouse.move(from.x+from.width/2,from.y+from.height/2);
+                await p.mouse.down();
+                await p.mouse.move(last.x+last.width/2,last.y+last.height-3,{steps:10});
+                await p.mouse.up();
+                await p.waitForTimeout(650);
+                const nextOrder=await order();
+                assert.notDeepEqual(nextOrder,firstOrder,'attempt menu must be reorderable');
+                await rc.click({timeout:4000});
+                await p.waitForTimeout(100);
+                const actual=await out(p);
+                assert.equal(await p.locator('.srow[data-k=pm] .ent').count(),1);
+                const converted=p.locator('.srow[data-k=pm] .ent.recan');
+                assert.equal(await converted.getAttribute('data-seq'),seq);
+                assert.equal(await converted.locator('.enum').innerText(),'ПР');
+                assert((await p.evaluate(()=>STATF())).includes('стентов: 0'));
+                assert(actual.o6.includes('Попытка реканализации ПМЖВ'));
+                assert(!/стент(?:[^.]{0,80})имплантирован/i.test(actual.o2));
+                assert(actual.o2.includes('безуспешны'));
+                await undo(p);
+                assert.equal(await p.locator('.srow[data-k=pm] .ent:not(.recan)').getAttribute('data-seq'),seq);
+                assert.equal((await out(p)).o2,before.o2);
+                return {before,actual,firstOrder,nextOrder};
               });
               await run('22 clear PCI preserves diagnostic KAG and undo',async p=>{
                 await step(p,['v','pm',0,'85']);await step(p,['v','dv',0,'70']);
