@@ -77,6 +77,73 @@ function confirmGraftTargets(selected){
  upd();
  $(`.grow[data-k=g_${first}] .v`)?.focus();
 }
+function clearPci(retainImaging, regenerateConclusion){
+ snap();
+ $("#evpop")?.remove();
+ $$(".draft14,.srow .ent,.srow .bent,.srow .bifb,.srow .dxc,#dtray .dxc,#evts .evt:not([data-t=ac])").forEach(element=>element.remove());
+ for(const record of $$("#ivd .ivk")){
+  if(!retainImaging.has(record.dataset.k)){record.remove();continue}
+  $$(".iv_msa,.iv_sop,.iv_soq,.iv_pos",record).forEach(field=>{field.value=""});
+ }
+ const checks=["stent","st2","nkg","c2on","w2","w3"];
+ if(!retainImaging.size)checks.push("ivus","oct");
+ for(const id of checks){
+  const field=$("#"+id);
+  field.checked=false;
+  delete field.dataset.auto;
+  delete field.dataset.off;
+ }
+ for(const row of $$(".srow[data-nobfp],.srow[data-nobf]")){delete row.dataset.nobfp;delete row.dataset.nobf}
+ $("#ivsplit").value="";
+ $("#cat2").value=$("#cat2").defaultValue;
+ delete $("#cat2").dataset.t;
+ for(const field of $$(".srow .acs input,.srow .acs select,#hep2")){
+  if(field.type==="checkbox")field.checked=field.defaultChecked;
+  else if(field.tagName==="SELECT")field.value=[...field.options].find(x=>x.defaultSelected)?.value??field.options[0]?.value??"";
+  else field.value=field.type==="hidden"?"":field.defaultValue;
+ }
+ delete $("#hep2").dataset.ok;
+ for(const field of $$("#arts .ford"))field.value="";
+ for(const id of ["o2","o4","o5","o6",...(regenerateConclusion?["o3"]:[])]){
+  const field=$("#"+id);
+  if(field)delete field.dataset.d;
+ }
+ upd();
+}
+function requestPciClear(){
+ if($("#clear-pci-dialog"))return;
+ const imaging=$$("#ivd .ivk").filter(r=>ivPre_(r.dataset.k));
+ const edited=["o2","o3","o4","o5","o6"].some(id=>$("#"+id)?.dataset.d);
+ if(!imaging.length&&!edited){clearPci(new Set(),true);return}
+ const dialog=document.createElement("dialog");
+ dialog.id="clear-pci-dialog";
+ dialog.setAttribute("aria-labelledby","clear-pci-title");
+ dialog.innerHTML='<form method="dialog"><h3 id="clear-pci-title">Очистить ЧКВ?</h3><div></div><p><button class="sm" value="cancel" autofocus>Отмена</button> <button class="sm" value="apply">Очистить ЧКВ</button></p></form>';
+ const form=$("form",dialog),options=$("div",form);
+ function note(text){
+  const p=document.createElement("p");p.textContent=text;options.append(p);
+ }
+ function option(name,value,text){
+  const label=document.createElement("label"),box=document.createElement("input");
+  label.style.display="block";box.type="checkbox";box.name=name;box.value=value;box.checked=true;
+  label.append(box,document.createTextNode(" "+text));options.append(label);
+ }
+ if(imaging.length){
+  note("Оставьте отмеченными исследования, исходные измерения которых нужно сохранить. Послеоперационная MSA и порядок исследований в ленте будут очищены.");
+  imaging.forEach(r=>option("imaging",r.dataset.k,BNm(r.dataset.k)));
+ }
+ if(edited){
+  note("Ручные правки протокола ЧКВ, названия операции и эпикриза будут очищены. Если КАГ и ЧКВ объединены в одном тексте, ручные правки общего текста тоже будут очищены. Вернуть их можно через «Отменить».");
+  if($("#o3")?.dataset.d)option("conclusion","regenerate","Пересобрать отредактированное заключение КАГ. Если оставить прежний текст, в нём могут сохраниться упоминания ЧКВ.");
+ }
+ dialog.addEventListener("close",()=>{
+  const apply=dialog.returnValue==="apply",values=new FormData(form);
+  dialog.remove();
+  if(apply)clearPci(new Set(values.getAll("imaging")),!$("#o3")?.dataset.d||values.has("conclusion"));
+ },{once:true});
+ document.body.append(dialog);dialog.showModal();
+}
+document.addEventListener("click",event=>{if(event.target.closest?.("#clear-pci"))requestPciClear()});
 function rememberRecHours(field, original){
   const rows=window.RECK?.[field.id==="o2"?1:0];
   if(!original||!rows?.some(Boolean)) return false;
