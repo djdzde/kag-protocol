@@ -106,8 +106,13 @@ function fistulaRender(r){
   remove.type="button";
   remove.className="sm";
   remove.dataset.fistulaRemove="";
-  remove.textContent="Удалить фистулу";
-  field.append(label,inputs,details,remove);
+  remove.title="Удалить фистулу";
+  remove.setAttribute("aria-label","Удалить фистулу");
+  remove.textContent="✕";
+  const head=document.createElement("div");
+  head.className="fistula-head";
+  head.append(label,remove);
+  field.append(head,inputs,details);
   panel.append(field);
  }
  const next=document.createElement("button");
