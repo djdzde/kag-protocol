@@ -10,6 +10,7 @@ SEQ=h.seq;for(const k in SYNS)delete SYNS[k];Object.assign(SYNS,JSON.parse(h.syn
 $("#undo").disabled=HIST.length<2;try{window.scrollTo(0,y);$(".out").scrollTop=oy}catch(_){ERR(_)}}
 window.MVAL=kd=>{const f=kd=="ФРК";return $$("#arts .row").some(r=>!r.classList.contains("hid")&&!r.hidden&&$(f?".fr":".mr",r)&&$(f?".fr":".mr",r).checked&&(physReadings(r)?.some(x=>x.kind===kd)??($(f?".fv":".mv",r).value.trim()!=="")))||(on("stent")&&$$(".srow:not(.hid) .bifb .bfv").some(i=>i.value.trim()!==""&&(on("frk")?"ФРК":"МРК")==kd&&!(i.closest(".bfrc")||{}).hidden))||(on("stent")&&$$(".srow:not(.hid) .ent .fcc").some(c=>$(".fck",c).value==kd&&$(".fcv",c).value.trim()!==""))};
 function reqMark(){$$(".req").forEach(e=>e.classList.remove("req"));const bad=[],m=(e,c)=>{if(e&&c){e.classList.add("req");bad.push(e)}},em=e=>!!e&&e.value.trim()==="";
+if(on("stent"))$$(".ent.recan .rc-sub").forEach(f=>{const e=f.closest(".ent");m(f,!recanSites(e.closest(".srow").dataset.k).includes(Number($(".rc-seg",e).value)))});
 if(on("stent"))$$(".srow:not(.hid) .ent.bap.kiss .kiss-grid input").forEach(e=>m(e,em(e)));
 $$(".row").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const c=q=>$(q,r),k=q=>!!(c(q)&&c(q).checked);
 m(c(".rv"),k(".stn")&&k(".rs")&&em(c(".rv")));

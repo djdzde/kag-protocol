@@ -167,10 +167,19 @@ function wizard(b,tech){
  FT=tech;
  $(".bt",b).value=tech;
  const host=$("#bfch .card"),route=$(".bm",b).value;
- const roles=tech==="prov"?["main"]:["main","side"];
+ const edit=BFEDIT?.card===b?BFEDIT:null;
+ const roles=(tech==="prov"?["main"]:["main","side"]).filter(role=>!(edit&&role==="main"&&$(".bprv",b).checked&&!$(".bpv",b).hidden));
  const keys={main:TB(route),side:$(".bs2",b).value};
  const labels={main:TRM(route)?TNM(route):ag(route).n,side:ag(keys.side).n};
- const chosen={},draft={};
+ const chosen=edit?.chosen?.[tech]||{},draft=edit?.draft||{};
+ if(edit){
+  edit.chosen??={};edit.chosen[tech]=chosen;edit.draft=draft;
+  for(const role of roles){
+   const choices=edit.entries.filter(e=>!Object.values(chosen).some(x=>x.el===e)&&bfPickInfo(b,role,e).exact);
+   const found=choices.find(e=>e.dataset.bfPickRole===role)||choices[0];
+   if(found&&!chosen[role])chosen[role]={el:found,name:"№ "+$(".enum",found).textContent};
+  }
+ }
  const isTransition=role=>role==="main"&&TRM(route);
  const firstBranch=ag(keys.main).n,lastBranch=isTransition("main")?BNm(TRK(route)):"";
  const endInput=e=>$(keys.main==="tr"?".trt":".ext",e);
@@ -187,8 +196,9 @@ function wizard(b,tech){
   e.dataset.m="1";
  }
  const titles=roles.map(r=>r==="main"?"Основная ветвь":"Боковая ветвь").concat("Дилатация");
- const params={kk:$(".kk",b).checked};
- for(const field of ["bpb","bpq","k1","k2","k1p","k2p","pb","pp"])params[field]=$("."+field,b).value;
+ const params=edit?.params||{kk:$(".kk",b).checked};
+ if(!edit?.params)for(const field of ["bpb","bpq","k1","k2","k1p","k2p","pb","pp"])params[field]=$("."+field,b).value;
+ if(edit)edit.params=params;
  function balloons(map){
   const line=(label,d,p)=>`<div class="ball11"><b>${wizEscape(label)}</b><input name="${d}" aria-label="${label}, мм" placeholder="мм"><input name="${p}" aria-label="${label}, атм"></div>`;
   const vessel=ag(b.dataset.src).n;
@@ -197,7 +207,7 @@ function wizard(b,tech){
    <section data-stage="pre">${title("Предилатация")}${line(vessel,"bpb","bpq")}</section>
    <section data-stage="kiss">${title('<label><input type="checkbox" name="kk" role="switch">«Киссинг»-дилатация</label>')}${line(labels.main,"k1","k1p")}${line(labels.side,"k2","k2p")}</section>
    <section data-stage="pot">${title('ПОТ <small>NC</small>')}${line(vessel,"pb","pp")}</section>
-   <button class="create11">Создать бифуркацию</button></div>`;
+   <button class="create11">${edit?"Сохранить бифуркацию":"Создать бифуркацию"}</button><p class="wiz-edit-message" role="status" hidden></p></div>`;
   const svg=$("svg",map);
   svg.insertAdjacentHTML("beforeend",`<g class="pair11" stroke="#0684ba" fill="#6fe6ff" fill-opacity=".72" stroke-width="2" pointer-events="none">
    <rect data-phase="pre" x="202" y="98" width="146" height="26" rx="13"/>
@@ -225,6 +235,43 @@ function wizard(b,tech){
  const body=$(".wbody",host);
  $(".wfoot button",host).onclick=()=>{if(index){index--;show()}else render()};
  function finish(){
+  const target=edit?.live||b;
+  if(edit){
+   const message=$(".wiz-edit-message",body);
+   const say=text=>{message.textContent=text;message.hidden=false};
+   if(!target.isConnected){say("Карточка больше недоступна");return}
+   const chosenEntries=roles.map(role=>chosen[role]?.el).filter(Boolean);
+   if(new Set(chosenEntries).size!==chosenEntries.length||!roles.every(role=>{
+    const c=chosen[role];
+    if(!c)return false;
+    if(!c.el)return !!$('.srow[data-k="'+keys[role]+'"]')&&!!wizardStentSize(c.size);
+    if(!c.el.isConnected||!wizardStentSize(c.size??$(".ez",c.el).value))return false;
+    const info=bfPickInfo(b,role,c.el);
+    return info.exact||info.canSet;
+   })){say("Проверьте выбранные стенты и заполните размеры");return}
+   const detached=edit.entries.filter(e=>!chosenEntries.includes(e));
+   const changed=["bm","bs2","bt"].some(name=>$("."+name,target).value!==$("."+name,b).value)||detached.length||roles.some(role=>!edit.entries.includes(chosen[role].el));
+   const signature=JSON.stringify([tech,route,keys.side,roles.map(role=>chosen[role].el?.dataset.seq)]);
+   if(changed&&edit.confirmed!==signature){
+    edit.confirmed=signature;
+    const notes=[];
+    if(detached.length)notes.push("Самостоятельными станут стенты "+detached.map(e=>"№ "+$(".enum",e).textContent).join(", ")+".");
+    const oldSide=$(".bs2",target).value,value=$(".bfv",target)?.value.trim();
+    if(value&&(tech!=="prov"||oldSide!==keys.side))notes.push("Измерение "+BNm(oldSide)+" "+value+" сохранится, но исчезнет из протокола этой бифуркации.");
+    say((notes.join(" ")||"Изменится техника, направление или состав бифуркации.")+" Нажмите «Сохранить бифуркацию» ещё раз.");
+    return;
+   }
+   if(changed){
+    for(const name of ["bm","bs2","bt"])$("."+name,target).value=$("."+name,b).value;
+    target.dataset.bfPick="1";
+    for(const e of detached){
+     delete e.dataset.bfPickTransition;
+     delete e.dataset.bfauto;
+     bfPickClear(e);
+    }
+   }
+   edit.relink=!!changed;
+  }
   $("#stent").checked=true;
   for(const role of roles){
    const choice=chosen[role];
@@ -245,18 +292,26 @@ function wizard(b,tech){
     }
    }
    if(choice.el&&choice.size!=null&&choice.size!==$(".ez",e).value)$(".ez",e).value=choice.size;
-   if(bfPickLink(b,role,e)&&isTransition(role)){
+   if(edit&&choice.el){
+    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"],["preSize2",".eb2"],["prePressure2",".eq2"]]){
+     if(choice[name]!=null)$(selector,e).value=choice[name];
+    }
+    if(choice.support!=null)$(".wireSupport",e).checked=choice.support==="1";
+    if(choice.pre2!=null)$(".pre2on",e).checked=choice.pre2==="1";
+   }
+   const linked=edit&&!edit.relink||bfPickLink(target,role,e);
+   if(linked&&isTransition(role)){
     if(choice.el&&choice.loc)setStart(e,choice.loc);
     const end=endInput(e);
     if(end&&endKeys.includes(choice.end))end.value=choice.end;
    }
   }
   for(const [field,value] of Object.entries(params)){
-   const el=$("."+field,b);
-   if(field==="kk"){el.checked=value;el.dataset.m="1"}
+   const el=$("."+field,target);
+   if(field==="kk"){if(!edit||el.checked!==value)el.dataset.m="1";el.checked=value}
    else el.value=["bpb","k1","k2","pb"].includes(field)&&value?d1(value):value;
   }
-  close(true);
+  if(edit){close(false);upd()}else close(true);
  }
  function show(){
   const role=roles[index],other=roles[1-index];
@@ -290,7 +345,7 @@ function wizard(b,tech){
    index++;show()
   }
   for(const e of $$(".srow:not(.hid) .ent:not(.bap)")){
-   if($(".ebf",e).checked||chosen[other]?.el===e)continue;
+   if(($(".ebf",e).checked&&!edit?.entries.includes(e))||chosen[other]?.el===e)continue;
    const info=bfPickInfo(b,role,e);
    if(!info.exact&&!info.canSet)continue;
    const btn=document.createElement("button"),name="№ "+$(".enum",e).textContent;
@@ -299,7 +354,7 @@ function wizard(b,tech){
    btn.onclick=()=>{
     const stored=draft[role+":"+e.dataset.seq]?.size??(chosen[role]?.el===e?chosen[role].size:undefined);
     const size=typeof stored==="string"?stored:$(".ez",e).value;
-    if(isTransition(role)||!wizardStentSize(size))form(e,name,!isTransition(role));
+    if(edit||isTransition(role)||!wizardStentSize(size))form(e,name,!isTransition(role));
     else accept({el:e,name,...(typeof stored==="string"?{size:wizardStentSize(size)}:{})});
    };
    options.append(btn);
@@ -319,15 +374,20 @@ function wizard(b,tech){
    const loc=title=>`<label>${wizEscape(title)}<select name="loc">${keep}${locOptions(locKeys)}</select></label>`;
    const routeFields=`<div class="wiz-route">${loc("Начало в "+firstBranch)}<span aria-hidden="true">→</span><label>${wizEscape("Конец в "+lastBranch)}<select name="end">${locOptions(endKeys)}</select></label></div>`;
    options.innerHTML=`<form class="wform">${isRoute?routeFields:sizeOnly?"":loc("Сегмент")}
-   ${existing?`<div class="wiz-existing">${wizEscape(number)} · ${wizEscape($(".en",existing).selectedOptions[0]?.textContent||"")} · </div><label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<select name="model">${lopts("stent")}</select></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
+   ${existing?`<div class="wiz-existing">${wizEscape(number)} · ${wizEscape($(".en",existing).selectedOptions[0]?.textContent||"")} · </div><label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>${edit?`<label>Давление имплантации, атм<input name="pressure"></label><label>БК предилатации, мм<input name="preSize"></label><label>Давление БК, атм<input name="prePressure"></label><label><input type="checkbox" name="pre2">Второй БК предилатации</label><label>Второй БК, мм<input name="preSize2"></label><label>Давление второго БК, атм<input name="prePressure2"></label><label><input type="checkbox" name="support">При поддержке БК</label>`:""}`:`<label>Стент<select name="model">${lopts("stent")}</select></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
    ${isRoute?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
    <button type="submit">Далее →</button></form>`;
    const f=$("form",options),source=role+":"+(existing?.dataset.seq||"new");
    if(f.elements.loc)f.elements.loc.value=existing?"":keys[role]==="tr"?"o":"0";
    if(existing)f.elements.size.value=$(".ez",existing).value;
+   if(existing&&edit){
+    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"],["preSize2",".eb2"],["prePressure2",".eq2"]])f.elements[name].value=$(selector,existing).value;
+    f.elements.pre2.checked=$(".pre2on",existing).checked;
+    f.elements.support.checked=$(".wireSupport",existing).checked;
+   }
    if(isRoute)f.elements.end.value=(existing&&bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||"0";
    const restore=draft[source]||(chosen[role]?.el===(existing||undefined)?chosen[role]:null);
-   if(restore)for(const el of f.elements)if(el.name&&restore[el.name]!=null)el.value=restore[el.name];
+   if(restore)for(const el of f.elements)if(el.name&&restore[el.name]!=null){if(el.type==="checkbox")el.checked=restore[el.name]==="1";else el.value=restore[el.name]}
    function preview(){
     if(!isRoute)return;
     const v=f.elements.loc.value,end=f.elements.end.value;
@@ -340,11 +400,12 @@ function wizard(b,tech){
     const begin=ost?(trunk?"от устья":gr?"от устья до "+part.replace(/^на границе /,"границы "):"от устья в "+spaS([Math.max(...ix,0)],k)):trunk&&ix.length?"от "+N3[Math.min(...ix)]+" сегмента":part;
     $(".wiz-route-preview span",f).textContent=`…${begin} ${sh(k)} ${trunk?"в":"с переходом в"} ${SA[0][+end]} треть ${trunk?sh(TRK(route)):shB(TRK(route))}.`;
    }
-   f.oninput=f.onchange=()=>{f.elements.size.setCustomValidity("");draft[source]=Object.fromEntries(new FormData(f));preview()};
+   const capture=()=>{const values=Object.fromEntries(new FormData(f));for(const el of f.elements)if(el.type==="checkbox")values[el.name]=el.checked?"1":"0";return values};
+   f.oninput=f.onchange=()=>{f.elements.size.setCustomValidity("");draft[source]=capture();preview()};
    preview();
    f.onsubmit=ev=>{
     ev.preventDefault();
-    const values=Object.fromEntries(new FormData(f));
+    const values=capture();
     if(existing){
      const size=wizardStentSize(values.size);
      if(!size){f.elements.size.setCustomValidity("Укажите размер, например 3015 или 3,0 × 15");f.elements.size.reportValidity();f.elements.size.focus();return}
@@ -374,7 +435,7 @@ document.addEventListener('focusout',e=>{
 },true);
 document.addEventListener('click',e=>{
  const b=e.target.closest('.bifb');
- if(!b||e.target.closest('.bxd,.bifKissMissing,.bfrc')||!b.classList.contains('fold14')&&!e.target.closest('.foldButton14'))return;
+ if(!b||e.target.closest('.bxd,.bifKissMissing,.bfrc,.bf-edit')||!b.classList.contains('fold14')&&!e.target.closest('.foldButton14'))return;
  e.stopImmediatePropagation();b.classList.toggle('fold14');
 },true);
 function wizardStentSize(value){
@@ -384,15 +445,15 @@ function wizardStentSize(value){
  return parts.length===2&&parts.every(x=>Number(x.replace(",","."))>0)?size:"";
 }
 function wizEscape(x){const el=document.createElement("span");el.textContent=x;return el.innerHTML}
-let CH=null;const close=(keep)=>{const m=$("#bfch");if(m)m.remove();const b=CH;CH=null;if(!b)return;if(!keep){b.remove();(b._pre||[]).forEach(([x,c])=>x.checked=c);upd();return}b.classList.add("fold14");const e=BFENS(b);upd();if(e){e.classList.remove("hl2");void e.offsetWidth;e.classList.add("hl2")}};
+let CH=null,BFEDIT=null;const close=(keep)=>{const m=$("#bfch");if(m)m.remove();const b=CH,edit=BFEDIT;CH=null;BFEDIT=null;if(edit){edit.trigger.focus();return}if(!b)return;if(!keep){b.remove();(b._pre||[]).forEach(([x,c])=>x.checked=c);upd();return}b.classList.add("fold14");const e=BFENS(b);upd();if(e){e.classList.remove("hl2");void e.offsetWidth;e.classList.add("hl2")}};
 const cfgOf=b=>{const k=b.dataset.src,bm=$(".bm",b).value,bs=$(".bs2",b).value;if(k=="tr")return{side:"",inv:bm=="tr-ov"};if(k=="pka")return{side:"",inv:bm=="pka-zbv"};return PTY(bm)?{side:TRK(bm),inv:true}:{side:bs,inv:false}};
 const setCfg=(b,side,inv)=>{const k=b.dataset.src,bm=$(".bm",b),bs=$(".bs2",b),has=(sel,v)=>[...sel.options].some(o=>o.value==v);
 if(k=="tr"){bm.value=inv?"tr-ov":"tr-pm";bs.value=inv?"pm":"ov"}else if(k=="pka"){bm.value=inv?"pka-zbv":"pka-zmzhv";bs.value=inv?"zmzhv":"zbv"}
-else if(inv&&has(bm,k+"-"+side)){bm.value=k+"-"+side;bs.value=k}else{bm.value=k;bs.value=side}upd()};
+else if(inv&&has(bm,k+"-"+side)){bm.value=k+"-"+side;bs.value=k}else{bm.value=k;bs.value=side}if(!BFEDIT)upd()};
 const labs=(b,side,inv)=>{const k=b.dataset.src,m=k=="tr"?(inv?"tr-ov":"tr-pm"):k=="pka"?(inv?"pka-zbv":"pka-zmzhv"):inv?k+"-"+side:k,sd=k=="tr"?(inv?"pm":"ov"):k=="pka"?(inv?"zmzhv":"zbv"):inv?k:side;return[TRM(m)?TNM(m):ag(m).n,ag(sd).n]};
 let FT=null;
-const render=()=>{const b=CH;if(!b||!b.isConnected){close(false);return}const k=b.dataset.src,bt=$(".bt",b),bm=$(".bm",b),c=cfgOf(b);
-const sides=(k=="tr"||k=="pka")?[]:[...$(".bs2",b).options].filter(o=>!o.hidden&&o.value!==k).map(o=>o.value);const nx=({pm:["dv2","dv3"],ov:["vtk2","vtk3"]}[k]||[]).find(q=>row(q)&&row(q).classList.contains("hid")&&!sides.includes(q));
+const render=()=>{const b=CH;if(!b||!b.isConnected&&!BFEDIT){close(false);return}const k=b.dataset.src,bt=$(".bt",b),bm=$(".bm",b),c=cfgOf(b);
+const sides=(k=="tr"||k=="pka")?[]:[...$(".bs2",b).options].filter(o=>!o.hidden&&o.value!==k).map(o=>o.value);const nx=BFEDIT?null:({pm:["dv2","dv3"],ov:["vtk2","vtk3"]}[k]||[]).find(q=>row(q)&&row(q).classList.contains("hid")&&!sides.includes(q));
 const invOK=k=="tr"||k=="pka"||[...bm.options].some(o=>o.value==k+"-"+c.side&&!o.hidden);
 const cur=bt.value,techs=[...bt.options].filter(o=>!o.hidden);if(!techs.some(o=>o.value==FT))FT="prov";
 const cards=[...techs,...[...bt.options].filter(o=>o.hidden)].map(o=>{
@@ -420,11 +481,20 @@ m.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="
  <div class="bfch-f"><span class="l">Стрелки — выбор · Enter или пробел — открыть · Esc — отмена</span></div>
 </div></div>`;
 const f=$(".bfc.on",m);if(f)f.focus({preventScroll:true})};
-window.BFCH=b=>{CH=b;FT="prov";render()};window.BFCHX=()=>{const m=$("#bfch");if(m)m.remove();CH=null};
+window.BFCH=b=>{BFEDIT=null;CH=b;FT="prov";render()};
+window.BFCHX=()=>{const m=$("#bfch");if(m)m.remove();CH=null;BFEDIT=null};
+document.addEventListener("click",event=>{
+ const trigger=event.target.closest(".bf-edit");
+ if(!trigger)return;
+ const live=trigger.closest(".bifb"),card=live.cloneNode(true),original=$$("input,select",live);
+ $$("input,select",card).forEach((input,i)=>{if(input.type==="checkbox")input.checked=original[i].checked;else input.value=original[i].value});
+ const entries=$$(".srow .ent:not(.bap)").filter(e=>$(".ebf",e).checked&&bfOfE(e)===live);
+ BFEDIT={live,card,entries,trigger};CH=card;FT=$(".bt",card).value;render();
+});
 document.addEventListener("click",ev=>{const m=$("#bfch");if(!m)return;const t=ev.target;if(t===m){close(false);return}const x=t.closest&&t.closest("[data-bfch],[data-bfch-s],[data-bfch-t],[data-bfch-i],[data-bfch-add]");if(!x||!m.contains(x))return;ev.preventDefault();ev.stopPropagation();const b=CH;if(!b)return;
 if(x.dataset.bfch=="x"){close(false);return}
-if(x.dataset.bfchAdd){const q=x.dataset.bfchAdd,r_=row(q);if(r_&&r_.classList.contains("hid")){r_.classList.remove("hid");upd()}setCfg(b,q,false);render();return}if(x.dataset.bfchS){setCfg(b,x.dataset.bfchS,cfgOf(b).inv);render();return}
-if(x.dataset.bfchI!=null){const c=cfgOf(b);setCfg(b,c.side,x.dataset.bfchI=="1");render();return}
+if(x.dataset.bfchAdd){const q=x.dataset.bfchAdd,r_=row(q);if(r_&&r_.classList.contains("hid")){r_.classList.remove("hid");upd()}setCfg(b,q,false);render();return}if(x.dataset.bfchS){if(BFEDIT){BFEDIT.chosen={};BFEDIT.draft={}}setCfg(b,x.dataset.bfchS,cfgOf(b).inv);render();return}
+if(x.dataset.bfchI!=null){if(BFEDIT){BFEDIT.chosen={};BFEDIT.draft={}}const c=cfgOf(b);setCfg(b,c.side,x.dataset.bfchI=="1");render();return}
 if(x.dataset.bfchT){wizard(b,x.dataset.bfchT)}},true);
 document.addEventListener("keydown",ev=>{const m=$("#bfch");if(!m)return;if(ev.key=="Escape"){ev.preventDefault();close(false);return}
 const cs=$$("[data-bfch-t]",m),i=cs.findIndex(x=>x.classList.contains("on"));if(!cs.length)return;

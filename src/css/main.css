@@ -92,6 +92,7 @@ body.frk .row:not(.open) .more>.gf,body.mrk .row:not(.open) .more>.gm{display:in
 .mo{box-sizing:border-box;min-width:28px;min-height:23px;padding:0;color:var(--acc);border-color:var(--acc);display:inline-grid;place-items:center}
 .mo::before,.mo::after{content:"";grid-area:1/1;pointer-events:none;background:currentColor;border-radius:1px}
 .mo::before{width:10px;height:2px}
+.ent.recan :is(.er2,.kiss-controls,.kiss-body,.dxin,.g-loc,.g-ord,.es_){display:none!important}
 .ent .u.balloon-shared{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:5px}
 .mo::after{width:2px;height:10px}
 .row.open .mo::after{visibility:hidden}

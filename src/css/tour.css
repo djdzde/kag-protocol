@@ -295,7 +295,7 @@ dialog.dual14,dialog.pick15{color:var(--fg);background:var(--card);border:1px so
 @media (max-width:720px){#bfch .bfStartLayout .bfch-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){#bfch .bfStartLayout .bfch-g{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){#bfch .bfStartTop{grid-template-columns:1fr}#bfch .bfStartLayout .dualStart{min-height:65px}}
-.bifb.fold14>:not(.bhd,.bfrc),.bifb.fold14>.bhd>:not(.mini11,.foldButton14,.bxd,.bifKissMissing){display:none!important}
+.bifb.fold14>:not(.bhd,.bfrc),.bifb.fold14>.bhd>:not(.mini11,.foldButton14,.bxd,.bifKissMissing,.bf-edit){display:none!important}
 .bifKissMissing:not([hidden]),.dualKissMissing{color:#9e2525;background:#fff0ee;border:1px solid #e7b5b1;padding:2px 6px;border-radius:4px;font:inherit}
 .bifKissMissing{cursor:pointer}
 .dualSavedPart{margin:8px 0;padding:5px 8px;border:1px solid var(--bd);border-radius:8px}
@@ -431,3 +431,5 @@ dialog.dualA[open]{height:fit-content}
 #bfch .card>.wgrid{min-height:0;grid-template-rows:minmax(0,1fr)}
 #bfch .card>.wgrid>.wbody{min-height:0;align-self:stretch}
 #bfch .card>.wfoot{flex-shrink:0}
+
+.bifb:not(.fold14).line>.bhd>.bf-edit{grid-area:5/1/6/-1;justify-self:start}

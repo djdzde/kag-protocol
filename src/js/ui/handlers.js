@@ -280,6 +280,7 @@ if(t.dataset.addkiss){
  if(window.INSAFT){stMove(card,window.INSAFT,true);window.INSAFT=null}
  $(".kb1",card).focus();return;
 }
+if(t.hasAttribute("data-addrecan")){pickRecanAttempt(t.closest(".srow"));return}
 if(t.dataset.addbap){const s_=$(`.srow[data-k=${t.dataset.addbap}]`);addSt(s_);const z=$$(".ent",s_).pop();if(z&&window.BAPT)BAPT(z,true);else upd();if(z&&window.INSAFT){stMove(z,window.INSAFT,true);window.INSAFT=null}const f=z&&$(".eb",z);if(f){f.focus();f.select()}return}
 if(t.dataset.addst||t.dataset.adds){const s_=t.dataset.adds?$(`.srow[data-k=${t.dataset.adds}]`):t.closest(".srow");addSt(s_);upd();const z=$$(".ent",s_).pop();if(z&&window.INSAFT&&t.dataset.adds){stMove(z,window.INSAFT,true);window.INSAFT=null}if(z){const f=$(".ez",z);if(f){f.focus();f.select()}}}
 if(t.dataset.del){t.closest(".ent,.bent").remove();upd()}
