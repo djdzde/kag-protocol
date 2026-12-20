@@ -366,8 +366,9 @@ dialog.dualA[open]{height:fit-content}
 /* Keep the expanded bifurcation controls aligned when branch names change. */
 .bifb:not(.fold14) .bhd .bxd{top:15px}
 .bifb[data-bf-pick]:not(.fold14) .bhd .bxd{top:3px}
-.bifb .bhd .bm{field-sizing:fixed!important;width:144px!important}
-.bifb .bhd .bs2{field-sizing:fixed!important;width:124px!important}
+.bifb .bhd .bm{field-sizing:fixed!important;width:auto!important;min-width:160px!important;flex:0 0 auto}
+.bifb[data-src=tr] .bhd .bm{min-width:190px!important}
+.bifb .bhd .bs2{field-sizing:fixed!important;width:auto!important;min-width:124px!important;flex:0 0 auto}
 .bifb:not(.fold14) .bifKissMissing{
   display:block;
   flex-basis:100%;
