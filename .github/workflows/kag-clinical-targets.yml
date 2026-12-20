@@ -22,7 +22,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source"
-          git archive df84cbd19cc8fb5da9f3a8718314287e76762c36 src build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive c25ac6bdbd16ef3652c3454563023fdb227c6a98 src build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
@@ -224,6 +224,19 @@ jobs:
                 assert.equal(await close.getAttribute('aria-label'),'Удалить фистулу');
                 const cb=await close.boundingBox(),hb=await panel.locator('.fistula-head').boundingBox();
                 assert(cb.x>hb.x+hb.width/2&&cb.x+cb.width<=hb.x+hb.width+1);
+                await panel.locator('details > summary').click();
+                const layout=await panel.evaluate(e=>{
+                  const box=e.getBoundingClientRect(), bad=[];
+                  for(const child of e.querySelectorAll('input:not([type=hidden]),select,textarea,button,label,.cap')){
+                    if(!child.getClientRects().length||getComputedStyle(child).visibility==='hidden')continue;
+                    const b=child.getBoundingClientRect();
+                    if(b.right>box.right+1||b.left<box.left-1)bad.push([child.dataset.fistulaField||child.textContent.slice(0,30),b.left,b.right,box.right]);
+                  }
+                  return {bad,noteHeight:e.querySelector('textarea').getBoundingClientRect().height,detailsHeight:e.querySelector('details').getBoundingClientRect().height};
+                });
+                console.log('fistula expanded layout',JSON.stringify(layout));
+                assert.deepEqual(layout.bad,[]);
+                assert(layout.noteHeight<=60&&layout.detailsHeight<=230,'fistula details still too tall');
                 await p.screenshot({path:process.env.RUNNER_TEMP+'/report/fistula-diameter.png'});
                 const active=await trigger.evaluate(look),label=await title.innerText();
                 await close.click();
@@ -231,7 +244,7 @@ jobs:
                 assert(await title.isVisible());
                 await undo(p);
                 assert(await row.locator('.fistula-panel .fistula-card').isVisible());
-                return {title:label,inactiveStyle:x,active,tb,db,fb,rb,close:cb};
+                return {title:label,inactiveStyle:x,active,tb,db,fb,rb,close:cb,layout};
               });
               fs.writeFileSync(process.env.RUNNER_TEMP+'/report/clinical.json',JSON.stringify({all,errors},null,2));
               console.log('CLINICAL TARGETS',JSON.stringify({total:all.length,passed:all.filter(x=>x.pass).length,failures:all.filter(x=>!x.pass).map(x=>({name:x.name,error:x.error})),errors}));
