@@ -726,7 +726,7 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .phys-slot{position:relative}
 .phys-slot input{width:56px;text-align:center}
 .phys-third{box-sizing:border-box;min-width:32px;height:28px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;line-height:1}
-.phys-third-value{position:relative;top:1.5px;pointer-events:none}
+.phys-third-value{pointer-events:none}
 .phys-third::after{content:"";width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid currentColor;pointer-events:none;opacity:.65}
 .phys-third:disabled::after{visibility:hidden}.phys-third[hidden]{display:none!important}
 /* Geometry, not font bearings, centres the plus/cross. */
