@@ -11,7 +11,7 @@ function fistulaRecords(r){
  catch(_){return []}
 }
 function fistulaSource(key,segment){
- const artery=key==="tr"?"ствола ЛКА":AN(key);
+ const artery=key==="tr"?"ствола ЛКА":(AN(key)||BNm(key));
  return segment!==""&&["0","1","2"].includes(segment)
   ?key==="tr"?N3[+segment]+" сегмента "+artery:N1[+segment]+" трети "+artery
   :artery;
