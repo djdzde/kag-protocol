@@ -160,7 +160,7 @@ body.frk .row:not(.open) .more>.gf,body.mrk .row:not(.open) .more>.gm{display:in
 .det .sg3 .c.c:has(input:checked){background:var(--acc);color:var(--card)}
 .det:not(:has(>:not([hidden],input[type="hidden"]))){display:none}
 .det .dv>.diameter-capsule{display:inline-flex;flex-wrap:nowrap;gap:0;min-height:22px;border:1px solid var(--bd);border-radius:999px;background:var(--card);max-width:100%}
-.diameter-capsule>button{padding:2px 9px;border:0;border-radius:0;background:transparent;color:var(--fg);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
+.diameter-capsule>button{box-sizing:border-box;min-height:24px;padding:2px 9px;border:0;border-radius:0;background:transparent;color:var(--fg);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
 .diameter-capsule>button:first-of-type{border-radius:999px 0 0 999px}
 .diameter-capsule>button:last-of-type{border-radius:0 999px 999px 0}
 .diameter-capsule>button+button{border-inline-start:1px solid var(--bd)}
@@ -725,9 +725,10 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .phys-values{flex-wrap:wrap}
 .phys-slot{position:relative}
 .phys-slot input{width:56px;text-align:center}
-.phys-third{min-width:32px}
-.phys-third::after{content:" ▾";font-size:.75em;color:var(--mut)}
-.phys-third:disabled::after{content:""}
+.phys-third{box-sizing:border-box;min-width:32px;height:28px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;line-height:1}
+.phys-third-value{position:relative;top:1.5px;pointer-events:none}
+.phys-third::after{content:"";width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;border-top:4px solid currentColor;pointer-events:none;opacity:.65}
+.phys-third:disabled::after{visibility:hidden}.phys-third[hidden]{display:none!important}
 /* Geometry, not font bearings, centres the plus/cross. */
 .phys-add,.phys-remove{box-sizing:border-box;display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--acc);padding:0}
 .phys-remove{width:22px;height:22px;color:var(--mut)}

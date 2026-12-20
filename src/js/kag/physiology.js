@@ -1,7 +1,7 @@
 // Один набор полей для каждого метода. Первый input совместим с быстрым вводом.
 const PHYS=[["ФРК","frk","fr","fv"],["МРК","mrk","mr","mv"]];
 function physSlot(cls,first=false){
- return `<span class="phys-slot"><input class="${first?cls:"phys-extra"}" inputmode="decimal"><button type="button" class="sm phys-third" hidden aria-label="Треть артерии" aria-expanded="false"></button>${first?"":'<button type="button" class="phys-remove" title="Убрать измерение" aria-label="Убрать измерение"></button>'}</span>`;
+ return `<span class="phys-slot"><input class="${first?cls:"phys-extra"}" inputmode="decimal"><button type="button" class="sm phys-third" hidden aria-label="Треть артерии" aria-expanded="false"><span class="phys-third-value"></span></button>${first?"":'<button type="button" class="phys-remove" title="Убрать измерение" aria-label="Убрать измерение"></button>'}</span>`;
 }
 const physFields=cls=>`<span class="dv phys-values">${physSlot(cls,true)}<button type="button" class="sm phys-add" hidden title="Добавить измерение" aria-label="Добавить измерение"></button><label class="c swc phys-pullback" hidden><input type="checkbox" class="phys-pb" role="switch"><span class="swt">Pullback</span></label></span>`;
 const physLoc=(k,i)=>k==="tr"?"в "+N2[i]+" сегменте":"в "+N1[i]+" трети";
@@ -103,7 +103,7 @@ function syncPhys(){
     syncUiProp(input.dataset,"physeg",seg);
     if(seg!=="")used.add(seg);
     const label=seg===""?"—":SG[Number(seg)];
-    if(picker.textContent!==label)picker.textContent=label;
+    const labelEl=$(".phys-third-value",picker);if(labelEl&&labelEl.textContent!==label)labelEl.textContent=label;
     picker.title=seg===""?"Укажите треть":"Треть артерии";
    }
    syncUiProp(picker,"hidden",!localized);

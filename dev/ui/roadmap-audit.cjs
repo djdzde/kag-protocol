@@ -55,13 +55,19 @@ const results=[],errors=[];
     assert(await pb.evaluate(e=>getComputedStyle(e,'::before').width==='22px'));
     assert(plus.y<sw.y||plus.x<sw.x,'third plus not before Pullback');
     const centered=[await ink(p,add,'plus',z),await ink(p,g.locator('.phys-remove').first(),'cross',z),await ink(p,pb,'switch',z,true)];
+    const INK=require('./inkm3.js');
+    const pickers=await g.locator('.phys-third:visible').elementHandles();
+    assert.equal(pickers.length,2);
+    const pickerInk=await INK(p,pickers);
+    assert.equal(pickerInk.length,2,'both third pickers must be measured');
+    for(const v of pickerInk)assert(v.off!==null&&Math.abs(v.off)<=rules.R5_центровка.заглавные_и_цифры_px,JSON.stringify(v));
     await screenshot(g,'phys-'+toggle+'-two',z);
     await pb.click();assert(await pb.locator('input').isChecked());await add.click();assert.equal(await slots.count(),3);
     const vals={'0':'0,94','1':'0,87','2':'0,77'};for(let i=0;i<3;i++){let f=slots.nth(i);await f.fill(vals[await f.getAttribute('data-physeg')]);}
     await screenshot(g,'phys-'+toggle+'-three',z);
     const txt=await out(p);assert(txt.o3.includes('0,77')&&!txt.o3.includes('0,94'),txt.o3);
     await g.locator('.phys-remove').last().click();assert.equal(await slots.count(),2);await p.locator('#undo').click();assert.equal(await slots.count(),3);
-    return {plus,sw,cross,centered,txt};
+    return {plus,sw,cross,centered,pickerInk,txt};
    });
   }
   await run('shared-balloon',z,async p=>{
@@ -77,7 +83,17 @@ const results=[],errors=[];
    await e.locator('.pb2a').click();
    for(const [a,b] of [['edb','edb2'],['edp','edp2']])assert.notEqual((await rect(e.locator('.'+a))).bg,(await rect(e.locator('.'+b))).bg,'post '+a+' not colored');
    await screenshot(e.locator('.g-post'),'shared-post',z);
-   await e.locator('.pre2x').click();assert(!(await e.locator('.eb').evaluate(x=>x.closest('.u').classList.contains('balloon-shared'))));
+   const ov=p.locator('.srow[data-k=ov] .ent').first(),pka=p.locator('.srow[data-k=pka] .ent').first();
+   await e.locator('.eb').fill('2,75');await e.locator('.eq').fill('14');
+   const marked=x=>x.evaluate(e=>e.closest('.u').classList.contains('balloon-shared'));
+   assert(await marked(e.locator('.eb'))&&await marked(ov.locator('.eb'))&&!await marked(pka.locator('.eb')));
+   assert(await marked(e.locator('.eq'))&&await marked(ov.locator('.eq'))&&!await marked(pka.locator('.eq')));
+   assert.equal(await ov.locator('.eb').inputValue(),'2,75');assert.equal(await ov.locator('.eq').inputValue(),'14');
+   assert.match(await ov.locator('.eb').getAttribute('aria-description'),/автоматически из ПМЖВ/);
+   await screenshot(ov.locator('.g-pre'),'shared-recipient',z);
+   await ov.locator('.eb').fill('3,0');await ov.locator('.eb').blur();assert(!(await marked(ov.locator('.eb'))));assert(!(await marked(e.locator('.eb'))));assert(await marked(ov.locator('.eq'))); // independent diameter override
+   await p.locator('#undo').click();assert(await marked(ov.locator('.eb')));
+   await e.locator('.pre2x').click();assert(await marked(e.locator('.eb'))&&await marked(ov.locator('.eb')));
    return pre;
   });
   await run('cutting',z,async p=>{

@@ -160,25 +160,29 @@ function syncCutPredilatation(){
   }
  }
 }
+// Paint both ends of the same actual propagation rule, not just the
+// card that happens to have opened a second balloon.
 function syncBalloonScope(){
+ const describe=e=>{const number=$(".enum",e)?.textContent.trim();return BNm(e.closest(".srow").dataset.k)+(number?" № "+number:"")};
  $$(".srow .ent").forEach(entry=>{
+  const bap=entry.classList.contains("bap"),peers=bap?[]:sysEnts(entry);
   for(const [second,fields,localFields] of [
    [".pre2on",["eb","eq"],["eb2","eq2"]],
    [".pb2on",["edb","edp"],["edb2","edp2"]]
   ]){
-   const show=!entry.classList.contains("bap")&&$(second,entry)?.checked;
+   const pre=second===".pre2on",show=!bap&&(pre||peers.some(x=>$(second,x)?.checked));
    for(const name of [...fields,...localFields]){
     const input=$("."+name,entry);
     if(!input)continue;
-    const wrapper=input.closest(".u");
-    const recipients=show?balloonRecipients(entry,name):[];
-    const label=recipients.length?"Общий БК: "+recipients.map(x=>{
-     const number=$(".enum",x)?.textContent.trim();
-     return BNm(x.closest(".srow").dataset.k)+(number?" № "+number:"")
-    }).join(", "):"Только этот стент";
-    wrapper?.classList.toggle("balloon-shared",!!recipients.length);
-    if("cutPre" in entry.dataset&&["eb","eq","eb2","eq2"].includes(name)){input.setAttribute("aria-description","Предилатация указана отдельным режущим БК");if(wrapper)wrapper.title="Предилатация указана отдельным режущим БК"}
-    else if(show){input.setAttribute("aria-description",label);if(wrapper)wrapper.title=label}
+    const wrapper=input.closest(".u"),first=fields.includes(name);
+    const recipients=show&&first?balloonRecipients(entry,name):[];
+    const leader=show&&first?peers.find(x=>!(pre&&"cutPre" in x.dataset)&&$("."+name,x)?.dataset.u):null;
+    const from=leader&&leader!==entry&&balloonRecipients(leader,name).includes(entry)?leader:null;
+    const blocked=pre&&"cutPre" in entry.dataset;
+    const shared=!blocked&&(recipients.length>0||!!from);
+    const label=blocked?"Предилатация указана отдельным режущим БК":from?"Общий БК: автоматически из "+describe(from):recipients.length?"Общий БК: "+recipients.map(describe).join(", "):"Только этот стент";
+    wrapper?.classList.toggle("balloon-shared",shared);
+    if(blocked||show){input.setAttribute("aria-description",label);if(wrapper)wrapper.title=label}
     else{input.removeAttribute("aria-description");if(wrapper)wrapper.removeAttribute("title")}
    }
   }
