@@ -158,6 +158,61 @@ const results=[],errors=[];
    await p.locator('#addt').click();await p.locator('#addg').click();const d=p.locator('#graft-targets');assert(await d.isVisible());
    const opts=d.locator('.graft-target-option');assert(await opts.count()>=2);await audit(p,opts.first(),'graft target row');await opts.first().click();await opts.nth(1).click();assert.equal(await d.locator('input[type=checkbox]:checked').count(),2);await screenshot(d,'graft-choice',z);assert.equal(await d.locator('button[value=apply]').getAttribute('title'),'Добавить выбранные шунты');await d.locator('button[value=apply]').click();await p.waitForFunction(()=>document.querySelectorAll('.row:not(.grow) .cabg:checked').length===2);assert.equal(await p.locator('.row:not(.grow) .cabg:checked').count(),2);return true;
   });
+  async function openGraft(p){
+   if(!await p.locator('#addg').isVisible())await p.locator('#addt').click();
+   await p.locator('#addg').click();const d=p.locator('#graft-targets');assert(await d.isVisible());return d;
+  }
+  async function selectRight(p,key,d){
+   const sw=d.locator('.graft-right-toggle');await audit(p,sw,'right mammary switch');await sw.click();assert(await d.locator('.graft-right-field').isVisible());assert(!(await d.locator('button[value=apply]').isEnabled())||await d.locator('#graft-right-toggle').isChecked());
+   const a=d.locator('[data-graft-right-choice="'+key+'"]');await a.click();assert.equal(await a.getAttribute('aria-pressed'),'true');assert.equal(await d.locator('.graft-right-option[aria-pressed=true]').count(),1);return a;
+  }
+  await run('right-graft-default',z,async p=>{
+   await step(p,['r','pm','cabg']);const before=await out(p);
+   let d=await openGraft(p);
+   const other=d.locator('.graft-target-option').filter({hasText:/^\s*ДВ$/});await other.first().click();
+   await selectRight(p,'ov',d);assert(await d.locator('[data-graft-right-choice=dv]').isDisabled());assert(await d.locator('.graft-target-option').filter({hasText:/^\s*ОВ$/}).locator('input').isDisabled());
+   await d.locator('#graft-right-toggle').press('Escape');await p.waitForFunction(()=>!document.querySelector('#graft-targets'));assert.equal(await p.evaluate(()=>gRightTarget()),"");assert.equal((await out(p)).o1,before.o1);
+   d=await openGraft(p);await d.locator('.graft-target-option').filter({hasText:/^\s*ДВ$/}).first().click();await selectRight(p,'ov',d);
+   // One selection replacing another, preserved ordinary check.
+   await d.locator('[data-graft-right-choice=pka]').click();assert.equal(await d.locator('.graft-right-option[aria-pressed=true]').count(),1);await d.locator('[data-graft-right-choice=ov]').click();assert.equal(await d.locator('.graft-right-option[aria-pressed=true]').count(),1);assert.equal(await d.locator('.graft-target-option input:checked').count(),1);
+   await screenshot(d,'right-graft-picker',z);
+   await d.locator('button[value=apply]').click();await p.waitForFunction(()=>gRightTarget()==="ov");
+   const state=await p.evaluate(()=>({g:grafts(),right:gRightTarget(),tags:STATC()}));assert(state.g.some(x=>x.k==="pm"&&x.t==="МКШ"));assert(state.g.some(x=>x.k==="ov"&&x.t==="МКШ"));assert(state.g.some(x=>x.k==="dv"&&x.t==="АКШ"));assert(state.tags.includes("шунт пМКШ")&&state.tags.includes("шунт лМКШ"));
+   assert.match(await p.locator('.grow[data-k=g_pm] .gl').textContent(),/лМКШ/);assert.match(await p.locator('.grow[data-k=g_ov] .gl').textContent(),/пМКШ/);
+   const t=await out(p);assert.match(t.o1,/левого маммарокоронарного шунта \(лМКШ\) к ПМЖВ/);assert.match(t.o1,/правого маммарокоронарного шунта \(пМКШ\) к ОВ/);assert.match(t.o3,/шунтирования ПМЖВ левой внутренней грудной артерией \(лМКШ\)/);assert.match(t.o3,/шунтирования ОВ правой внутренней грудной артерией \(пМКШ\)/);
+   assert.equal((t.o1.match(/\(пМКШ\)/g)||[]).length,1);assert.equal((t.o1.match(/\(лМКШ\)/g)||[]).length,1);
+   await p.locator('#undo').click();assert.equal(await p.evaluate(()=>gRightTarget()),"");assert.equal((await out(p)).o1,before.o1);
+   return {state,t};
+  });
+  await run('right-graft-personal',z,async p=>{
+   await step(p,['pz',{lvga:1}]);await step(p,['r','pm','cabg']);
+   const d=await openGraft(p);assert.match(await d.locator('.graft-right-toggle').textContent(),/Правая ВГА/);await selectRight(p,'ov',d);await d.locator('button[value=apply]').click();await p.waitForFunction(()=>gRightTarget()==="ov");
+   await step(p,['r','g_ov','gdm']);await step(p,['rs','g_ov','gma','all']);await step(p,['rs','g_ov','gmp','95']);
+   const t=await out(p);assert.match(t.o1,/из правой внутренней грудной артерии \(ПВГА\) к ОВ/);assert.match(t.o1,/из левой внутренней грудной артерии \(ЛВГА\) к ПМЖВ/);assert.match(t.o3,/шунтирования ПМЖВ левой внутренней грудной артерией \(ЛВГА\)/);assert.match(t.o3,/ПВГА к ОВ проходим, дегенеративно изменён на всём протяжении с сужением просвета до 95%/);
+   await step(p,['r','g_ov','gstr']);const eff=await out(p);assert.match(eff.o3,/ПВГА к ОВ прослеживается на всём протяжении в виде нитевидного канала \(эффект струны\)/);assert(!eff.o3.includes("ПВГА к ОВ проходим"));
+   await step(p,['v','g_ov',1,'80']);await step(p,['on','stent']);await step(p,['pd','g_ov',3]);await step(p,['f','ez',['3018']]);const op=await out(p);assert.match(op.o2,/правой внутренней грудной артерии \(ПВГА\)/);assert(!op.o2.includes("АКШ к ОВ"));assert.equal(await p.evaluate(()=>gtype('ov')),"МКШ");
+   return {t,eff,op};
+  });
+  await run('right-graft-only-and-removal',z,async p=>{
+   let d=await openGraft(p);await selectRight(p,'pm',d);await d.locator('button[value=apply]').click();await p.waitForFunction(()=>gRightTarget()==="pm");assert.equal(await p.evaluate(()=>gtype('pm')),"МКШ");assert(!(await p.locator('.row[data-k=pm] .gtp').isVisible()));let t=await out(p);assert.match(t.o1,/правого маммарокоронарного шунта \(пМКШ\)/);assert(!t.o1.includes("лМКШ"));
+   d=await openGraft(p);assert(await d.locator('#graft-right-toggle').isDisabled());await d.locator('button[value=cancel]').click();await p.waitForFunction(()=>!document.querySelector('#graft-targets'));
+   const g=p.locator('.grow[data-k=g_pm]');await g.hover();await g.locator('.gdel').click();assert.equal(await p.evaluate(()=>gRightTarget()),"");assert(!(await g.isVisible()));
+   await p.locator('#undo').click();assert.equal(await p.evaluate(()=>gRightTarget()),"pm");await p.evaluate(()=>RESET());assert.equal(await p.evaluate(()=>gRightTarget()),"");
+   return t;
+  });
+  await run('graft-morph-conclusion',z,async p=>{
+   await step(p,['pz',{lvga:1}]);await step(p,['r','pm','cabg']);await step(p,['r','g_pm','gdm']);await step(p,['rs','g_pm','gma','all']);await step(p,['rs','g_pm','gmp','95']);const t=await out(p);
+   assert.match(t.o3,/Состояние после шунтирования ПМЖВ левой внутренней грудной артерией \(ЛВГА\)/);assert.match(t.o3,/Шунт проходим, дегенеративно изменён на всём протяжении с сужением просвета до 95%/);
+   await step(p,['va','g_pm','70']);const other=await out(p);assert.match(other.o3,/анастомоза.*70%/);assert.match(other.o3,/95%/);
+   await step(p,['r','g_pm','gstr']);const str=await out(p);assert.match(str.o3,/эффект струны/);assert(!str.o3.includes("Шунт проходим, дегенеративно"));
+   return {t,other,str};
+  });
+  await run('recan-chooser-style',z,async p=>{
+   await step(p,['q','pka',0,'х']);await step(p,['r','pka','oc',1]);await step(p,['on','stent']);
+   const b=p.locator('.srow[data-k=pka] [data-addrecan]:visible');await b.click();const d=p.locator('#recan-targets');assert(await d.isVisible());assert.equal(await d.locator('[data-recan-target]').count(),2);
+   await screenshot(d,'recan-chooser',z);await d.locator('.recan-cancel').click();assert.equal(await p.locator('.ent.recan').count(),0);
+   await b.click();await d.locator('[data-recan-target="1"]').click();assert.equal(await p.locator('.ent.recan .rc-seg').inputValue(),'1');assert.equal(await p.locator('.ent.recan').count(),1);return (await out(p)).o2;
+  });
   await run('clear-pci',z,async p=>{
    await step(p,['v','pm',0,'85']);const base=await out(p);assert(!(await p.locator('#clear-pci').isVisible()));
    await step(p,['on','stent']);await step(p,['pd','pm',1]);await step(p,['f','ez',['3018']]);await step(p,['on','ivus']);

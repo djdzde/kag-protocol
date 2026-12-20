@@ -28,61 +28,70 @@ document.addEventListener("click",event=>{
 function openGraftTargets(){
  if($("#graft-targets"))return;
  const dialog=document.createElement("dialog"),selected=new Set();
- dialog.id="graft-targets";
+ dialog.id="graft-targets";dialog.className="kag-dialog";
  dialog.setAttribute("aria-labelledby","graft-targets-title");
- dialog.innerHTML='<form method="dialog"><h3 id="graft-targets-title">К какой артерии</h3><input type="search" aria-label="Поиск артерии" placeholder="Поиск" autofocus><p role="status"></p><div style="max-height:42vh;overflow:auto"></div><p><button class="sm" value="cancel">Отмена</button> <button class="sm" value="apply" title="Добавить выбранные шунты" aria-label="Добавить выбранные шунты">ОК</button></p></form>';
- const form=$("form",dialog),search=$("input",form),status=$("[role=status]",form),list=$("div",form);
+ const rightLabel=LS.pz?.lvga?"Правая ВГА":"пМКШ";
+ const oldRight=gRightTarget();
+ dialog.innerHTML='<form method="dialog"><h3 id="graft-targets-title">К какой артерии</h3><input type="search" aria-label="Поиск артерии" placeholder="Поиск" autofocus><p role="status"></p><div class="graft-target-list"></div><label class="c swc graft-right-toggle"><input type="checkbox" role="switch" id="graft-right-toggle"><span class="swt"></span></label><div class="graft-right-field" hidden><span class="l">Одна артерия для правого шунта</span><div class="graft-right-options" role="group" aria-label="Артерия для правого шунта"></div></div><p class="graft-dialog-actions"><button class="sm" value="cancel">Отмена</button> <button class="sm" value="apply" title="Добавить выбранные шунты" aria-label="Добавить выбранные шунты">ОК</button></p></form>';
+ const form=$("form",dialog),search=$("input[type=search]",form),status=$("[role=status]",form),list=$(".graft-target-list",form),right=$("#graft-right-toggle",form),field=$(".graft-right-field",form),rightList=$(".graft-right-options",form),apply=$("button[value=apply]",form);
+ $(".graft-right-toggle .swt",form).textContent=rightLabel;
+ right.disabled=!!oldRight;
+ if(oldRight){right.closest("label").title="Правый маммарный шунт уже добавлен к "+BNm(oldRight);right.closest("label").classList.add("disabled")}
  const available=A.filter(a=>a.k!=="tr"&&!row(a.k)?.querySelector(".cabg")?.checked);
- const count=()=>{status.textContent="Выбрано: "+selected.size};
+ let rightKey="";
+ const count=()=>{status.textContent="Выбрано АКШ: "+selected.size+(right.checked?(rightKey?"; "+rightLabel+" к "+BNm(rightKey):"; выберите одну артерию для правого шунта"):"");apply.disabled=(!selected.size&&!rightKey)||(right.checked&&!rightKey)};
+ function drawRight(){
+  field.hidden=!right.checked;
+  rightList.replaceChildren();
+  if(!right.checked)return;
+  for(const artery of available){
+   const b=document.createElement("button");b.type="button";b.className="sm graft-right-option";b.dataset.graftRightChoice=artery.k;b.textContent=BNm(artery.k);
+   b.setAttribute("aria-pressed",String(rightKey===artery.k));b.disabled=selected.has(artery.k);if(b.disabled)b.title="Уже выбрана для АКШ";
+   b.addEventListener("click",()=>{rightKey=rightKey===artery.k?"":artery.k;draw();drawRight();const active=rightList.querySelector('[data-graft-right-choice="'+artery.k+'"]');active?.focus({preventScroll:true});count()});
+   rightList.append(b);
+  }
+ }
  function draw(){
   const query=search.value.trim().toLocaleLowerCase("ru");
   list.replaceChildren();
   for(const artery of available){
    if(![BNm(artery.k),artery.f].some(name=>String(name||"").toLocaleLowerCase("ru").includes(query)))continue;
    const label=document.createElement("label"),box=document.createElement("input");
-   label.className="graft-target-option";box.type="checkbox";box.checked=selected.has(artery.k);
-   box.addEventListener("change",()=>{if(box.checked)selected.add(artery.k);else selected.delete(artery.k);count()});
+   label.className="graft-target-option";box.type="checkbox";box.checked=selected.has(artery.k);box.disabled=rightKey===artery.k;
+   if(box.disabled)label.title="Выбрана для правого шунта";
+   box.addEventListener("change",()=>{if(box.checked)selected.add(artery.k);else selected.delete(artery.k);drawRight();count()});
    label.append(box,document.createTextNode(" "+BNm(artery.k)));list.append(label);
   }
   count();
  }
+ right.addEventListener("change",()=>{if(!right.checked)rightKey="";draw();drawRight();count()});
  search.addEventListener("input",draw);
- search.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();dialog.close("apply")}});
- dialog.addEventListener("click",event=>{
-  if(event.target!==dialog)return;
-  const r=dialog.getBoundingClientRect();
-  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close("apply");
- });
- dialog.addEventListener("close",()=>{
-  const apply=dialog.returnValue==="apply";
-  dialog.remove();
-  if(!apply||!selected.size)return;
-  confirmGraftTargets(selected);
- },{once:true});
+ search.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();if(!apply.disabled)dialog.close("apply")}});
+ dialog.addEventListener("click",event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){if(!apply.disabled)dialog.close("apply");else dialog.close("cancel")}});
+ dialog.addEventListener("close",()=>{const commit=dialog.returnValue==="apply"&&!apply.disabled;dialog.remove();if(!commit)return;confirmGraftTargets(selected,rightKey)}, {once:true});
  draw();document.body.append(dialog);dialog.showModal();
 }
-function confirmGraftTargets(selected){
+function confirmGraftTargets(selected,rightKey=""){
+ if(rightKey&&(!A.some(a=>a.k===rightKey&&a.k!=="tr")||gRightTarget()||$(".cabg",row(rightKey))?.checked))return;
  let first=null;
- for(const key of selected){
+ const keys=[...selected].filter(k=>k!==rightKey);
+ if(rightKey)keys.push(rightKey);
+ for(const key of keys){
   const r=row(key),graft=r&&$(".cabg",r);
   if(!graft||graft.checked)continue;
   if(!ohid(key))r.classList.remove("hid");
   const previous=$(`.grow[data-k=g_${key}]`);
-  if(previous){
-   $$(".sqr",previous).forEach(segment=>segment.remove());
-   clrG(previous);
-  }
-  delete graft.dataset.auto;
-  graft.checked=true;
+  if(previous){$$(".sqr",previous).forEach(segment=>segment.remove());clrG(previous);}
+  delete graft.dataset.auto;graft.checked=true;
   const type=$(".gtp",r);
-  if(type)type.value="АКШ";
+  if(key===rightKey){$("#gRightTarget").value=key;if(type)type.value="МКШ"}
+  else if(type)type.value="АКШ";
   first??=key;
  }
  if(first==null)return;
- $("#addpop").hidden=true;
- upd();
- $(`.grow[data-k=g_${first}] .v`)?.focus();
+ $("#addpop").hidden=true;upd();$(`.grow[data-k=g_${first}] .v`)?.focus();
 }
+
 function clearPci(){
  snap();
  $("#evpop")?.remove();

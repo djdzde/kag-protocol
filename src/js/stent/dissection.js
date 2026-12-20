@@ -58,14 +58,18 @@ function pickRecanAttempt(sr){
  const sites=recanSites(sr.dataset.k);
  if(sites.length===1){addRecanAttempt(sr,sites[0]);return}
  if(!sites.length)return;
- const d=document.createElement("dialog");
- d.setAttribute("aria-label","Треть с окклюзией");
+ const d=document.createElement("dialog");d.id="recan-targets";d.className="kag-dialog";
+ d.setAttribute("aria-labelledby","recan-targets-title");
+ d.innerHTML='<h3 id="recan-targets-title">Треть с окклюзией</h3><div class="recan-target-list"></div><div class="recan-actions"><button type="button" class="sm recan-cancel">Отмена</button></div>';
+ const list=$(".recan-target-list",d);
  for(const i of sites){
   const button=document.createElement("button");
-  button.type="button";button.className="sm";button.textContent=physLoc(sr.dataset.k,i);
+  button.type="button";button.className="sm";button.textContent=physLoc(sr.dataset.k,i);button.dataset.recanTarget=i;
   button.onclick=()=>{d.close();addRecanAttempt(sr,i)};
-  d.append(button);
+  list.append(button);
  }
+ $(".recan-cancel",d).onclick=()=>d.close();
+ d.addEventListener("click",event=>{if(event.target!==d)return;const r=d.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)d.close()});
  d.addEventListener("close",()=>d.remove(),{once:true});
  document.body.append(d);d.showModal();
 }

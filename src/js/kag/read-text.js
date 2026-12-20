@@ -106,8 +106,8 @@ if(patent&&!o.gdm&&!o.gstr)p.push("шунт проходим на всем пр�
 const gok=!gst||o.gsat,fed=ns.slice(0,stop).map(nm).concat(stop?A.filter(a=>!ns.includes(a.k)&&a.k!="tr"&&vis(a.k)).filter(a=>{const z=R(row(a.k));return isOc(z)&&z.col=="g"&&z.gsrc==k&&graftPerfusionRelation(k,a.k)!="collateral"&&!(OK&&z.ot=="a")}).map(a=>BNm(a.k)):[]),rest=ns.slice(stop).map(nm);
 if(!occNeedsSite(o)&&fed.length&&(gok||o.gdi))p.push(`по шунту ${gok?"удовлетворительно ":""}контрастиру${PLF(fed.length,"е","ю")}тся ${o.gdi?(PLF(fed.length,"диффузно измененная ","диффузно измененные ")):""}${j(fed)}`);
 if(rest.length&&stop>0)p.push(`${j(rest)} по шунту не контрастиру${PLF(rest.length,"е","ю")}тся`);
-const morph=graftMorphText("Секвенциальный "+t+" к "+j(ns.map(nm)),o,occ||occNeedsSite(o)||q.L.some(x=>x.oc),patent,p,physKagWording(physSummary(k,o)));if(morph)return morph+(o.timi?` Кровоток TIMI ${o.tm}.`:"");
-return`Секвенциальный ${t} к ${j(ns.map(nm))}: ${p.join(", ")}${physKagWording(physSummary(k,o))}.`+(o.timi?` Кровоток TIMI ${o.tm}.`:"")}
+const morph=graftMorphText("Секвенциальный "+(gRightTarget()&&t==="МКШ"?graftAbbr(k):t)+" к "+j(ns.map(nm)),o,occ||occNeedsSite(o)||q.L.some(x=>x.oc),patent,p,physKagWording(physSummary(k,o)));if(morph)return morph+(o.timi?` Кровоток TIMI ${o.tm}.`:"");
+return`Секвенциальный ${gRightTarget()&&t==="МКШ"?graftAbbr(k):t} к ${j(ns.map(nm))}: ${p.join(", ")}${physKagWording(physSummary(k,o))}.`+(o.timi?` Кровоток TIMI ${o.tm}.`:"")}
 function gtxt(k,RV){const r=$(`.grow[data-k=g_${k}]`),o=R(r),t=gtype(k),n=ag(k).n,OK=on("oks"),it=[];
 const oci=[0,1,2].filter(i=>o.occ&&o.oc[i]),fi=[0,1,2].filter(i=>o.v[i]!=null&&!oci.includes(i));
 const gs=lkG(o);

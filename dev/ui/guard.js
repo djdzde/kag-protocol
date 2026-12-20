@@ -20,7 +20,8 @@ const STATES={
  cuttingBalloon:async()=>{const H=ETR.H;await H.on('stent');await H.v('pm',1,'80');await H.pd('pm',3);await H.bap(0);const e=document.querySelector('.srow[data-k=pm] .ent.bap');e.querySelector('.bap-cut').click();if(!e.querySelector('.bap-cut').checked)throw Error('Не включён режущий БК')},
  graftFistula:async()=>{const H=ETR.H;await H.v('ov',0,'75');await H.v('ov',1,'85');const r=document.querySelector('.row[data-k=ov]');r.querySelector('.mo').click();r.querySelector('.dia').click();r.querySelector('[data-fistula-add]').click();const card=r.querySelector('.fistula-card');if(!card)throw Error('Не открыта фистула');card.querySelector('summary')?.click();await H.q('pm',0,'ш');await H.r('g_pm','gdm');await H.r('g_pm','gstr')},
  recan:async()=>{const H=ETR.H;await H.q("pka",1,"х");await H.on("stent");document.querySelector('.srow[data-k=pka] [data-addrecan]').click();if(!document.querySelector(".ent.recan .recan-sub-toggle"))throw Error("Нет тумблера реканализации")},
- graftChooser:async()=>{document.getElementById("addt").click();document.getElementById("addg").click();if(!document.querySelector("#graft-targets[open] .graft-target-option"))throw Error("Не открыто окно шунтов")},
+ graftChooser:async()=>{const H=ETR.H;await H.r("pm","cabg");document.getElementById("addt").click();document.getElementById("addg").click();if(!document.querySelector("#graft-targets[open] .graft-target-option"))throw Error("Не открыто окно шунтов");document.getElementById("graft-right-toggle").click();const b=document.querySelector('[data-graft-right-choice="ov"]');if(!b)throw Error("Не открыто поле правого шунта");b.click()},
+ recanChooser:async()=>{const H=ETR.H;await H.q("pka",0,"х");await H.r("pka","oc",1);await H.on("stent");document.querySelector('.srow[data-k=pka] [data-addrecan]').click();if(!document.querySelector("#recan-targets[open] [data-recan-target]"))throw Error("Не открыто окно треть реканализации")},
  oks:async()=>{const H=ETR.H;await H.on('stent');await H.on('oks');await H.v('pm',0,'85');await H.pd('pm',1);await H.f('ez',['3018']);await H.ev('ac',null,{ada:'8',adm:'sp'});upd();const m=document.querySelector('#stline .mb');if(m)m.click()},
 };
 (async()=>{const b=await chromium.launch();const all={};const issues=[];
@@ -40,7 +41,14 @@ for(const Z of RU.среда.масштабы||[1])for(const st of RU.среда
   const rule=RU.R11_тумблеры;
   I.R11_тумблеры=[];
   if(rule)for(const e of document.querySelectorAll(rule.селекторы.join(","))){if(!vis(e))continue;const i=e.querySelector("input[type=checkbox]"),s=getComputedStyle(e,"::before");if(!i||i.getAttribute("role")!=="switch"||getComputedStyle(i).opacity!=="0"||parseFloat(s.width)!==rule.ширина_px||parseFloat(s.height)!==rule.высота_px)I.R11_тумблеры.push("нештатный тумблер: "+e.innerText.trim())}
-  return {pass,I,controlDetails}},RU);
+  const rule12=RU.R12_единообразие;
+  I.R12_единообразие=[];
+  if(rule12)for(const spec of rule12.аналоги.filter(x=>x.состояние===RU.auditState)){
+   const items=[...document.querySelectorAll(spec.новый)].filter(vis),ref=document.querySelector(spec.аналог);
+   if(!items.length||!ref){I.R12_единообразие.push("Не проверен новый элемент/аналог: "+spec.новый);continue}
+   for(const e of items){const a=getComputedStyle(e),b=getComputedStyle(ref);for(const prop of spec.свойства)if(a[prop]!==b[prop])I.R12_единообразие.push("Несогласованный стиль "+spec.новый+" / "+spec.аналог+" "+prop+": "+a[prop]+" / "+b[prop])}
+  }
+  return {pass,I,controlDetails}},Object.assign({},RU,{auditState:st}));
  if(r.controlDetails?.length)console.log("R1_DETAILS",ZP+st,JSON.stringify(r.controlDetails));
  r.iss=[];for(const [k,a] of Object.entries(r.I))a.forEach(x=>{if(keep(k,x))r.iss.push(x)});
  // правило R5 (rules.json): заглавные/цифры, одиночные строчные и значки, строчные слова — по центру рамки; тумблер переключателя — отдельно. Допуски и история — в rules.json.
@@ -96,4 +104,5 @@ const H=new Set(RU.R1_размеры.высоты_px.map(String)),F=new Set(RU.R
 for(const [k,v] of Object.entries(all)){const old=base[k];for(const vk of Object.keys(v)){if(old&&old[vk])continue;const [h,fs_]=vk.split('|');/* при 130/150% высота в CSS px та же — набор общий */const bad=(!H.has(h)?' высота '+h:'')+(!F.has(fs_)&&!(fs_=='0px'&&RU.R1_размеры.шрифт_0_допустим)?' шрифт '+fs_:'');const ln=(old?'ИЗМЕНЁН ':'НОВЫЙ ')+k+' '+vk+(bad?'  ⚠'+bad:'');if(keep('R1_размеры',ln))out.push(ln)}}
 const newIss=[...new Set(issues)].filter(x=>!baseIss.has(x));
 console.log('— новые/изменённые элементы:',out.length);out.forEach(x=>console.log('  '+x));console.log('— новые замечания:',newIss.length);newIss.forEach(x=>console.log('  ⚠ '+x));
+if(issues.some(x=>/Не проверен новый элемент\/аналог|Несогласованный стиль |нештатный тумблер:/.test(x)))process.exitCode=2;
 })();
