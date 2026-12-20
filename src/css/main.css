@@ -101,8 +101,18 @@ body.frk .row:not(.open) .more>.gf,body.mrk .row:not(.open) .more>.gm{display:in
 .fistula-panel:not([hidden]){display:grid;grid-column:1/-1;order:10;min-width:0;max-width:100%;gap:8px}.det:has(>.dr:not([hidden]))>.fistula-panel:not([hidden]){margin-top:4px;padding-top:8px;border-top:1px solid var(--bd)}
 .fistula-card{display:grid;min-width:0;max-width:100%;box-sizing:border-box;gap:7px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}.fistula-card .lab,.fistula-card :is(select,textarea,input:not([type=checkbox])){min-width:0;max-width:100%;box-sizing:border-box}
 .fistula-panel>button{justify-self:start}.fistula-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.fistula-head>[data-fistula-remove]{flex:0 0 auto;min-width:27px;min-height:27px;padding:2px 6px;font-size:13px;line-height:1;text-align:center}
-.fistula-card .dv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fistula-panel,.fistula-card{grid-template-columns:minmax(0,1fr)}
+.det .fistula-card .dv{display:flex;flex-flow:row wrap;gap:6px 10px;align-items:center;min-width:0;max-width:100%}
+.det .fistula-card .dv>.lab:not([hidden]){display:inline-flex;flex:0 1 auto;align-items:center;flex-wrap:wrap;gap:5px!important;min-width:0;max-width:100%;white-space:normal}
+.fistula-card .lab>.cap{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.fistula-card .dv>button{max-width:100%;white-space:normal}
+.fistula-card select[data-fistula-field="drainage"]{width:180px;max-width:100%}
+.fistula-card select[data-fistula-field="segment"]{width:110px;max-width:100%}
+.det .fistula-card .dv>.lab:has(textarea):not([hidden]){display:grid;flex:1 1 100%;grid-template-columns:minmax(70px,104px) minmax(0,1fr);align-items:start;gap:6px!important}
+.fistula-card textarea{width:100%;min-height:44px;height:44px;max-width:100%;margin:0;padding:5px 7px;line-height:1.35;--lh:1.35;background:var(--card);border:1px solid var(--bd);border-radius:7px;font:inherit;resize:vertical}
+.fistula-card details{min-width:0;max-width:100%}
 .fistula-card summary{cursor:pointer}
+.fistula-card details[open]>summary{margin-bottom:6px}
 .emp0{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .c:has(.nrm){border-color:transparent;background:transparent;color:var(--mut);padding:4px 7px}
 .c:has(.nrm:checked){background:transparent;border-color:var(--ok);color:var(--ok)}
