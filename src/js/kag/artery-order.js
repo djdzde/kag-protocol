@@ -349,7 +349,11 @@ function wizard(b,tech){
    const info=bfPickInfo(b,role,e);
    if(!info.exact&&!info.canSet)continue;
    const btn=document.createElement("button"),name="№ "+$(".enum",e).textContent;
-   btn.textContent=[name,ag(e.closest(".srow").dataset.k).n,locS(e),$(".en",e).selectedOptions[0]?.textContent,$(".ez",e).value,info.canSet?"с переходом в "+ag(info.target).n:""].filter(Boolean).join(" · ");
+   btn.classList.add("wiz-stent-line");
+   const key=role+":"+e.dataset.seq;
+   const size=draft[key]?.size??(chosen[role]?.el===e?chosen[role].size:undefined)??$(".ez",e).value;
+   btn.dataset.summary=[ag(e.closest(".srow").dataset.k).n,locS(e),$(".en",e).selectedOptions[0]?.textContent,wizardStentSize(size)?size:"Указать размер",$(".epp",e).value?$(".epp",e).value+" атм":"",info.canSet?"с переходом в "+ag(info.target).n:""].filter(Boolean).join(" · ");
+   btn.textContent=btn.dataset.summary;
    btn.dataset.seq=e.dataset.seq;
    btn.onclick=()=>{
     const stored=draft[role+":"+e.dataset.seq]?.size??(chosen[role]?.el===e?chosen[role].size:undefined);
@@ -361,10 +365,16 @@ function wizard(b,tech){
   }
   const rows=[...options.children];
   for(const btn of rows){
+   const same=rows.filter(x=>x.dataset.summary===btn.dataset.summary);
+   if(same.length>1){
+    const occurrence=same.indexOf(btn);
+    const order=same.length===2?(occurrence?"позже в списке":"раньше в списке"):"запись "+(occurrence+1)+" из "+same.length;
+    btn.append(" · "+order);
+   }
    if(rows.length===1||btn.dataset.seq===chosen[role]?.el?.dataset.seq){
-    btn.className="selected11";btn.prepend("✓ ");
+    btn.classList.add("selected11");btn.prepend("✓ ");
     const next=document.createElement("button");next.className="create11";next.textContent="Далее →";next.onclick=btn.onclick;options.append(next);
-   }else btn.append("   Выбрать →");
+   }
   }
   function form(existing=null,number="",sizeOnly=false){
    const back=!!options.children.length,isRoute=isTransition(role);

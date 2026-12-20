@@ -723,3 +723,5 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
  #manual-text-show{margin-right:0}
  .manual-text-actions button{white-space:normal;height:auto;min-height:34px;padding:5px 8px}
 }
+
+#bfch .woptions .wiz-stent-line{white-space:normal;overflow-wrap:anywhere;text-align:start}
