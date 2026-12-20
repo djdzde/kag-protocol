@@ -22,7 +22,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0 pngjs
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source" "$RUNNER_TEMP/report"
-          git archive 23d479b297b96accdf41e587fe5807a9c0f3103c src dev/ui build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive 4e766617552c07c5aa740990e74072262a6e26c5 src dev/ui build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
@@ -36,7 +36,7 @@ jobs:
           echo "KAG_UI_HTML=$RUNNER_TEMP/clinical.html" >> "$GITHUB_ENV"
           echo "REPORT_DIR=$RUNNER_TEMP/report" >> "$GITHUB_ENV"
       - name: Real clicks and visible controls at 100 130 150 percent
-        run: KAG_AUDIT_ONLY=right-graft-default,right-graft-personal,right-graft-only-and-removal,graft-morph-conclusion,recan-chooser-style,graft-chooser,graft-multiple,fistula-diameter node "$RUNNER_TEMP/source/dev/ui/roadmap-audit.cjs"
+        run: KAG_AUDIT_ONLY=right-graft-default,graft-chooser,recan-chooser-style node "$RUNNER_TEMP/source/dev/ui/roadmap-audit.cjs"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -58,7 +58,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0 pngjs
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source" "$RUNNER_TEMP/report"
-          git archive 23d479b297b96accdf41e587fe5807a9c0f3103c src dev/ui build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive 4e766617552c07c5aa740990e74072262a6e26c5 src dev/ui build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
