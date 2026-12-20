@@ -1,0 +1,99 @@
+name: KAG personal statistics browser mock
+on:
+  push:
+    branches: [qa/browser-ci]
+    paths: ['.github/workflows/kag-personal-mock.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
+          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
+      - name: Prepare offline mock from exact candidate
+        run: |
+          git show d6b281eb4492ff1b7f4eff57c15a698282a4d87c:test-builds/KAG_v4.36_ROADMAP_dot_startup.html > "$RUNNER_TEMP/mock.html"
+          echo "KAG=$RUNNER_TEMP/mock.html" >> "$GITHUB_ENV"
+      - name: Test copy routing in real browser without external requests
+        run: |
+          cat > "$RUNNER_TEMP/stat-mock.cjs" <<'JS'
+          const {chromium}=require('playwright');
+          const {pathToFileURL}=require('url');
+          const assert=require('node:assert/strict');
+          const fs=require('fs');
+          const file=process.env.KAG;
+          const password='qa-mock-only-2026';
+          let hash=2166136261;
+          for(const c of password){hash^=c.charCodeAt(0);hash=Math.imul(hash,16777619)>>>0}
+          let h=fs.readFileSync(file,'utf8');
+          assert(h.includes("connect-src 'none'")&&h.includes('KAG_PREVIEW_BUILD=true'));
+          h=h.replace('KAG_PREVIEW_BUILD=true','KAG_PREVIEW_BUILD=false')
+             .replace(/const CNT_URL="[^"]+"/,'const CNT_URL="https://public.invalid/exec"')
+             .replace(/const PERSONAL_URL="[^"]+"/,'const PERSONAL_URL="https://personal.invalid/exec"')
+             .replace(/hs\(pw.value.trim\(\)\)=="[^"]+"/,'hs(pw.value.trim())=="'+hash.toString(36)+'"');
+          assert(h.includes('https://personal.invalid/exec')&&h.includes('https://public.invalid/exec'));
+          assert(h.includes("connect-src 'none'"));
+          fs.writeFileSync(file,h);
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const p=await b.newPage({viewport:{width:1366,height:900}});
+              const errors=[];
+              p.on('pageerror',e=>errors.push(e.message));
+              await p.route(/^https?:/,r=>r.abort());
+              await p.addInitScript(()=>{
+                window.QApost=[];
+                window.fetch=async (url,opts)=>{
+                  if(!/^https:\/\/(public|personal)\.invalid\/exec$/.test(String(url)))throw Error('unexpected network request blocked');
+                  const body=JSON.parse(opts.body);
+                  window.QApost.push({route:new URL(url).hostname,body});
+                  return {ok:true,json:async()=>({ok:true})};
+                };
+              });
+              await p.goto(pathToFileURL(file).href);
+              await p.waitForTimeout(500);
+              const posts=()=>p.evaluate(()=>QApost.filter(x=>x.body.s));
+              const click=async target=>{await p.locator('.btn[data-c="'+target+'"]:visible').click();await p.waitForTimeout(250)};
+              const initial=await p.locator('#o3').inputValue();
+              assert(initial);
+              await click('o1');assert.equal((await posts()).length,0);
+              await click('o3');let rows=await posts();
+              assert.equal(rows.length,1);assert.equal(rows[0].route,'public.invalid');assert(!('password' in rows[0].body));
+              await click('o3');assert.equal((await posts()).length,1);
+              await p.evaluate(pw=>{const el=document.getElementById('cntpw');el.value=pw;el.dispatchEvent(new Event('input',{bubbles:true}))},password);
+              assert(await p.locator('#cntpw').evaluate(e=>e.hidden),'mock password did not unlock');
+              await click('o3');rows=await posts();
+              assert.equal(rows.length,2);assert.equal(rows[1].route,'personal.invalid');assert.equal(rows[1].body.password,password);assert.equal(rows[1].body.rev,1);
+              await click('o3');assert.equal((await posts()).length,2);
+              await p.evaluate(()=>{ETR.H.v('pm',1,'80');upd()});
+              await click('o3');rows=await posts();
+              // A new snapshot is emitted only when a reported category changes. A stenosis percentage alone need not change categories.
+              await p.evaluate(()=>{ETR.H.on('stent');ETR.H.pd('pm',1);ETR.H.f('ez',['3018']);upd()});
+              const target=await p.evaluate(()=>on('st2')&&on('stent')?'o2':'o3');
+              await click(target);rows=await posts();
+              const last=rows.at(-1),first=rows.find(x=>x.route==='personal.invalid');
+              assert.equal(last.route,'personal.invalid');assert.equal(last.body.s,first.body.s);assert(last.body.rev>first.body.rev);
+              assert(last.body.c.includes('стентов: 1'));
+              const oldKey=last.body.s;
+              await p.evaluate(()=>RESET());
+              await p.waitForTimeout(250);
+              await click('o3');rows=await posts();
+              assert.notEqual(rows.at(-1).body.s,oldKey);
+              assert.deepEqual(errors,[]);
+              console.log('PERSONAL MOCK PASS',JSON.stringify({casePosts:rows.length,public:rows.filter(x=>x.route==='public.invalid').length,personal:rows.filter(x=>x.route==='personal.invalid').length,externalRequests:0,errors}));
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node "$RUNNER_TEMP/stat-mock.cjs"
