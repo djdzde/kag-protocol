@@ -30,7 +30,7 @@ jobs:
           SUITE: ${{ matrix.suite }}
         run: |
           set -euo pipefail
-          commit=2e81f35afd25820d0d007c6eb2673e5ae65ca854
+          commit=34b2cdcabf9a76a042c184d4fff5c4a3c91e67e7
           mkdir -p "$RUNNER_TEMP/kag-qa-report"
           mkdir -p "$RUNNER_TEMP/source"
           git archive "$commit" src build.js | tar -x -C "$RUNNER_TEMP/source"
@@ -55,7 +55,7 @@ jobs:
               t=t.replace(b'</body></html>',patch+b'</body></html>',1)
           assert b"connect-src 'none'" in t and b"default-src 'none'" in t
           (p/'unified-test.html').write_bytes(t)
-          (p/'kag-qa-report'/'candidate.txt').write_text('2e81f35afd25820d0d007c6eb2673e5ae65ca854\noriginal SHA256 '+hashlib.sha256(h).hexdigest()+'\ntest SHA256 '+hashlib.sha256(t).hexdigest()+'\n')
+          (p/'kag-qa-report'/'candidate.txt').write_text('34b2cdcabf9a76a042c184d4fff5c4a3c91e67e7\noriginal SHA256 '+hashlib.sha256(h).hexdigest()+'\ntest SHA256 '+hashlib.sha256(t).hexdigest()+'\n')
           print('original SHA256',hashlib.sha256(h).hexdigest(),'test SHA256',hashlib.sha256(t).hexdigest())
           PY
           sudo mkdir -p /mnt/user-data/outputs
