@@ -30,7 +30,7 @@ function openGraftTargets(){
  const dialog=document.createElement("dialog"),selected=new Set();
  dialog.id="graft-targets";
  dialog.setAttribute("aria-labelledby","graft-targets-title");
- dialog.innerHTML='<form method="dialog"><h3 id="graft-targets-title">К какой артерии</h3><input type="search" aria-label="Поиск артерии" placeholder="Поиск" autofocus><p role="status"></p><div style="max-height:42vh;overflow:auto"></div><p><button class="sm" value="cancel">Отмена</button> <button class="sm" value="apply">ОК</button></p></form>';
+ dialog.innerHTML='<form method="dialog"><h3 id="graft-targets-title">К какой артерии</h3><input type="search" aria-label="Поиск артерии" placeholder="Поиск" autofocus><p role="status"></p><div style="max-height:42vh;overflow:auto"></div><p><button class="sm" value="cancel">Отмена</button> <button class="sm" value="apply" title="Добавить выбранные шунты" aria-label="Добавить выбранные шунты">ОК</button></p></form>';
  const form=$("form",dialog),search=$("input",form),status=$("[role=status]",form),list=$("div",form);
  const available=A.filter(a=>a.k!=="tr"&&!row(a.k)?.querySelector(".cabg")?.checked);
  const count=()=>{status.textContent="Выбрано: "+selected.size};

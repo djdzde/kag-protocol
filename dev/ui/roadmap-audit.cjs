@@ -156,7 +156,7 @@ const results=[],errors=[];
   });
   await run('graft-chooser',z,async p=>{
    await p.locator('#addt').click();await p.locator('#addg').click();const d=p.locator('#graft-targets');assert(await d.isVisible());
-   const opts=d.locator('.graft-target-option');assert(await opts.count()>=2);await audit(p,opts.first(),'graft target row');await opts.first().click();await opts.nth(1).click();assert.equal(await d.locator('input[type=checkbox]:checked').count(),2);await screenshot(d,'graft-choice',z);await d.locator('button[value=apply]').click();await p.waitForFunction(()=>document.querySelectorAll('.row:not(.grow) .cabg:checked').length===2);assert.equal(await p.locator('.row:not(.grow) .cabg:checked').count(),2);return true;
+   const opts=d.locator('.graft-target-option');assert(await opts.count()>=2);await audit(p,opts.first(),'graft target row');await opts.first().click();await opts.nth(1).click();assert.equal(await d.locator('input[type=checkbox]:checked').count(),2);await screenshot(d,'graft-choice',z);assert.equal(await d.locator('button[value=apply]').getAttribute('title'),'Добавить выбранные шунты');await d.locator('button[value=apply]').click();await p.waitForFunction(()=>document.querySelectorAll('.row:not(.grow) .cabg:checked').length===2);assert.equal(await p.locator('.row:not(.grow) .cabg:checked').count(),2);return true;
   });
   await run('clear-pci',z,async p=>{
    await step(p,['v','pm',0,'85']);const base=await out(p);assert(!(await p.locator('#clear-pci').isVisible()));
