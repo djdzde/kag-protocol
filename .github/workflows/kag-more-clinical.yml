@@ -1,0 +1,132 @@
+name: KAG remaining clinical feature checks
+on:
+  push:
+    branches: [qa/browser-ci]
+    paths: ['.github/workflows/kag-more-clinical.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium and select exact offline HTML
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
+          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
+          mkdir -p "$RUNNER_TEMP/source"
+          git archive 34b2cdcabf9a76a042c184d4fff5c4a3c91e67e7 src build.js | tar -x -C "$RUNNER_TEMP/source"
+          node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
+          python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
+          import sys,pathlib
+          p=pathlib.Path(sys.argv[1]);h=p.read_text()
+          meta="""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">"""
+          assert h.count('<head>')==1 and h.count('const KAG_PREVIEW_BUILD=false;')==1
+          p.write_text(h.replace('<head>','<head>'+meta,1).replace('const KAG_PREVIEW_BUILD=false;','const KAG_PREVIEW_BUILD=true;',1))
+          PY
+          sha256sum "$RUNNER_TEMP/clinical.html"
+          echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
+          echo "KAG=$RUNNER_TEMP/clinical.html" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/report"
+          cp "$RUNNER_TEMP/clinical.html" "$RUNNER_TEMP/report/KAG_v4.36_ROADMAP_dot_diameter_fistula.html"
+      - name: Actual new clinical mechanics and text
+        run: |
+          cat > "$RUNNER_TEMP/clinical.cjs" <<'JS'
+          const {chromium}=require('playwright');
+          const {pathToFileURL}=require('url');
+          const assert=require('node:assert/strict');
+          const fs=require('fs');
+          const all=[],errors=[];
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const out=p=>p.evaluate(()=>Object.fromEntries(['o1','o3','o2','o4','o5','o6'].map(k=>[k,document.getElementById(k).value])));
+              const step=async(p,st)=>{await p.evaluate(st=>ETR.H[st[0]](...st.slice(1)),st);await p.waitForTimeout(30)};
+              const undo=async p=>{await p.locator('#undo').click({timeout:4000});await p.waitForTimeout(100)};
+              async function run(name,fn){
+                const p=await b.newPage({viewport:{width:1366,height:900}});
+                p.on('pageerror',e=>errors.push(name+': '+e.message));
+                await p.route(/^https?:/,r=>r.abort());
+                try{
+                  await p.goto(pathToFileURL(process.env.KAG).href);
+                  await p.waitForTimeout(200);
+                  await p.evaluate(()=>{window._ETR=1;Date.prototype.getHours=()=>12;Date.prototype.getDay=()=>3;RESET()});
+                  const evidence=await fn(p);
+                  all.push({name,pass:true,evidence});console.log(name,'PASS');
+                }catch(e){all.push({name,pass:false,error:String(e),output:await out(p).catch(()=>({}))});console.log(name,'FAIL',String(e).slice(0,600))}
+                finally{await p.close()}
+              }
+              await run('05 Pullback MRK minimum and ordered full PCI text',async p=>{
+                await step(p,['v','pm',0,'90']);await step(p,['v','pm',1,'80']);await step(p,['v','pm',2,'85']);
+                await step(p,['on','mrk']);await step(p,['r','pm','mr']);
+                await step(p,['on','stent']);await step(p,['pd','pm',1]);await step(p,['f','ez',['3018']]);
+                const group=p.locator('.row[data-k=pm] .mrd .phys-values');
+                await group.locator('.phys-add').click({timeout:4000});
+                if(!await group.locator('.phys-pb').isChecked())await group.locator('.phys-pullback').click();
+                await group.locator('.phys-add').click({timeout:4000});
+                const slots=group.locator('.phys-slot input');
+                assert.equal(await slots.count(),3);
+                const values={'0':'0,94','1':'0,87','2':'0,82'};
+                for(let i=0;i<3;i++){const field=slots.nth(i),seg=await field.getAttribute('data-physeg');assert(values[seg]);await field.fill(values[seg])}
+                await p.locator('.topc').click({position:{x:5,y:5}}).catch(()=>{});
+                const t=await out(p);
+                for(const k of ['o1','o3','o5']){
+                  assert(t[k].includes('0,82'),k+' lacks minimum');
+                  assert(!t[k].includes('0,87')&&!t[k].includes('0,94'),k+' contains nonminimum');
+                }
+                const sentence=t.o2.match(/При протяжке датчика давления по[^.]+\./i)?.[0]||'';
+                assert(sentence.includes('0,82')&&sentence.includes('0,87')&&sentence.includes('0,94'),t.o2);
+                assert(sentence.indexOf('0,82')<sentence.indexOf('0,87')&&sentence.indexOf('0,87')<sentence.indexOf('0,94'));
+                return t;
+              });
+              await run('02 RCA occlusion supplied from LIMA-LAD',async p=>{
+                await step(p,['q','pka',0,'х']);
+                await step(p,['rs','pka','col','g']);await step(p,['rs','pka','gsrc','pm']);
+                const g=await p.evaluate(()=>grafts());assert(g.some(x=>x.k==='pm'));assert(!g.some(x=>x.k==='pka'));
+                const t=await out(p),line=t.o1.split('\n').find(x=>x.includes('ПРАВАЯ КОРОНАРНАЯ АРТЕРИЯ'));
+                assert(line&&/коллатерал/i.test(line)&&line.includes('МКШ')&&line.includes('ПМЖВ'),line);
+                return {g,t};
+              });
+              await run('02 LAD occlusion supplied from circumflex vein graft',async p=>{
+                await step(p,['q','pm',0,'х']);
+                await step(p,['rs','pm','col','g']);await step(p,['rs','pm','gsrc','ov']);
+                const g=await p.evaluate(()=>grafts());assert(g.some(x=>x.k==='ov'));assert(!g.some(x=>x.k==='pm'));
+                const t=await out(p),line=t.o1.split('\n').find(x=>x.startsWith('Передняя межжелудочковая ветвь'));
+                assert(line&&/коллатерал/i.test(line)&&line.includes('АКШ')&&line.includes('ОВ'),line);
+                return {g,t};
+              });
+              await run('11 aneurysm and ectasia categories deduplicated',async p=>{
+                await step(p,['r','pm','ane']);await step(p,['r','ov','ane']);await step(p,['r','pm','ect']);
+                const cats=await p.evaluate(()=>STATC(0));
+                assert.equal(cats.filter(x=>x==='аневризма').length,1);
+                assert.equal(cats.filter(x=>x==='эктазия').length,1);
+                await step(p,['r','pm','ane']);
+                const reduced=await p.evaluate(()=>STATC(0));
+                assert(reduced.includes('аневризма'));assert(reduced.includes('эктазия'));
+                return {cats,reduced};
+              });
+              await run('20 LIMA nomenclature personalization',async p=>{
+                await step(p,['pz',{lvga:1}]);await step(p,['q','pm',0,'ш']);
+                const t=await out(p);
+                assert(/внутренней грудной артерии \(ЛВГА\)/i.test(t.o1),t.o1);
+                return t;
+              });
+              fs.writeFileSync(process.env.RUNNER_TEMP+'/report/clinical.json',JSON.stringify({all,errors},null,2));
+              console.log('CLINICAL TARGETS',JSON.stringify({total:all.length,passed:all.filter(x=>x.pass).length,failures:all.filter(x=>!x.pass).map(x=>({name:x.name,error:x.error})),errors}));
+              assert(all.every(x=>x.pass));assert.deepEqual(errors,[]);
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node "$RUNNER_TEMP/clinical.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: more-clinical-report
+          path: ${{ runner.temp }}/report
