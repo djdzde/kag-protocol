@@ -163,7 +163,7 @@ const results=[],errors=[];
    await p.locator('#addg').click();const d=p.locator('#graft-targets');assert(await d.isVisible());return d;
   }
   async function selectRight(p,key,d){
-   const sw=d.locator('.graft-right-toggle');await audit(p,sw,'right mammary switch');await sw.click();assert(await d.locator('.graft-right-field').isVisible());assert(!(await d.locator('button[value=apply]').isEnabled())||await d.locator('#graft-right-toggle').isChecked());
+   const sw=d.locator('.graft-right-toggle');await audit(p,sw,'right mammary switch');await sw.click();assert(await d.locator('.graft-right-field').isVisible());assert(!(await d.locator('button[value=apply]').isEnabled()),"right target must be selected");
    const a=d.locator('[data-graft-right-choice="'+key+'"]');await a.click();assert.equal(await a.getAttribute('aria-pressed'),'true');assert.equal(await d.locator('.graft-right-option[aria-pressed=true]').count(),1);return a;
   }
   await run('right-graft-default',z,async p=>{
@@ -190,7 +190,7 @@ const results=[],errors=[];
    await step(p,['r','g_ov','gdm']);await step(p,['rs','g_ov','gma','all']);await step(p,['rs','g_ov','gmp','95']);
    const t=await out(p);assert.match(t.o1,/из правой внутренней грудной артерии \(ПВГА\) к ОВ/);assert.match(t.o1,/из левой внутренней грудной артерии \(ЛВГА\) к ПМЖВ/);assert.match(t.o3,/шунтирования ПМЖВ левой внутренней грудной артерией \(ЛВГА\)/);assert.match(t.o3,/ПВГА к ОВ проходим, дегенеративно изменён на всём протяжении с сужением просвета до 95%/);
    await step(p,['r','g_ov','gstr']);const eff=await out(p);assert.match(eff.o3,/ПВГА к ОВ прослеживается на всём протяжении в виде нитевидного канала \(эффект струны\)/);assert(!eff.o3.includes("ПВГА к ОВ проходим"));
-   await step(p,['v','g_ov',1,'80']);await step(p,['on','stent']);await step(p,['pd','g_ov',3]);await step(p,['f','ez',['3018']]);const op=await out(p);assert.match(op.o2,/правой внутренней грудной артерии \(ПВГА\)/);assert(!op.o2.includes("АКШ к ОВ"));assert.equal(await p.evaluate(()=>gtype('ov')),"МКШ");
+   await step(p,['v','g_ov',1,'80']);await step(p,['on','stent']);await step(p,['pd','g_ov',3]);await step(p,['f','ez',['3018']]);const op=await out(p);assert.match(op.o2,/правой внутренней грудной артерии \(ПВГА\)/);assert.equal(op.o2.indexOf("ПВГА"),op.o2.indexOf("(ПВГА)")+1,"the first mention must be expanded");assert(!op.o2.includes("АКШ к ОВ"));assert.equal(await p.evaluate(()=>gtype('ov')),"МКШ");
    return {t,eff,op};
   });
   await run('right-graft-only-and-removal',z,async p=>{
@@ -208,7 +208,7 @@ const results=[],errors=[];
    return {t,other,str};
   });
   await run('recan-chooser-style',z,async p=>{
-   await step(p,['q','pka',0,'х']);await step(p,['r','pka','oc',1]);await step(p,['on','stent']);
+   await step(p,['q','pka',0,'х']);await p.evaluate(()=>{const r=row('pka');r.querySelectorAll('.oc')[1].checked=true;upd()});await step(p,['on','stent']); // legacy/programmatic multi-site snapshot, normal UI enforces one site
    const b=p.locator('.srow[data-k=pka] [data-addrecan]:visible');await b.click();const d=p.locator('#recan-targets');assert(await d.isVisible());assert.equal(await d.locator('[data-recan-target]').count(),2);
    await screenshot(d,'recan-chooser',z);await d.locator('.recan-cancel').click();assert.equal(await p.locator('.ent.recan').count(),0);
    await b.click();await d.locator('[data-recan-target="1"]').click();assert.equal(await p.locator('.ent.recan .rc-seg').inputValue(),'1');assert.equal(await p.locator('.ent.recan').count(),1);return (await out(p)).o2;

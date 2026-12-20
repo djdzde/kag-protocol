@@ -21,7 +21,7 @@ gNm=(k,gen,dash,full=false)=>{
  // Keep the historical single-left display unless both sides are distinguished.
  if(t==="МКШ"&&right){
   const r=gRightTarget()===k,abbr=graftAbbr(k),seq=Q?(gen?"секвенциального ":"секвенциальный "):"";
-  if(!full)return seq+abbr+" к "+target;
+  if(!full)return seq+(LS.pz?.lvga?(gen?"шунта из ":"шунт из "):"")+abbr+" к "+target;
   const name=LS.pz?.lvga?(gen?"шунта":"шунт")+" из "+(r?"правой":"левой")+" внутренней грудной артерии":(r?(gen?"правого":"правый"):(gen?"левого":"левый"))+" "+(gen?"маммарокоронарного шунта":"маммарокоронарный шунт");
   return seq+name+" ("+abbr+") к "+target;
  }
@@ -34,7 +34,7 @@ grafts=()=>A.filter(a=>a.k!="tr"&&$(".cabg",row(a.k))&&$(".cabg",row(a.k)).check
 // so normal model capture, undo and global RESET preserve/clear it together.
 function gRightTarget(){const k=$("#gRightTarget")?.value||"";return k&&k!=="tr"&&A.some(a=>a.k===k)&&$(".cabg",row(k))?.checked?k:""}
 function graftAbbr(k){const t=gtype(k);if(t!=="МКШ")return t;if(gRightTarget()){const r=gRightTarget()===k;return LS.pz?.lvga?(r?"ПВГА":"ЛВГА"):(r?"пМКШ":"лМКШ")}return LS.pz?.lvga&&k==="pm"?"ЛВГА":"МКШ"}
-function graftUiName(k){return gtype(k)==="МКШ"&&(gRightTarget()||k==="pm"&&LS.pz?.lvga)?gNm(k,false,true):SQ(k)?"Секв. "+gtype(k)+" к "+sqN(k,1):gtype(k)+" к "+ag(k).n}
+function graftUiName(k){if(gtype(k)==="МКШ"&&gRightTarget())return (SQ(k)?"Секв. ":"")+graftAbbr(k)+" к "+sqN(k,true);return gtype(k)==="МКШ"&&k==="pm"&&LS.pz?.lvga?gNm(k,false,true):SQ(k)?"Секв. "+gtype(k)+" к "+sqN(k,1):gtype(k)+" к "+ag(k).n}
 function graftOperationName(k){
  const t=gtype(k),right=gRightTarget(),q=SQ(k),target=q?sqN(k,false):ag(k).n;
  if(t==="МКШ"&&(right||k==="pm"&&LS.pz?.lvga)){

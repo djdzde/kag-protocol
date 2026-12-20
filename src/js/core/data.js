@@ -8,7 +8,7 @@ const A=["tr|Ствол ЛКА|Ствол ЛКА|L|bo","pm|||L|bdo","dv|||L|ow",
 const FO=A.slice();
 const SIDE={tr:["pm","ov"],pm:["dv"],ov:["vtk"],pka:["zbv","zmzhv"]};
 const SG=["П","С","Д"],N1=["проксимальной","средней","дистальной"],N2=["проксимальном","среднем","дистальном"],N3=["проксимального","среднего","дистального"],ORD=["Первый","Второй","Третий","Четвертый","Пятый","Шестой","Седьмой","Восьмой","Девятый","Десятый","Одиннадцатый","Двенадцатый"];
-const ag=k=>A.find(a=>a.k==k)||(k&&k.startsWith("g_")?{k,n:gtype(k.slice(2))==="МКШ"&&(gRightTarget()||k==="g_pm"&&LS.pz?.lvga)?gNm(k.slice(2),false,true):gtype(k.slice(2))+" к "+A.find(a=>a.k==k.slice(2)).n,sys:"G"+k.slice(2),f:"",g:1}:undefined),TRM=v=>!!v&&/^(tr|pka|pm|ov)-/.test(v),TRK=v=>v.replace(/^(tr|pka|pm|ov)-/,""),TB=v=>v.split("-")[0],TNM=v=>(TB(v)=="tr"?"ствол ЛКА-":ag(TB(v)).n+"-")+ag(TRK(v)).n,PTY=v=>TRM(v)&&(TB(v)=="pm"||TB(v)=="ov");
+const ag=k=>A.find(a=>a.k==k)||(k&&k.startsWith("g_")?{k,n:gtype(k.slice(2))==="МКШ"&&(gRightTarget()||k==="g_pm"&&LS.pz?.lvga)?graftUiName(k.slice(2)):gtype(k.slice(2))+" к "+A.find(a=>a.k==k.slice(2)).n,sys:"G"+k.slice(2),f:"",g:1}:undefined),TRM=v=>!!v&&/^(tr|pka|pm|ov)-/.test(v),TRK=v=>v.replace(/^(tr|pka|pm|ov)-/,""),TB=v=>v.split("-")[0],TNM=v=>(TB(v)=="tr"?"ствол ЛКА-":ag(TB(v)).n+"-")+ag(TRK(v)).n,PTY=v=>TRM(v)&&(TB(v)=="pm"||TB(v)=="ov");
 // названия: в протоколе стентирования аббревиатуры расшифровываются при первом упоминании (AS != null)
 let AS=null;
 const tgn=s=>{if(s[0]=="G")return sh("g_"+s.slice(1));const a=s=="L"?"ЛКА":"ПКА";if(!AS||AS.has(a))return a;AS.add(a);return(s=="L"?"левой":"правой")+" коронарной артерии ("+a+")"};
