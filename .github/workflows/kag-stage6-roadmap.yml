@@ -22,7 +22,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0 pngjs
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source" "$RUNNER_TEMP/report"
-          git archive 861d144c5b641c23b50dd08635e4b722ec12029a src dev/ui build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive 23d479b297b96accdf41e587fe5807a9c0f3103c src dev/ui build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
@@ -58,7 +58,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0 pngjs
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source" "$RUNNER_TEMP/report"
-          git archive 861d144c5b641c23b50dd08635e4b722ec12029a src dev/ui build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive 23d479b297b96accdf41e587fe5807a9c0f3103c src dev/ui build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
