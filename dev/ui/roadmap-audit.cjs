@@ -193,7 +193,9 @@ const results=[],errors=[];
    const t=await out(p);assert.match(t.o1,/из правой внутренней грудной артерии \(ПВГА\) к ОВ/);assert.match(t.o1,/из левой внутренней грудной артерии \(ЛВГА\) к ПМЖВ/);assert.match(t.o3,/шунтирования ПМЖВ левой внутренней грудной артерией \(ЛВГА\)/);assert.match(t.o3,/ПВГА к ОВ проходим, дегенеративно изменён на всём протяжении с сужением просвета до 95%/);
    await step(p,['r','g_ov','gstr']);const eff=await out(p);assert.match(eff.o3,/ПВГА к ОВ прослеживается на всём протяжении в виде нитевидного канала \(эффект струны\)/);assert(!eff.o3.includes("ПВГА к ОВ проходим"));
    await step(p,['v','g_ov',1,'80']);await step(p,['on','stent']);await step(p,['pd','g_ov',3]);await step(p,['f','ez',['3018']]);const op=await out(p);assert.match(op.o2,/правой внутренней грудной артерии \(ПВГА\)/);assert.equal(op.o2.indexOf("ПВГА"),op.o2.indexOf("(ПВГА)")+1,"the first mention must be expanded");assert(!op.o2.includes("АКШ к ОВ"));assert.equal(await p.evaluate(()=>gtype('ov')),"МКШ");
-   return {t,eff,op};
+   await p.locator('#km-toggle').click();await p.locator('[data-kmode=one]').click();const combined=await out(p);
+   assert.equal((combined.o2.match(/\(ПВГА\)/gi)||[]).length,1,"combined document must not expand the same acronym twice");assert.equal((combined.o2.match(/\(ЛВГА\)/gi)||[]).length,1);
+   return {t,eff,op,combined};
   });
   await run('right-graft-only-and-removal',z,async p=>{
    let d=await openGraft(p);await selectRight(p,'pm',d);await d.locator('button[value=apply]').click();await p.waitForFunction(()=>gRightTarget()==="pm");assert.equal(await p.evaluate(()=>gtype('pm')),"МКШ");assert(!(await p.locator('.row[data-k=pm] .gtp').isVisible()));let t=await out(p);assert.match(t.o1,/правого маммарокоронарного шунта \(пМКШ\)/);assert(!t.o1.includes("лМКШ"));
