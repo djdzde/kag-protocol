@@ -19,6 +19,12 @@ document.addEventListener("mousedown",e=>{const t=e.target;if(pop&&pop.contains(
 document.addEventListener("keydown",e=>{const t=e.target;if(!pop&&t&&t.matches&&t.matches(ARTSEL)&&(e.key=="Enter"||e.key==" "||e.key=="F2")){e.preventDefault();open(t)}},true)})();
 document.addEventListener("mousedown",e=>{const t=e.target;if(!t||t.tagName!="SELECT"||e.button!==0||t.disabled||t.multiple||t.closest(".bifb"))return;{const oa=[...t.options].filter(o=>!o.hidden),ot=oa.length==2&&oa.find(o=>o.index!==t.selectedIndex);if(ot&&ot.disabled&&!t.matches("[data-pzf]")){/* 4.24: второй вариант серый — не переключать, показать почему */e.preventDefault();t.focus();if(ot.title)try{$$(".oktoast.optdis").forEach(x=>x.remove());const m=document.createElement("div");m.className="oktoast optdis";m.textContent=ot.title;document.body.append(m);setTimeout(()=>m.remove(),3500)}catch(_){ERR(_)}return}}const op=[...t.options].filter(o=>!o.hidden&&!o.disabled);if(op.length!=2||t.matches("[data-pzf]"))return;e.preventDefault();t.focus();const nx=op.find(o=>o.value!==t.value||o.index!==t.selectedIndex)||op[0];t.selectedIndex=nx.index;t.dispatchEvent(new Event("input",{bubbles:true}));t.dispatchEvent(new Event("change",{bubbles:true}))},true);
 document.addEventListener("focusout",e=>{const t=e.target;if(t.matches&&t.matches(".sg .v")&&/^\d{3,}$/.test(t.value.trim())){t.value=t.value.trim().slice(0,2);t.dispatchEvent(new Event("input",{bubbles:true}))}},true);
+document.addEventListener("click",event=>{
+ const button=event.target.closest?.("[data-dia-field]");
+ if(!button)return;
+ const field=$("."+button.dataset.diaField,button.closest(".diad"));
+ if(field&&field.value!==button.dataset.diaValue)setV(field,button.dataset.diaValue);
+});
 function openGraftTargets(){
  if($("#graft-targets"))return;
  const dialog=document.createElement("dialog"),selected=new Set();

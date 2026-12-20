@@ -146,7 +146,14 @@ body.frk .row:not(.open) .more>.gf,body.mrk .row:not(.open) .more>.gm{display:in
 .det .sg3 .c.c:has(.oterm){background:var(--soft);color:var(--mut);border-left:1px solid var(--bd)}.det .occd .sg3 .c.c:has(.oost),.det .occd .sg3 .c.c:has(.oterm){font-size:11.5px;padding:3px 6px;width:78px;justify-content:center}.det .sg3 .c.c:has(.oterm:checked){background:var(--acc);color:var(--card)}
 .det .sg3 .c.c:has(.oost),.det .sg3 .c.c:has(.sost){background:var(--soft);color:var(--mut);border-right:1px solid var(--bd)}
 .det .sg3 .c.c:has(input:checked){background:var(--acc);color:var(--card)}
-.det:not(:has(>:not([hidden]))){display:none}
+.det:not(:has(>:not([hidden],input[type="hidden"]))){display:none}
+.det .dv>.diameter-capsule{display:inline-flex;flex-wrap:nowrap;gap:0;min-height:22px;border:1px solid var(--bd);border-radius:999px;background:var(--card);max-width:100%}
+.diameter-capsule>button{padding:2px 9px;border:0;border-radius:0;background:transparent;color:var(--fg);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}
+.diameter-capsule>button:first-of-type{border-radius:999px 0 0 999px}
+.diameter-capsule>button:last-of-type{border-radius:0 999px 999px 0}
+.diameter-capsule>button+button{border-inline-start:1px solid var(--bd)}
+.diameter-capsule>button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.diameter-capsule>button:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
 
 .det .c{font-size:12.5px;padding:2px 9px}
 .det input{width:56px}.det input.m{width:56px}
