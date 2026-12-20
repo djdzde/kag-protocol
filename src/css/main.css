@@ -96,8 +96,8 @@ body.frk .row:not(.open) .more>.gf,body.mrk .row:not(.open) .more>.gm{display:in
 .ent .u.balloon-shared{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:5px}
 .mo::after{width:2px;height:10px}
 .row.open .mo::after{visibility:hidden}
-.fistula-panel:not([hidden]){display:grid;gap:8px}
-.fistula-card{display:grid;gap:7px;padding:8px;border:1px solid var(--bd);border-radius:8px}
+.fistula-panel:not([hidden]){display:grid;grid-column:1/-1;min-width:0;max-width:100%;gap:8px}
+.fistula-card{display:grid;min-width:0;max-width:100%;box-sizing:border-box;gap:7px;padding:8px;border:1px solid var(--bd);border-radius:8px}.fistula-card .lab,.fistula-card :is(select,textarea,input:not([type=checkbox])){min-width:0;max-width:100%;box-sizing:border-box}
 .fistula-card>button,.fistula-panel>button{justify-self:start}
 .fistula-card .dv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fistula-card summary{cursor:pointer}
@@ -177,6 +177,8 @@ body.frk .row:not(.open) .more>.gf,body.mrk .row:not(.open) .more>.gm{display:in
 #srows>.sysh{display:none}
 .srow{display:block}.srow.hid,body:not(.stent) .srow{display:none}
 .srow>.h{display:none;margin:6px 0 0 101px;align-items:center}.srow>.h:has(.acs:not([hidden])),.srow:has(.ent,.bifb)>.h,.srow>.h:has(.acs:not([hidden])),.srow:has(.bent,.bifb)>.h{display:flex}.srow>.h>b{display:none}.srow:not(:has(.ent,.bent,.bifb))>.h>.sm{display:none}.srow>.h>.sm{margin-top:0}
+/* A recanalization attempt is a valid standalone PCI event, even before any stent. */
+.srow>.h:has(>[data-addrecan]:not([hidden])){display:flex}.srow>.h>[data-addrecan]:not([hidden]){display:inline-flex}
 #arts .srow:has(.ent,.bifb,.acs:not([hidden])),#arts .srow:has(.bent,.bifb,.acs:not([hidden])){padding-bottom:8px}
 .addline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0 2px;margin-top:10px;border-top:1px solid var(--bd)}
 .hint{flex-basis:100%;color:var(--mut);font-size:12.5px;margin-bottom:4px}

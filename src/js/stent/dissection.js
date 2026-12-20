@@ -37,16 +37,22 @@ document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches(".s
 {let ED=null,P0=null;document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#emenu button[data-m]");if(!b||e.button!==0)return;P0={b,y:e.clientY,id:e.pointerId}});
 document.addEventListener("pointermove",e=>{if(!P0||e.pointerId!==P0.id)return;const mn=$("#emenu");if(!mn){P0=null;return}if(!ED){if(Math.abs(e.clientY-P0.y)<5)return;const its=[...mn.querySelectorAll("button[data-m]")];ED=window.SD.start(its,P0.b,P0.y);P0.b.classList.add("emd");try{P0.b.setPointerCapture(P0.id)}catch(_){ERR(_)}}e.preventDefault();window.SD.move(ED,e.clientY)});
 document.addEventListener("pointerup",e=>{if(!P0)return;const mn=$("#emenu"),b=P0.b;P0=null;if(!ED)return;const D=ED;ED=null;b.classList.remove("emd");window.SD.end(D);if(mn){mn._drag=1;setTimeout(()=>{if(mn)mn._drag=0},300);LS._em=[...mn.querySelectorAll("button[data-m]")].map(x=>x.dataset.m);if(window.PERSIST)PERSIST()}})}
-function addRecanAttempt(sr,segment){
- if(!recanSites(sr.dataset.k).includes(segment))return;
- $("#stent").checked=true;
- addSt(sr,String(segment));
- const e=$$(".ent",sr).at(-1);
+function convertRecanAttempt(e,segment,recordUndo=true){
+ if(!e||e.classList.contains("recan")||!recanSites(e.closest(".srow").dataset.k).includes(segment))return;
+ if(recordUndo)snap();
  e.classList.add("recan");
- for(const f of $$(".tr1,.etx,.eo2",e))f.checked=false;
+ for(const f of $$(".tr1,.etx,.eo2,.ov,.ebf",e))f.checked=false;
  $(".eh",e).insertAdjacentHTML("beforeend",'<b>Попытка реканализации</b><label><input type="checkbox" class="rc-sub"> Субинтимально</label><input type="hidden" class="rc-seg">');
  $(".rc-seg",e).value=String(segment);
+ $("[data-del]",e).title="Удалить попытку реканализации";
  BAPT(e,true);
+}
+function addRecanAttempt(sr,segment){
+ if(!recanSites(sr.dataset.k).includes(segment))return;
+ snap();
+ $("#stent").checked=true;
+ addSt(sr,String(segment));
+ convertRecanAttempt($$(".ent",sr).at(-1),segment,false);
 }
 function pickRecanAttempt(sr){
  const sites=recanSites(sr.dataset.k);
@@ -75,10 +81,10 @@ document.addEventListener("change",e=>{const t=e.target;if(!t.matches)return;if(
 document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest(".fcx");if(x){x.closest(".fcc").remove();upd()}});
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
 if(t.closest("#emenu")){const b=t.closest("#emenu button[data-m]"),mn=$("#emenu"),e=mn._e;if(mn._drag){mn._drag=0;return}if(!b)return;mn.remove();if(!b||b.disabled||!e)return;const m=b.dataset.m;
-if(m=="dx"){if(!dxOf(e)){const d=document.createElement("div");d.innerHTML=card();dxAt(e,d.firstElementChild);paint();upd()}}else if(m=="br")BRK(e,!e.classList.contains("bent"));else if(m=="ba")BAPT(e,!e.classList.contains("bap"));else if(m=="fc")FCT(e,!$(".fcc",e));else if(m=="gz")GZT(e,!$(".gzc",e));else if(m==="rc"){const i=recanStentSite(e);if(i!=null)addRecanAttempt(e.closest(".srow"),i)}return}
+if(m=="dx"){if(!dxOf(e)){const d=document.createElement("div");d.innerHTML=card();dxAt(e,d.firstElementChild);paint();upd()}}else if(m=="br")BRK(e,!e.classList.contains("bent"));else if(m=="ba")BAPT(e,!e.classList.contains("bap"));else if(m=="fc")FCT(e,!$(".fcc",e));else if(m=="gz")GZT(e,!$(".gzc",e));else if(m==="rc"){const i=recanStentSite(e);if(i!=null)convertRecanAttempt(e,i)}return}
 {const m0=$("#emenu");if(m0&&!t.closest(".dxin"))m0.remove()}
 if(t.closest(".dxin")){const e=t.closest(".ent,.bent"),o=$("#emenu");if(o){const same=o._e===e;o.remove();if(same)return}if(!e)return;const B_=e.classList.contains("bent"),BP_=e.classList.contains("bap"),bt=t.closest(".dxin"),r=bt.getBoundingClientRect(),mn=document.createElement("div");mn.id="emenu";mn._e=e;
-const H_={rc:`<button data-m="rc"${BP_||B_||recanStentSite(e)==null?" disabled":""}>Попытка реканализации</button>`,dx:`<button data-m="dx"${dxOf(e)||B_||BP_?" disabled":""}><span class="emg">⋮⋮</span>+ диссекция<small>Диссекция, по поводу которой установлен этот стент: откроется карточка для уточнения типа и расположения.<br>Пример в тексте: «с полным покрытием зоны диссекции».</small></button>`,br:`<button data-m="br"${BP_?" disabled":B_?' class="on"':""}><span class="emg">⋮⋮</span>${B_?"✓ стент поломан":"стент поломан"}<small>${B_?"нажмите, чтобы вернуть обычный стент":"провести не удалось, ячейки деформированы — в счёт стентов не идёт"}</small></button>`,ba:`<button data-m="ba"${B_?" disabled":e.classList.contains("bap")?' class="on"':""}><span class="emg">⋮⋮</span>${e.classList.contains("bap")?"✓ ":""}баллонная ангиопластика<small>${e.classList.contains("bap")?"нажмите, чтобы вернуть стент":"карточка становится БАП: баллон и давление"}</small></button>`,fc:`<button data-m="fc"${B_||BP_?" disabled":$(".fcc",e)?' class="on"':""}><span class="emg">⋮⋮</span>${$(".fcc",e)?"✓ ":""}контроль МРК / ФРК<small>измерение после этого стента</small></button>`,gz:`<button data-m="gz"${B_||BP_?" disabled":$(".gzc",e)?' class="on"':""}><span class="emg">⋮⋮</span>${$(".gzc",e)?"✓ ":""}гайд-экстензор<small>Добавит в описание позиционирования этого стента выбранную модель.<br>Пример: «позиционирован с помощью гайд-экстензора Guidezilla».</small></button>`},OR_=(Array.isArray(LS._em)?LS._em.filter(k=>H_[k]):[]).concat(Object.keys(H_)).filter((k,i,a)=>a.indexOf(k)==i);mn.innerHTML='<div class="emh">перетащите, чтобы изменить порядок</div>'+OR_.map(k=>H_[k]).join("");
+const H_={rc:`<button data-m="rc"${BP_||B_||recanStentSite(e)==null?" disabled":""}><span class="emg">⋮⋮</span>Попытка реканализации<small>Карточка становится безуспешной попыткой: стент не имплантирован. Вернуть стент можно через «Отменить».</small></button>`,dx:`<button data-m="dx"${dxOf(e)||B_||BP_?" disabled":""}><span class="emg">⋮⋮</span>+ диссекция<small>Диссекция, по поводу которой установлен этот стент: откроется карточка для уточнения типа и расположения.<br>Пример в тексте: «с полным покрытием зоны диссекции».</small></button>`,br:`<button data-m="br"${BP_?" disabled":B_?' class="on"':""}><span class="emg">⋮⋮</span>${B_?"✓ стент поломан":"стент поломан"}<small>${B_?"нажмите, чтобы вернуть обычный стент":"провести не удалось, ячейки деформированы — в счёт стентов не идёт"}</small></button>`,ba:`<button data-m="ba"${B_?" disabled":e.classList.contains("bap")?' class="on"':""}><span class="emg">⋮⋮</span>${e.classList.contains("bap")?"✓ ":""}баллонная ангиопластика<small>${e.classList.contains("bap")?"нажмите, чтобы вернуть стент":"карточка становится БАП: баллон и давление"}</small></button>`,fc:`<button data-m="fc"${B_||BP_?" disabled":$(".fcc",e)?' class="on"':""}><span class="emg">⋮⋮</span>${$(".fcc",e)?"✓ ":""}контроль МРК / ФРК<small>измерение после этого стента</small></button>`,gz:`<button data-m="gz"${B_||BP_?" disabled":$(".gzc",e)?' class="on"':""}><span class="emg">⋮⋮</span>${$(".gzc",e)?"✓ ":""}гайд-экстензор<small>Добавит в описание позиционирования этого стента выбранную модель.<br>Пример: «позиционирован с помощью гайд-экстензора Guidezilla».</small></button>`},OR_=(Array.isArray(LS._em)?LS._em.filter(k=>H_[k]):[]).concat(Object.keys(H_)).filter((k,i,a)=>a.indexOf(k)==i);mn.innerHTML='<div class="emh">перетащите, чтобы изменить порядок</div>'+OR_.map(k=>H_[k]).join("");
 document.body.append(mn);const W_=280;mn.style.left=Math.max(8,Math.min(window.scrollX+r.right-W_,window.scrollX+document.documentElement.clientWidth-W_-8))+"px";mn.style.top=(window.scrollY+r.bottom+4)+"px";return}
 if(t.closest("[data-adddis]")){tray().insertAdjacentHTML("beforeend",card());paint();upd();return}
 if(t.closest(".dxx")){t.closest(".dxc").remove();upd();return}

@@ -15,6 +15,7 @@ function recanSites(k){
  return $$(".oc",r).flatMap((f,i)=>f.checked?[i]:[]);
 }
 function recanStentSite(e){
+ if($(".ebf",e)?.checked||e.classList.contains("inbif"))return null;
  const sites=$$(".es",e).flatMap((f,i)=>f.checked?[i]:[]);
  return sites.length===1&&recanSites(e.closest(".srow").dataset.k).includes(sites[0])?sites[0]:null;
 }
