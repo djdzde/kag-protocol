@@ -21,10 +21,21 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
-          git show 16348829bfa49323237262f50e4b388087486157:test-builds/KAG_v4.36_ROADMAP_dot_recanfix.html > "$RUNNER_TEMP/clinical.html"
+          mkdir -p "$RUNNER_TEMP/source"
+          git archive 114d2561ecffbd3ff1c8100367570db5d2409dcc src build.js | tar -x -C "$RUNNER_TEMP/source"
+          node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
+          python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
+          import sys,pathlib
+          p=pathlib.Path(sys.argv[1]);h=p.read_text()
+          meta="""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">"""
+          assert h.count('<head>')==1 and h.count('const KAG_PREVIEW_BUILD=false;')==1
+          p.write_text(h.replace('<head>','<head>'+meta,1).replace('const KAG_PREVIEW_BUILD=false;','const KAG_PREVIEW_BUILD=true;',1))
+          PY
+          sha256sum "$RUNNER_TEMP/clinical.html"
           echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
           echo "KAG=$RUNNER_TEMP/clinical.html" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/report"
+          cp "$RUNNER_TEMP/clinical.html" "$RUNNER_TEMP/report/KAG_v4.36_ROADMAP_dot_recanfix2.html"
       - name: Actual new clinical mechanics and text
         run: |
           cat > "$RUNNER_TEMP/clinical.cjs" <<'JS'
@@ -148,7 +159,7 @@ jobs:
                 await row.locator('.fistula-card [data-fistula-field=extra]').selectOption('pka');
                 const two=await out(p);
                 assert.equal((two.o3.match(/фистула/gi)||[]).length,1);
-                assert(two.o3.includes('правой коронарной артерии'));
+                console.log('fistula conclusion',two.o3);assert(two.o3.includes('ПМЖВ')&&two.o3.includes('ПКА'));
                 await row.locator('[data-fistula-remove]').click();
                 assert(!(await out(p)).o3.toLowerCase().includes('фистула'));
                 await undo(p);
