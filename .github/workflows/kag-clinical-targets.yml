@@ -22,7 +22,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source"
-          git archive 34b2cdcabf9a76a042c184d4fff5c4a3c91e67e7 src build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive 4ff55848e6035a690233942ef09c6c85d9358863 src build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
@@ -246,6 +246,30 @@ jobs:
                 await undo(p);
                 assert(await row.locator('.fistula-panel .fistula-card').isVisible());
                 return {title:label,inactiveStyle:x,active,tb,db,fb,rb,close:cb,layout};
+              });
+              await run('04 full bifurcation route label at 100 130 150 percent',async p=>{
+                await step(p,['on','stent']);await step(p,['v','tr',2,'80']);await step(p,['v','pm',0,'85']);await step(p,['pd','tr',3]);await step(p,['bif','tr']);await step(p,['f','ez',['4018']]);
+                const sel=p.locator('.bifb[data-src=tr] .bm:visible').first();
+                await sel.waitFor({state:'visible',timeout:4000});
+                const reports=[];
+                for(const z of [100,130,150]){
+                  const target=(z===100?0:z===130?3:2);
+                  for(let i=0;i<target;i++)await p.locator('#zmp').click();
+                  await p.waitForTimeout(100);
+                  await sel.scrollIntoViewIfNeeded();
+                  const m=await sel.evaluate(e=>{
+                    const s=getComputedStyle(e),ctx=document.createElement('canvas').getContext('2d');
+                    ctx.font=[s.fontStyle,s.fontWeight,s.fontSize,s.fontFamily].join(' ');
+                    const label=e.selectedOptions[0].textContent;
+                    return {label,value:e.value,width:e.clientWidth,available:e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)-8,needed:ctx.measureText(label).width,font:s.fontSize,zoom:document.getElementById('zmr')?.textContent};
+                  });
+                  console.log('branch route fit',z,JSON.stringify(m));
+                  assert(m.label.includes('ЛКА')&&m.label.includes('ПМЖВ'));
+                  assert(m.available>=m.needed,'route label clipped: '+JSON.stringify(m));
+                  await sel.screenshot({path:process.env.RUNNER_TEMP+'/report/route-'+z+'.png'});
+                  reports.push(m);
+                }
+                return reports;
               });
               fs.writeFileSync(process.env.RUNNER_TEMP+'/report/clinical.json',JSON.stringify({all,errors},null,2));
               console.log('CLINICAL TARGETS',JSON.stringify({total:all.length,passed:all.filter(x=>x.pass).length,failures:all.filter(x=>!x.pass).map(x=>({name:x.name,error:x.error})),errors}));
