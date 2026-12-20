@@ -68,7 +68,7 @@ for(const sel of $$("select[data-bf-pick]")){
 capFix();{const s2_=on("st2")&&on("stent");syncUiProp($("#tabs [data-tab=out]"),"textContent","Тексты · "+(on("stent")?(s2_?4:5):2));for(const id of ["#o1","#o3"])syncUiProp($(id).closest(".card"),"hidden",s2_);const h_=$("#o2").closest(".card").querySelector("h2");if(h_&&h_.firstChild){const tx_=s2_&&!($("#nkg")||{}).checked?"Протокол КАГ и операции":"Протокол стентирования";if(h_.firstChild.textContent!==tx_)h_.firstChild.textContent=tx_}}
 }
 function fit(){const o=$(".out"),st=o?o.scrollTop:0,wy=window.scrollY||0;// Фазы записи и чтения разделены: не пересчитываем раскладку для каждого поля.
-const fields=$("textarea:not(#idt):not([data-fistula-field])");
+const fields=$$("textarea:not(#idt)").filter(t=>!t.hasAttribute("data-fistula-field"));
 fields.forEach(t=>syncUiProp(t.style,"height","auto"));
 const heights=fields.map(t=>Math.max(t.id=="o2"?260:160,t.scrollHeight+4)+"px");
 fields.forEach((t,i)=>syncUiProp(t.style,"height",heights[i]));$$(".tm").forEach(m=>{const t0=$("#"+m.dataset.for);if(!HLA[m.dataset.for]||!t0||t0.value!==m._v){if(m.firstChild)m.replaceChildren();m._v=null;if(t0)t0.classList.remove("hlon");if(HLA[m.dataset.for]){clearTimeout(HLA[m.dataset.for]);delete HLA[m.dataset.for]}}else{const t=t0;if(t){m.style.width=t.clientWidth+"px";m.style.height=t.clientHeight+"px"}}});if(o&&o.scrollTop!==st)o.scrollTop=st;if((window.scrollY||0)!==wy)try{window.scrollTo(0,wy)}catch(_){ERR(_)}}
