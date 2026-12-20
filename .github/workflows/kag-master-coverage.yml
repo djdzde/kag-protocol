@@ -1,0 +1,126 @@
+name: KAG actual bifurcation wizard coverage
+on:
+  push:
+    branches: [qa/browser-ci]
+    paths: ['.github/workflows/kag-master-coverage.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium and select exact offline HTML
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
+          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
+          git show 73ae8782d5c120ad34be050fe3eede3abd85d3c9:test-builds/KAG_v4.36_ROADMAP_dot_statlabel.html > "$RUNNER_TEMP/master.html"
+          echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
+          echo "KAG=$RUNNER_TEMP/master.html" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/report"
+      - name: Exercise all exposed techniques and directions with actual mouse clicks
+        run: |
+          cat > "$RUNNER_TEMP/master.cjs" <<'JS'
+          const {chromium}=require('playwright');
+          const {pathToFileURL}=require('url');
+          const fs=require('fs');
+          const assert=require('node:assert/strict');
+          const keys=['tr','pm','ov','pka'];
+          const reports=[],errors=[];
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const fresh=async key=>{
+                const p=await b.newPage({viewport:{width:1366,height:900}});
+                p.on('pageerror',e=>errors.push(key+': '+e.message));
+                await p.route(/^https?:/,r=>r.abort());
+                await p.goto(pathToFileURL(process.env.KAG).href);
+                await p.waitForTimeout(100);
+                await p.evaluate(()=>{window._ETR=1;Date.prototype.getHours=()=>12;Date.prototype.getDay=()=>3;const H=ETR.H;H.on('stent');for(const [k,i,v] of [['tr',2,'80'],['pm',0,'85'],['dv',0,'80'],['ov',0,'75'],['vtk',0,'75'],['pka',2,'90']])H.v(k,i,v);upd()});
+                const m=p.locator('#bfch');
+                await p.locator('[data-addbf="'+key+'"]:visible').first().click({timeout:4000});
+                await m.waitFor({state:'visible',timeout:4000});
+                return {p,m};
+              };
+              async function scan(key){
+                const {p,m}=await fresh(key);
+                const dirs=await m.locator('[data-bfch-i]').evaluateAll(es=>es.map(e=>e.dataset.bfchI));
+                assert(dirs.length>0);
+                const combos=[];
+                for(const dir of dirs){
+                  await m.locator('[data-bfch-i="'+dir+'"]').click({timeout:4000});
+                  const techs=await m.locator('[data-bfch-t]:visible').evaluateAll(es=>es.filter(e=>!e.disabled).map(e=>e.dataset.bfchT));
+                  for(const tech of techs)combos.push({key,dir,tech});
+                }
+                await p.close();return combos;
+              }
+              async function finishWizard(m,tech,edit){
+                await m.locator('[data-bfch-t="'+tech+'"]').click({timeout:4000});
+                let step=0;
+                for(let n=0;n<3;n++){
+                  const create=m.locator('.create11').filter({hasText:edit?'Сохранить бифуркацию':'Создать бифуркацию'});
+                  if(await create.isVisible()){await create.click({timeout:4000});return}
+                  const row=m.locator('.wiz-stent-line').first();
+                  if(await row.isVisible())await row.click({timeout:4000});
+                  const f=m.locator('form.wform');
+                  if(await f.isVisible()){
+                    const size=f.locator('input[name=size]');
+                    const val=await size.inputValue();
+                    if(edit)assert(val,'existing stent size not restored');
+                    else if(!val)await size.fill(step===0?'3018':'2515');
+                    const pressure=f.locator('input[name=pressure]');
+                    if(!edit&&await pressure.count()&&!(await pressure.inputValue()))await pressure.fill('12');
+                    await f.locator('button[type=submit]').click({timeout:4000});
+                    step++;
+                  }
+                }
+                throw Error('wizard did not reach finish');
+              }
+              const collect=p=>p.evaluate(()=>({groups:document.querySelectorAll('.bifb').length,stents:document.querySelectorAll('.srow .ent:not(.bap)').length,clinical:Object.fromEntries(['o1','o3','o2','o4','o5','o6'].map(k=>[k,document.getElementById(k).value]))}));
+              const combos=[];
+              for(const k of keys)combos.push(...await scan(k));
+              console.log('DISCOVERED',JSON.stringify(combos));
+              assert(combos.length>=14,'missing technique coverage');
+              async function caseRun(c){
+                let p;
+                try{
+                  const f=await fresh(c.key);p=f.p;const m=f.m;
+                  await m.locator('[data-bfch-i="'+c.dir+'"]').click({timeout:4000});
+                  await finishWizard(m,c.tech,false);
+                  await m.waitFor({state:'detached',timeout:4000});
+                  const before=await collect(p);
+                  assert.equal(before.groups,1);
+                  assert.equal(before.stents,c.tech==='prov'?1:2);
+                  assert(before.clinical.o2.includes('стент'));
+                  await p.locator('.bf-edit:visible').first().click({timeout:4000});
+                  await m.waitFor({state:'visible',timeout:4000});
+                  await finishWizard(m,c.tech,true);
+                  await m.waitFor({state:'detached',timeout:4000});
+                  const after=await collect(p);
+                  const editSame=JSON.stringify(before)===JSON.stringify(after);
+                  reports.push({...c,ok:editSame,before,after,error:editSame?'':'No-op edit changed clinical output or counts'});
+                  console.log(c.key,c.dir,c.tech,editSame?'PASS':'FAIL no-op edit diff');
+                }catch(e){reports.push({...c,ok:false,error:String(e)});console.log(c.key,c.dir,c.tech,'FAIL',String(e).slice(0,400))}
+                finally{if(p)await p.close()}
+              }
+              const q=[...combos];
+              await Promise.all(Array.from({length:3},async()=>{while(q.length)await caseRun(q.shift())}));
+              fs.writeFileSync(process.env.RUNNER_TEMP+'/report/master.json',JSON.stringify({combos,reports,errors},null,2));
+              console.log('MASTER RESULT',JSON.stringify({cases:reports.length,passed:reports.filter(x=>x.ok).length,failed:reports.filter(x=>!x.ok).map(x=>({key:x.key,dir:x.dir,tech:x.tech,error:x.error})),errors}));
+              assert.equal(reports.length,combos.length);assert(reports.every(x=>x.ok));assert.deepEqual(errors,[]);
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node "$RUNNER_TEMP/master.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: master-coverage-report
+          path: ${{ runner.temp }}/report
