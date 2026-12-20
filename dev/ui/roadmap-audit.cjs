@@ -175,6 +175,8 @@ const results=[],errors=[];
    d=await openGraft(p);await d.locator('.graft-target-option').filter({hasText:/^\s*ДВ$/}).first().click();await selectRight(p,'ov',d);
    // One selection replacing another, preserved ordinary check.
    await d.locator('[data-graft-right-choice=pka]').click();assert.equal(await d.locator('.graft-right-option[aria-pressed=true]').count(),1);await d.locator('[data-graft-right-choice=ov]').click();assert.equal(await d.locator('.graft-right-option[aria-pressed=true]').count(),1);assert.equal(await d.locator('.graft-target-option input:checked').count(),1);
+   const ok=d.locator('button[value=apply]');const INK=require('./inkm3.js'),okInk=await INK(p,[await ok.elementHandle()]);assert(okInk.length===1&&okInk[0].off!==null&&Math.abs(okInk[0].off)<=rules.R5_центровка.заглавные_и_цифры_px,JSON.stringify(okInk));
+   for(const b of await d.locator('.graft-right-option').elementHandles())assert(await b.getAttribute('aria-label'));
    await screenshot(d,'right-graft-picker',z);
    await d.locator('button[value=apply]').click();await p.waitForFunction(()=>gRightTarget()==="ov");
    const state=await p.evaluate(()=>({g:grafts(),right:gRightTarget(),tags:STATC()}));assert(state.g.some(x=>x.k==="pm"&&x.t==="МКШ"));assert(state.g.some(x=>x.k==="ov"&&x.t==="МКШ"));assert(state.g.some(x=>x.k==="dv"&&x.t==="АКШ"));assert(state.tags.includes("шунт пМКШ")&&state.tags.includes("шунт лМКШ"));

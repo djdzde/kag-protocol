@@ -32,7 +32,7 @@ function openGraftTargets(){
  dialog.setAttribute("aria-labelledby","graft-targets-title");
  const rightLabel=LS.pz?.lvga?"Правая ВГА":"пМКШ";
  const oldRight=gRightTarget();
- dialog.innerHTML='<form method="dialog"><h3 id="graft-targets-title">К какой артерии</h3><input type="search" aria-label="Поиск артерии" placeholder="Поиск" autofocus><p role="status"></p><div class="graft-target-list"></div><label class="c swc graft-right-toggle"><input type="checkbox" role="switch" id="graft-right-toggle"><span class="swt"></span></label><div class="graft-right-field" hidden><span class="l">Одна артерия для правого шунта</span><div class="graft-right-options" role="group" aria-label="Артерия для правого шунта"></div></div><p class="graft-dialog-actions"><button class="sm" value="cancel">Отмена</button> <button class="sm" value="apply" title="Добавить выбранные шунты" aria-label="Добавить выбранные шунты">ОК</button></p></form>';
+ dialog.innerHTML='<form method="dialog"><h3 id="graft-targets-title">К какой артерии</h3><input type="search" aria-label="Поиск артерии" placeholder="Поиск" autofocus><p role="status"></p><div class="graft-target-list"></div><label class="c swc graft-right-toggle"><input type="checkbox" role="switch" id="graft-right-toggle"><span class="swt"></span></label><div class="graft-right-field" hidden><span class="l">Одна артерия для правого шунта</span><div class="graft-right-options" role="group" aria-label="Артерия для правого шунта"></div></div><p class="graft-dialog-actions"><button class="sm" value="cancel">Отмена</button> <button class="sm" value="apply" title="Добавить выбранные шунты" aria-label="Добавить выбранные шунты"><span class="graft-apply-label">ОК</span></button></p></form>';
  const form=$("form",dialog),search=$("input[type=search]",form),status=$("[role=status]",form),list=$(".graft-target-list",form),right=$("#graft-right-toggle",form),field=$(".graft-right-field",form),rightList=$(".graft-right-options",form),apply=$("button[value=apply]",form);
  $(".graft-right-toggle .swt",form).textContent=rightLabel;
  right.disabled=!!oldRight;
@@ -46,7 +46,7 @@ function openGraftTargets(){
   if(!right.checked)return;
   for(const artery of available){
    const b=document.createElement("button");b.type="button";b.className="sm graft-right-option";b.dataset.graftRightChoice=artery.k;b.textContent=BNm(artery.k);
-   b.setAttribute("aria-pressed",String(rightKey===artery.k));b.disabled=selected.has(artery.k);if(b.disabled)b.title="Уже выбрана для АКШ";
+   b.setAttribute("aria-pressed",String(rightKey===artery.k));b.title="Правый маммарный шунт к "+BNm(artery.k);b.setAttribute("aria-label",b.title);b.disabled=selected.has(artery.k);if(b.disabled)b.title="Уже выбрана для АКШ";
    b.addEventListener("click",()=>{rightKey=rightKey===artery.k?"":artery.k;draw();drawRight();const active=rightList.querySelector('[data-graft-right-choice="'+artery.k+'"]');active?.focus({preventScroll:true});count()});
    rightList.append(b);
   }

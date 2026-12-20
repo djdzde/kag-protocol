@@ -796,3 +796,6 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 #recan-targets h3{margin:0 0 12px}
 #recan-targets .recan-target-list{display:flex;flex-wrap:wrap;gap:6px}
 #recan-targets .recan-actions{display:flex;justify-content:flex-end;margin-top:12px}
+
+#graft-targets .graft-dialog-actions .sm{box-sizing:border-box;height:27px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;line-height:1}
+#graft-targets .graft-apply-label{pointer-events:none}
