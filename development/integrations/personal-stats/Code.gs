@@ -4,8 +4,8 @@ function doPost(event){
  try{
   const raw=event?.postData?.contents;
   if(typeof raw!=="string"||raw.length>20000)return result(false);
-  const x=JSON.parse(raw),token=PropertiesService.getScriptProperties().getProperty("PERSONAL_STATS_TOKEN");
-  if(!token||token.length<32||x.token!==token)return result(false);
+  const x=JSON.parse(raw),password=PropertiesService.getScriptProperties().getProperty("PERSONAL_STATS_PASSWORD");
+  if(!password||typeof x.password!=="string"||x.password!==password)return result(false);
   const record=personalStatsRecord(x);
   if(!record)return result(false);
   const lock=LockService.getScriptLock();
@@ -47,10 +47,10 @@ function testPersonalStatsViaWeb(){
  });
 }
 function runPersonalStatsTest(send){
- const token=PropertiesService.getScriptProperties().getProperty("PERSONAL_STATS_TOKEN");
- if(!token||token.length<32)throw Error("Задайте PERSONAL_STATS_TOKEN");
+ const password=PropertiesService.getScriptProperties().getProperty("PERSONAL_STATS_PASSWORD");
+ if(!password)throw Error("Задайте PERSONAL_STATS_PASSWORD");
  const key="synthetic"+Utilities.getUuid().replace(/-/g,""),sheet=SpreadsheetApp.openById(PERSONAL_SHEET_ID).getSheetByName("Случаи");
- const call=(rev,c,givenToken=token)=>send(JSON.stringify({s:key,v:"4.36",rev,c,token:givenToken}));
+ const call=(rev,c,givenPassword=password)=>send(JSON.stringify({s:key,v:"4.36",rev,c,password:givenPassword}));
  const matches=()=>{const last=sheet.getLastRow();return last>1?sheet.getRange(2,1,last-1,1).createTextFinder(key).matchEntireCell(true).findAll():[]};
  try{
   if(call(1,["КАГ"],"invalid")||matches().length)throw Error("Ключ не проверен");
