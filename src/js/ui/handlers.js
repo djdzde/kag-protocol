@@ -173,7 +173,7 @@ if(t.dataset.rf){delete $("#"+t.dataset.rf).dataset.d;upd()}
 if(t.id=="rst"){if(t.dataset.arm){$$(".draft14").forEach(box=>box.remove());if(window.RESET)RESET();else location.reload();if(window.SXARM)SXARM();try{if(window.VERCHK)VERCHK(1)}catch(_){ERR(_)}}else{t.dataset.arm=1;t.textContent="Точно сбросить?";t.classList.add("dng");setTimeout(()=>{delete t.dataset.arm;t.textContent="Сброс";t.classList.remove("dng")},3500)}}
 
 if(t.id=="cfgm")$("#cfgdd").hidden=!$("#cfgdd").hidden;else if(!t.closest("#cfgdd"))$("#cfgdd").hidden=true;
-if(t.matches(".mo")){const r=t.closest(".row");r.classList.toggle("open");t.textContent=r.classList.contains("open")?"−":"+"}
+if(t.matches(".mo")){const r=t.closest(".row");t.setAttribute("aria-expanded",String(r.classList.toggle("open")))}
 if(t.id=="allnorm"){$$("#arts .row").forEach(r=>{if(!r.classList.contains("hid")&&!r.hidden&&!r.dataset.st)$(".nrm",r).checked=true});upd()}
 if(t.dataset.c){if(t.disabled)return;const x=$("#"+t.dataset.c);x.select();const fb=()=>{const a=document.activeElement;try{x.select();document.execCommand("copy")}catch(_){ERR(_)}if(a&&a!==x&&a.focus)a.focus()};try{navigator.clipboard.writeText(x.value).catch(fb)}catch(_){fb()}
 t.dataset.o=t.dataset.o||t.textContent;t.textContent="Скопировано ✓";t.classList.add("cpd");t._cv=x.value;
