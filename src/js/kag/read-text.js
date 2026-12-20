@@ -57,7 +57,11 @@ if(occNeedsSite(o))items.push(OCC_DRAFT);
 if(o.unev){if(items.length)items.unshift("неровность контуров");else items.push("неровность контуров, гемодинамически значимого стенотического поражения не выявлено")}
 if(o.wk)items.unshift(`слабо развита, диаметром ${o.wds}`);
 if(o.timi&&!(acO&&(oci.length||occInStent)))items.push(`кровоток TIMI ${o.tm}`);
-return{o,items,fi,oci,occInStent,stDist}}
+const patentStentWithoutStenosis=o.stn&&!o.rs&&!o.occ&&!o.cf&&!o.th&&!occInStent
+ &&!(o.timi&&["0","I"].includes(o.tm))
+ &&o.v.every(v=>v==null)
+ &&$$(".v",r).every(field=>!field.value.trim());
+return{o,items,fi,oci,occInStent,stDist,patentStentWithoutStenosis}}
 function gtxtS(k,o,t,it,occ,q,OK,fi){const ns=q.ns,nm=x=>BNm(x),p=[];let gst=fi.length>0||!isNaN(o.va);
 if(o.unev)p.push("неровность контуров");it.forEach(x=>p.push(/^от устья/.test(x.t)?x.t:"проксимальный сегмент "+x.t));
 if(!occ&&!isNaN(o.va))p.push(`анастомоз с ${nm(k)} стенозирован до ${o.va}%`);

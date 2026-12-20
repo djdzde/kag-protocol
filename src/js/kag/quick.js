@@ -1,6 +1,15 @@
 function flash(i){i.classList.remove("okf");void i.offsetWidth;i.classList.add("okf");setTimeout(()=>i.classList.remove("okf"),750)}
+const quickPreviousPercent=new WeakMap();
+document.addEventListener("beforeinput",e=>{
+ const t=e.target;
+ if(!t.matches?.(".sg .v")||t.closest(".grow"))return;
+ const value=t.value.trim();
+ if(/^[\d\s–—/-]+$/.test(value)&&/\d/.test(value))quickPreviousPercent.set(t,t.value);
+ else if(!/^(?:м|v|m|мн|vy|my)$/i.test(value))quickPreviousPercent.delete(t);
+});
+document.addEventListener("focusout",e=>quickPreviousPercent.delete(e.target));
 function quick(t,code){const r=t.closest(".row"),G=r.classList.contains("grow"),i=$$(".v",r).indexOf(t),c=q=>$(q,r);let foc=null;QK=1;
-try{t.value="";const oksS=()=>{if(!on("oks"))$("#oks").dataset.auto=1;setC($("#oks"),true);setV($("#oksT"),"s")},occ=()=>{setC(c(".occ"),true);setC($$(".oc",r)[i],true)},stn=()=>{setC(c(".stn"),true);setC($$(".ss",r)[i],true)};
+try{const previous=quickPreviousPercent.get(t);quickPreviousPercent.delete(t);t.value="";const oksS=()=>{if(!on("oks"))$("#oks").dataset.auto=1;setC($("#oks"),true);setV($("#oksT"),"s")},occ=()=>{setC(c(".occ"),true);setC($$(".oc",r)[i],true)},stn=()=>{setC(c(".stn"),true);setC($$(".ss",r)[i],true)};
 const dm=code.match(/^д(м?)(\d{1,2})$/),mb=code.match(/^м(\d{0,2})$/),tm_=code.match(/^т(\d{0,2})$/),oksOn=()=>{if(!on("oks")){$("#oks").dataset.auto=1;setC($("#oks"),true);try{depDef();defCol()}catch(_){ERR(_)}}};
 if(tm_&&!G&&c(".thr")){oksOn();setC(c(".thr"),true);const tv_=$$(".tv",r)[i];if(tv_){if(tm_[1])tv_.value=tm_[1].length==1?tm_[1]+"0":tm_[1];else foc=()=>$$(".tv",r)[i]}}else if(code=="ст"&&c(".ths")&&!G){oksOn();stn();setC(c(".thr"),true);setC(c(".ths"),true)}else
 
@@ -8,7 +17,7 @@ if(mb){if(r.dataset.k=="pm"&&!G){setC(c(".brg"),true);setV(c(".brs"),String(i));
 if(dm){const n=dm[2].length==1?dm[2]+"0":dm[2];t.value=n;const dc_=c(".dia");if(dc_){setC(dc_,true);setV(c(".dsel"),dm[1]?"менее 2 мм":"около 2 мм");r.dataset.dmi=i;}}
 else if(code=="х")occ();
 else if(code=="с")stn();
-else if(/^мн(\d{2})?$/.test(code)&&!G){const nv=code.slice(2);if(nv)t.value=nv;const vs=$$(".v",r),has=k=>k>=0&&k<3&&vs[k]&&vs[k].value.trim()!=="",lks=$$(".lk",r);if(!nv&&lks.some(x=>x.checked)){const m_=c(".mlt");if(m_)setC(m_,!m_.checked)}else if(t.value.trim()!==""){const jn=has(i-1)?i-1:i<2?i+1:i-1;const lk=lks[Math.min(i,jn)];if(lk)setC(lk,true);upd();const m_=c(".mlt");if(m_)setC(m_,true)}}
+else if(/^мн(\d{2})?$/.test(code)&&!G){const nv=code.slice(2);t.value=nv||previous||"";const vs=$$(".v",r),has=k=>k>=0&&k<3&&vs[k]&&vs[k].value.trim()!=="",lks=$$(".lk",r);if(!nv&&lks.some(x=>x.checked)){const m_=c(".mlt");if(m_)setC(m_,!m_.checked)}else if(t.value.trim()!==""){const jn=has(i-1)?i-1:i<2?i+1:i-1;const lk=lks[Math.min(i,jn)];if(lk)setC(lk,true);upd();const m_=c(".mlt");if(m_)setC(m_,true)}}
 else if(code=="ср"){stn();setC(c(".rs"),true);foc=()=>c(".rv")}
 else if(/^ср\d{1,2}$/.test(code)){const n_=code.slice(2);stn();setC(c(".rs"),true);setV(c(".rv"),n_.length==1?n_+"0":n_)}
 else if(!G&&r.dataset.k=="tr"&&(code=="ш"||code=="шди")){occ();setV(c(".ot"),"c");setV(c(".gsrc"),"pm");setV(c(".col"),"g");{const cb_=$(".cabg",row("pm"));if(cb_&&!cb_.checked){setC(cb_,true);cb_.dataset.auto=1}}if(code=="шди")setC($(".grow[data-k=g_pm] .gdi"),true)}
