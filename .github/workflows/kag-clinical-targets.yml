@@ -1,0 +1,141 @@
+name: KAG targeted clinical regression
+on:
+  push:
+    branches: [qa/browser-ci]
+    paths: ['.github/workflows/kag-clinical-targets.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Chromium and select exact offline HTML
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
+          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
+          git show 73ae8782d5c120ad34be050fe3eede3abd85d3c9:test-builds/KAG_v4.36_ROADMAP_dot_statlabel.html > "$RUNNER_TEMP/clinical.html"
+          echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
+          echo "KAG=$RUNNER_TEMP/clinical.html" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/report"
+      - name: Actual new clinical mechanics and text
+        run: |
+          cat > "$RUNNER_TEMP/clinical.cjs" <<'JS'
+          const {chromium}=require('playwright');
+          const {pathToFileURL}=require('url');
+          const assert=require('node:assert/strict');
+          const fs=require('fs');
+          const all=[],errors=[];
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const out=p=>p.evaluate(()=>Object.fromEntries(['o1','o3','o2','o4','o5','o6'].map(k=>[k,document.getElementById(k).value])));
+              const step=async(p,st)=>{await p.evaluate(st=>ETR.H[st[0]](...st.slice(1)),st);await p.waitForTimeout(30)};
+              const undo=async p=>{await p.locator('#undo').click({timeout:4000});await p.waitForTimeout(100)};
+              async function run(name,fn){
+                const p=await b.newPage({viewport:{width:1366,height:900}});
+                p.on('pageerror',e=>errors.push(name+': '+e.message));
+                await p.route(/^https?:/,r=>r.abort());
+                try{
+                  await p.goto(pathToFileURL(process.env.KAG).href);
+                  await p.waitForTimeout(200);
+                  await p.evaluate(()=>{window._ETR=1;Date.prototype.getHours=()=>12;Date.prototype.getDay=()=>3;RESET()});
+                  const evidence=await fn(p);
+                  all.push({name,pass:true,evidence});console.log(name,'PASS');
+                }catch(e){all.push({name,pass:false,error:String(e),output:await out(p).catch(()=>({}))});console.log(name,'FAIL',String(e).slice(0,600))}
+                finally{await p.close()}
+              }
+              await run('18 isolated failed recanalization',async p=>{
+                await step(p,['q','pka',1,'х']);
+                await step(p,['on','stent']);
+                await p.locator('.srow[data-k=pka] [data-addrecan]:visible').click({timeout:4000});
+                let text=await out(p);
+                assert.equal(await p.locator('.srow .ent.recan').count(),1);
+                assert(text.o6.includes('Попытка реканализации ПКА'));
+                assert(text.o2.includes('безуспешны'));
+                assert(!text.o2.includes('Имплантирован'));
+                assert((await p.evaluate(()=>STATF())).includes('стентов: 0'));
+                await p.locator('.srow .ent.recan .rc-sub').check();
+                const sub=await out(p);
+                assert(sub.o2.includes('субинтимальный ход'));
+                await undo(p);
+                assert.equal(await p.locator('.srow .ent.recan .rc-sub').isChecked(),false);
+                return {before:text,sub};
+              });
+              await run('22 clear PCI preserves diagnostic KAG and undo',async p=>{
+                await step(p,['v','pm',0,'85']);await step(p,['v','dv',0,'70']);
+                const base=await out(p);
+                await step(p,['on','stent']);await step(p,['pd','pm',1]);await step(p,['f','ez',['3018']]);
+                await step(p,['on','ivus']);
+                const before=await out(p);
+                assert(before.o2.includes('стент'));
+                await p.locator('#clear-pci:visible').click({timeout:4000});
+                const after=await out(p);
+                assert.equal(await p.locator('.srow .ent').count(),0);
+                assert.equal(await p.locator('#stent').isChecked(),false);
+                assert.equal(await p.locator('#ivus').isChecked(),false);
+                assert.equal(after.o1,base.o1);
+                assert.equal(after.o3,base.o3);
+                await undo(p);
+                const restored=await out(p);
+                assert.equal(await p.locator('.srow .ent').count(),1);
+                assert(await p.locator('#ivus').isChecked());
+                assert.equal(restored.o2,before.o2);
+                return {before,after,restored};
+              });
+              await run('14 coronary fistula second source and undo',async p=>{
+                const row=p.locator('.row[data-k=pm]');
+                await row.locator('.mo').click({timeout:4000});
+                await row.locator('[data-fistula-add]:visible').first().click({timeout:4000});
+                const card=row.locator('.fistula-card').first();
+                await card.locator('[data-fistula-field=drainage]').selectOption('pt');
+                await card.locator('[data-fistula-field=conclusion]').check();
+                const one=await out(p);
+                assert(one.o1.toLowerCase().includes('фистула'));
+                assert(one.o3.toLowerCase().includes('коронарно-лёгочная фистула'));
+                const extra=card.locator('[data-fistula-extra]');
+                if(!await extra.isVisible()){const summ=card.locator('details > summary');if(await summ.count())await summ.click()}
+                await extra.click({timeout:4000});
+                await row.locator('.fistula-card [data-fistula-field=extra]').selectOption('pka');
+                const two=await out(p);
+                assert.equal((two.o3.match(/фистула/gi)||[]).length,1);
+                assert(two.o3.includes('правой коронарной артерии'));
+                await row.locator('[data-fistula-remove]').click();
+                assert(!(await out(p)).o3.toLowerCase().includes('фистула'));
+                await undo(p);
+                const restored=await out(p);
+                assert.equal(restored.o3,two.o3);
+                return {one,two,restored};
+              });
+              await run('13 patent old stent and distal stenosis',async p=>{
+                await step(p,['q','pm',0,'ср']);
+                const first=await out(p);
+                assert(first.o1.includes('стент без признаков рестеноза'));
+                const line=first.o1.split('\n').find(x=>x.startsWith('Передняя межжелудочковая ветвь'));
+                assert(line.includes('Стенотического поражения не выявлено.'));
+                await step(p,['v','pm',2,'40']);
+                const second=await out(p);
+                const line2=second.o1.split('\n').find(x=>x.startsWith('Передняя межжелудочковая ветвь'));
+                assert(!line2.includes('Стенотического поражения не выявлено'));
+                assert(line2.includes('40%'));
+                return {first:line,second:line2};
+              });
+              fs.writeFileSync(process.env.RUNNER_TEMP+'/report/clinical.json',JSON.stringify({all,errors},null,2));
+              console.log('CLINICAL TARGETS',JSON.stringify({total:all.length,passed:all.filter(x=>x.pass).length,failures:all.filter(x=>!x.pass).map(x=>({name:x.name,error:x.error})),errors}));
+              assert(all.every(x=>x.pass));assert.deepEqual(errors,[]);
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node "$RUNNER_TEMP/clinical.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clinical-targets-report
+          path: ${{ runner.temp }}/report
