@@ -35,7 +35,7 @@ const ver=((document.getElementById("ver")||{}).textContent||"").replace(/[^\d.]
 setTimeout(()=>{if(unl||ls.g(K_OFF)==="1")return;try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({v:ver,id})}).catch(()=>{})}catch(_){ERR(_)}},5000);
 /* Снимок случая только по выбранной кнопке «Копировать». Сброс начинает новый случай без отправки. */
 const NK=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const newCase=()=>({key:NK(),common:{last:"",pending:Promise.resolve()},personal:{last:"",pending:Promise.resolve()}});let current=newCase();
+const newCase=()=>({key:NK(),common:{last:"",pending:Promise.resolve()},personal:{last:"",rev:0,pending:Promise.resolve()}});let current=newCase();
 const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);current=newCase();return x};
 document.addEventListener("click",e=>{
  const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||b.disabled||(!unl&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
@@ -51,7 +51,7 @@ document.addEventListener("click",e=>{
  if(personal&&!receiver){toast("Личная статистика: приёмник не настроен");return}
  const j=JSON.stringify(c),entry=personal?current.personal:current.common;
  if(entry.last===j)return;entry.last=j;
- const payload=JSON.stringify(personal?{v:ver,s:current.key,c,token:receiver.token}:{t:"s",v:ver,id,s:current.key,snapshot:1,c});
+ const payload=JSON.stringify(personal?{v:ver,s:current.key,rev:++entry.rev,c,token:receiver.token}:{t:"s",v:ver,id,s:current.key,snapshot:1,c});
  // Сохраняем порядок снимков одного случая при быстром повторном копировании.
  entry.pending=entry.pending.then(()=>{
   if(personal)return fetch(receiver.url,{method:"POST",headers:{"Content-Type":"text/plain"},body:payload}).then(r=>r.json()).then(result=>{if(!result.ok)throw Error("personal statistics")});
