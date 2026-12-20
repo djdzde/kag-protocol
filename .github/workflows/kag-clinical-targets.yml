@@ -22,7 +22,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source"
-          git archive c25ac6bdbd16ef3652c3454563023fdb227c6a98 src build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive 2e81f35afd25820d0d007c6eb2673e5ae65ca854 src build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
@@ -237,6 +237,7 @@ jobs:
                 console.log('fistula expanded layout',JSON.stringify(layout));
                 assert.deepEqual(layout.bad,[]);
                 assert(layout.noteHeight<=60&&layout.detailsHeight<=230,'fistula details still too tall');
+                assert(await p.locator('#o1').evaluate(e=>e.getBoundingClientRect().height>=160),'protocol textarea height changed');
                 await p.screenshot({path:process.env.RUNNER_TEMP+'/report/fistula-diameter.png'});
                 const active=await trigger.evaluate(look),label=await title.innerText();
                 await close.click();
