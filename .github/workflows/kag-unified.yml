@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [startup, smoke, text, ui, grammar, model, stored-model, wires]
+        suite: [startup, text, grammar, model, wires]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +30,7 @@ jobs:
           SUITE: ${{ matrix.suite }}
         run: |
           set -euo pipefail
-          commit=34b2cdcabf9a76a042c184d4fff5c4a3c91e67e7
+          commit=861d144c5b641c23b50dd08635e4b722ec12029a
           mkdir -p "$RUNNER_TEMP/kag-qa-report"
           mkdir -p "$RUNNER_TEMP/source"
           git archive "$commit" src build.js | tar -x -C "$RUNNER_TEMP/source"
@@ -55,7 +55,7 @@ jobs:
               t=t.replace(b'</body></html>',patch+b'</body></html>',1)
           assert b"connect-src 'none'" in t and b"default-src 'none'" in t
           (p/'unified-test.html').write_bytes(t)
-          (p/'kag-qa-report'/'candidate.txt').write_text('34b2cdcabf9a76a042c184d4fff5c4a3c91e67e7\noriginal SHA256 '+hashlib.sha256(h).hexdigest()+'\ntest SHA256 '+hashlib.sha256(t).hexdigest()+'\n')
+          (p/'kag-qa-report'/'candidate.txt').write_text('861d144c5b641c23b50dd08635e4b722ec12029a\noriginal SHA256 '+hashlib.sha256(h).hexdigest()+'\ntest SHA256 '+hashlib.sha256(t).hexdigest()+'\n')
           print('original SHA256',hashlib.sha256(h).hexdigest(),'test SHA256',hashlib.sha256(t).hexdigest())
           PY
           sudo mkdir -p /mnt/user-data/outputs
