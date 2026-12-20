@@ -1,0 +1,131 @@
+name: KAG graft targeted regression
+on:
+  push:
+    branches: [qa/browser-ci]
+    paths: ['.github/workflows/kag-graft-targeted.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50660873524
+          name: kag-comparison-baseline
+          path: evidence
+      - name: Install Chromium and select exact offline candidate
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
+          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
+          git show d6b281eb4492ff1b7f4eff57c15a698282a4d87c:test-builds/KAG_v4.36_ROADMAP_dot_startup.html > "$RUNNER_TEMP/graft.html"
+          echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules" >> "$GITHUB_ENV"
+          echo "KAG=$RUNNER_TEMP/graft.html" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/report"
+      - name: Repeat nine interrupted clinical scenarios using the actual graft dialog
+        run: |
+          cat > "$RUNNER_TEMP/graft.cjs" <<'JS'
+          const {chromium}=require('playwright');
+          const {pathToFileURL}=require('url');
+          const fs=require('fs');
+          const assert=require('node:assert/strict');
+          const old=JSON.parse(fs.readFileSync('evidence/actual-texts.json')).scenarios;
+          const fixtures=JSON.parse(fs.readFileSync('dev/et/good.json')).scenarios;
+          const records=[];
+          const outKeys=['o1','o3','o2','o4','o5','o6'];
+          const err=[];
+          (async()=>{
+            const b=await chromium.launch();
+            try{
+              const page=async()=>{
+                const p=await b.newPage({viewport:{width:1366,height:900}});
+                p.on('pageerror',e=>err.push(e.message));
+                await p.route(/^https?:/,r=>r.abort());
+                await p.goto(pathToFileURL(process.env.KAG).href);
+                await p.waitForTimeout(250);
+                await p.evaluate(()=>{window._ETR=1;Date.prototype.getHours=()=>12;Date.prototype.getDay=()=>3;for(const k of Object.keys(LS))delete LS[k];ANSET({});RESET();if(document.getElementById('cl')){delete document.getElementById('cl').dataset.t;if(typeof defCol==='function')defCol()}});
+                return p;
+              };
+              async function open(p){
+                if(!await p.locator('#addg').isVisible())await p.locator('#addt').click({timeout:4000});
+                await p.locator('#addg').click({timeout:4000});
+                const d=p.locator('#graft-targets');
+                await d.waitFor({state:'visible',timeout:4000});
+                return d;
+              }
+              async function select(p,d,key){
+                const name=await p.evaluate(k=>BNm(k),key);
+                const c=d.getByRole('checkbox',{name,exact:true});
+                await c.check({timeout:4000});
+              }
+              async function confirm(d){await d.locator('button[value=apply]').click();await d.waitFor({state:'detached',timeout:4000})}
+              async function oldGraft(p,key){
+                const d=await open(p);
+                await select(p,d,key);
+                await confirm(d);
+                // Old single-target fixture explicitly used LIMA for PMJV; preserve input instead of accepting new multi-AKS default.
+                if(key==='pm')await p.evaluate(()=>{ETR.H.rs('pm','gtp','МКШ');upd()});
+                assert(await p.locator('.row[data-k="'+key+'"] .cabg').isChecked());
+              }
+              for(const [i,s] of fixtures.entries()){
+                if(!s.steps.some(x=>x[0]==='s'&&x[1]==='#addgs'))continue;
+                const p=await page();let error='';
+                try{
+                  for(const step of s.steps){
+                    if(step[0]==='s'&&step[1]==='#addgs')await oldGraft(p,step[2]);
+                    else await p.evaluate(st=>ETR.H[st[0]](...st.slice(1)),step);
+                    await p.waitForTimeout(30);
+                  }
+                  await p.evaluate(()=>{document.activeElement?.blur();upd()});
+                  await p.waitForTimeout(150);
+                }catch(e){error=String(e)}
+                const actual=await p.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,document.getElementById(k).value])),outKeys);
+                const previous=old[i].out;
+                const changed=outKeys.filter(k=>actual[k]!==previous[k]);
+                records.push({name:s.name,error,changed,previous:Object.fromEntries(changed.map(k=>[k,previous[k]])),actual:Object.fromEntries(changed.map(k=>[k,actual[k]]))});
+                console.log(s.name, 'error=',error,'changed=',changed.join(','));
+                await p.close();
+              }
+              const p=await page(),d=await open(p);
+              await select(p,d,'pm');
+              const search=d.locator('input[type=search]');
+              await search.fill('ОВ');
+              await select(p,d,'ov');
+              await search.fill('');
+              assert(await d.getByRole('checkbox',{name:await p.evaluate(()=>BNm('pm')),exact:true}).isChecked());
+              await confirm(d);
+              const multi=await p.evaluate(()=>grafts().map(x=>[x.k,x.t]));
+              assert.deepEqual(multi.sort(),[['ov','АКШ'],['pm','АКШ']]);
+              const beforeUndo=await p.locator('#o1').inputValue();
+              assert(beforeUndo.includes('АКШ'));
+              const d2=await open(p);
+              assert.equal(await d2.getByRole('checkbox',{name:await p.evaluate(()=>BNm('pm')),exact:true}).count(),0);
+              await p.keyboard.press('Escape');
+              await d2.waitFor({state:'detached',timeout:4000});
+              assert.equal(await p.locator('#o1').inputValue(),beforeUndo);
+              await p.locator('#undo').click();
+              await p.waitForTimeout(100);
+              const undo=await p.evaluate(()=>grafts().map(x=>[x.k,x.t]));
+              const report={records,multi,undo,errors:err};
+              fs.writeFileSync(process.env.RUNNER_TEMP+'/report/graft.json',JSON.stringify(report,null,2));
+              console.log(JSON.stringify({scenarios:records.length,failed:records.filter(x=>x.error).length,different:records.filter(x=>x.changed.length).length,multi,undo,errors:err}));
+              assert.equal(records.length,9);assert.equal(records.filter(x=>x.error).length,0);assert.equal(undo.length,0);assert.deepEqual(err,[]);
+            }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node "$RUNNER_TEMP/graft.cjs"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graft-targeted-report
+          path: ${{ runner.temp }}/report
