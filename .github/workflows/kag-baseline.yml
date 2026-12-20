@@ -1,81 +1,13 @@
-name: KAG baseline comparison (offline)
+name: KAG exact 4.36 comparison
 on:
   push:
     branches: [qa/browser-ci]
     paths: ['.github/workflows/kag-baseline.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
-  collect:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        version: [baseline, candidate]
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Prepare exact input and identical offline test policy
-        env:
-          WHICH: ${{ matrix.version }}
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/kag-baseline-report"
-          python3 - <<'PY'
-          import hashlib,os,pathlib,subprocess
-          p=pathlib.Path(os.environ['RUNNER_TEMP'])
-          which=os.environ['WHICH']
-          if which=='baseline':
-              original=subprocess.check_output(['git','show','v4.36:KAG.html'])
-              expected='8a829f304a774d6018922fdad542e61d40ff83c425f930f79585b26d5e8a3c54'
-          else:
-              original=subprocess.check_output(['git','show','bfc705556cfc6ad069e79cec5aafd701ba26ec6d:test-builds/KAG_v4.36_roadmap21_draft.html'])
-              expected='3f761fce8bdaea3881288c220422b229e4784c735533622ab42af883f4c14f0e'
-          assert hashlib.sha256(original).hexdigest()==expected
-          print(which,'original SHA256',expected)
-          # Only the ephemeral QA copy permits eval for ST0 test steps.
-          # External connections, external assets and form submits remain blocked.
-          meta=b"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">"""
-          if which=='baseline':
-              assert original.count(b'<head>')==1
-              h=original.replace(b'<head>',b'<head>'+meta,1)
-          else:
-              assert original.count(b"script-src 'unsafe-inline';")==1
-              h=original.replace(b"script-src 'unsafe-inline';",b"script-src 'unsafe-inline' 'unsafe-eval';",1)
-          assert b"connect-src 'none'" in h and b"default-src 'none'" in h
-          (p/'KAG-offline.html').write_bytes(h)
-          (p/'kag-baseline-report'/'identity.txt').write_text(which+'\noriginal SHA256 '+expected+'\ntest SHA256 '+hashlib.sha256(h).hexdigest()+'\n')
-          PY
-          sudo mkdir -p /mnt/user-data/outputs
-          sudo cp -- "$RUNNER_TEMP/KAG-offline.html" /mnt/user-data/outputs/kag2.html
-          {
-            echo "KAG=$RUNNER_TEMP/KAG-offline.html"
-            echo "QA_REPORT=$RUNNER_TEMP/kag-baseline-report"
-            echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules"
-          } >> "$GITHUB_ENV"
-      - name: Set up same Chromium
-        run: |
-          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0 pngjs@7 @fontsource/ibm-plex-sans@5
-          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
-      - name: Run same text and undo suite
-        continue-on-error: true
-        run: python3 qa/browser-runner.py text
-      - name: Upload actual texts and all test evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: kag-comparison-${{ matrix.version }}
-          path: ${{ runner.temp }}/kag-baseline-report
-          retention-days: 7
   compare:
-    needs: collect
-    if: always()
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -83,8 +15,20 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          pattern: kag-comparison-*
-          path: evidence
+          github-token: ${{ github.token }}
+          run-id: 50660873524
+          name: kag-comparison-baseline
+          path: evidence/kag-comparison-baseline
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50673201874
+          name: kag-unified-text
+          path: evidence/kag-comparison-candidate
+      - name: Verify the exact original HTML identities
+        run: |
+          grep -F '8a829f304a774d6018922fdad542e61d40ff83c425f930f79585b26d5e8a3c54' evidence/kag-comparison-baseline/identity.txt
+          grep -F '1672aee75fdac9ba7b87380050d57f12f8c18843e22fdbfe7ddd0de72dee766f' evidence/kag-comparison-candidate/candidate.txt
       - name: Compare ordered cases, including duplicates in original fixtures
         run: |
           python3 - <<'PY'
@@ -109,7 +53,7 @@ jobs:
                   g=gold[i]['out']
                   if a['out']==b['out'] and any(a['out'].get(k)!=g.get(k) for k in g): unchanged_old_mismatch.append(case)
                   if not a.get('err') and not b.get('err') and any(a['out'].get(k)==g.get(k) and b['out'].get(k)!=g.get(k) for k in g):new_mismatch.append(case)
-              fd={k:list(difflib.unified_diff((a['out'].get(k) or '').splitlines(),(b['out'].get(k) or '').splitlines(),fromfile='4.36',tofile='Sol',lineterm='',n=1)) for k in b['out'] if a['out'].get(k)!=b['out'].get(k)}
+              fd={k:list(difflib.unified_diff((a['out'].get(k) or '').splitlines(),(b['out'].get(k) or '').splitlines(),fromfile='4.36',tofile='Dot d6b281e',lineterm='',n=1)) for k in b['out'] if a['out'].get(k)!=b['out'].get(k)}
               if fd: changes.append({'name':case,'baseline_error':a.get('err'),'candidate_error':b.get('err'),'diff':fd})
           summary={'scenarios':len(base),'changed_actual_texts':len(changes),'changed_successful_cases':sum(not x['baseline_error'] and not x['candidate_error'] for x in changes),'common_step_errors':len(common_errors),'new_step_errors':new_errors,'fixed_step_errors':fixed_errors,'unchanged_old_mismatch':unchanged_old_mismatch,'new_etalon_mismatch':new_mismatch}
           pathlib.Path('comparison.json').write_text(json.dumps({'summary':summary,'changes':changes,'common_errors':common_errors},ensure_ascii=False,indent=2))
