@@ -19,6 +19,64 @@ document.addEventListener("mousedown",e=>{const t=e.target;if(pop&&pop.contains(
 document.addEventListener("keydown",e=>{const t=e.target;if(!pop&&t&&t.matches&&t.matches(ARTSEL)&&(e.key=="Enter"||e.key==" "||e.key=="F2")){e.preventDefault();open(t)}},true)})();
 document.addEventListener("mousedown",e=>{const t=e.target;if(!t||t.tagName!="SELECT"||e.button!==0||t.disabled||t.multiple||t.closest(".bifb"))return;{const oa=[...t.options].filter(o=>!o.hidden),ot=oa.length==2&&oa.find(o=>o.index!==t.selectedIndex);if(ot&&ot.disabled&&!t.matches("[data-pzf]")){/* 4.24: второй вариант серый — не переключать, показать почему */e.preventDefault();t.focus();if(ot.title)try{$$(".oktoast.optdis").forEach(x=>x.remove());const m=document.createElement("div");m.className="oktoast optdis";m.textContent=ot.title;document.body.append(m);setTimeout(()=>m.remove(),3500)}catch(_){ERR(_)}return}}const op=[...t.options].filter(o=>!o.hidden&&!o.disabled);if(op.length!=2||t.matches("[data-pzf]"))return;e.preventDefault();t.focus();const nx=op.find(o=>o.value!==t.value||o.index!==t.selectedIndex)||op[0];t.selectedIndex=nx.index;t.dispatchEvent(new Event("input",{bubbles:true}));t.dispatchEvent(new Event("change",{bubbles:true}))},true);
 document.addEventListener("focusout",e=>{const t=e.target;if(t.matches&&t.matches(".sg .v")&&/^\d{3,}$/.test(t.value.trim())){t.value=t.value.trim().slice(0,2);t.dispatchEvent(new Event("input",{bubbles:true}))}},true);
+function openGraftTargets(){
+ if($("#graft-targets"))return;
+ const dialog=document.createElement("dialog"),selected=new Set();
+ dialog.id="graft-targets";
+ dialog.setAttribute("aria-labelledby","graft-targets-title");
+ dialog.innerHTML='<form method="dialog"><h3 id="graft-targets-title">К какой артерии</h3><input type="search" aria-label="Поиск артерии" placeholder="Поиск" autofocus><p role="status"></p><div style="max-height:42vh;overflow:auto"></div><p><button class="sm" value="cancel">Отмена</button> <button class="sm" value="apply">ОК</button></p></form>';
+ const form=$("form",dialog),search=$("input",form),status=$("[role=status]",form),list=$("div",form);
+ const available=A.filter(a=>a.k!=="tr"&&!row(a.k)?.querySelector(".cabg")?.checked);
+ const count=()=>{status.textContent="Выбрано: "+selected.size};
+ function draw(){
+  const query=search.value.trim().toLocaleLowerCase("ru");
+  list.replaceChildren();
+  for(const artery of available){
+   if(![BNm(artery.k),artery.f].some(name=>String(name||"").toLocaleLowerCase("ru").includes(query)))continue;
+   const label=document.createElement("label"),box=document.createElement("input");
+   label.style.display="block";box.type="checkbox";box.checked=selected.has(artery.k);
+   box.addEventListener("change",()=>{if(box.checked)selected.add(artery.k);else selected.delete(artery.k);count()});
+   label.append(box,document.createTextNode(" "+BNm(artery.k)));list.append(label);
+  }
+  count();
+ }
+ search.addEventListener("input",draw);
+ search.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();dialog.close("apply")}});
+ dialog.addEventListener("click",event=>{
+  if(event.target!==dialog)return;
+  const r=dialog.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close("apply");
+ });
+ dialog.addEventListener("close",()=>{
+  const apply=dialog.returnValue==="apply";
+  dialog.remove();
+  if(!apply||!selected.size)return;
+  confirmGraftTargets(selected);
+ },{once:true});
+ draw();document.body.append(dialog);dialog.showModal();
+}
+function confirmGraftTargets(selected){
+ let first=null;
+ for(const key of selected){
+  const r=row(key),graft=r&&$(".cabg",r);
+  if(!graft||graft.checked)continue;
+  if(!ohid(key))r.classList.remove("hid");
+  const previous=$(`.grow[data-k=g_${key}]`);
+  if(previous){
+   $$(".sqr",previous).forEach(segment=>segment.remove());
+   clrG(previous);
+  }
+  delete graft.dataset.auto;
+  graft.checked=true;
+  const type=$(".gtp",r);
+  if(type)type.value="АКШ";
+  first??=key;
+ }
+ if(first==null)return;
+ $("#addpop").hidden=true;
+ upd();
+ $(`.grow[data-k=g_${first}] .v`)?.focus();
+}
 function rememberRecHours(field, original){
   const rows=window.RECK?.[field.id==="o2"?1:0];
   if(!original||!rows?.some(Boolean)) return false;
@@ -86,7 +144,6 @@ if(t.matches(".occ")&&!t.checked){const r=t.closest(".row");$$(".oc,.oost,.oterm
 if(t.matches(".stn")&&!t.checked){const r=t.closest(".row");$$(".ss,.rs,.ocs,.ocx",r).forEach(x=>x.checked=false)}
 if(t.matches(".occ,.cabg")&&t.checked&&!t.closest(".grow")){const r=t.closest(".row"),k=r.dataset.k,g=$(`.grow[data-k=g_${k}]`),cb_=$(".cabg",r);if($(".occ",r).checked&&cb_&&cb_.checked&&!(g&&$(".occ",g).checked)){$(".col",r).value="g";$(".gsrc",r).value=k}}
 if(t.matches(".occ")&&t.closest(".grow")){const k=t.closest(".grow").dataset.k.slice(2);if(t.checked)$$(".row:not(.grow)").forEach(r=>{if($(".col",r).value=="g"&&$(".gsrc",r).value==k)$(".col",r).value="b"});else{const r=row(k);if($(".occ",r).checked&&$(".cabg",r).checked){$(".col",r).value="g";$(".gsrc",r).value=k}}}
-if(t.id=="addgs"&&t.value){$("#addpop").hidden=true;const r=row(t.value);if(!ohid(t.value))r.classList.remove("hid");$(".cabg",r).checked=true;t.hidden=true;upd();const g=$(`.grow[data-k=g_${t.value}] .v`);if(g)g.focus();t.value=""}
 if(t.matches(".col,.gsrc")){const r=t.closest(".row");if($(".col",r).value=="g"&&$(".gsrc",r).value){const c=$(".cabg",row($(".gsrc",r).value));if(c&&!c.checked){c.checked=true;c.dataset.auto=1}}$$(".row:not(.grow) .cabg").forEach(c=>{if(!c.dataset.auto)return;const kk=c.closest(".row").dataset.k,g=$(`.grow[data-k=g_${kk}]`);const used=$$(".row:not(.grow)").some(x=>$(".col",x)&&$(".col",x).value=="g"&&$(".gsrc",x).value==kk&&$(".occ",x).checked);if(!used&&c.checked){c.checked=false;if(g)clrG(g)}if(!c.checked)delete c.dataset.auto})}
 if(t.matches(".cabg")){delete t.dataset.auto;if(!t.checked){const kk=t.closest(".row").dataset.k;$$(".row:not(.grow)").forEach(x=>{if($(".col",x)&&$(".col",x).value=="g"&&$(".gsrc",x).value==kk)$(".col",x).value="b"})}}if(t.matches(".oc,.oost,.oterm")){
  const group=t.closest(".occd");
@@ -125,7 +182,7 @@ if(sl){const g=sl.dataset.segs.split(",");$$("#synp .sg_").forEach(x=>x.classLis
 document.addEventListener("click",e=>{const t=e.target;
 if(t.dataset.add){const k=t.dataset.add,r=row(k),h=!r.classList.contains("hid");if(h&&t.hasAttribute("data-branch-add"))return;const ab_=$("#addt"),y0_=ab_.getBoundingClientRect().top;r.classList.toggle("hid",h);if(h){({tr:A.filter(a=>a.sys=="L"&&a.k!="tr").map(a=>a.k),pm:["dv","dv2","dv3"],ov:["vtk","vtk2","vtk3","zbvo","zmo"],pka:["zbv","zbv2","zbv3","zmzhv"]}[k]||[]).forEach(x=>row(x).classList.add("hid"))}else if(k=="tr")["pm","dv","ov","vtk"].forEach(x=>row(x).classList.remove("hid"));else if(k=="pka"){if($("#dom").value!="л")["zbv","zmzhv"].forEach(x=>row(x).classList.remove("hid"))}else if(k=="dv3")row("dv2").classList.remove("hid");else if(k=="vtk3")row("vtk2").classList.remove("hid");else if(k=="zbv3")row("zbv2").classList.remove("hid");upd();try{const dy=ab_.getBoundingClientRect().top-y0_;if(Math.abs(dy)>0.5){const se=document.scrollingElement||document.documentElement;se.scrollTop+=dy}if(!h){r.classList.remove("hl2");void r.offsetWidth;r.classList.add("hl2");setTimeout(()=>r.classList.remove("hl2"),1500)}}catch(_){ERR(_)}}
 if(t.matches(".gdel")){const g=t.closest(".grow"),kk=g.dataset.k.slice(2),c=$(".cabg",row(kk));if(c){c.checked=false;delete c.dataset.auto}clrG(g);$$(".row:not(.grow)").forEach(x=>{if($(".col",x)&&$(".col",x).value=="g"&&$(".gsrc",x).value==kk)$(".col",x).value="b"});upd()}
-if(t.id=="addg"){const q=$("#addgs");q.hidden=!q.hidden;if(!q.hidden){q.value="";q.focus()}}
+if(t.id=="addg"){openGraftTargets();return}
 if(t.id=="qr")t.classList.toggle("big");else $("#qr").classList.remove("big");
 if(t.id=="addt")$("#addpop").hidden=!$("#addpop").hidden;else if((!t.closest("#addpop")||t.matches("#addpop,#addpop .apl,#addpop .apl>.l"))&&!t.matches("[data-add]"))$("#addpop").hidden=true;else if(t.matches("#addpop [data-add]")&&!(e.ctrlKey||e.metaKey)){$("#addpop").hidden=true;const r_=row(t.dataset.add);if(r_&&!r_.classList.contains("hid"))try{r_.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){ERR(_)}}
 if(t.id=="qhb"){const p=$("#qhp");p.hidden=!p.hidden;t.setAttribute("aria-expanded",String(!p.hidden))}
