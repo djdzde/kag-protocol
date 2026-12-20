@@ -1,0 +1,137 @@
+name: KAG isolated browser QA
+on:
+  push:
+    branches:
+      - qa/browser-ci
+      - dev/roadmap-1-sol
+    paths:
+      - 'test-builds/**'
+      - 'qa/**'
+      - 'dev/**'
+      - '.github/workflows/kag-browser-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: kag-browser-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [smoke, text, ui, grammar, model, lists, stored-model, wires, bif]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Select exact test artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=$(git log -1 --format=%H -- 'test-builds/*.html')
+          test -n "$commit"
+          mapfile -t candidates < <(git diff-tree --no-commit-id --name-only --diff-filter=AM -r "$commit" -- 'test-builds/*.html')
+          test "${#candidates[@]}" = 1 || { printf 'Ambiguous candidate: %s\n' "${candidates[@]}"; exit 1; }
+          candidate="$GITHUB_WORKSPACE/${candidates[0]}"
+          test -f "$candidate"
+          python3 - "$candidate" <<'PY'
+          import sys,pathlib
+          h=pathlib.Path(sys.argv[1]).read_bytes()
+          assert b"connect-src 'none'" in h and b"default-src 'none'" in h, 'offline CSP missing'
+          PY
+          sudo mkdir -p /mnt/user-data/outputs
+          sudo cp -- "$candidate" /mnt/user-data/outputs/kag2.html
+          cmp -- "$candidate" /mnt/user-data/outputs/kag2.html
+          mkdir -p "$RUNNER_TEMP/kag-qa-report"
+          {
+            echo "KAG=$candidate"
+            echo "QA_REPORT=$RUNNER_TEMP/kag-qa-report"
+            echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules"
+          } >> "$GITHUB_ENV"
+          { git rev-parse HEAD; echo "$commit"; sha256sum "$candidate"; } | tee "$RUNNER_TEMP/kag-qa-report/candidate.txt"
+      - name: Install browser and isolated dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0 pngjs@7 @fontsource/ibm-plex-sans@5
+          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
+          ln -s "$RUNNER_TEMP/kag-qa/node_modules" dev/ui/node_modules
+          npm list --prefix "$RUNNER_TEMP/kag-qa" > "$QA_REPORT/dependencies.txt"
+      - name: Browser smoke fixture
+        shell: bash
+        run: |
+          mkdir -p qa
+          cat > qa/browser-smoke.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const {PNG}=require('pngjs');
+          const {pathToFileURL}=require('url');
+          const assert=require('node:assert/strict');
+          const fs=require('fs');
+          const out=process.env.QA_REPORT;
+          (async()=>{
+           const b=await chromium.launch();
+           try{
+            let measured=0; const errors=[];
+            for(const z of [1,1.3,1.5]){
+             const p=await b.newPage({viewport:{width:Math.round(1366/z),height:Math.round(900/z)},deviceScaleFactor:4*z,reducedMotion:'reduce'});
+             p.on('pageerror',e=>errors.push(e.message));
+             await p.route(/^https?:/,r=>r.abort());
+             await p.goto(pathToFileURL(process.env.KAG).href);
+             await p.waitForTimeout(900);
+             await p.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important}.qa-hide::before,.qa-hide::after{visibility:hidden!important}.qa-shift::before,.qa-shift::after{transform:translateY(2px)!important}'});
+             assert(await p.evaluate(()=>document.fonts.check('14px "IBM Plex Sans"','ПСД')));
+             const targets=[['artery','.row[data-k=pm]',async()=>{await p.evaluate(async()=>{await ETR.H.v('pm',1,'70');upd()})}],['graft','.grow[data-k=g_pm]',async()=>{await p.evaluate(async()=>{await ETR.H.q('pm',0,'ш');upd();await ETR.H.v('g_pm',1,'80');upd()})}]];
+             for(const [name,sel,prep] of targets){
+              await prep(); const row=p.locator(sel); await row.scrollIntoViewIfNeeded(); await row.hover(); const btn=row.locator('.mo'); await btn.waitFor({state:'visible'});
+              const tag=name+'-'+Math.round(z*100);
+              const screenshot=()=>btn.screenshot({animations:'disabled',scale:'device'});
+              async function measure(){
+               const first=await screenshot();
+               await btn.evaluate(e=>e.classList.add('qa-hide'));
+               const second=await screenshot();
+               await btn.evaluate(e=>e.classList.remove('qa-hide'));
+               const a=PNG.sync.read(first),c=PNG.sync.read(second);
+               assert.equal(a.width,c.width);assert.equal(a.height,c.height);
+               let x0=a.width,y0=a.height,x1=-1,y1=-1,n=0;
+               for(let y=0;y<a.height;y++)for(let x=0;x<a.width;x++){const i=(y*a.width+x)*4;if(Math.abs(a.data[i]-c.data[i])+Math.abs(a.data[i+1]-c.data[i+1])+Math.abs(a.data[i+2]-c.data[i+2])>60){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);n++}}
+               assert(n>0,'glyph not measured: '+tag);
+               const d=await p.evaluate(()=>devicePixelRatio);
+               return {dx:((x0+x1+1)-a.width)/2/d,dy:((y0+y1+1)-a.height)/2/d,first};
+              }
+              const m=await measure();fs.writeFileSync(out+'/'+tag+'.png',m.first);
+              console.log(tag, 'center offset CSS px',m.dx,m.dy);
+              assert(Math.abs(m.dx)<=0.6&&Math.abs(m.dy)<=0.6,'off-center '+tag);
+              await btn.evaluate(e=>e.classList.add('qa-shift'));
+              const control=await measure();
+              await btn.evaluate(e=>e.classList.remove('qa-shift'));
+              assert(Math.abs(control.dy)>0.6,'negative control did not detect shift '+tag);
+              assert.equal(await btn.getAttribute('aria-expanded'),'false');await btn.click();assert.equal(await btn.getAttribute('aria-expanded'),'true');await btn.click();assert.equal(await btn.getAttribute('aria-expanded'),'false');
+              measured++;
+             }
+             await p.screenshot({path:out+'/screen-'+Math.round(z*100)+'.png'});
+             await p.close();
+            }
+            assert.deepEqual(errors,[]);assert.equal(measured,6);
+            console.log('SMOKE PASS: 6/6');
+           }finally{await b.close()}
+          })().catch(e=>{console.error(e);process.exit(1)});
+          
+          JS
+      - name: Run existing suite and verify reported counts
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: python3 qa/browser-runner.py "$SUITE"
+      - name: Upload evidence even on failed tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kag-qa-${{ matrix.suite }}
+          path: ${{ runner.temp }}/kag-qa-report
+          if-no-files-found: warn
+          retention-days: 7
