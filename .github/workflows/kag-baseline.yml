@@ -1,0 +1,101 @@
+name: KAG baseline comparison (offline)
+on:
+  push:
+    branches: [qa/browser-ci]
+    paths: ['.github/workflows/kag-baseline.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare exact published 4.36 and an offline copy
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/kag-baseline-report"
+          git show v4.36:KAG.html > "$RUNNER_TEMP/KAG-4.36-original.html"
+          sha256sum "$RUNNER_TEMP/KAG-4.36-original.html" | tee "$RUNNER_TEMP/kag-baseline-report/baseline-sha.txt"
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import sys,pathlib,hashlib
+          p=pathlib.Path(sys.argv[1]); h=(p/'KAG-4.36-original.html').read_bytes()
+          expected='8a829f304a774d6018922fdad542e61d40ff83c425f930f79585b26d5e8a3c54'
+          assert hashlib.sha256(h).hexdigest()==expected,'tag HTML differs from previously verified production release'
+          meta=b"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">"""
+          assert h.count(b'<head>')==1
+          (p/'KAG-4.36-offline.html').write_bytes(h.replace(b'<head>',b'<head>'+meta,1))
+          PY
+          sudo mkdir -p /mnt/user-data/outputs
+          sudo cp -- "$RUNNER_TEMP/KAG-4.36-offline.html" /mnt/user-data/outputs/kag2.html
+          {
+            echo "KAG=$RUNNER_TEMP/KAG-4.36-offline.html"
+            echo "QA_REPORT=$RUNNER_TEMP/kag-baseline-report"
+            echo "NODE_PATH=$RUNNER_TEMP/kag-qa/node_modules"
+          } >> "$GITHUB_ENV"
+      - name: Set up same Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0 pngjs@7 @fontsource/ibm-plex-sans@5
+          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Download candidate evidence from prior run
+        uses: actions/download-artifact@v4
+        with:
+          name: kag-qa-text
+          run-id: 50656987264
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/kag-candidate-report
+      - name: Validate candidate SHA
+        shell: bash
+        run: |
+          grep -F '3f761fce8bdaea3881288c220422b229e4784c735533622ab42af883f4c14f0e' "$RUNNER_TEMP/kag-candidate-report/candidate.txt"
+      - name: Run same text and undo suite on production offline copy
+        id: baseline
+        continue-on-error: true
+        run: python3 qa/browser-runner.py text
+      - name: Compare actual generated documents, independent of old goldens
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,os,difflib
+          p=pathlib.Path(os.environ['RUNNER_TEMP']); report=p/'kag-baseline-report'
+          def read(f):
+              s=json.loads(f.read_text())['scenarios']
+              assert len(s)==367 and len({x['name'] for x in s})==367
+              return {x['name']:x for x in s}
+          base=read(report/'actual-texts.json')
+          new=read(p/'kag-candidate-report/actual-texts.json')
+          assert base.keys()==new.keys()
+          gold={x['name']:x['out'] for x in json.load(open('dev/et/good.json'))['scenarios']}
+          changes=[]; common_errors=[]; new_errors=[]; fixed_errors=[]; unchanged_old_mismatch=[]; new_mismatch=[]
+          for name,a in base.items():
+              b=new[name]
+              if a.get('err') and b.get('err'): common_errors.append(name)
+              elif b.get('err'): new_errors.append([name,b['err']])
+              elif a.get('err'): fixed_errors.append(name)
+              if name in gold:
+                  g=gold[name]
+                  if a['out']==b['out'] and any(a['out'].get(k)!=g.get(k) for k in g): unchanged_old_mismatch.append(name)
+                  if not a.get('err') and not b.get('err') and any(a['out'].get(k)==g.get(k) and b['out'].get(k)!=g.get(k) for k in g): new_mismatch.append(name)
+              fd={k:list(difflib.unified_diff((a['out'].get(k) or '').splitlines(),(b['out'].get(k) or '').splitlines(),fromfile='4.36',tofile='Sol',lineterm='',n=1)) for k in b['out'] if a['out'].get(k)!=b['out'].get(k)}
+              if fd: changes.append({'name':name,'baseline_error':a.get('err'),'candidate_error':b.get('err'),'diff':fd})
+          summary={'scenarios':len(base),'changed_actual_texts':len(changes),'common_step_errors':len(common_errors),'new_step_errors':new_errors,'fixed_step_errors':fixed_errors,'unchanged_old_mismatch':unchanged_old_mismatch,'new_etalon_mismatch':new_mismatch}
+          (report/'comparison.json').write_text(json.dumps({'summary':summary,'changes':changes,'common_errors':common_errors},ensure_ascii=False,indent=2))
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          for x in changes: 
+              print('\nSCENARIO',x['name'],'baseline err=',x['baseline_error'],'candidate err=',x['candidate_error'])
+              for k,lines in x['diff'].items():
+                  print(k); print('\n'.join(lines))
+          PY
+      - name: Upload baseline and exact differences
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kag-baseline-comparison
+          path: ${{ runner.temp }}/kag-baseline-report
+          retention-days: 7
