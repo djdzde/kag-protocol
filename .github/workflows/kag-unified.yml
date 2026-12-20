@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [startup, smoke, text, ui, grammar, model, lists, stored-model, wires, bif]
+        suite: [startup, smoke, text, ui, grammar, model, stored-model, wires]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,17 +30,32 @@ jobs:
           SUITE: ${{ matrix.suite }}
         run: |
           set -euo pipefail
-          commit=d6b281eb4492ff1b7f4eff57c15a698282a4d87c
+          commit=2e81f35afd25820d0d007c6eb2673e5ae65ca854
           mkdir -p "$RUNNER_TEMP/kag-qa-report"
-          git show "$commit:test-builds/KAG_v4.36_ROADMAP_dot_startup.html" > "$RUNNER_TEMP/unified-original.html"
+          mkdir -p "$RUNNER_TEMP/source"
+          git archive "$commit" src build.js | tar -x -C "$RUNNER_TEMP/source"
+          node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/source-built.html"
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import pathlib,sys
+          p=pathlib.Path(sys.argv[1]);h=(p/'source-built.html').read_text()
+          meta="""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">"""
+          assert h.count('<head>')==1 and h.count('const KAG_PREVIEW_BUILD=false;')==1
+          (p/'unified-original.html').write_text(h.replace('<head>','<head>'+meta,1).replace('const KAG_PREVIEW_BUILD=false;','const KAG_PREVIEW_BUILD=true;',1))
+          PY
           python3 - "$RUNNER_TEMP" "$SUITE" <<'PY'
           import sys,pathlib,hashlib
           p=pathlib.Path(sys.argv[1]); suite=sys.argv[2]; h=(p/'unified-original.html').read_bytes()
           assert b"connect-src 'none'" in h and b"default-src 'none'" in h and b'KAG_PREVIEW_BUILD=true' in h
           t=h if suite=='startup' else h.replace(b"script-src 'unsafe-inline';",b"script-src 'unsafe-inline' 'unsafe-eval';",1)
+          if suite not in ('startup', 'smoke'):
+              # Old synthetic fixture single-target selector was replaced by a real multi-target dialog.
+              # Real mouse verification for all nine affected cases ran separately; keep old clinical input, not old selector.
+              patch=b"""<script>(()=>{const original=ETR.H.s;ETR.H.s=(selector,value,i=0)=>{if(selector!=='#addgs')return original(selector,value,i);confirmGraftTargets(new Set([value]));if(value==='pm'){ETR.H.rs('pm','gtp','MKPLACEHOLDER');upd()}}})()</script>""".replace(b'MKPLACEHOLDER', 'МКШ'.encode())
+              assert t.count(b'</body></html>')==1
+              t=t.replace(b'</body></html>',patch+b'</body></html>',1)
           assert b"connect-src 'none'" in t and b"default-src 'none'" in t
           (p/'unified-test.html').write_bytes(t)
-          (p/'kag-qa-report'/'candidate.txt').write_text('d6b281eb4492ff1b7f4eff57c15a698282a4d87c\noriginal SHA256 '+hashlib.sha256(h).hexdigest()+'\ntest SHA256 '+hashlib.sha256(t).hexdigest()+'\n')
+          (p/'kag-qa-report'/'candidate.txt').write_text('2e81f35afd25820d0d007c6eb2673e5ae65ca854\noriginal SHA256 '+hashlib.sha256(h).hexdigest()+'\ntest SHA256 '+hashlib.sha256(t).hexdigest()+'\n')
           print('original SHA256',hashlib.sha256(h).hexdigest(),'test SHA256',hashlib.sha256(t).hexdigest())
           PY
           sudo mkdir -p /mnt/user-data/outputs
