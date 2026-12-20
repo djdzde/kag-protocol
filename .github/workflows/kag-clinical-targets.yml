@@ -22,7 +22,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/kag-qa" --no-audit --no-fund playwright@1.57.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
           mkdir -p "$RUNNER_TEMP/source"
-          git archive c7bb4cfd0ada6e23681ed2b3af733c1a8ad13530 src build.js | tar -x -C "$RUNNER_TEMP/source"
+          git archive df84cbd19cc8fb5da9f3a8718314287e76762c36 src build.js | tar -x -C "$RUNNER_TEMP/source"
           node "$RUNNER_TEMP/source/build.js" "$RUNNER_TEMP/clinical.html"
           python3 - "$RUNNER_TEMP/clinical.html" <<'PY'
           import sys,pathlib
@@ -219,8 +219,19 @@ jobs:
                 assert(tb.x<db.x,'diameter heading not in its own grid column');
                 assert(fb.y>=Math.max(tb.y+tb.height,db.y+db.height)-1,'fistula overlaps diameter row');
                 assert(fb.x+fb.width<=rb.x+rb.width+1,'fistula exceeds artery card');
+                const close=panel.locator('.fistula-head [data-fistula-remove]');
+                assert.equal(await close.innerText(),'✕');
+                assert.equal(await close.getAttribute('aria-label'),'Удалить фистулу');
+                const cb=await close.boundingBox(),hb=await panel.locator('.fistula-head').boundingBox();
+                assert(cb.x>hb.x+hb.width/2&&cb.x+cb.width<=hb.x+hb.width+1);
                 await p.screenshot({path:process.env.RUNNER_TEMP+'/report/fistula-diameter.png'});
-                return {title:await title.innerText(),inactiveStyle:x,active:await trigger.evaluate(look),tb,db,fb,rb};
+                const active=await trigger.evaluate(look),label=await title.innerText();
+                await close.click();
+                assert(await panel.isHidden());
+                assert(await title.isVisible());
+                await undo(p);
+                assert(await row.locator('.fistula-panel .fistula-card').isVisible());
+                return {title:label,inactiveStyle:x,active,tb,db,fb,rb,close:cb};
               });
               fs.writeFileSync(process.env.RUNNER_TEMP+'/report/clinical.json',JSON.stringify({all,errors},null,2));
               console.log('CLINICAL TARGETS',JSON.stringify({total:all.length,passed:all.filter(x=>x.pass).length,failures:all.filter(x=>!x.pass).map(x=>({name:x.name,error:x.error})),errors}));
