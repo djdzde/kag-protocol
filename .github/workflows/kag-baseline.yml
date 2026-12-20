@@ -22,13 +22,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 50673201874
+          run-id: 50678160722
           name: kag-unified-text
           path: evidence/kag-comparison-candidate
       - name: Verify the exact original HTML identities
         run: |
           grep -F '8a829f304a774d6018922fdad542e61d40ff83c425f930f79585b26d5e8a3c54' evidence/kag-comparison-baseline/identity.txt
-          grep -F '1672aee75fdac9ba7b87380050d57f12f8c18843e22fdbfe7ddd0de72dee766f' evidence/kag-comparison-candidate/candidate.txt
+          grep -F '038b839d8aa1edabe01fe2945151fb097af040e57a1e4f6a880650c21c84a12a' evidence/kag-comparison-candidate/candidate.txt
       - name: Compare ordered cases, including duplicates in original fixtures
         run: |
           python3 - <<'PY'
@@ -53,7 +53,7 @@ jobs:
                   g=gold[i]['out']
                   if a['out']==b['out'] and any(a['out'].get(k)!=g.get(k) for k in g): unchanged_old_mismatch.append(case)
                   if not a.get('err') and not b.get('err') and any(a['out'].get(k)==g.get(k) and b['out'].get(k)!=g.get(k) for k in g):new_mismatch.append(case)
-              fd={k:list(difflib.unified_diff((a['out'].get(k) or '').splitlines(),(b['out'].get(k) or '').splitlines(),fromfile='4.36',tofile='Dot d6b281e',lineterm='',n=1)) for k in b['out'] if a['out'].get(k)!=b['out'].get(k)}
+              fd={k:list(difflib.unified_diff((a['out'].get(k) or '').splitlines(),(b['out'].get(k) or '').splitlines(),fromfile='4.36',tofile='Dot 34b2cdca',lineterm='',n=1)) for k in b['out'] if a['out'].get(k)!=b['out'].get(k)}
               if fd: changes.append({'name':case,'baseline_error':a.get('err'),'candidate_error':b.get('err'),'diff':fd})
           summary={'scenarios':len(base),'changed_actual_texts':len(changes),'changed_successful_cases':sum(not x['baseline_error'] and not x['candidate_error'] for x in changes),'common_step_errors':len(common_errors),'new_step_errors':new_errors,'fixed_step_errors':fixed_errors,'unchanged_old_mismatch':unchanged_old_mismatch,'new_etalon_mismatch':new_mismatch}
           pathlib.Path('comparison.json').write_text(json.dumps({'summary':summary,'changes':changes,'common_errors':common_errors},ensure_ascii=False,indent=2))
