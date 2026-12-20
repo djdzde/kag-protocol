@@ -20,7 +20,7 @@ window.STATC=(count=0)=>{const c=["КАГ"],P=x=>{if(!c.includes(x))c.push(x)},a
 if(on("oks")){P("ОКС");P("ОКС: "+({i:"ОИМ без подъёма ST",s:"ОКС с подъёмом ST",b:"ОКС без подъёма ST",n:"нестабильная стенокардия"})[$("#oksT").value])}else P("плановый");const combined=on("st2")&&on("stent");if(combined)P("2 этап");P("Режим: "+(combined?(on("nkg")?"Только ЧКВ":"Один протокол"):"Два протокола"));
 P("доступ: "+({r:/локтев/.test(ac[0]||"")?"локтевой":"лучевой",b:"плечевой",f:"бедренный"})[ac[2]]);
 const GR=grafts();if(GR.length){P("шунты");GR.forEach(g=>{P(SQ(g.k)?"шунт секвенциальный":"шунт "+g.t)})}
-$$("#arts .row").forEach(r=>{if(r.hidden||r.classList.contains("hid"))return;const o=R(r);if(isOc(o))P(on("oks")&&o.ot=="a"?"окклюзия острая":"окклюзия хроническая");if(o.stn)P(o.rs?"рестеноз в стенте":"ранее установленный стент");if(o.th)P("тромбоз (ОКС)");if(o.fr||o.mr)P("ФРК/МРК в артерии")});
+$$("#arts .row").forEach(r=>{if(r.hidden||r.classList.contains("hid"))return;const o=R(r);if(isOc(o))P(on("oks")&&o.ot=="a"?"окклюзия острая":"окклюзия хроническая");if(o.stn)P(o.rs?"рестеноз в стенте":"ранее установленный стент");if(o.th)P("тромбоз (ОКС)");if(o.ane)P("аневризма");if(o.ect)P("эктазия");if(o.fr||o.mr)P("ФРК/МРК в артерии")});
 if(on("ivus"))P("ВСУЗИ");if(on("oct"))P("ОКТ");
 if(count>0)P("стентирование");
 if(on("stent")){const E_=STCOUNT();if(E_.some(e=>e.k.startsWith("g_")))P("стент в шунт");if(E_.some(e=>e.k=="tr"))P("стент в ствол ЛКА");

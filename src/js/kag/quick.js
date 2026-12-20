@@ -14,7 +14,7 @@ const dm=code.match(/^д(м?)(\d{1,2})$/),mb=code.match(/^м(\d{0,2})$/),tm_=cod
 if(tm_&&!G&&c(".thr")){oksOn();setC(c(".thr"),true);const tv_=$$(".tv",r)[i];if(tv_){if(tm_[1])tv_.value=tm_[1].length==1?tm_[1]+"0":tm_[1];else foc=()=>$$(".tv",r)[i]}}else if(code=="ст"&&c(".ths")&&!G){oksOn();stn();setC(c(".thr"),true);setC(c(".ths"),true)}else
 
 if(mb){if(r.dataset.k=="pm"&&!G){setC(c(".brg"),true);setV(c(".brs"),String(i));if(mb[1])setV(c(".brv"),mb[1]);else foc=()=>c(".brv")}}else
-if(dm){const n=dm[2].length==1?dm[2]+"0":dm[2];t.value=n;const dc_=c(".dia");if(dc_){setC(dc_,true);setV(c(".dsel"),dm[1]?"менее 2 мм":"около 2 мм");r.dataset.dmi=i;}}
+if(dm){const n=dm[2].length==1?dm[2]+"0":dm[2];t.value=n;const dc_=c(".dia");if(dc_){const area=c(".darea");if(area)area.value=i===0?"all":String(i);setC(dc_,true);setV(c(".dsel"),dm[1]?"менее 2 мм":"около 2 мм");}}
 else if(code=="х")occ();
 else if(code=="с")stn();
 else if(/^мн(\d{2})?$/.test(code)&&!G){const nv=code.slice(2);t.value=nv||previous||"";const vs=$$(".v",r),has=k=>k>=0&&k<3&&vs[k]&&vs[k].value.trim()!=="",lks=$$(".lk",r);if(!nv&&lks.some(x=>x.checked)){const m_=c(".mlt");if(m_)setC(m_,!m_.checked)}else if(t.value.trim()!==""){const jn=has(i-1)?i-1:i<2?i+1:i-1;const lk=lks[Math.min(i,jn)];if(lk)setC(lk,true);upd();const m_=c(".mlt");if(m_)setC(m_,true)}}

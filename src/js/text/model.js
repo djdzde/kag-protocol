@@ -149,7 +149,7 @@ function SEMB(){const S={les:{},byRow:new WeakMap()};
  $$("#arts .row").forEach(r=>{const k=r.dataset.k,o=R0(r);if(!(k in S.les))S.les[k]=o;S.byRow.set(r,o)});
  /* устройства: стенты и баллоны по порядку карточек (как sl()), бифуркации */
  S.st=on("stent")?sl():[];
- S.bif=$$(".bifb").map(b=>{const bm=$(".bm",b).value,bs=$(".bs2",b).value;return{el:b,bm,bs,tech:$(".bt",b).value,prv:!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),kk:$(".kk",b).checked,bfr:(on("frk")||on("mrk"))&&$(".bt",b).value=="prov"&&$(".bfv",b)?frv($(".bfv",b).value):"",bfk:on("frk")?"ФРК":"МРК"}});
+ S.bif=$$(".bifb").map(b=>{const bm=$(".bm",b).value,bs=$(".bs2",b).value;return{el:b,bm,bs,tech:$(".bt",b).value,prv:!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),kk:$(".kk",b).checked,bfr:(on("frk")||on("mrk"))&&$(".bt",b).value=="prov"&&!$(".bfrc",b)?.hidden&&$(".bfv",b)?frv($(".bfv",b).value):"",bfk:on("frk")?"ФРК":"МРК"}});
  /* события ленты (по порядку карточек): тип, артерия, номер в ленте, поля; ok — артерия на месте */
  S.ev=$$("#evts .evt").map(d=>{const t_=d.dataset.t,el=$(".evo",d),z={d,el,t:t_,seq:d.dataset.seq,m:parseFloat(el.value),k:["ta","nr","pf","ra","de"].includes(t_)?$(".evk",d).value:null,ix:t_=="ta"?[+$(".evi",d).value]:null,am:t_=="ta"?$(".eva",d).value:"",mig:t_=="ta"&&$(".evm",d).checked,dr:t_=="gp"?$(".gpd",d).value:""};
   z.ok=!(["ta","nr","pf","ra","de"].includes(t_)&&(!z.k||!row(z.k)));z.g=c=>(($("."+c,d)||{}).value||"").trim();

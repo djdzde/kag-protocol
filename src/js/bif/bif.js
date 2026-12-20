@@ -1,3 +1,31 @@
+function syncBifMeasurements(){
+ const method=on("frk")?"ФРК":on("mrk")?"МРК":"";
+ $$(".bifb").forEach(card=>{
+  const panel=$(".bfrc",card),input=$(".bfv",card),branch=$(".bs2",card).value;
+  if(!panel||!input)return;
+  const active=!!method&&!!branch&&$(".bt",card).value==="prov";
+  panel.hidden=!active;
+  if(!active)return;
+  const key=method+":"+branch,previous=input.dataset.measurement;
+  if(previous&&previous!==key){
+   let saved={};
+   try{saved=JSON.parse(input.dataset.readings||"{}")}catch(_){ERR(_)}
+   saved[previous]=input.value;
+   input.dataset.readings=JSON.stringify(saved);
+   const former=FSIG(previous.split(":")[0],input.value.trim());
+   input.value=saved[key]||"";
+   const kiss=$(".kk",card);
+   const current=input.value.trim()?FSIG(method,input.value.trim()):null;
+   if(kiss&&!kiss.dataset.m&&(former!=null||current!=null))kiss.checked=!!current;
+  }
+  input.dataset.measurement=key;
+  syncUiProp($(".bfrl",panel),"textContent",method+" бок. · "+BNm(branch));
+  const value=input.value.trim(),significance=value?FSIG(method,value):null;
+  const status=$(".bfs_",panel);
+  syncUiProp(status,"textContent",significance==null?"":significance?"значимый":"незначимый");
+  status.classList.toggle("s",!!significance);
+ });
+}
 function bfCands(k){return $$(".bifb").filter(x=>{if(x.dataset.src==k)return true;const m=$(".bm",x).value,sd=$(".bs2",x).value;return(TRM(m)?(k==TB(m)||k==TRK(m)):k==m)||k==sd})}
 function bfOfE(e){if(!e)return null;const k=e.closest(".srow").dataset.k,c=bfCands(k);if(!c.length)return null;const w=e.dataset.bfx;return(w&&c.find(b=>b.dataset.seq==w))||blkOf(k)}
 const bfShort=b=>{const m=$(".bm",b).value,sd=$(".bs2",b).value;return TRM(m)?TNM(m)+" / "+ag(sd).n:ag(m).n+"-"+ag(sd).n};

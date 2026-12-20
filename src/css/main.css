@@ -92,8 +92,14 @@ body.frk .row:not(.open) .more>.gf,body.mrk .row:not(.open) .more>.gm{display:in
 .mo{box-sizing:border-box;min-width:28px;min-height:23px;padding:0;color:var(--acc);border-color:var(--acc);display:inline-grid;place-items:center}
 .mo::before,.mo::after{content:"";grid-area:1/1;pointer-events:none;background:currentColor;border-radius:1px}
 .mo::before{width:10px;height:2px}
+.ent .u.balloon-shared{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:5px}
 .mo::after{width:2px;height:10px}
 .row.open .mo::after{visibility:hidden}
+.fistula-panel:not([hidden]){display:grid;gap:8px}
+.fistula-card{display:grid;gap:7px;padding:8px;border:1px solid var(--bd);border-radius:8px}
+.fistula-card>button,.fistula-panel>button{justify-self:start}
+.fistula-card .dv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fistula-card summary{cursor:pointer}
 .emp0{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
 .c:has(.nrm){border-color:transparent;background:transparent;color:var(--mut);padding:4px 7px}
 .c:has(.nrm:checked){background:transparent;border-color:var(--ok);color:var(--ok)}
@@ -504,7 +510,7 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .bifb .bfrc[hidden]{display:none}
 .bifb .bfrc .bh3{text-transform:none;letter-spacing:0;font-size:12.5px!important;font-weight:500}
 .bifb .bfrc .bfs_{display:inline;margin:0;font-size:12.5px}
-.bifb .kc1,.bifb .kc2{background:transparent!important;border:0!important}.bifb .u input{border-radius:7px!important}.bifb .bhd .bt{max-width:170px}.bifb .bhd .bm,.bifb .bhd .bs2{max-width:120px}.bifb .bhd{flex-wrap:wrap!important}.bifb .bnm,.bifb .lbm,.bifb .lbs,.bifb .bt0{white-space:nowrap}.bifb{position:relative}.bifb .bhd{padding-right:104px!important}.bifb .bhd .bord{position:absolute;right:48px;top:7px}.bifb .bhd .bxd{position:absolute;right:8px;top:7px}.bifb .lbm,.bifb .lbs{font-size:12px}.bifb .bhd .bt{max-width:220px!important}.bifb .bhd .bfg{flex:0 0 auto}.bifb .bhd .bm,.bifb .bhd .bs2{max-width:none!important;min-width:64px}.bifb .bhd .bt,.bifb .bhd .bm,.bifb .bhd .bs2{field-sizing:content}.bifb .bpv{margin-left:4px;font-size:12px;padding:3px 9px}.bifb .bpv[hidden]{display:none}.bifb .bhd .bfg{flex-wrap:nowrap}.bifb .bfrc .bfs_.s{color:var(--err,#c62828)}
+.bifb .kc1,.bifb .kc2{background:transparent!important;border:0!important}.bifb .u input{border-radius:7px!important}.bifb .bhd .bt{max-width:170px}.bifb .bhd .bm,.bifb .bhd .bs2{max-width:120px}.bifb .bhd{flex-wrap:wrap!important}.bifb .bnm,.bifb .lbm,.bifb .lbs,.bifb .bt0{white-space:nowrap}.bifb{position:relative}.bifb .bhd{padding-right:104px!important}.bifb .bhd .bord{position:absolute;right:48px;top:7px}.bifb .bhd .bxd{position:absolute;right:8px;top:7px}.bifb .lbm,.bifb .lbs{font-size:12px}.bifb .bhd .bt{max-width:220px!important}.bifb .bhd .bfg{flex:0 0 auto}.bifb .bhd .bm,.bifb .bhd .bs2{max-width:none!important;min-width:64px}.bifb .bhd .bt,.bifb .bhd .bm,.bifb .bhd .bs2{field-sizing:content}.bifb .bpv{margin-left:4px;font-size:12px;padding:3px 9px}.bifb .bpv[hidden]{display:none}.bifb .bhd .bfg{flex-wrap:wrap;max-width:100%}.bifb .bhd :is(.bm,.bs2){padding-inline-end:1.55em}#bfch .bfs{grid-template-columns:max-content minmax(0,1fr);max-width:100%}#bfch .bfs b{white-space:normal;overflow-wrap:anywhere}.bifb .bfrc .bfs_.s{color:var(--err,#c62828)}
 
 /* Персонализация (⚙ → «персонализация») — окно по образцу «Консилиума» */
 #pzmod{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:21}
@@ -596,6 +602,7 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 
 .ent:not(.bap) .kiss-controls,.ent:not(.kiss) .kiss-body,
 .ent.bap:not(.kiss) .kiss-controls :is(.kiss-pair,.kiss-swap),
+.ent.kiss .kiss-controls .bap-cut-label,
 .ent.bap.kiss .er2,.ent.bap.kiss .g-loc,.ent.bap .g-loc :is(label:has(.ebf),.ebs,.bfup){display:none!important}
 .ent.bap.kiss .eh>.ea,.ent.bap.kiss .eh>.es_{display:none}
 .ent.bap.kiss .eh>.el_{color:var(--fg);font-weight:600;white-space:nowrap;order:1}

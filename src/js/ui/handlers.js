@@ -63,7 +63,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[id
   manualTextReview.edited(t);
   return;
 }if(t.id=="dep"||t.id=="cat"||t.id=="cat2"||t.id=="syn")t.dataset.t=1;if(t.dataset.sid)(SYNS[t.dataset.sid]=SYNS[t.dataset.sid]||{})[t.dataset.sk]=t.type=="checkbox"?t.checked:t.value;if(t.classList.contains("cl1"))$("#cl").dataset.t=1;
-if(t.matches(".eb,.eq,.edb,.edp")){const en=t.closest(".ent"),c=t.classList[0];t.dataset.u=1;if(!en.classList.contains("bap")){const al=sysEnts(en),fm=al.find(x=>$("."+c,x).dataset.u);if(fm===en)al.forEach(x=>{const f=$("."+c,x);if(x!==en&&!f.dataset.u)f.value=t.value})}}
+if(t.matches(".eb,.eq,.edb,.edp")){const en=t.closest(".ent"),c=t.classList[0];t.dataset.u=1;balloonRecipients(en,c).forEach(x=>{$("."+c,x).value=t.value})}
 if(t.matches(".m")){const k=t.closest(".row").dataset.k,dg=t.value.replace(/\D/g,"");if(dg.length==3){const so=(x,d)=>{const r_=row(x),c=r_&&$(".ost",r_);if(!c)return;if(d=="1")c.checked=true;else if(!$$(".v",r_)[0].value.trim())c.checked=false};if(k=="tr"){so("pm",dg[1]);so("ov",dg[2]);const bs=$(".bs",t.closest(".row"));if(bs&&(dg[1]=="1"||dg[2]=="1")){bs.value=dg[1]=="1"&&dg[2]=="1"?"ПМЖВ и ОВ":dg[1]=="1"?"ПМЖВ":"ОВ"}}else(SIDE[k]||[]).forEach(x=>so(x,dg[2]))}}
 if(!(t.type=="checkbox"||t.tagName=="SELECT")){
  const editRow=t.matches("#arts .sg .v")?t.closest(".row"):null;

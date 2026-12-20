@@ -19,6 +19,7 @@ function kissHeader(k){
  return `<div class="kiss-controls">
  <select class="kiss-pair" aria-label="Бифуркация">${options}</select>
  <button class="sm kiss-swap" type="button" title="Поменять основную и боковую ветви">⇅</button>
+ <label class="bap-cut-label"><input type="checkbox" class="bap-cut"><span>Режущий БК</span></label>
  <button class="kiss-toggle" type="button" role="switch" aria-checked="false" title="Переключить БАП / киссинг-дилатацию">Киссинг</button>
  </div>`;
 }
@@ -113,6 +114,35 @@ document.addEventListener("focusout",e=>{const t=e.target;if(!(t&&t.matches&&t.m
 const BAL=["eb","eq","edb","edp"],sysEnts=en=>{const sy=ag(en.closest(".srow").dataset.k).sys;return $$(".srow").filter(r=>ag(r.dataset.k).sys==sy).flatMap(r=>$$(".ent:not(.bap)",r)).sort((a,b)=>a.dataset.seq-b.dataset.seq)};
 relist();$("#qhp").innerHTML='<p class="kt-quicklead"><b>Например:</b> 80 в поле «С» напротив ПМЖВ → стеноз средней трети ПМЖВ 80%.</p>'+QHT(0);
 const d1=s=>{s=String(s).trim().replace(".",",");return/^\d$/.test(s)?s+",0":/^\d{2}$/.test(s)?s[0]+","+s[1]:/^\d{3}$/.test(s)?s[0]+","+s.slice(1):s};
+function balloonRecipients(entry,field){
+ if(entry.classList.contains("bap")||!BAL.includes(field))return [];
+ const entries=sysEnts(entry),selector="."+field;
+ const leader=entries.find(x=>$(selector,x).dataset.u);
+ return leader&&leader!==entry?[]:entries.filter(x=>x!==entry&&!$(selector,x).dataset.u);
+}
+function syncBalloonScope(){
+ $$(".srow .ent").forEach(entry=>{
+  for(const [second,fields,localFields] of [
+   [".pre2on",["eb","eq"],["eb2","eq2"]],
+   [".pb2on",["edb","edp"],["edb2","edp2"]]
+  ]){
+   const show=!entry.classList.contains("bap")&&$(second,entry)?.checked;
+   for(const name of [...fields,...localFields]){
+    const input=$("."+name,entry);
+    if(!input)continue;
+    const wrapper=input.closest(".u");
+    const recipients=show?balloonRecipients(entry,name):[];
+    const label=recipients.length?"Общий БК: "+recipients.map(x=>{
+     const number=$(".enum",x)?.textContent.trim();
+     return BNm(x.closest(".srow").dataset.k)+(number?" № "+number:"")
+    }).join(", "):"Только этот стент";
+    wrapper?.classList.toggle("balloon-shared",!!recipients.length);
+    if(show){input.setAttribute("aria-description",label);if(wrapper)wrapper.title=label}
+    else{input.removeAttribute("aria-description");if(wrapper)wrapper.removeAttribute("title")}
+   }
+  }
+ });
+}
 const zs=s=>{s=String(s).trim();const m=s.match(/^(\d+[.,]?\d*)\s*[xхXХ*×]\s*(\d+)$/);if(m)return d1(m[1])+" × "+m[2];s=s.replace(/\D/g,"");return s.length==3?s[0]+",0 × "+s.slice(1):s.length==4?s[0]+","+s[1]+" × "+s.slice(2):s.length==5?s[0]+","+s.slice(1,3)+" × "+s.slice(3):d1(s)};
 const zo=s=>zs(s);
 const num=s=>{const m=/^\s*(\d{1,2})\s*[-–]\s*(\d{1,3})\s*$/.exec(String(s));if(m){const a=+m[1],b=+m[2];return a<b?+(b+".00001"+String(a).padStart(2,"0")+"1"):b}return parseFloat(String(s).replace(",","."))},RNGF=t=>String(t).replace(/(\d+)\.00001(\d\d)1(?!\d)/g,(m,h,l)=>`${+l}-${h}`),rngE=vs=>{let lo=Infinity,hi=-Infinity;vs.forEach(v=>{const m=/\.00001(\d\d)1$/.exec(String(v)),h=Math.floor(v),l=m?+m[1]:v;if(l<lo)lo=l;if(h>hi)hi=h});return lo<hi?+(hi+".00001"+String(lo).padStart(2,"0")+"1"):hi},cap=s=>s.charAt(0).toUpperCase()+s.slice(1);

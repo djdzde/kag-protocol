@@ -244,6 +244,7 @@ function wizard(b,tech){
      }
     }
    }
+   if(choice.el&&choice.size!=null&&choice.size!==$(".ez",e).value)$(".ez",e).value=choice.size;
    if(bfPickLink(b,role,e)&&isTransition(role)){
     if(choice.el&&choice.loc)setStart(e,choice.loc);
     const end=endInput(e);
@@ -295,7 +296,12 @@ function wizard(b,tech){
    const btn=document.createElement("button"),name="№ "+$(".enum",e).textContent;
    btn.textContent=[name,ag(e.closest(".srow").dataset.k).n,locS(e),$(".en",e).selectedOptions[0]?.textContent,$(".ez",e).value,info.canSet?"с переходом в "+ag(info.target).n:""].filter(Boolean).join(" · ");
    btn.dataset.seq=e.dataset.seq;
-   btn.onclick=()=>isTransition(role)?form(e,name):accept({el:e,name});
+   btn.onclick=()=>{
+    const stored=draft[role+":"+e.dataset.seq]?.size??(chosen[role]?.el===e?chosen[role].size:undefined);
+    const size=typeof stored==="string"?stored:$(".ez",e).value;
+    if(isTransition(role)||!wizardStentSize(size))form(e,name,!isTransition(role));
+    else accept({el:e,name,...(typeof stored==="string"?{size:wizardStentSize(size)}:{})});
+   };
    options.append(btn);
   }
   const rows=[...options.children];
@@ -305,19 +311,20 @@ function wizard(b,tech){
     const next=document.createElement("button");next.className="create11";next.textContent="Далее →";next.onclick=btn.onclick;options.append(next);
    }else btn.append("   Выбрать →");
   }
-  function form(existing=null,number=""){
+  function form(existing=null,number="",sizeOnly=false){
    const back=!!options.children.length,isRoute=isTransition(role);
    const name=existing?number:"новый";
    const oldLoc=existing?locS(existing)||"из карточки":"";
    const keep=existing?`<option value="">Не менять (${wizEscape(oldLoc)})</option>`:"";
    const loc=title=>`<label>${wizEscape(title)}<select name="loc">${keep}${locOptions(locKeys)}</select></label>`;
    const routeFields=`<div class="wiz-route">${loc("Начало в "+firstBranch)}<span aria-hidden="true">→</span><label>${wizEscape("Конец в "+lastBranch)}<select name="end">${locOptions(endKeys)}</select></label></div>`;
-   options.innerHTML=`<form class="wform">${isRoute?routeFields:loc("Сегмент")}
-   ${existing?`<div class="wiz-existing">${wizEscape(number)} · ${wizEscape($(".en",existing).selectedOptions[0]?.textContent||"")} · ${wizEscape($(".ez",existing).value)}</div>`:`<label>Стент<select name="model">${lopts("stent")}</select></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
+   options.innerHTML=`<form class="wform">${isRoute?routeFields:sizeOnly?"":loc("Сегмент")}
+   ${existing?`<div class="wiz-existing">${wizEscape(number)} · ${wizEscape($(".en",existing).selectedOptions[0]?.textContent||"")} · </div><label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<select name="model">${lopts("stent")}</select></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
    ${isRoute?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
    <button type="submit">Далее →</button></form>`;
    const f=$("form",options),source=role+":"+(existing?.dataset.seq||"new");
-   f.elements.loc.value=existing?"":keys[role]==="tr"?"o":"0";
+   if(f.elements.loc)f.elements.loc.value=existing?"":keys[role]==="tr"?"o":"0";
+   if(existing)f.elements.size.value=$(".ez",existing).value;
    if(isRoute)f.elements.end.value=(existing&&bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||"0";
    const restore=draft[source]||(chosen[role]?.el===(existing||undefined)?chosen[role]:null);
    if(restore)for(const el of f.elements)if(el.name&&restore[el.name]!=null)el.value=restore[el.name];
@@ -333,9 +340,20 @@ function wizard(b,tech){
     const begin=ost?(trunk?"от устья":gr?"от устья до "+part.replace(/^на границе /,"границы "):"от устья в "+spaS([Math.max(...ix,0)],k)):trunk&&ix.length?"от "+N3[Math.min(...ix)]+" сегмента":part;
     $(".wiz-route-preview span",f).textContent=`…${begin} ${sh(k)} ${trunk?"в":"с переходом в"} ${SA[0][+end]} треть ${trunk?sh(TRK(route)):shB(TRK(route))}.`;
    }
-   f.oninput=f.onchange=()=>{draft[source]=Object.fromEntries(new FormData(f));preview()};
+   f.oninput=f.onchange=()=>{f.elements.size.setCustomValidity("");draft[source]=Object.fromEntries(new FormData(f));preview()};
    preview();
-   f.onsubmit=ev=>{ev.preventDefault();accept({...Object.fromEntries(new FormData(f)),...(existing?{el:existing}:{}),name})};
+   f.onsubmit=ev=>{
+    ev.preventDefault();
+    const values=Object.fromEntries(new FormData(f));
+    if(existing){
+     const size=wizardStentSize(values.size);
+     if(!size){f.elements.size.setCustomValidity("Укажите размер, например 3015 или 3,0 × 15");f.elements.size.reportValidity();f.elements.size.focus();return}
+     if(values.size===$(".ez",existing).value)delete values.size;
+     else values.size=size;
+    }
+    accept({...values,...(existing?{el:existing}:{}),name});
+   };
+   if(existing&&!wizardStentSize(f.elements.size.value))f.elements.size.focus();
    if(back){const btn=document.createElement("button");btn.type="button";btn.textContent="К списку стентов";btn.onclick=show;options.append(btn)}
   }
   if(!options.children.length)form();
@@ -356,9 +374,15 @@ document.addEventListener('focusout',e=>{
 },true);
 document.addEventListener('click',e=>{
  const b=e.target.closest('.bifb');
- if(!b||e.target.closest('.bxd,.bifKissMissing')||!b.classList.contains('fold14')&&!e.target.closest('.foldButton14'))return;
+ if(!b||e.target.closest('.bxd,.bifKissMissing,.bfrc')||!b.classList.contains('fold14')&&!e.target.closest('.foldButton14'))return;
  e.stopImmediatePropagation();b.classList.toggle('fold14');
 },true);
+function wizardStentSize(value){
+ const input=String(value??"").trim();
+ if(!/^\d{3,5}$|^\d+[.,]?\d*\s*[xхXХ*×]\s*\d+$/.test(input))return "";
+ const size=zs(input),parts=size.split(" × ");
+ return parts.length===2&&parts.every(x=>Number(x.replace(",","."))>0)?size:"";
+}
 function wizEscape(x){const el=document.createElement("span");el.textContent=x;return el.innerHTML}
 let CH=null;const close=(keep)=>{const m=$("#bfch");if(m)m.remove();const b=CH;CH=null;if(!b)return;if(!keep){b.remove();(b._pre||[]).forEach(([x,c])=>x.checked=c);upd();return}b.classList.add("fold14");const e=BFENS(b);upd();if(e){e.classList.remove("hl2");void e.offsetWidth;e.classList.add("hl2")}};
 const cfgOf=b=>{const k=b.dataset.src,bm=$(".bm",b).value,bs=$(".bs2",b).value;if(k=="tr")return{side:"",inv:bm=="tr-ov"};if(k=="pka")return{side:"",inv:bm=="pka-zbv"};return PTY(bm)?{side:TRK(bm),inv:true}:{side:bs,inv:false}};

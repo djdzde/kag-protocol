@@ -3,7 +3,7 @@ const PHYS=[["ФРК","frk","fr","fv"],["МРК","mrk","mr","mv"]];
 function physSlot(cls,first=false){
  return `<span class="phys-slot"><input class="${first?cls:"phys-extra"}" inputmode="decimal"><button type="button" class="sm phys-third" hidden aria-label="Треть артерии" aria-expanded="false"></button>${first?"":'<button type="button" class="phys-remove" title="Убрать измерение" aria-label="Убрать измерение">×</button>'}</span>`;
 }
-const physFields=cls=>`<span class="dv phys-values">${physSlot(cls,true)}<button type="button" class="sm phys-add" hidden title="Добавить измерение" aria-label="Добавить измерение">+</button></span>`;
+const physFields=cls=>`<span class="dv phys-values">${physSlot(cls,true)}<label class="phys-pullback" hidden><input type="checkbox" class="phys-pb">Pullback</label><button type="button" class="sm phys-add" hidden title="Добавить измерение" aria-label="Добавить измерение">+</button></span>`;
 const physLoc=(k,i)=>k==="tr"?"в "+N2[i]+" сегменте":"в "+N1[i]+" трети";
 
 function physThirds(r){
@@ -16,6 +16,29 @@ function physThirds(r){
  return v.map((n,i)=>({n,i})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n||a.i-b.i).map(x=>String(x.i));
 }
 
+const physGroupOrder=(group,order=physThirds(group.closest(".row")))=>
+ [...new Set([...order,...($(".phys-pb",group)?.checked?["0","1","2"]:$$(".phys-slot input[data-pb-segment]",group).map(x=>x.dataset.physeg).filter(Boolean))])];
+function physCompact(readings){
+ if(!readings?.some(x=>x.pullback))return readings;
+ const keep=new Map();
+ for(const x of readings){
+  if(!x.pullback)continue;
+  const y=keep.get(x.kind),n=Number(x.v.replace(",",".")),old=y?Number(y.v.replace(",",".")):Infinity;
+  if(n<old||n===old&&x.i>y.i)keep.set(x.kind,x);
+ }
+ return readings.filter(x=>!x.pullback||keep.get(x.kind)===x);
+}
+function physPullbackSignature(readings){
+ return readings.slice().sort((a,b)=>a.i-b.i).map(x=>x.i+":"+x.v).join("|");
+}
+function physPullbackPrompt(readings){
+ const first=readings.find(x=>x.i===0),last=readings.find(x=>x.i===2);
+ return !!first&&!!last&&FSIG(first.kind,first.v)===true&&FSIG(last.kind,last.v)===false;
+}
+function physPullbackText(k,kind,readings){
+ const points=readings.slice().sort((a,b)=>b.i-a.i).map((x,i)=>physLoc(k,x.i)+(i?" — ":" составил ")+x.v);
+ return "При протяжке датчика давления по "+(k==="tr"?"стволу ЛКА":BNm(k))+" "+kind+" "+points.join(", ")+".";
+}
 function physReadings(r){
  const active=PHYS.filter(([,toggle,check])=>on(toggle)&&$("."+check,r)?.checked);
  if(!active.some(([, , ,cls])=>$("."+cls,r)?.dataset.physeg!=null))return null;
@@ -26,7 +49,8 @@ function physReadings(r){
    if(!field||field.dataset.physeg==="")return [];
    const v=frv(field.value);
    if(!/^\d+(?:,\d+)?$/.test(v))return [];
-   return [{kind,v,i:field.dataset.physeg==null?null:Number(field.dataset.physeg)}];
+   const pullback=fields.length>1&&$(".phys-pb",primary.closest(".phys-values"))?.checked;
+   return [{kind,v,i:field.dataset.physeg==null?null:Number(field.dataset.physeg),...(pullback?{pullback:true}:{})}];
   });
  });
 }
@@ -52,15 +76,17 @@ function physStenoses(k,o,thirds){
   const at=physAt(o,i);
   const pct=o.v[i];
   if(!at.length&&!(pct>0))return [];
-  return ["стеноз "+physLoc(k,i)+(pct>0?" до "+pct+"%":"")+physNote(at)];
+  return [(pct>0?"стеноз ":"измерение ")+physLoc(k,i)+(pct>0?" до "+pct+"%":"")+physNote(at)];
  });
 }
 
 function syncPhys(){
  for(const group of $$(".phys-values")){
   if(group.closest(".dr").hidden)continue;
-  const order=physThirds(group.closest(".row"));
-  const slots=$$(".phys-slot",group);
+  const slots=$$(".phys-slot",group),pullback=$(".phys-pb",group);
+  pullback.closest("label").hidden=slots.length<2||group.closest(".row").classList.contains("grow");
+  if(pullback.closest("label").hidden)pullback.checked=false;
+  const order=physGroupOrder(group);
   const used=new Set();
   for(const [index,slot] of slots.entries()){
    const input=$("input",slot);
@@ -81,6 +107,7 @@ function syncPhys(){
     picker.title=seg===""?"Укажите треть":"Треть артерии";
    }
    syncUiProp(picker,"hidden",!localized);
+   input.classList.toggle("need",pullback.checked&&!input.value.trim());
   }
   for(const slot of slots){
    const seg=$("input",slot).dataset.physeg;
@@ -100,6 +127,7 @@ function syncPhys(){
  function select(slot,seg){
   const field=$("input",slot);
   field.dataset.physeg=seg;field.dataset.phychosen="1";
+  if($(".phys-pb",slot.closest(".phys-values"))?.checked)field.dataset.pbSegment="1";
   close();upd();
  }
  document.addEventListener("click",event=>{
@@ -114,7 +142,7 @@ function syncPhys(){
   close();
   const group=target.closest(".phys-values");
   if(!group)return;
-  const order=physThirds(group.closest(".row"));
+  const order=physGroupOrder(group);
   if(target.closest(".phys-add")){
    const used=$$(".phys-slot input",group).map(x=>x.dataset.physeg);
    const next=order.find(x=>!used.includes(x));
@@ -124,7 +152,8 @@ function syncPhys(){
    const slot=template.content.firstElementChild;
    const input=$("input",slot);
    input.dataset.physeg=next;input.dataset.phychosen="1";
-   $(".phys-add",group).before(slot);upd();input.focus();return;
+   if($(".phys-pb",group)?.checked)input.dataset.pbSegment="1";
+   $(".phys-pullback",group).before(slot);upd();input.focus();return;
   }
   if(target.closest(".phys-remove")){
    target.closest(".phys-slot").remove();upd();return;
