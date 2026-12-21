@@ -129,6 +129,7 @@ function showCard(index){
  const r=c.getBoundingClientRect(),h=q(".eh",c).getBoundingClientRect();
  return {index,visible:r.top>=sticky-1&&h.bottom<innerHeight,x:r.x,y:r.y,w:r.width,h:Math.min(r.height,innerHeight-r.y),header:h.height};
 }
+window.__stage1AuditTest={seed,snapshot,metrics,afterFrames,setZoom};
 addEventListener("message",async({source,data})=>{
  if(source!==parent||!data?.qa)return;
  try{

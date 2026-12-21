@@ -3871,6 +3871,15 @@ const STENT_MINI=(()=>{
  const compare=(a,b)=>a.order-b.order||a.id-b.id;
  const range=(from,to)=>({from,to});
  const third=k=>1+Number(k)*2;
+ function selectedStations(thirds,boundaries,fallback){
+  const stations=thirds.map(n=>[third(n),.8]).concat(boundaries.map(n=>[2+2*n,.72]));
+  const spans=stations.length?stations:fallback.map(n=>[third(n),.8]);
+  return {
+   from:Math.min(...spans.map(([u,r])=>u-r)),
+   to:Math.max(...spans.map(([u,r])=>u+r)),
+   single:!boundaries.length&&spans.length===1?spans[0][0]:null,
+  };
+ }
  const edge=(a,b)=>a.from<=b.to&&b.from<=a.to;
  const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const groups=new Map();
@@ -3882,10 +3891,8 @@ const STENT_MINI=(()=>{
    if(o.bap||o.recan||!cards.has(card)||card.hidden||card.closest(".srow.hid"))return [];
    const member=bifurcations.filter(b=>b.members.includes(String(o.sq))||o.bf&&b.id===card.dataset.bfx);
    const linked=member.length>0||card.matches(".inbif,[data-dual-role]")||!!o.bf;
-   const boundary=$$(".egb",card).findIndex(x=>x.checked);
-   const parts=(o.ix?.length?o.ix:[0]).map(third);
-   const from=boundary<0?Math.min(...parts)-.8:2+2*boundary-.72;
-   const to=boundary<0?Math.max(...parts)+.8:2+2*boundary+.72;
+   const selected=q=>$$(q,card).flatMap((x,i)=>x.checked?[i]:[]);
+   const {from,to,single}=selectedStations(selected(".es"),selected(".egb"),o.ix?.length?o.ix:[0]);
    const proposed=o.tr1?o.tb:o.xt?(o.bfSideRoute?.side||o.xb):"";
    // A selected implant route is still valid when the diagnostic row is
    // suppressed distal to an occlusion.
@@ -3901,7 +3908,7 @@ const STENT_MINI=(()=>{
    if(target){coverage[target]=[0,1,2].slice(0,end+1);if(o.k==="tr")coverage[o.k]=[0,1,2]}
    return [{id:o.sq,order:Number(card.dataset.on ?? 900+o.sq),card,k:o.k,target,route,
     ostial:!!o.ost,anastomosis:!!o.ean,section:o.sqx||"",coverage,
-    location:boundary<0&&parts.length===1?parts[0]:null,
+    location:single,
     overlap:!!o.ovc,complete:statStentSize(o.z),member,linked}];
   }).sort(compare);
  }
@@ -4034,15 +4041,18 @@ const STENT_MINI=(()=>{
    const [a,b]=incoming(u)?[u,v]:incoming(v)?[v,u]:u.from+u.to<=v.from+v.to?[u,v]:[v,u];
    const cap=Math.min(4/unit,.14*Math.min(a.to-a.from,b.to-b.from));
    if(cap<=0)continue;
-   if(incoming(a)&&!b.ostial&&!b.junction&&b.from<a.to){
+   // An explicitly ostial device retains its selected span. The shared
+   // area is indicated by strokes, not by moving either implant.
+   const anchored=[a,b].some(r=>r.ostial&&!incoming(r));
+   if(!anchored&&incoming(a)&&!b.ostial&&!b.junction&&b.from<a.to){
     const split=Math.min(a.to,Math.max(8/unit,a.to*.51));
     a.to=split+cap/2;b.from=split-cap/2;
-   }else if(!a.junction&&!b.ostial&&a.to<b.to&&a.from<b.to){
+   }else if(!anchored&&!a.junction&&!b.ostial&&a.to<b.to&&a.from<b.to){
     const split=(a.to+b.from)/2;
     if(split>a.from+cap&&split<b.to-cap){a.to=split+cap/2;b.from=split-cap/2}
    }
    const from=Math.max(a.from,b.from),to=Math.min(a.to,b.to);
-   if(to>from&&to-from<=cap+.01)zones.push({artery:a.artery,from,to});
+   if(to>from&&(anchored||to-from<=cap+.01))zones.push({artery:a.artery,from,to,anchored,segments:[a,b]});
   }
   const coord=p=>p.map(x=>+x.toFixed(2)).join(" ");
   const points=r=>{
@@ -4051,7 +4061,7 @@ const STENT_MINI=(()=>{
   };
   const path=ps=>ps.length?"M"+ps.map(coord).join("L"):"";
   const route=rs=>path(rs.flatMap(points));
-  return {axes,route,points,zones};
+  return {axes,route,points,path,zones};
  }
 
  function renderSceneSVG(scene,layout,active,id){
@@ -4072,7 +4082,9 @@ const STENT_MINI=(()=>{
    const ink=on?"#145a98":"#7896ad";
    defs.push('<mask id="'+key+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'">'+
     path(d,'stroke="white" fill="none" stroke-width="7.5" stroke-linejoin="round"')+'</mask>');
-   const drawing='<g class="'+(on?"sm-active":"sm-ghost")+'" data-devices="'+m.members.map(n=>n.id).join(",")+'">'+
+   const contours=on?[]:layout.zones.filter(z=>z.anchored&&m.route.some(r=>z.segments.includes(r)))
+    .map(z=>path(layout.route([z]),'class="sm-context-contour" stroke="#7896ad" stroke-width="14" stroke-linejoin="round"'));
+   const drawing='<g class="'+(on?"sm-active":"sm-ghost")+'" data-devices="'+m.members.map(n=>n.id).join(",")+'">'+contours.join("")+
     path(d,'stroke="'+ink+'" stroke-width="10.2" stroke-linejoin="round"')+
     path(d,'stroke="'+(on?"#d4e9fb":"#e6eff5")+'" stroke-width="8.5" stroke-linejoin="round"')+
     '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+(on?"-blue":"-pale")+')" mask="url(#'+key+')" />'+
@@ -4083,10 +4095,9 @@ const STENT_MINI=(()=>{
    (on?blue:ghost).push(drawing);
   }
   for(const z of layout.zones){
-   const [[x,y],...rest]=layout.points(z),[x2,y2]=rest.at(-1);
-   markers.push(path("M"+x.toFixed(2)+" "+(y-6.6).toFixed(2)+"L"+x2.toFixed(2)+" "+(y2-6.6).toFixed(2)+
-    "M"+x.toFixed(2)+" "+(y+6.6).toFixed(2)+"L"+x2.toFixed(2)+" "+(y2+6.6).toFixed(2),
-    'class="sm-overlap" stroke="#32688f" stroke-width="1" stroke-dasharray="1.25 .9"'));
+   const offset=z.anchored?8:6.6,p=layout.points(z);
+   const strokes=[-offset,offset].map(d=>layout.path(p.map(([x,y])=>[x,y+d]))).join("");
+   markers.push(path(strokes,'class="sm-overlap" stroke="#32688f" stroke-width="1" stroke-dasharray="1.25 .9"'));
   }
   const nodes=[...layout.axes.values()], labels=[];
   for(const a of nodes){
