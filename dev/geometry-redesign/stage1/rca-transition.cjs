@@ -46,7 +46,7 @@ function applyRcaTransition(html,helper){
  for(const [old,replacement] of edits){
   const key=old.replace(/\n/g,eol);
   if(html.split(key).length!==2)throw new Error("RCA transition hook is missing or ambiguous: "+old.slice(0,90));
-  html=html.replace(key,()=>replacement.replace("@HELPER@",helper.trimEnd()).replace(/\r?\n/g,eol));
+  html=html.replace(key,()=>replacement.replace("@HELPER@",()=>helper.trimEnd()).replace(/\r?\n/g,eol));
  }
  return html;
 }
