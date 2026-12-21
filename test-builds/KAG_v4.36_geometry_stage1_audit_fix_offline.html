@@ -1452,10 +1452,10 @@ function add(){document.body.insertBefore(d,document.body.firstChild);document.b
 <div class="out">
 <div class="card"><h2>Протокол КАГ</h2><textarea id="o1"></textarea><button class="btn" data-c="o1">Копировать</button> <button class="sm" data-rf="o1">↻ собрать заново</button><p class="occ-copy-note" id="occ-copy-o1" role="status" hidden></p></div>
 <div class="card"><h2>Заключение КАГ <input id="syn" hidden style="width:60px"></h2><textarea id="o3"></textarea><button class="btn" data-c="o3">Копировать</button> <button class="sm" data-rf="o3">↻ собрать заново</button><p class="occ-copy-note" id="occ-copy-o3" role="status" hidden></p></div>
-<div class="card gs"><h2>Название операции</h2><textarea id="o6" style="min-height:70px"></textarea><button class="btn" data-c="o6">Копировать</button> <button class="sm" data-rf="o6">↻ собрать заново</button></div>
+<div class="card gs"><h2>Название операции</h2><textarea id="o6" style="min-height:70px"></textarea><button class="btn" data-c="o6">Копировать</button> <button class="sm" data-rf="o6">↻ собрать заново</button><p class="occ-copy-note" id="occ-copy-o6" role="status" hidden></p></div>
 <div class="card gs"><h2>Протокол стентирования</h2><textarea id="o2" style="min-height:260px"></textarea><button class="btn" data-c="o2">Копировать</button> <button class="sm" data-rf="o2">↻ собрать заново</button><p class="occ-copy-note" id="occ-copy-o2" role="status" hidden></p></div>
-<div class="card gs"><h2>Исход операции</h2><textarea id="o4"></textarea><button class="btn" data-c="o4">Копировать</button> <button class="sm" data-rf="o4">↻ собрать заново</button></div>
-<div class="card gs"><h2>Эпикриз<button class="sm" id="cled" type="button" tabindex="-1" title="настроить консилиум: должности и порядок, ФИО, дневная смена и праздники">✎</button><button class="sm" id="clfio" type="button" tabindex="-1" title="дописать ФИО к каждой должности">ФИО</button></h2><div id="cl" style="margin-bottom:6px"></div><div id="clm"></div><textarea id="o5"></textarea><label id="sexb" title="пол пациента"><input type="checkbox" id="male" checked><span class="sx" aria-hidden="true"></span></label><div id="pblk"><label class="c" id="strw"><input type="checkbox" id="str">положительный стресс-тест</label></div><button class="btn" data-c="o5">Копировать</button> <button class="sm" data-rf="o5">↻ собрать заново</button></div></div>
+<div class="card gs"><h2>Исход операции</h2><textarea id="o4"></textarea><button class="btn" data-c="o4">Копировать</button> <button class="sm" data-rf="o4">↻ собрать заново</button><p class="occ-copy-note" id="occ-copy-o4" role="status" hidden></p></div>
+<div class="card gs"><h2>Эпикриз<button class="sm" id="cled" type="button" tabindex="-1" title="настроить консилиум: должности и порядок, ФИО, дневная смена и праздники">✎</button><button class="sm" id="clfio" type="button" tabindex="-1" title="дописать ФИО к каждой должности">ФИО</button></h2><div id="cl" style="margin-bottom:6px"></div><div id="clm"></div><textarea id="o5"></textarea><label id="sexb" title="пол пациента"><input type="checkbox" id="male" checked><span class="sx" aria-hidden="true"></span></label><div id="pblk"><label class="c" id="strw"><input type="checkbox" id="str">положительный стресс-тест</label></div><button class="btn" data-c="o5">Копировать</button> <button class="sm" data-rf="o5">↻ собрать заново</button><p class="occ-copy-note" id="occ-copy-o5" role="status" hidden></p></div></div>
 </main>
 <dialog id="manual-text-review" aria-labelledby="manual-text-title" aria-describedby="manual-text-message">
 <h2 id="manual-text-title">Конструктор изменился</h2>
@@ -2538,6 +2538,13 @@ function unresolvedRcaTransition(e){
 }
 function unresolvedRcaCards(){
  return on("stent")?$$(".srow[data-k=pka]:not(.hid) .ent").filter(unresolvedRcaTransition):[];
+}
+function rcaExportPending(){
+ return unresolvedRcaCards().length>0;
+}
+function rcaCopyBlocked(id,pending=rcaExportPending()){
+ if(!pending)return false;
+ return id==="o1"?on("st2"):/^o[2-6]$/.test(id);
 }
 function syncRcaTransition(e,toggle,branch,third){
  const eligible=[...branch.options].filter(o=>rcaDestinationEligible(o.value));
@@ -4479,11 +4486,11 @@ function syncUiProp(el,key,value){if(el[key]!==value)el[key]=value}
 function syncOverlapControls(){try{const EN=$$(".srow:not(.hid) .ent"),tg=e=>{const k=e.closest(".srow").dataset.k,x=$(".tr1",e),y=$(".etx",e),t=[k];if(x&&x.checked&&$(".trs",e))t.push($(".trs",e).value);if(y&&y.checked&&$(".exb",e)&&!unresolvedRcaTransition(e))t.push($(".exb",e).value);return t};const TG=EN.map(tg);EN.forEach((e,i)=>{const d=$(".dc:has(.ov)",e);if(!d)return;const mine=TG[i],has=EN.some((f,j)=>j!==i&&TG[j].some(k=>mine.includes(k)));d.classList.toggle("ovh",!has)})}catch(_){ERR(_)}}
 function syncOccCopy(names,pci,combined){
  const msg=names.length?names.join(", ")+": укажите локализацию окклюзии или снимите отметку.":"";
- const pending=unresolvedRcaCards().length>0;
- for(const id of ["o1","o3","o2"]){
+ const pending=rcaExportPending();
+ for(const id of ["o1","o2","o3","o4","o5","o6"]){
   const b=$(`[data-c=${id}]`),note=$(`#occ-copy-${id}`);
-  const routeBlocked=pending&&(id==="o2"||id==="o1"&&combined);
-  const blocked=routeBlocked||!!msg&&!pci&&(id!=="o2"||combined);
+  const routeBlocked=rcaCopyBlocked(id,pending);
+  const blocked=routeBlocked||!!msg&&!pci&&(id==="o1"||id==="o3"||id==="o2"&&combined);
   syncUiProp(b,"disabled",blocked);
   syncUiProp(note,"hidden",!blocked);
   syncUiProp(note,"textContent",routeBlocked?RCA_TRANSITION_NOTICE:blocked?msg:"");
@@ -5662,7 +5669,7 @@ if(t.id=="rst"){disarmPciClear();if(t.dataset.arm){$$(".draft14").forEach(box=>b
 if(t.id=="cfgm")$("#cfgdd").hidden=!$("#cfgdd").hidden;else if(!t.closest("#cfgdd"))$("#cfgdd").hidden=true;
 if(t.matches(".mo")){const r=t.closest(".row");t.setAttribute("aria-expanded",String(r.classList.toggle("open")))}
 if(t.id=="allnorm"){$$("#arts .row").forEach(r=>{if(!r.classList.contains("hid")&&!r.hidden&&!r.dataset.st)$(".nrm",r).checked=true});upd()}
-if(t.dataset.c){if(t.disabled)return;const x=$("#"+t.dataset.c);x.select();const fb=()=>{const a=document.activeElement;try{x.select();document.execCommand("copy")}catch(_){ERR(_)}if(a&&a!==x&&a.focus)a.focus()};try{navigator.clipboard.writeText(x.value).catch(fb)}catch(_){fb()}
+if(t.dataset.c){if(t.disabled||rcaCopyBlocked(t.dataset.c))return;const x=$("#"+t.dataset.c);x.select();const fb=()=>{const a=document.activeElement;try{x.select();document.execCommand("copy")}catch(_){ERR(_)}if(a&&a!==x&&a.focus)a.focus()};try{navigator.clipboard.writeText(x.value).catch(fb)}catch(_){fb()}
 t.dataset.o=t.dataset.o||t.textContent;t.textContent="Скопировано ✓";t.classList.add("cpd");t._cv=x.value;
 const bs=$$(".out .btn[data-c]").filter(b=>getComputedStyle(b.closest(".card")).display!="none"),n=bs[bs.indexOf(t)+1];if(n){n.focus();try{n.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){ERR(_)}}else{try{x.setSelectionRange(0,0)}catch(_){ERR(_)}t.focus()}}});
 document.addEventListener("keydown",e=>{const t=e.target;if(!(t.matches&&t.matches(".sg .v"))||!(e.key==" "||e.key=="Enter"||e.key=="Tab")||e.shiftKey)return;const code=qnorm(t.value);
@@ -9632,13 +9639,13 @@ const toast=t=>{let e=document.getElementById("cnttoast");if(!e){e=document.crea
 if(KAG_TOUR_DEMO||KAG_PREVIEW_BUILD||!CNT_URL||location.protocol!=="file:")return;
 let id=ls.g(K_ID);if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,36);ls.s(K_ID,id)}
 const ver=((document.getElementById("ver")||{}).textContent||"").replace(/[^\d.]/g,"");
-setTimeout(()=>{if(unl||ls.g(K_OFF)==="1")return;try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({v:ver,id})}).catch(()=>{})}catch(_){ERR(_)}},5000);
+setTimeout(()=>{if(unl||ls.g(K_OFF)==="1"||rcaExportPending())return;try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({v:ver,id})}).catch(()=>{})}catch(_){ERR(_)}},5000);
 /* Снимок случая только по выбранной кнопке «Копировать». Сброс начинает новый случай без отправки. */
 const NK=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const newCase=()=>({key:NK(),common:{last:"",pending:Promise.resolve()},personal:{last:"",rev:0,pending:Promise.resolve()}});let current=newCase();
 const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);current=newCase();return x};
 document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||b.disabled||(!unl&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
+ const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||b.disabled||rcaExportPending()||(!unl&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
  const target=on("st2")&&on("stent")?"o2":"o3";
  if(b.dataset.c!==target||b.closest("[hidden]")||!b.getClientRects().length||!G_(target).value?.trim())return;
  let c;try{
@@ -9653,6 +9660,7 @@ document.addEventListener("click",e=>{
  const payload=JSON.stringify(personal?{v:ver,s:current.key,rev:++entry.rev,c,password:personalPassword}:{t:"s",v:ver,id,s:current.key,snapshot:1,c});
  // Сохраняем порядок снимков одного случая при быстром повторном копировании.
  entry.pending=entry.pending.then(()=>{
+  if(rcaExportPending()){if(entry.last===j)entry.last="";return}
   if(personal)return fetch(PERSONAL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:payload}).then(r=>r.json()).then(result=>{if(!result.ok)throw Error("personal statistics");toast("Личная статистика: записано")});
   if(ls.g(K_OFF)=="1"||unl){if(entry.last===j)entry.last="";return}
   return fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:payload});

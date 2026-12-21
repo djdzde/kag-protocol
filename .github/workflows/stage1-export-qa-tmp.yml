@@ -1,0 +1,20 @@
+name: Stage 1 targeted export checks
+on:
+  push:
+    branches: [qa/stage1-export-guard]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: node dev/geometry-redesign/stage1/build.cjs --check
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-save playwright@1.58.2
+          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - run: NODE_PATH="$RUNNER_TEMP/kag-qa/node_modules" node --test dev/geometry-redesign/stage1/tests/audit-export.cjs

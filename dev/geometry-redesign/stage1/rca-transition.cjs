@@ -32,7 +32,7 @@ function applyRcaTransition(html,helper){
   ],
   [
     "for(const id of [\"o1\",\"o3\",\"o2\"]){\n  const b=$(`[data-c=${id}]`),note=$(`#occ-copy-${id}`);\n  const blocked=!!msg&&!pci&&(id!==\"o2\"||combined);",
-    "const pending=unresolvedRcaCards().length>0;\n for(const id of [\"o1\",\"o3\",\"o2\"]){\n  const b=$(`[data-c=${id}]`),note=$(`#occ-copy-${id}`);\n  const routeBlocked=pending&&(id===\"o2\"||id===\"o1\"&&combined);\n  const blocked=routeBlocked||!!msg&&!pci&&(id!==\"o2\"||combined);"
+    "const pending=rcaExportPending();\n for(const id of [\"o1\",\"o2\",\"o3\",\"o4\",\"o5\",\"o6\"]){\n  const b=$(`[data-c=${id}]`),note=$(`#occ-copy-${id}`);\n  const routeBlocked=rcaCopyBlocked(id,pending);\n  const blocked=routeBlocked||!!msg&&!pci&&(id===\"o1\"||id===\"o3\"||id===\"o2\"&&combined);"
   ],
   [
     "syncUiProp(note,\"textContent\",blocked?msg:\"\");",
@@ -41,6 +41,34 @@ function applyRcaTransition(html,helper){
   [
     "o5r=(o5.match(/ангиографии \\((.*?)\\), коллегиально/)||[])[1]||\"\";",
     "o5r=(o5.match(/ангиографии \\((.*?)\\), коллегиально/)||[])[1]||\"\";\nfor(const e of unresolvedRcaCards())add($(\".etx\",e),RCA_TRANSITION_NOTICE);"
+  ],
+  [
+    "<button class=\"sm\" data-rf=\"o4\">↻ собрать заново</button></div>",
+    "<button class=\"sm\" data-rf=\"o4\">↻ собрать заново</button><p class=\"occ-copy-note\" id=\"occ-copy-o4\" role=\"status\" hidden></p></div>"
+  ],
+  [
+    "<button class=\"sm\" data-rf=\"o5\">↻ собрать заново</button></div>",
+    "<button class=\"sm\" data-rf=\"o5\">↻ собрать заново</button><p class=\"occ-copy-note\" id=\"occ-copy-o5\" role=\"status\" hidden></p></div>"
+  ],
+  [
+    "<button class=\"sm\" data-rf=\"o6\">↻ собрать заново</button></div>",
+    "<button class=\"sm\" data-rf=\"o6\">↻ собрать заново</button><p class=\"occ-copy-note\" id=\"occ-copy-o6\" role=\"status\" hidden></p></div>"
+  ],
+  [
+    "if(t.dataset.c){if(t.disabled)return;",
+    "if(t.dataset.c){if(t.disabled||rcaCopyBlocked(t.dataset.c))return;"
+  ],
+  [
+    "setTimeout(()=>{if(unl||ls.g(K_OFF)===\"1\")return;try{fetch(CNT_URL,",
+    "setTimeout(()=>{if(unl||ls.g(K_OFF)===\"1\"||rcaExportPending())return;try{fetch(CNT_URL,"
+  ],
+  [
+    "if(!b||b.disabled||(!unl&&ls.g(K_OFF)==\"1\")||!window.STATC||!window.STATF)return;",
+    "if(!b||b.disabled||rcaExportPending()||(!unl&&ls.g(K_OFF)==\"1\")||!window.STATC||!window.STATF)return;"
+  ],
+  [
+    " entry.pending=entry.pending.then(()=>{\n  if(personal)return fetch(PERSONAL_URL,",
+    " entry.pending=entry.pending.then(()=>{\n  if(rcaExportPending()){if(entry.last===j)entry.last=\"\";return}\n  if(personal)return fetch(PERSONAL_URL,"
   ]
 ];
  for(const [old,replacement] of edits){

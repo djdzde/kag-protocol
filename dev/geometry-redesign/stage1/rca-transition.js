@@ -10,6 +10,13 @@ function unresolvedRcaTransition(e){
 function unresolvedRcaCards(){
  return on("stent")?$$(".srow[data-k=pka]:not(.hid) .ent").filter(unresolvedRcaTransition):[];
 }
+function rcaExportPending(){
+ return unresolvedRcaCards().length>0;
+}
+function rcaCopyBlocked(id,pending=rcaExportPending()){
+ if(!pending)return false;
+ return id==="o1"?on("st2"):/^o[2-6]$/.test(id);
+}
 function syncRcaTransition(e,toggle,branch,third){
  const eligible=[...branch.options].filter(o=>rcaDestinationEligible(o.value));
  const pending=unresolvedRcaTransition(e);
