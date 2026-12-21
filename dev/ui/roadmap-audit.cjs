@@ -102,15 +102,47 @@ const results=[],errors=[];
    await step(p,['on','stent']);await step(p,['v','pm',1,'80']);await step(p,['v','ov',1,'85']);
    await p.evaluate(()=>{const s=document.querySelector('.srow[data-k=pm]');addSt(s,'1');upd();BAPT(s.querySelector('.ent'),true);addSt(s,'1');addSt(s,'0');addSt(document.querySelector('.srow[data-k=ov]'),'1');upd()});
    const cut=p.locator('.srow[data-k=pm] .ent.bap'),same=p.locator('.srow[data-k=pm] .ent:not(.bap)').nth(0),diff=p.locator('.srow[data-k=pm] .ent:not(.bap)').nth(1),other=p.locator('.srow[data-k=ov] .ent:not(.bap)').first();
-   await cut.locator('.eb').fill('2,75');await same.locator('.eb').fill('2,25');
+   await cut.locator('.eb').fill('2,75'); // ordinary predilatation on the other card remains automatic
    const original=await same.locator('.eb').inputValue(),d=await diff.locator('.eb').inputValue(),o=await other.locator('.eb').inputValue();
    const switcher=cut.locator('.bap-cut-label');await audit(p,switcher,'cut switch');const switchInk=await ink(p,switcher,'cut switch',z,true);await switcher.click();assert(await switcher.locator('input').isChecked());
-   assert.equal(await same.locator('.eb').inputValue(),'');assert.equal(await same.locator('.eq').inputValue(),'');assert(await same.locator('.eb').evaluate(e=>e.readOnly));
+   assert.equal(await same.locator('.eb').inputValue(),'');assert.equal(await same.locator('.eq').inputValue(),'');assert(!await same.locator('.eb').evaluate(e=>e.readOnly),"cut-first ordinary diameter must remain editable");
    assert.equal(await diff.locator('.eb').inputValue(),d);assert.equal(await other.locator('.eb').inputValue(),o);
    const text=await out(p);assert.equal((text.o2.match(/режущим (?:баллонным катетером|БК)/gi)||[]).length,1,text.o2);assert(!/выполнена предилатация стеноза средней трети ПМЖВ/i.test(text.o2),text.o2);
    await screenshot(cut,'cut',z);await screenshot(same.locator('.g-pre'),'cut-empty-pre',z);
    await switcher.click();assert.equal(await same.locator('.eb').inputValue(),original);await p.locator('#undo').click();assert.equal(await same.locator('.eb').inputValue(),'');
    return {text,original,d,o,switchInk};
+  });
+  await run('cutting-after-manual',z,async p=>{
+   await step(p,['on','stent']);await step(p,['v','pm',1,'90']);
+   await p.evaluate(()=>{const s=document.querySelector('.srow[data-k=pm]');addSt(s,'1');upd()});
+   const card=p.locator('.srow[data-k=pm] .ent:not(.bap)').first(),cut=p.locator('.srow[data-k=pm] .ent.bap');
+   assert.equal(await p.locator('[data-pdcut]').count(),0,'automatic default must not offer extra cutting step');
+   await card.locator('.eb').fill('2,25');await card.locator('.eq').fill('14');await card.locator('.ez').fill('3018');await card.locator('.ez').blur();
+   await card.locator('.pre2a').click();await card.locator('.eb2').fill('2,5');await card.locator('.eq2').fill('16');await card.locator('.eq2').blur();
+   const before=await out(p);const plus=p.locator('[data-pdcut]');assert.equal(await plus.count(),1);
+   await plus.locator('xpath=../..').hover();await plus.click();
+   assert.equal(await cut.count(),1,'cut card inserted');
+   assert(await cut.locator('.bap-cut').isChecked());assert.equal(await card.locator('.eb').inputValue(),'2,25');assert.equal(await card.locator('.eq').inputValue(),'14');assert.equal(await card.locator('.eb2').inputValue(),'2,5');assert.equal(await card.locator('.eq2').inputValue(),'16');assert(await card.locator('.pre2on').isChecked());
+   await cut.locator('.eb').fill('2,75');await cut.locator('.eq').fill('10');await cut.locator('.eq').blur();
+   const actual=await out(p);
+   const p1=actual.o2.indexOf('выполнена предилатация'),p2=actual.o2.search(/режущим (?:баллонным катетером|БК)/i),p3=actual.o2.search(/имплантирован/i);
+   assert(p1>=0&&p1<p2&&p2<p3,actual.o2);assert.equal((actual.o2.match(/режущим (?:баллонным катетером|БК)/gi)||[]).length,1);assert.match(actual.o2,/2,25 мм/);assert.match(actual.o2,/2,5 мм/);assert.match(actual.o2,/2,75 мм/);
+   const ribbon=await p.evaluate(()=>[...document.querySelectorAll('#stline .mb')].map(e=>e.innerText));
+   assert.match(ribbon[1],/Режущий БК/);assert.match(ribbon[0],/2,25/);assert.equal(ribbon.length,3);assert.equal(await p.locator('[data-pdcut]').count(),0);assert.equal(await p.locator('[data-pdreset]').count(),0,"linked clinical order must not be reset");
+   assert.deepEqual(await p.evaluate(()=>[...document.querySelector('.srow[data-k=pm] .ent.bap').querySelectorAll('.es')].map(e=>e.checked)),[false,true,false]);
+   await screenshot(p.locator('#stline'),'cut-inserted-ribbon',z);
+   await cut.locator('[data-del]').click();assert.equal(await cut.count(),0);assert.equal(await card.locator('.eb').inputValue(),'2,25');await p.locator('#undo').click();assert.equal(await cut.count(),1);assert.equal((await out(p)).o2,actual.o2);
+   return {before,actual,ribbon};
+  });
+  await run('cutting-picker',z,async p=>{
+   await step(p,['on','stent']);for(const i of [1,0]){await step(p,['v','pm',i,'90']);await p.evaluate(i=>{addSt(document.querySelector('.srow[data-k=pm]'),String(i));upd()},i)}
+   const pm=p.locator('.srow[data-k=pm] .ent:not(.bap)').first(),second=p.locator('.srow[data-k=pm] .ent:not(.bap)').nth(1);
+   for(const c of [pm,second]){await c.locator('.eb').fill('2,25');await c.locator('.eq').fill('14');await c.locator('.eq').blur()}
+   const plus=p.locator('[data-pdcut]').first();await plus.locator('xpath=../..').hover();await plus.click();
+   const menu=p.locator('#stadd .stpp.pd-cut-picker');assert(await menu.isVisible());assert.equal(await menu.locator('[data-cutafter]').count(),2);
+   for(const button of await menu.locator('[data-cutafter]').all()){await audit(p,button,'cut target');const got=await button.evaluate(e=>{const a=getComputedStyle(e),b=getComputedStyle(document.querySelector('#stadd [data-addbap]'));return ['fontSize','borderRadius','paddingLeft','paddingRight','backgroundColor'].every(k=>a[k]===b[k])});assert(got,'R12 new target style differs')}
+   await screenshot(menu,'cut-picker',z);await menu.locator('[data-cutafter]').filter({hasText:/ П$/}).click();const c=p.locator('.srow[data-k=pm] .ent.bap');assert.equal(await c.count(),1);assert.deepEqual(await c.locator('.es').evaluateAll(a=>a.map(e=>e.checked)),[true,false,false]);assert.equal(await pm.locator('.eb').inputValue(),'2,25');assert.equal(await second.locator('.eb').inputValue(),'2,25');
+   return await out(p);
   });
   await run('artery-shunt-plus',z,async p=>{
    await step(p,['v','ov',0,'75']);

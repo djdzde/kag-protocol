@@ -24,6 +24,7 @@
    "physiology",
    "sharedBalloon",
    "cuttingBalloon",
+   "cuttingPicker",
    "graftFistula",
    "recan",
    "graftChooser",
@@ -245,6 +246,33 @@
      "borderTopWidth",
      "fontFamily",
      "fontSize"
+    ]
+   },
+   {
+    "состояние": "cuttingPicker",
+    "новый": "#stadd .pd-cut-options [data-cutafter]",
+    "аналог": "#stadd [data-addbap]",
+    "свойства": [
+     "backgroundColor",
+     "borderTopColor",
+     "borderTopLeftRadius",
+     "fontFamily",
+     "fontSize",
+     "paddingLeft",
+     "paddingRight"
+    ]
+   },
+   {
+    "состояние": "cuttingPicker",
+    "новый": "#stline [data-pdcut]",
+    "аналог": "#stline [data-ins]",
+    "свойства": [
+     "borderTopWidth",
+     "borderTopLeftRadius",
+     "fontFamily",
+     "fontSize",
+     "width",
+     "height"
     ]
    }
   ],

@@ -799,3 +799,6 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 
 #graft-targets .graft-dialog-actions .sm{box-sizing:border-box;height:27px;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;line-height:1}
 #graft-targets .graft-apply-label{pointer-events:none}
+
+/* The existing ribbon menu shows only the legal cutting-balloon targets. */
+#stadd .stpp.pd-cut-picker>:not(.pd-cut-options){display:none}

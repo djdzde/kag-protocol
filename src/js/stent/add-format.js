@@ -133,14 +133,38 @@ function cutPreSites(e){
  if($(".ean",e)?.checked)a.add("an");
  return a;
 }
+// An explicit local edit (including the second ordinary balloon) is not
+// the common default inherited from another card or from personalization.
+function manualPre(e){
+ return [".eb",".eq"].some(q=>$(q,e)?.dataset.u||$(q,e)?.hasAttribute("data-pressure-manual"))
+  ||!!($(".pre2on",e)?.checked&&$(".eb2",e)?.value.trim());
+}
+function cutPreEntries(row){
+ return $$(".ent.bap:not(.kiss):not(.recan)",row).filter(e=>$(".bap-cut",e)?.checked);
+}
+function cutCovers(c,e){
+ const sites=cutPreSites(c);return [...cutPreSites(e)].every(i=>sites.has(i));
+}
+function pdCutTargets(pd){
+ return pd.L.map(x=>x.el).filter(e=>e?.isConnected&&!e.classList.contains("bap")
+  &&!($(".ebf",e)?.checked&&bfOfE(e))&&manualPre(e)&&$(".eb",e)?.value.trim()
+  &&!cutPreEntries(e.closest(".srow")).some(c=>cutCovers(c,e)));
+}
+// The special insertion is an explicit clinical order, not a cosmetic
+// move of an automatically placed pre-dilatation tile.
+function pdCutLinked(pd){
+ return pd.L.some(x=>{const e=x.el;if(!manualPre(e))return false;
+  return cutPreEntries(e.closest(".srow")).some(c=>c.dataset.cutAfter===e.dataset.seq&&cutCovers(c,e));
+ });
+}
 function syncCutPredilatation(){
  for(const row of $$(".srow")){
   const entries=$$(".ent",row);
-  const cuts=entries.filter(e=>e.classList.contains("bap")&&!e.classList.contains("kiss")&&!e.classList.contains("recan")&&$(".bap-cut",e)?.checked).map(cutPreSites);
+  const cuts=cutPreEntries(row);
   for(const entry of entries){
    // A group-owned bifurcation BК is not a standalone stent field.
-   const sites=cutPreSites(entry);
-   const covered=!entry.classList.contains("bap")&&!entry.classList.contains("recan")&&!($(".ebf",entry)?.checked&&bfOfE(entry))&&cuts.some(c=>[...sites].every(i=>c.has(i)));
+   const explicit=manualPre(entry);
+   const covered=!entry.classList.contains("bap")&&!entry.classList.contains("recan")&&!($(".ebf",entry)?.checked&&bfOfE(entry))&&!explicit&&cuts.some(c=>cutCovers(c,entry));
    const was="cutPre" in entry.dataset;
    if(covered&&!was)entry.dataset.cutPre="1";
    if(!covered&&!was)continue;
@@ -149,9 +173,15 @@ function syncCutPredilatation(){
     if(!f)continue;
     if(covered){
      if(!was)f.dataset.cutPrevious=f.value;
-     f.value="";f.readOnly=true;
+     f.value="";f.readOnly=name==="eb2"||name==="eq2";
     }else{
-     f.value=f.dataset.cutPrevious??f.value;delete f.dataset.cutPrevious;f.readOnly=false;
+     // If the physician writes into the empty card while a cutting balloon
+     // exists, retain that edit, not the suppressed automatic value. A size
+     // alone may reuse the prior default pressure; pressure alone must not
+     // silently resurrect an automatic diameter.
+     if(!explicit)f.value=f.dataset.cutPrevious??f.value;
+     else if(name==="eq"&&!f.dataset.u&&!f.hasAttribute("data-pressure-manual")&&$(".eb",entry).value.trim())f.value=f.dataset.cutPrevious??f.value;
+     delete f.dataset.cutPrevious;f.readOnly=false;
     }
    }
    const second=$(".pre2on",entry),plus=$(".pre2a",entry);
@@ -180,7 +210,7 @@ function syncBalloonScope(){
     const from=leader&&leader!==entry&&balloonRecipients(leader,name).includes(entry)?leader:null;
     const blocked=pre&&"cutPre" in entry.dataset;
     const shared=!blocked&&(recipients.length>0||!!from);
-    const label=blocked?"Предилатация указана отдельным режущим БК":from?"Общий БК: автоматически из "+describe(from):recipients.length?"Общий БК: "+recipients.map(describe).join(", "):"Только этот стент";
+    const label=blocked?"Предилатация указана режущим БК; можно вручную добавить обычный БК":from?"Общий БК: автоматически из "+describe(from):recipients.length?"Общий БК: "+recipients.map(describe).join(", "):"Только этот стент";
     wrapper?.classList.toggle("balloon-shared",shared);
     if(blocked||show){input.setAttribute("aria-description",label);if(wrapper)wrapper.title=label}
     else{input.removeAttribute("aria-description");if(wrapper)wrapper.removeAttribute("title")}

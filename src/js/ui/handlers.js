@@ -185,9 +185,17 @@ document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[id
 if(t.matches(".eb,.eq,.edb,.edp")){const en=t.closest(".ent"),c=t.classList[0];t.dataset.u=1;balloonRecipients(en,c).forEach(x=>{$("."+c,x).value=t.value})}
 if(t.matches(".m")){const k=t.closest(".row").dataset.k,dg=t.value.replace(/\D/g,"");if(dg.length==3){const so=(x,d)=>{const r_=row(x),c=r_&&$(".ost",r_);if(!c)return;if(d=="1")c.checked=true;else if(!$$(".v",r_)[0].value.trim())c.checked=false};if(k=="tr"){so("pm",dg[1]);so("ov",dg[2]);const bs=$(".bs",t.closest(".row"));if(bs&&(dg[1]=="1"||dg[2]=="1")){bs.value=dg[1]=="1"&&dg[2]=="1"?"ПМЖВ и ОВ":dg[1]=="1"?"ПМЖВ":"ОВ"}}else(SIDE[k]||[]).forEach(x=>so(x,dg[2]))}}
 if(!(t.type=="checkbox"||t.tagName=="SELECT")){
+ const manualOrdinary=t.matches(".eb")&&t.value.trim()&&t.closest(".ent:not(.bap)");
  const editRow=t.matches("#arts .sg .v")?t.closest(".row"):null;
  modelEditRow=editRow;
- try{upd(1)}finally{modelEditRow=null}
+ try{upd(1);
+  // Cutting-first input may have been added after the stent on the ribbon.
+  // When ordinary predilatation is actually entered, both belong before it.
+  if(manualOrdinary&&manualPre(manualOrdinary)&&!($(".ebf",manualOrdinary)?.checked&&bfOfE(manualOrdinary))){
+   const cuts=cutPreEntries(manualOrdinary.closest(".srow")).filter(c=>cutCovers(c,manualOrdinary));
+   if(cuts.length){const prior=QK;QK=1;try{for(const c of cuts){const bl=stBlocks(),i=bl.findIndex(x=>x.L.includes(manualOrdinary)),j=bl.findIndex(x=>x.L.includes(c));if(i>=0&&j>i)stMove(c,manualOrdinary,false)}}finally{QK=prior}}
+  }
+ }finally{modelEditRow=null}
 }
 if(t.matches(".sg .v")&&/^\d\d$/.test(t.value)){flash(t);clearTimeout(t._adv);t._adv=setTimeout(()=>{if(document.activeElement!==t||!/^\d\d$/.test(t.value))return;const vs=$$(".v,.va",t.closest(".row")),n=vs[vs.indexOf(t)+1];if(n){KB=true;n.focus()}},700)}});
 const FM={".brg":".brv",".fr":".fv",".mr":".mv",".md":".m",".rs":".rv",".thr":".tv",".ost":".v",".cabg":".gtp",".ocs":".ocsg",".ocx":".ocxg",".timi":".tms"};
@@ -254,8 +262,29 @@ if(t.closest("#synh")&&t.id!="synauto"){const w=$("#synp .synw");w.hidden=!w.hid
 if(t.id=="synauto"){delete $("#syn").dataset.t;upd()}
 if(t.matches(".pd")){const r=t.closest(".row"),sr=$(`.srow[data-k=${r.dataset.k}]`),ex=sr&&$$(".ent:not(.bap)",sr).find(e=>entKey(e)==t.dataset.pd);if(sr){if(!on("stent"))$("#stent").checked=true;if(!ex){addSt(sr,t.dataset.pd);upd()}const z=ex||$$(".ent",sr).pop(),f=z&&$(".ez",z);if(f){f.focus();f.select()}}}
 if(t.dataset.mv){stStep(entBy(t.closest(".mb").dataset.seq),+t.dataset.mv)}
+if(t.dataset.pdcut){
+ const pd=(window.PDL||[]).find(x=>String(x.L[0].sq)===t.dataset.pdcut),targets=pd?pdCutTargets(pd):[];
+ if(targets.length===1){addCutAfterPre(targets[0]);return}
+ if(targets.length>1){
+  const pp=$("#stadd .stpp");if(!pp)return;
+  pp.querySelector(".pd-cut-options")?.remove();
+  const line=document.createElement("div");line.className="apl pd-cut-options";
+  const label=document.createElement("span");label.className="l";label.textContent="Режущий БК:";line.append(label);
+  targets.forEach(e=>{const b=document.createElement("button");b.className="sm bapb";b.dataset.cutafter=e.dataset.seq;b.textContent=BNm(e.closest(".srow").dataset.k)+" "+locS(e);line.append(b)});
+  pp.prepend(line);pp.classList.add("pd-cut-picker");pp.hidden=false;window.INSAFT=null;
+  requestAnimationFrame(()=>pp.scrollIntoView({block:"nearest",behavior:"smooth"}));
+ }return
+}
+if(t.dataset.cutafter){
+ const target=entBy(t.dataset.cutafter),pp=t.closest(".stpp");if(pp){pp.hidden=true;pp.classList.remove("pd-cut-picker");pp.querySelector(".pd-cut-options")?.remove()}
+ if(target&&pdCutTargets({L:[{el:target}]}).includes(target))addCutAfterPre(target);
+ return
+}
 if(t.dataset.pdx){const g=(window.PDL||[]).find(x=>String(x.L[0].sq)==t.dataset.pdx);if(g){g.L.forEach(e=>{const b=$(".eb",e.el);if(b){b.value="";b.dispatchEvent(new Event("input",{bubbles:true}))}const q=$(".epo",e.el);if(q)q.value=""});upd()}return}
-if(t.dataset.pdreset){$$(".srow .ent .epo").forEach(q=>q.value="");upd();return}
+if(t.dataset.pdreset){
+ const pinned=new Set((window.PDL||[]).filter(pdCutLinked).flatMap(pd=>pd.L.map(e=>$(".epo",e.el))));
+ $$(".srow .ent .epo").forEach(q=>{if(!pinned.has(q))q.value=""});upd();return
+}
 if(t.dataset.xs){const m=t.closest(".mb"),tg=m.dataset.bf?$("[data-delbf]",$(`.bifb[data-seq="${m.dataset.bf}"]`)):$("[data-del]",entBy(m.dataset.seq));if(tg)tg.click();return}
 {const mc=t.closest&&t.closest("#stline .mc,#stline .mbt");if(mc&&!t.dataset.mv){const id=mc.dataset.seq||"b"+mc.closest(".mb").dataset.bf,now=Date.now();if(LC.id===id&&now-LC.t<500){LC.id="";goEnt(mc.dataset.seq?entBy(mc.dataset.seq):$(`.bifb[data-seq="${mc.closest(".mb").dataset.bf}"]`))}else{LC.id=id;LC.t=now}}}
 if(t.dataset.addev){const p_=t.closest(".stpp");if(p_)p_.hidden=true;const x=EVADD(t.dataset.addev);upd();if(window.INSAFT){const a_=(window.EVBY||{})[x.id];if(a_)stMove(a_,window.INSAFT,true);window.INSAFT=null}setTimeout(()=>EVPOP(x.id),0);return}
@@ -475,3 +504,27 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.matches||!t.ma
 
 /* 4.27: «2 этап» выключен — «без описания КАГ» тоже выключается (до общего обработчика, чтобы отмена была одним шагом) */
 document.addEventListener("change",e=>{const t=e.target;if(!t)return;if(t.id=="st2"&&!t.checked){const n=$("#nkg");if(n)n.checked=false}/* 4.28: «без описания КАГ» доступна сразу и включает «2 этап» */if(t.id=="nkg"&&t.checked){const s=$("#st2");if(s)s.checked=true}/* 4.28: «2 этап» включает стентирование; выключили стентирование — выключаются «2 этап» и «без описания КАГ» */if((t.id=="st2"||t.id=="nkg")&&t.checked){const s=$("#stent");if(s)s.checked=true}if(t.id=="stent"&&!t.checked){for(const id of ["#st2","#nkg"]){const x=$(id);if(x)x.checked=false}}},true);
+
+// Insert an independent cutting balloon right after the selected ordinary
+// predilatation. Copy only the anatomical site, not the ordinary balloon data.
+function addCutAfterPre(target){
+ const sr=target.closest(".srow");let card,ok=false;const oldQ=QK;
+ const prior=$$(".eord,.epo,.bord,.ford,.evo,.tao,.gpo").map(f=>[f,f.value]);
+ QK=1;
+ try{
+  addSt(sr,entKey(target));card=$$(".ent",sr).pop();
+  for(const name of ["es","egb","eo2","ean"]){
+   const from=$$("."+name,target);$$("."+name,card).forEach((el,i)=>el.checked=!!from[i]?.checked);
+  }
+  for(const name of ["tr1","etx","ebf","pre2on"]){const f=$("."+name,card);if(f)f.checked=false}
+  BAPT(card,true);card.dataset.cutAfter=target.dataset.seq;$(".bap-cut",card).checked=true;upd(1);
+  const pd=(window.PDL||[]).find(g=>g.L.some(e=>e.el===target));
+  if(pd){const anchor=$(".epo",pd.L[0].el);stMove(card,anchor,true,true);
+   const blocks=stBlocks(),i=blocks.findIndex(b=>b.pd?.L.some(e=>e.el===target)),j=blocks.findIndex(b=>b.L.includes(card)),k=blocks.findIndex(b=>!b.pd&&b.L.includes(target));
+   ok=i>=0&&j===i+1&&j<k;
+  }
+  if(!ok){card.remove();prior.forEach(([f,v])=>f.value=v);upd(1)}
+ }finally{QK=oldQ}
+ upd();if(ok){const f=$(".eb",card);f.focus();f.select()}
+ return ok;
+}
