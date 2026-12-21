@@ -48,6 +48,19 @@ const STENT_MINI=(()=>{
   }
   return graph;
  }
+ // Same-third overlap has no known axial order or extent. Group only actual
+ // filled ordinary implants joined by the existing overlap graph, without
+ // confusing unrelated same-third cards, ostia, transitions or bifurcations.
+ const sameThird=(a,b)=>a.present&&b.present&&!a.linked&&!b.linked&&
+  !a.ost&&!b.ost&&!a.target&&!b.target&&!a.anast&&!b.anast&&a.k===b.k&&a.sq===b.sq&&
+  a.coverage[a.k]?.length===1&&b.coverage[b.k]?.length===1&&a.parts.length===1&&b.parts.length===1&&Number.isInteger(a.parts[0])&&a.parts[0]===b.parts[0];
+ function coincidentGroup(m,graph){
+  const found=new Set([m]),queue=[m];
+  for(let i=0;i<queue.length;i++)for(const p of graph.get(queue[i])||[]){
+   if(!found.has(p)&&sameThird(m,p)){found.add(p);queue.push(p)}
+  }
+  return found;
+ }
  // Coordinates only indicate proximal/middle/distal order; never use mm.
  function interval(parts,ost=false,anast=false){
   if(anast)return [.69,.99];
@@ -84,7 +97,7 @@ const STENT_MINI=(()=>{
   }
   return {kind:peers.length?"overlap":"plain",main:m.k,branch:"",activeBranch:false};
  }
- function render(m,peers,s,id,context=[]){
+ function render(m,peers,s,id,context=[],coincident=new Set([m])){
   const branched=!!s.branch,axisY=branched?94:105,branchAngle=33,branchLen=211;let branchOrigin=232;
   const rawSegments=(model,k)=>{
    const cov=model.coverage[k];if(!cov)return null;
@@ -179,9 +192,9 @@ const STENT_MINI=(()=>{
    }
   }else art+=vessel(id,27,axisY-21,502);
   for(const p of context)art+='<g class="sm-bif-context">'+draw(p,true)+'</g>';
-  for(const p of peers)art+=draw(p,true);
+  for(const p of peers)if(!coincident.has(p))art+=draw(p,true);
   art+=draw(m,false);
-  for(const p of peers)for(const k of [s.main,s.branch].filter(Boolean)){
+  for(const p of peers)if(!coincident.has(p))for(const k of [s.main,s.branch].filter(Boolean)){
    const a=segments(m,k),b=segments(p,k);if(!a||!b)continue;
    const left=Math.max(a[0],b[0]),right=Math.min(a[1],b[1]);
    if(right-left<=2)continue;
@@ -190,6 +203,10 @@ const STENT_MINI=(()=>{
    const ends=b.filter(x=>x>=a[0]&&x<=a[1]);
    const path=overlap(left,right,k===s.branch?-22:axisY-22,k===s.branch?22:axisY+22,ends.length?ends:[left,right]);
    art+=k===s.branch?group(branchOrigin,axisY,branchAngle,path):path;
+  }
+  if(coincident.size>1){
+   const a=segments(m,s.main),center=branched?65:(a[0]+a[1])/2,y=branched?151:134;
+   art+=`<g class="sm-count" data-count="${coincident.size}"><title>Стентов с нахлёстом в одной трети: ${coincident.size}. Взаимное положение и длина нахлёста не определены.</title><rect x="${center-44}" y="${y}" width="88" height="39" rx="8" fill="#e8f0f7" stroke="#afc4d6" stroke-width="2"/><text x="${center}" y="${y+29}" text-anchor="middle" fill="#315e84" font-size="36" font-weight="700">×${coincident.size}</text></g>`;
   }
   if(!branched)art+=label(m.label,550,axisY-37);
   else if(s.activeBranch){
@@ -219,7 +236,7 @@ const STENT_MINI=(()=>{
   }
   // A one-line header (often at 130%) has no room for transparent top
   // and bottom of the full-height drawing; crop only transparent margins.
-  const pad=4,trimmed=[st.branch?14:35,st.branch?196:105],views=header.b-header.t<71?[trimmed]:[[0,215],trimmed];
+  const pad=4,trimmed=[st.branch?14:35,st.branch?196:st.count>1?143:105],views=header.b-header.t<71?[trimmed]:[[0,215],trimmed];
   let chosen=null;
   outer:for(const width of [164,148,132,120,112,104,96])for(const [viewTop,viewHeight] of views){
    const height=width*viewHeight/558,xmin=header.l+pad,xmax=header.r-pad-width,ymin=header.t+pad,ymax=header.b-pad-height;
@@ -273,14 +290,14 @@ const STENT_MINI=(()=>{
    }
    observe(st);
    const peers=(graph.get(m)||[]).sort((a,b)=>Math.abs(a.order-m.order)-Math.abs(b.order-m.order)).slice(0,2);
-   const s=scene(m,peers),sig=n=>[n.k,n.label,n.parts,n.ost,n.anast,n.target,n.end,n.sq,n.bf];
+   const coincident=coincidentGroup(m,graph),s=scene(m,peers),sig=n=>[n.k,n.label,n.parts,n.ost,n.anast,n.target,n.end,n.sq,n.bf];
    // A second existing stent of the same confirmed bifurcation is contextual,
    // not a directly intersecting neighbor: never mark it as an overlap.
    const bfIds=new Set(peers.map(p=>p.bf?.id).filter(Boolean));
    const context=s.branch?models.filter(p=>p!==m&&!peers.includes(p)&&p.present&&p.bf?.id&&bfIds.has(p.bf.id)&&Object.keys(p.coverage).some(k=>k===s.branch||k===s.main)).slice(0,2):[];
-   const key=JSON.stringify([sig(m),peers.map(sig),context.map(sig),s,name(s.main),s.branch&&name(s.branch),s.branch&&sibling(s.main,s.branch)&&name(sibling(s.main,s.branch)),s.branch&&sibling(s.main,s.branch)&&vis(sibling(s.main,s.branch))]);
+   const key=JSON.stringify([sig(m),peers.map(sig),context.map(sig),[...coincident].map(x=>x.seq).sort(),s,name(s.main),s.branch&&name(s.branch),s.branch&&sibling(s.main,s.branch)&&name(sibling(s.main,s.branch)),s.branch&&sibling(s.main,s.branch)&&vis(sibling(s.main,s.branch))]);
    if(key!==st.key){
-    st.key=key;st.branch=!!s.branch;st.host.innerHTML=render(m,peers,s,"kag-st-mini-"+(++serial),context);st.el.dataset.kind=s.kind;st.el.dataset.label=m.label;st.el.dataset.peers=peers.map(x=>x.seq).join(",");queue(st)
+    st.key=key;st.branch=!!s.branch;st.count=coincident.size;st.host.innerHTML=render(m,peers,s,"kag-st-mini-"+(++serial),context,coincident);st.el.dataset.kind=s.kind;st.el.dataset.label=m.label;st.el.dataset.peers=peers.map(x=>x.seq).join(",");queue(st)
    }else if(!ro)queue(st)
   }
  }
