@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),{pat
 const out=process.env.REPORT||'/tmp/stent-same-third';fs.mkdirSync(out,{recursive:true});
 const card=(p,i=0)=>p.locator('.srow[data-k=pm] .ent').nth(i);
 const tick=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-const read=async p=>p.evaluate(()=>({text:['o1','o2','o3','o4','o5','o6'].map(id=>$('#'+id).value),stat:[STATC(SEM.st.filter(x=>!x.bap).length),STATF()]}));
+const read=async p=>p.evaluate(()=>({text:['o1','o2','o3','o4','o5','o6'].map(id=>$('#'+id).value),stat:[STATC(STCOUNT().length+STPAP().length),STATF()]}));
 const inspect=c=>c.evaluate(e=>{
  const el=e.querySelector('.stent-mini'),svg=el.shadowRoot.querySelector('svg'),r=el.getBoundingClientRect(),h=e.querySelector('.eh'),hr=h.getBoundingClientRect();
  const blockers=[...h.querySelectorAll('.enum,.ea,.el_,.es_,.seg3,label,button,select,input:not([type=hidden])'),...e.querySelectorAll(':scope>.dxin')].flatMap(b=>{const x=b.getBoundingClientRect(),s=getComputedStyle(b);return x.width>1&&x.height>1&&s.visibility!=='hidden'&&s.display!=='none'&&r.left<x.right-1&&r.right>x.left+1&&r.top<x.bottom-1&&r.bottom>x.top+1?[b.className]:[]});
@@ -27,6 +27,23 @@ const setup=async(p,count=2)=>{await p.evaluate(n=>{window._ETR=1;RESET();$('#st
  await both(p=>p.locator('#undo').click());await verify('undo overlap',['×2','×2']);
  await both(p=>card(p,1).locator('label:has(>.es)').nth(2).click());await both(p=>card(p,1).locator('label:has(>.es)').nth(1).click());await verify('different thirds',['',''],{ghost:1,dash:1});
  await both(setup);await both(async p=>{await card(p,1).locator('.ez').fill('');await card(p,1).locator('.ez').blur()});await verify('empty size not counted',['','']);
+ const verifyCount=async (label,nst)=>{for(const {p} of ps){const row=await p.evaluate(()=>({n:STCOUNT().length,tag:STATF().find(t=>t.startsWith('стентов: '))}));assert.deepEqual(row,{n:nst,tag:'стентов: '+nst},label)}};
+ if(process.env.CHECK_PARTIAL!=='0'){
+  for(const size of ['2,5','2,5 ×','× 22','0 × 22','2,5 × 0']){
+   await both(p=>card(p,1).locator('.ez').fill(size));
+   await verify('partial while typing '+size,['','']);await verifyCount(size,1);
+   await both(p=>card(p,1).locator('.ez').blur());
+   await verify('partial after blur '+size,['','']);await verifyCount(size,1);
+  }
+  await both(p=>card(p,1).locator('.ez').fill('2,5 × 22'));
+  await verify('complete while typing',['×2','×2'],{ghost:0,dash:0});await verifyCount('complete',2);
+  await both(p=>card(p,1).locator('.ez').blur());await verify('complete after blur',['×2','×2'],{ghost:0,dash:0});
+  await verifyCount('complete after blur',2);
+  await both(p=>card(p,0).locator('.ez').fill('3,0'));
+  await verify('first stent partial',['','']);await verifyCount('first partial',1);
+  await both(p=>card(p,0).locator('.ez').fill('3018'));await both(p=>card(p,0).locator('.ez').blur());
+  await verify('compact size restored',['×2','×2'],{ghost:0,dash:0});await verifyCount('compact restored',2);
+ }
  await both(p=>setup(p,3));await verify('three connected same third',['×3','×3','×3'],{ncards:3,ghost:0,dash:0});
  await both(p=>card(p,2).locator('label:has(>.ov)').click());await verify('third unrelated',['×2','×2',''],{ncards:3,ghost:0,dash:0});
  await both(setup);

@@ -32,7 +32,7 @@ const STENT_MINI=(()=>{
   const candidates=bifs.filter(q=>q.src===k||(TRM(q.route)?TB(q.route)===k||TRK(q.route)===k:q.route===k)||q.side===k);
   const byMember=bifs.filter(q=>q.members.includes(String(seq)));
   const b=byMember.length===1?byMember[0]:o.bf?(bifs.find(q=>q.id===e.dataset.bfx)||(candidates.length===1?candidates[0]:null)):null;
-  return {e,k,label:$( ".ea",e)?.textContent||name(k),parts,ost:!!o.ost,anast:!!o.ean,target,prefTarget:o.tr1?o.tb:k,end,sq,seq,order:Number.isFinite(order)?order:900+seq,ov:!!o.ovc,coverage,present:!!o.z?.trim(),bf:b?{id:b.id,route:b.route,side:b.side}:null,linked:associated(e)||!!b||!!(o.bf&&candidates.length)};
+  return {e,k,label:$( ".ea",e)?.textContent||name(k),parts,ost:!!o.ost,anast:!!o.ean,target,prefTarget:o.tr1?o.tb:k,end,sq,seq,order:Number.isFinite(order)?order:900+seq,ov:!!o.ovc,coverage,present:!!o.z?.trim(),countable:statStentSize(o.z),bf:b?{id:b.id,route:b.route,side:b.side}:null,linked:associated(e)||!!b||!!(o.bf&&candidates.length)};
  };
  const adjacent=(a,b,k)=>a.coverage[k]&&b.coverage[k]&&a.coverage[k].some(i=>b.coverage[k].some(j=>Math.abs(i-j)<=1));
  const target=m=>m.prefTarget||m.k;
@@ -51,7 +51,7 @@ const STENT_MINI=(()=>{
  // Same-third overlap has no known axial order or extent. Group only actual
  // filled ordinary implants joined by the existing overlap graph, without
  // confusing unrelated same-third cards, ostia, transitions or bifurcations.
- const sameThird=(a,b)=>a.present&&b.present&&!a.linked&&!b.linked&&
+ const sameThird=(a,b)=>a.countable&&b.countable&&!a.linked&&!b.linked&&
   !a.ost&&!b.ost&&!a.target&&!b.target&&!a.anast&&!b.anast&&a.k===b.k&&a.sq===b.sq&&
   a.coverage[a.k]?.length===1&&b.coverage[b.k]?.length===1&&a.parts.length===1&&b.parts.length===1&&Number.isInteger(a.parts[0])&&a.parts[0]===b.parts[0];
  function coincidentGroup(m,graph){
