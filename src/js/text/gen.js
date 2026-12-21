@@ -343,8 +343,75 @@ const stP=()=>{const first=!AS.has("СЛП");if(first)AS.add("СЛП");const o=E
 const dxR=e=>{const c=e&&e.el&&dxOf(e.el);if(!c)return null;const g=q=>$(q,c),n=q=>num(g(q).value);return{o:g(".dxo").value=="o",t:g(".dxn").checked?g(".dxt").value:"",iv:g(".dxiv").checked,oc:g(".dxoc").checked,d:g(".dxd").value,a:n(".dxa"),l:n(".dxl"),p:n(".dxp"),w:n(".dxw")}},dxF=x=>String(x).replace(".",","),lcF=x=>x.charAt(0).toLowerCase()+x.slice(1);
 const dxPh=d=>{let r=`признаки ${d.o?"окклюзирующей":"неокклюзирующей"} диссекции${d.t?" (тип "+d.t+" по NHLBI)":""}`;if(d.iv||d.oc){const m=[d.iv?"ВСУЗИ":"",d.oc?"ОКТ":""].filter(Boolean).join(" и "),dp={i:"интимальная диссекция",m:"диссекция с вовлечением медии",a:"адвентициальная диссекция",h:"интрамуральная гематома"}[d.d]||"диссекция",pr=[];if(!isNaN(d.a))pr.push(`дугой ${d.a}°`);if(!isNaN(d.l))pr.push(`протяженностью ${dxF(d.l)} мм`);if(!isNaN(d.p))pr.push(`площадь просвета ${dxF(d.p)} мм²`);if(d.oc&&!isNaN(d.w))pr.push(`ширина лоскута ${d.w} мкм`);
 let sg=null;if(d.oc&&(!isNaN(d.a)||!isNaN(d.l)||!isNaN(d.w)))sg=(d.a>=60&&d.l>=3)||(d.d!="i"&&d.w>=200);if(d.iv&&(!isNaN(d.p)||!isNaN(d.a))&&sg!==true)sg=(d.p<4)||(d.a>=60);r+=`; по данным ${m} – ${dp}${pr.length?", "+pr.join(", "):""}${sg==null?"":sg?" (значимая)":" (незначимая)"}`}return r};
-const dxLead=(e,sb)=>{const d=dxR(e);if(!d)return"";if(sb&&sb.loc)return`На ангиограмме ${sb.loc} визуализируются ${dxPh(d)}, в связи с чем `;if(sb)return`На ангиограмме в устье ${sb} визуализируются ${dxPh(d)}, в связи с чем `;const p=[...done].reverse().find(q=>q.k==e.k||(q.tr1&&q.tb==e.k)||(q.xt&&q.xb==e.k));if(p&&e.ix.length&&p.ix.length){const a=Math.min(...e.ix),b=Math.max(...e.ix),pa=Math.min(...p.ix),pb=Math.max(...p.ix);return`На ангиограмме у ${a>pb||(a>=pa&&b>pb)?"дистального":"проксимального"} края стента визуализируются ${dxPh(d)}, в связи с чем `}return`На ангиограмме ${loc(e)} визуализируются ${dxPh(d)}, в связи с чем `};
-const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{e._ti=t.length;const pv0_=ovFor(e,!!tail&&!e.bfSideRoute),pv0=pv0_&&(()=>{try{const b=bfOfE(e.el);if(!b||b!==bfOfE(pv0_.el)||!$(".ebf",e.el).checked||!$(".ebf",pv0_.el).checked)return false;const bm_=$(".bm",b).value;return["rT","rtt"].includes($(".bt",b).value)&&TRM(bm_)&&TB(bm_)==$(".bs2",b).value}catch(_){ERR(_);return false}})()?null:pv0_,pv=pv0&&(pv0.bap||pv0.on==null)?null:pv0,ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;e.on=nAll;{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
+const resolvedOverlap=(e,tail)=>{const pv0_=ovFor(e,!!tail&&!e.bfSideRoute),pv0=pv0_&&(()=>{try{const b=bfOfE(e.el);if(!b||b!==bfOfE(pv0_.el)||!$(".ebf",e.el).checked||!$(".ebf",pv0_.el).checked)return false;const bm_=$(".bm",b).value;return["rT","rtt"].includes($(".bt",b).value)&&TRM(bm_)&&TB(bm_)==$(".bs2",b).value}catch(_){ERR(_);return false}})()?null:pv0_,pv=pv0&&(pv0.bap||pv0.on==null)?null:pv0;return pv};
+// Local physical endpoints for dissection narration. Do not change cvr(), ovFor(), BIFREC() or stage order.
+const dxPos=e=>e.bfSideRoute?.tech==="T"?[0,e.bfSideRoute.end]:e.ost?[0,...PSL(e)]:PSL(e);
+const dxBands=e=>{
+ const m={},put=(k,points)=>{if(!k||!points?.length||!points.every(Number.isFinite))return;m[k]=[Math.min(...points),Math.max(...points)]};
+ if(e.ean||e.sqx)return m; // An anastomosis/sequential graft does not share the thirds coordinate system.
+ if(e.ivp){const P=e.ivp;if(e===P.M){put(P.bs,[P.Pp]);put(P.bm,tix(e))}else if(e===P.S)put(P.bs,[P.Pd]);return m}
+ put(e.k,dxPos(e));
+ if(e.tr1)put(e.tb,[0,e.tt]);else if(e.xt)put(e.xb,[0,e.xtt]);
+ return m;
+};
+const dxEnds=p=>{
+ const m=dxBands(p),out=[],add=(k,edge,pos)=>{if(m[k]&&Number.isFinite(pos))out.push({k,edge,pos,range:m[k]})};
+ if(p.ivp){const P=p.ivp;if(p===P.M){add(P.bs,"prox",P.Pp);add(P.bm,"dist",m[P.bm]?.[1])}else if(p===P.S)add(P.bs,"dist",P.Pd);return out}
+ const bi=inB(p),Bf=bi>=0?B[bi]:null;
+ // In culotte the unrecorded shared proximal path is not a proven physical edge.
+ const inferredCulotte=Bf?.tech==="cul"&&isSide(p,Bf)&&!p.tr1&&!p.xt&&!p.bfSideRoute;
+ if(!inferredCulotte)add(p.k,"prox",m[p.k]?.[0]);
+ const end=p.tr1?p.tb:p.xt?p.xb:p.k;add(end,"dist",m[end]?.[1]);return out;
+};
+const dxOrd=["первого","второго","третьего","четвертого","пятого","шестого","седьмого","восьмого","девятого","десятого","одиннадцатого","двенадцатого"];
+const dxNm=k=>k.startsWith("g_")?gtype(k.slice(2))+" → "+BNm(k.slice(2)):k==="tr"?"ствол ЛКА":BNm(k);
+const dxEdgeName=edge=>edge==="dist"?"дистального":"проксимального";
+const dxContext=(e,sb,tail)=>{
+ const overlap=resolvedOverlap(e,tail),bands=dxBands(e),keys=Object.keys(bands),c=dxOf(e.el),stored=c?.dataset.dxLocation||"auto";
+ const physical=done.filter(p=>!p.bap&&!p.fail&&!p.recan&&Number.isInteger(p.on)&&p.on>=0&&p.on<nAll);
+ const candidates=[];
+ for(const p of physical)for(const edge of dxEnds(p)){
+  const current=bands[edge.k];if(!current)continue;
+  const [lo,hi]=current,[pl,ph]=edge.range;
+  const gap=Math.max(lo-edge.pos,edge.pos-hi,0);
+  if(gap>1||(edge.edge==="dist"?hi<edge.pos:lo>edge.pos))continue;
+  const extendsOne=edge.edge==="dist"?hi>edge.pos&&lo>=pl:lo<edge.pos&&hi<=ph;
+  const number=p.on+1,branch=dxNm(edge.k),label=(edge.edge==="dist"?"Дистальный":"Проксимальный")+" край №"+number+" · "+branch;
+  candidates.push({p,...edge,gap,extendsOne,number,branch,label,value:"edge:"+p.sq+":"+edge.edge+":"+edge.k});
+ }
+ const options=candidates.map(({value,label})=>({value,label}));
+ // Manual location is a clinician's declaration, not a reconstruction from the implantation segment.
+ keys.forEach(k=>options.push({value:"ostium:"+k,label:"Устье · "+dxNm(k)}));
+ options.push({value:"segment",label:"Отдельный участок · "+(keys.length?keys.map(dxNm).join(" / "):dxNm(e.k))});
+ const plausible=candidates.filter(x=>x.extendsOne&&(x.gap<=.5||e.ovc&&overlap===x.p));
+ // If two physical implants can explain the same site, a chronological tie-break is not evidence.
+ const distinct=new Set(candidates.map(x=>x.p));
+ const auto=keys.length===1&&plausible.length===1&&distinct.size===1&&(!overlap||overlap===plausible[0].p)?plausible[0]:null;
+ // An ostial toggle is explicit; a side role alone is not proof of ostial dissection.
+ const ostium=e.ost&&keys.length===1?keys[0]:null;
+ const autoPlace=auto?{kind:"edge",edge:auto}:ostium?{kind:"ostium",k:ostium,legacy:true}:null;
+ const invalid=stored!=="auto"&&stored!=="none"&&!options.some(x=>x.value===stored);
+ const chosen=invalid?"none":stored,manual=candidates.find(x=>x.value===chosen);
+ const place=chosen==="auto"?autoPlace:manual?{kind:"edge",edge:manual}:chosen.startsWith("ostium:")?{kind:"ostium",k:chosen.slice(7)}:chosen==="segment"?{kind:"segment"}:null;
+ // Only an explicit compatible edge choice may supersede an existing ambiguous overlap partner.
+ // An absent/rejected overlap remains absent; the ordinary overlap resolver is otherwise unchanged.
+ const finalOverlap=manual&&e.ovc&&overlap?manual.p:overlap;
+ const autoLabel=auto?auto.label+" (авто)":ostium?"Устье · "+dxNm(ostium)+" (авто)":chosen==="none"?"Авто: не уточнено":"Не уточнять";
+ const ui=[{value:"auto",label:autoLabel},...options];if(autoPlace||chosen==="none")ui.push({value:"none",label:"Не уточнять"});
+ return {prev:place?.kind==="edge"?place.edge.p:null,number:place?.kind==="edge"?place.edge.number:null,branch:place?.kind==="edge"?place.edge.k:place?.k||null,edge:place?.kind==="edge"?place.edge.edge:null,mode:place?.kind||"none",place,overlap:finalOverlap,ui,chosen,invalid};
+};
+const dxLead=(e,sb,tail)=>{
+ const d=dxR(e);if(!d)return "";
+ const ctx=dxContext(e,sb,tail);e.dxContext=ctx;
+ const c=RL(dxOf(e.el)),ui={options:ctx.ui,chosen:ctx.chosen,invalid:ctx.invalid};
+ FX.push(()=>window.DXLOCUI?.(c,ui));
+ const p=ctx.place;let where="";
+ if(p?.kind==="edge"){const x=p.edge,ord=dxOrd[x.p.on];where=" у "+dxEdgeName(x.edge)+" края "+(ord?ord+" стента":"стента №"+x.number)+" ("+x.branch+")"}
+ else if(p?.kind==="ostium")where=p.legacy?(sb?.loc?" "+sb.loc:sb?" в устье "+sb:" "+loc(e)):" в устье "+sh(p.k);
+ else if(p?.kind==="segment")where=" "+loc(e);
+ return "На ангиограмме"+where+" визуализируются "+dxPh(d)+", в связи с чем ";
+};
+const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;e.on=nAll;{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
 const kkA=e=>e.tr1?e.tb:e.xt?e.xb:e.k,mArt=()=>{let b0=0;for(let i=t.length-1;i>=0;i--){if(/^(Далее, |Через ранее установленный)/.test(String(t[i]||""))){b0=i;break}}return new Set(done.filter(e=>e._ti!=null&&e._ti>=b0).map(kkA)).size>1},inA=e=>{const k=kkA(e);return mArt()&&!k.startsWith("g_")?" в "+(k=="tr"?"стволе "+tgn("L"):sh(k)):""};
 /* постдилатация: стенты объединяются по баллону (NC + диаметр), давление — общий диапазон;
    несколько баллонов — одной фразой; разница диаметров ≥ 0,5 мм — с третями */
@@ -534,8 +601,8 @@ const tail=e=>e.bfSideRoute?.tech==="cul"?loc(e):Bf.prv?(tech=="cul"?`от ра�
 const rc=BF_RECROSS_TEXT;let FRP=null;const lc2=x=>/^[А-ЯЁA-Z]{2}/.test(x)?x:lcF(x);
 const kl1=()=>IV?(sM?"в стенте ":"в ")+kn1():sM?"в стенте "+kn1():(TRM(bm)?INL()+"-"+sh(TRK(bm)):"в "+sh(bm)),kl2=()=>IV?(sS?"в стенте ":"в ")+sh(bs):sS?(sM?"в стенте "+kn2():"в стенте "+sd_()):("в "+sd_());
 const STEP={
-M:()=>{M.forEach(e=>{const ld=dxLead(e),x=stT(e,IV?ivM(e):tech=="cul"&&inv?culM(e):undefined);if(ld){const c_=CURS;CURS="dx";t.push(ld.trimEnd());CURS=c_;add(lcF(x))}else add(x)});sM=1},
-S:()=>{S.forEach(e=>{const ld=dxLead(e,inv||(TRM(bm)&&TB(bm)==bs)?{loc:loc(e)}:sd_()),x=stT(e,tail(e));if(ld){const c_=CURS;CURS="dx";t.push(ld.trimEnd());CURS=c_;add(lcF(x))}else add(x)});if(S.length)sS=1},
+M:()=>{M.forEach(e=>{const ld=dxLead(e,null,IV||tech=="cul"&&inv),x=stT(e,IV?ivM(e):tech=="cul"&&inv?culM(e):undefined);if(ld){const c_=CURS;CURS="dx";t.push(ld.trimEnd());CURS=c_;add(lcF(x))}else add(x)});sM=1},
+S:()=>{S.forEach(e=>{const ld=dxLead(e,inv||(TRM(bm)&&TB(bm)==bs)?{loc:loc(e)}:sd_(),tech!=="prov"||Bf.prv||IV||PT),x=stT(e,tail(e));if(ld){const c_=CURS;CURS="dx";t.push(ld.trimEnd());CURS=c_;add(lcF(x))}else add(x)});if(S.length)sS=1},
 rc:()=>{if(S.length)t.push(rc)}, cell:()=>{const b_=G(".bpb");if(S.length&&b_&&String(b_).trim())t.push(`${bk()} ${d1(b_)} мм выполнена дилатация ячейки стента ${kn1()} ${IV||(TRM(bm)&&TB(bm)==bs)?"в направлении дистального отдела "+sh(bs):"в устье "+sd_()}${G(".bpq")?" давлением "+G(".bpq")+" атм":""}.`)},
 rcK:()=>{if(Bf.kk)t.push(rc)},
 comp:()=>{if(!TRM(bm))t.push(`На ангиограмме отмечается компрометация устья ${sd_()}.`)},

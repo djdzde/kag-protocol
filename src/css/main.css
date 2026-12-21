@@ -822,3 +822,10 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 #graft-targets .graft-left-toggle:has(input:disabled){opacity:.5;cursor:default}
 #cfgdd #cntadmin[hidden]{display:none}
 #cfgdd #cntadmin{align-self:flex-start;box-sizing:border-box;min-height:27px;max-width:100%;height:auto;white-space:normal;text-align:left}
+
+/* Compact independent localization line: fixed selection width, stable while options are recalculated. */
+.srow .dxloc-row{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
+.srow .dxloc-row label{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:12px;color:var(--mut)}
+.srow .dxloc{width:280px;max-width:100%;min-width:0;height:27px;font-size:13px;text-overflow:ellipsis}
+.srow .dxloc-warning{color:var(--err);font-weight:700;min-width:9px}
+.srow .dxloc-warning[hidden]{display:none}
