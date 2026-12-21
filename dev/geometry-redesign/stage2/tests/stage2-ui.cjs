@@ -1,0 +1,190 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const os=require("node:os");
+const {pathToFileURL}=require("node:url");
+const {chromium}=require("playwright");
+const {readBase,root,BUILD_PATH}=require("../build.cjs");
+
+const z=[1,1.2,1.3,1.5],base=readBase(),next=fs.readFileSync(path.join(root,BUILD_PATH),"utf8");
+const fixture=fs.readFileSync(path.join(__dirname,"../../stage1/tests/fixture.js"),"utf8");
+const fixtureSource=html=>html+"\n<script>"+fixture+"</script>";
+let browser,dir;
+test.before(async()=>{
+ dir=fs.mkdtempSync(path.join(os.tmpdir(),"kag-stage2-"));
+ fs.writeFileSync(path.join(dir,"base.html"),fixtureSource(base));
+ fs.writeFileSync(path.join(dir,"new.html"),fixtureSource(next));
+ browser=await chromium.launch();
+});
+test.after(async()=>{await browser?.close();if(dir)fs.rmSync(dir,{recursive:true,force:true})});
+async function pageFor(rev="new"){
+ const page=await browser.newPage({viewport:{width:1366,height:768}});
+ await page.route(/^https?:/,route=>route.abort());
+ await page.goto(pathToFileURL(path.join(dir,rev+".html")).href);
+ await page.waitForFunction(()=>window.__stage1AuditTest);
+ return page;
+}
+const seed=(page,spec)=>page.evaluate(spec=>window.__stage1AuditTest.seed(spec),spec);
+const zoom=(page,v)=>page.evaluate(v=>window.__stage1AuditTest.setZoom(v),v);
+const stent=(page,k,i=0)=>page.locator('.srow[data-k="'+k+'"] .ent:not(.bap)').nth(i);
+const saved=(page,k)=>page.locator('.bifb[data-src="'+k+'"]');
+const output=page=>page.evaluate(()=>{
+ const {outputs,statc,statf,count,bif,warn,miss,ribbon}=window.__stage1AuditTest.snapshot();
+ return {outputs,statc,statf,count,bif,warn,miss,ribbon};
+});
+async function visibleSvg(svg,expected=null){
+ assert.ok(await svg.isVisible());
+ const g=await svg.evaluate(node=>{
+  const r=node.getBoundingClientRect();
+  const labels=[...node.querySelectorAll("text")].filter(t=>!t.closest(".sm-number"));
+  const scale=node.getScreenCTM().a;
+  return {width:r.width,height:r.height,labels:labels.map(t=>[t.textContent,+t.getAttribute("font-size")*scale]),
+   active:node.querySelectorAll(".sm-active").length,
+   inactive:node.querySelectorAll(".sm-ghost").length,
+   paints:[...node.querySelectorAll(".sm-active > path:not(.sm-shared-contour)")].map(p=>p.getTotalLength())};
+ });
+ assert.ok(g.width>=100&&g.height>=43,g.width+" / "+g.height);
+ assert.ok(g.labels.length>=2&&g.labels.every(([,height])=>height>=8),JSON.stringify(g.labels));
+ if(expected!==null)assert.equal(g.active,expected);
+ assert.ok(g.paints.length===0||g.paints.some(x=>x>14));
+ return g;
+}
+async function savedSetup(page,k,bm,bs,tech,entries){
+ await seed(page,{entries});
+ await page.evaluate(({k,bm,bs,tech})=>{
+  addBif(k);const b=[...document.querySelectorAll(".bifb[data-src="+k+"]")].at(-1);
+  b.querySelector(".bm").value=bm;
+  b.querySelector(".bs2").value=bs;
+  b.querySelector(".bt").value=tech;
+  upd();
+  if(tech!=="prov")BFENS(b);
+  upd();
+ },{k,bm,bs,tech});
+}
+async function capture(what,locator){
+ if(process.env.KAG_STAGE2_SHOTS){
+  fs.mkdirSync(process.env.KAG_STAGE2_SHOTS,{recursive:true});
+  await locator.screenshot({path:path.join(process.env.KAG_STAGE2_SHOTS,what+".jpg"),type:"jpeg",quality:65,animations:"disabled"});
+ }
+}
+test("Technique selection renders every offered direction and technique at four zoom levels",async()=>{
+ const p=await pageFor();let tiles=0;
+ try{
+  for(const [k,type] of [["tr"],["pka"],["pm"],["ov"],["ov","л"]]){
+   await seed(p,{entries:[],dominance:type});
+   for(const v of z){
+    await zoom(p,v);
+    await p.locator('#stadd [data-addbf="'+k+'"]').click();
+    const modal=p.locator("#bfch");
+    assert.ok(await modal.isVisible());
+    // Add each built-in extra branch via its actual dialog control.
+    for(let i=0;i<2&&await modal.locator("[data-bfch-add]").count();i++)
+     await modal.locator("[data-bfch-add]").click();
+    const branches=await modal.locator("[data-bfch-s]").evaluateAll(xs=>xs.map(x=>x.dataset.bfchS));
+    for(const side of branches.length?branches:[null]){
+     if(side)await modal.locator('[data-bfch-s="'+side+'"]').click();
+     const dirs=await modal.locator("[data-bfch-i]").evaluateAll(xs=>xs.map(x=>x.dataset.bfchI));
+     for(const inv of dirs){
+      await modal.locator('[data-bfch-i="'+inv+'"]').click();
+      const offered=modal.locator("button[data-bfch-t]");
+      const techs=await offered.evaluateAll(xs=>xs.map(x=>x.dataset.bfchT));
+      assert.ok(techs.includes("prov"));
+      const shapes=await offered.locator("svg.stage2-scene").evaluateAll(xs=>xs.map(node=>{
+       const b=node.getBoundingClientRect();
+       return {tech:node.dataset.technique,w:b.width,h:b.height,implants:node.querySelectorAll(".sm-active").length,
+        font:Math.min(...[...node.querySelectorAll("text:not(.sm-number text)")].map(t=>+t.getAttribute("font-size")*node.getScreenCTM().a)),
+        scroll:node.closest(".bfc").getBoundingClientRect().width};
+      }));
+      assert.equal(shapes.length,techs.length);
+      for(const s of shapes){
+       assert.ok(s.w>=95&&s.h>=42&&s.font>=8,JSON.stringify({k,side,inv,v,...s}));
+       assert.equal(s.implants,s.tech==="prov"?1:2);
+      }
+      tiles+=shapes.length;
+     }
+    }
+    if(k==="tr"&&v===1.2)await capture("01-chooser-LM-120",modal.locator(".card"));
+    await p.keyboard.press("Escape");
+   }
+  }
+  console.log("Visible technique tiles inspected:",tiles);
+ }finally{await p.close()}
+});
+
+test("Mixed saved technique renders blue participants, pale neighbor and distinct technique marks",async()=>{
+ const b=await pageFor("base"),p=await pageFor();
+ try{
+  for(const tech of ["prov","tt","rtt","T","rT","cul","crush","dk"]){
+   const entries=[["pm","1"],["dv","o"],["pm","2",null,0,"3015",false]];
+   await savedSetup(b,"pm","pm","dv",tech,entries);
+   await savedSetup(p,"pm","pm","dv",tech,entries);
+   // Link an explicitly overlapping external stent without modifying the bifurcation membership.
+   for(const page of [b,p]){
+    await page.evaluate(()=>{
+     const host=document.querySelector('.srow[data-k="pm"]');
+     const e=[...host.querySelectorAll(".ent")].findLast(e=>!e.querySelector(".ebf").checked);
+     if(!e)throw new Error("Missing external stent");
+     e.querySelector(".ov").checked=true;upd();
+    });
+   }
+   assert.deepEqual(await output(p),await output(b),"Clinical parity: "+tech);
+   const mini=saved(p,"pm").locator(".mini11 svg.stage2-scene");
+   for(const v of z){
+    await zoom(p,v);
+    const g=await visibleSvg(mini);
+    assert.ok(g.active>=1,"Missing real participants: "+tech);
+    assert.ok(g.inactive>=1,"Missing external context: "+tech);
+    const mark=mini.locator("[data-tech-mark]");
+    if(["T","rT"].includes(tech))assert.equal(await mark.getAttribute("data-tech-mark"),"tap");
+    if(["crush","dk"].includes(tech))assert.equal(await mark.getAttribute("data-tech-mark"),"crush");
+    if(tech==="cul")assert.ok(await mini.locator(".sm-shared-contour").count());
+   }
+   if(tech==="cul")await capture("02-mixed-culotte-150",saved(p,"pm"));
+  }
+ }finally{await p.close();await b.close()}
+});
+
+test("Actual LM wizard and editor replace a template with the selected route and support Undo",async()=>{
+ const p=await pageFor();
+ try{
+  await seed(p,{entries:[]});await zoom(p,1.3);
+  await p.locator('#stadd [data-addbf="tr"]').click();
+  await p.locator('#bfch [data-bfch-t="T"]').click();
+  const modal=p.locator("#bfch"),map=modal.locator(".wmap svg.stage2-scene");
+  await visibleSvg(map,2);
+  const form=modal.locator(".wform");
+  await form.locator('[name="size"]').fill("3015");
+  const pathBefore=await map.locator('[data-mesh="main"] path').first().getAttribute("d");
+  await form.locator('[name="end"]').selectOption("2");
+  const pathAfter=await map.locator('[data-mesh="main"] path').first().getAttribute("d");
+  assert.notEqual(pathBefore,pathAfter);
+  await form.locator('[type="submit"]').click();
+  await modal.locator('.wform [name="size"]').fill("2515");
+  await modal.locator('.wform [type="submit"]').click();
+  await visibleSvg(map,2);
+  assert.ok(await map.locator('[data-phase="pre"]').count());
+  await capture("03-wizard-LM-130",modal.locator(".card"));
+  await modal.locator(".dil13 button.create11").click();
+  assert.equal(await modal.count(),0);
+  const mini=saved(p,"tr").locator(".mini11 svg.stage2-scene");
+  await visibleSvg(mini,2);
+  const before=await output(p);
+  await saved(p,"tr").locator(".bf-edit").click();
+  assert.ok(await modal.locator('button[data-bfch-t="T"] svg.stage2-scene [data-bfgo]').count()||
+   await modal.locator('button[data-bfch-t="T"] svg.stage2-scene .sm-active').count()===2);
+  await modal.locator('[data-bfch-t="T"]').click();
+  // Preserve the actual linked implant in the editor and change the route's destination third.
+  await modal.locator(".wiz-stent-line").first().click();
+  await modal.locator('.wform [name="end"]').selectOption("0");
+  await modal.locator('.wform [type="submit"]').click();
+  await modal.locator(".wiz-stent-line").first().click();
+  await modal.locator('.wform [type="submit"]').click();
+  await modal.locator(".dil13 button.create11").click();
+  assert.equal(await modal.count(),0);
+  assert.notDeepEqual(await output(p),before);
+  await p.locator("#undo").click();
+  assert.deepEqual(await output(p),before);
+  await visibleSvg(mini,2);
+ }finally{await p.close()}
+});

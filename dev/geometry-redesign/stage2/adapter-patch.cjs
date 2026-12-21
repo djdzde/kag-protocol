@@ -1,0 +1,110 @@
+function updateStage2(html,adapter,css) {
+ const change=(from,to)=>{
+  if(html.split(from).length!==2)throw new Error("Stage 2 hook must be unique: "+from.slice(0,90));
+  html=html.replace(from,()=>to);
+ };
+ const section=(from,to,content)=>{
+  const a=html.indexOf(from),b=html.indexOf(to,a);
+  if(a<0||b<=a||html.indexOf(from,a+from.length)!==-1)throw new Error("Stage 2 section not found: "+from);
+  html=html.slice(0,a)+content+html.slice(b);
+ };
+ const engine=[
+ [
+  " function buildAnatomy(models){\n  const used=new Set(models.flatMap(m=>m.route.map(r=>r.artery)));",
+  " function buildAnatomy(models, required=[], junctions={}){\n  const used=new Set([...required,...models.flatMap(m=>m.route.map(r=>r.artery))]);"
+ ],
+ [
+  "n.at=terminal(p.k)?END:Math.min(5.8,Math.max(2.6+ordinal*.53,\n    ...arrivals.map(m=>m.route[0].from+.8)));",
+  "n.at=terminal(p.k)?END:junctions[n.k]??Math.min(5.8,Math.max(2.6+ordinal*.53,\n    ...arrivals.map(m=>m.route[0].from+.8)));"
+ ],
+ [
+  "const anchored=[a,b].some(r=>r.ostial&&!incoming(r));",
+  "const anchored=!!scene.preserve||[a,b].some(r=>r.ostial&&!incoming(r));"
+ ],
+ [
+  " function renderSceneSVG(scene,layout,active,id){",
+  " function renderSceneSVG(scene,layout,active,id,options=null){"
+ ],
+ [
+  "  const selected=scene.byModel.get(active);",
+  "  const selected=scene.byModel.get(active);\n  const height=options?92:H;\n  const participants=options?.participants;\n  const blueModel=m=>participants?m.members.some(p=>participants.has(p)):m===selected;\n  const badges=[];"
+ ],
+ [
+  "const on=m===selected,key=id+\"-\"+i,d=layout.route(m.route);",
+  "const on=blueModel(m),key=id+\"-\"+i,d=layout.route(m.route);\n   const p=m.members[0],label=on&&options?.labels.get(p),attrs=label?.role?' data-mesh=\"'+label.role+'\"':\"\";\n   const link=label?.card?' data-bfgo=\"'+label.card+'\"':\"\";\n   if(label?.number)badges.push(label);"
+ ],
+ [
+  "   const drawing='<g class=\"'+(on?\"sm-active\":\"sm-ghost\")+'\" data-devices=\"'+m.members.map(n=>n.id).join(\",\")+'\">'+contours.join(\"\")+",
+  "   const intentional=!on?[]:(scene.shared||[]).filter(z=>z.device===p)\n    .map(z=>path(layout.route([z]),'class=\"sm-shared-contour\" stroke=\"#145a98\" stroke-width=\"14\" stroke-linejoin=\"round\"'));\n   const drawing='<g class=\"'+(on?\"sm-active\":\"sm-ghost\")+'\" data-devices=\"'+m.members.map(n=>n.id).join(\",\")+'\"'+attrs+link+'>'+contours.join(\"\")+intentional.join(\"\")+"
+ ],
+ [
+  "  const nodes=[...layout.axes.values()], labels=[];",
+  "  if(options)markers.push(options.decorate?.(layout)||\"\");\n  const nodes=[...layout.axes.values()], labels=[];"
+ ],
+ [
+  "active:active.route.some(r=>r.artery===a.k)",
+  "active:participants?[...participants].some(p=>p.route.some(r=>r.artery===a.k)):active.route.some(r=>r.artery===a.k)"
+ ],
+ [
+  "  const count=selected.members.length;",
+  "  const count=selected?.members.length||0;\n  const numbers=badges.sort((a,b)=>a.number-b.number).map(({number,card,role},i)=>{\n   const x=W/2+(i-(badges.length-1)/2)*28;\n   return '<g class=\"sm-number\"'+(card?' data-bfgo=\"'+card+'\" tabindex=\"0\" role=\"link\" aria-label=\"Перейти к стенту № '+number+'\"':role?' data-mesh=\"'+role+'\"':\"\")+'>'+\n    '<rect x=\"'+(x-12)+'\" y=\"75\" width=\"24\" height=\"15\" rx=\"5\" fill=\"#145a98\"/>'+\n    '<text x=\"'+x+'\" y=\"86\" text-anchor=\"middle\" fill=\"white\" font-size=\"12\" font-weight=\"700\">'+number+'</text></g>';\n  }).join(\"\");"
+ ],
+ [
+  "return '<svg viewBox=\"0 0 '+W+' '+H+'\" width=\"100%\" height=\"100%\" aria-hidden=\"true\" focusable=\"false\" style=\"display:block;font-family:system-ui,sans-serif\">'+",
+  "return '<svg viewBox=\"0 0 '+W+' '+height+'\" width=\"100%\" height=\"100%\" '+(options?'class=\"stage2-scene\" data-technique=\"'+options.tech+'\" role=\"group\" aria-label=\"'+esc(options.caption)+'\"':'aria-hidden=\"true\" focusable=\"false\"')+' style=\"display:block;font-family:system-ui,sans-serif\">'+"
+ ],
+ [
+  "+'</g>'+legend.join(\"\")+badge+'</svg>';",
+  "+'</g>'+legend.join(\"\")+badge+numbers+'</svg>';"
+ ],
+ [
+  " return (cards,broken)=>{",
+  " const updateMiniatures=(cards,broken)=>{"
+ ],
+ [
+  " };\n})();",
+  " };\n return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG}});\n})();"
+ ]
+];
+ // Anchor geometry edits inside the existing renderer.
+ const a=html.indexOf("/* Presentation-only geometry."),b=html.indexOf("function bfEndField(e)",a);
+ if(a<0||b<=a)throw new Error("Missing Stage 1 geometry");
+ let g=html.slice(a,b);
+ for(const [from,to] of engine){
+  if(g.split(from).length!==2)throw new Error("Non-unique geometry hook: "+from);
+  g=g.replace(from,()=>to);
+ }
+ html=html.slice(0,a)+g+html.slice(b);
+ section("const drawDefs=","window.bifArt=diagram;",adapter.trimEnd()+"\n");
+ section(" const links={};\n for(const [n,id] of nums){","\n};\nfunction wizard(b,tech){"," const drawing=BIF_SCENE.render(b,tech,{nums});\n let el=$(\".mini11\",head);\n if(!el){el=document.createElement(\"span\");el.className=\"mini11\";$(\".bt\",head).after(el)}\n if(el.dataset.key===drawing.key)return;\n el.innerHTML=drawing.html;el.dataset.key=drawing.key;\n for(const part of $$(\"[data-bfgo]\",el)){\n  const id=part.dataset.bfgo,peer=$$(\"[data-bfgo]\",el).filter(p=>p.dataset.bfgo===id);\n  if(part.matches(\".sm-number\"))part.onkeydown=e=>{\n   if([\"Enter\",\" \"].includes(e.key)){e.preventDefault();e.stopPropagation();go($('.srow .ent[data-seq=\"'+id+'\"]'))}\n  };\n  part.onmouseenter=part.onfocus=()=>peer.forEach(x=>x.classList.add(\"lit12\"));\n  part.onmouseleave=part.onblur=()=>peer.forEach(x=>x.classList.remove(\"lit12\"));\n }");
+ for(const [from,to] of [
+ [
+  "  svg.insertAdjacentHTML(\"beforeend\",`<g class=\"pair11\" stroke=\"#0684ba\" fill=\"#6fe6ff\" fill-opacity=\".72\" stroke-width=\"2\" pointer-events=\"none\">\n   <rect data-phase=\"pre\" x=\"202\" y=\"98\" width=\"146\" height=\"26\" rx=\"13\"/>\n   <g data-phase=\"kiss\"><rect x=\"192\" y=\"96\" width=\"167\" height=\"14\" rx=\"7\"/><path d=\"M198 119H253 Q260 119 270 126L341 174\" stroke=\"#0fbde0\" stroke-width=\"13\" stroke-linecap=\"round\" fill=\"none\"/></g>\n   <rect data-phase=\"pot\" x=\"117\" y=\"92\" width=\"126\" height=\"38\" rx=\"19\"/></g>`);\n",
+  ""
+ ],
+ [
+  "  $(\".pair11\",map)?.remove();\n  $(\".wiz-edit-route-preview\",map)?.remove();",
+  "  refreshMap();\n  $(\".wiz-edit-route-preview\",map)?.remove();"
+ ],
+ [
+  "   $$('[data-mesh=\"'+r+'\"]',map).forEach(g=>g.onclick=go);",
+  ""
+ ],
+ [
+  " function show(){\n  const role=roles[index],other=roles[1-index];",
+  " function refreshMap(override={}){\n  const map=$(\".wmap\",host);\n  const old=$(\"svg\",map);\n  const choices={...chosen,...override};\n  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,phases:index>=roles.length});\n  old.insertAdjacentHTML(\"beforebegin\",drawing.html);\n  old.remove();\n  for(const shape of $$(\"[data-mesh]\",map))shape.onclick=()=>{\n   const step=roles.indexOf(shape.dataset.mesh);\n   if(step>=0&&step!==index&&(step===0||chosen.main)){index=step;show()}\n  };\n }\n function show(){\n  const role=roles[index],other=roles[1-index];"
+ ],
+ [
+  "f.oninput=f.onchange=()=>{f.elements.size.setCustomValidity(\"\");revealSecond();draft[source]=capture();preview()};\n   revealSecond();preview();",
+  "f.oninput=f.onchange=()=>{\n    f.elements.size.setCustomValidity(\"\");revealSecond();draft[source]=capture();preview();\n    refreshMap({[role]:{...draft[source],el:existing}});\n   };\n   revealSecond();preview();refreshMap({[role]:{...capture(),el:existing}});"
+ ],
+ [
+  " const sv=bfChoiceDiagram(b,o.value);",
+  " const live=BFEDIT?.live,same=live&&o.value===$(\".bt\",live).value&&bm.value===$(\".bm\",live).value&&$(\".bs2\",b).value===$(\".bs2\",live).value;\n const sv=same?BIF_SCENE.render(live,o.value,{entries:BFEDIT.entries}).html:bfChoiceDiagram(b,o.value);"
+ ]
+])change(from,to);
+ const cssHook=".bifb.line .bhd{padding-right:44px!important}";
+ change(cssHook,cssHook+"\n"+css.trimEnd());
+ return html;
+}
+module.exports=updateStage2;
