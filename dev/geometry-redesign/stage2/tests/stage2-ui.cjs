@@ -52,14 +52,19 @@ async function visibleSvg(svg,expected=null){
 }
 async function savedSetup(page,k,bm,bs,tech,entries){
  await seed(page,{entries});
- await page.evaluate(({k,bm,bs,tech})=>{
-  addBif(k);const b=[...document.querySelectorAll(".bifb[data-src="+k+"]")].at(-1);
+ return page.evaluate(({k,bm,bs,tech})=>{
+  addBif(k,true);const b=[...document.querySelectorAll(".bifb[data-src="+k+"]")].at(-1);
   b.querySelector(".bm").value=bm;
   b.querySelector(".bs2").value=bs;
   b.querySelector(".bt").value=tech;
   upd();
-  if(tech!=="prov")BFENS(b);
-  upd();
+  if(b.querySelector(".bt").value!==tech)return false;
+  const host=TRM(bm)?TB(bm):bm;
+  const cards=k=>[...document.querySelectorAll('.srow[data-k="'+k+'"] .ent:not(.bap)')];
+  const main=cards(host)[0],side=cards(bs)[bs===host?1:0];
+  if(!bfPickLink(b,"main",main)||tech!=="prov"&&!bfPickLink(b,"side",side))
+   throw Error("Fixture could not link implants: "+[bm,bs,tech].join("/"));
+  upd();return true;
  },{k,bm,bs,tech});
 }
 async function capture(what,locator){
@@ -117,8 +122,8 @@ test("Mixed saved technique renders blue participants, pale neighbor and distinc
  try{
   for(const tech of ["prov","tt","rtt","T","rT","cul","crush","dk"]){
    const entries=[["pm","1"],["dv","o"],["pm","2",null,0,"3015",false]];
-   await savedSetup(b,"pm","pm","dv",tech,entries);
-   await savedSetup(p,"pm","pm","dv",tech,entries);
+   assert.equal(await savedSetup(b,"pm","pm","dv",tech,entries),true);
+   assert.equal(await savedSetup(p,"pm","pm","dv",tech,entries),true);
    // Link an explicitly overlapping external stent without modifying the bifurcation membership.
    for(const page of [b,p]){
     await page.evaluate(()=>{
@@ -143,6 +148,30 @@ test("Mixed saved technique renders blue participants, pale neighbor and distinc
    if(tech==="cul")await capture("02-mixed-culotte-150",saved(p,"pm"));
   }
  }finally{await p.close();await b.close()}
+});
+
+
+test("Saved ordinary and reversed bifurcation configurations retain their implant identities",async()=>{
+ const p=await pageFor();let checked=0;
+ try{
+  for(const [k,bm,bs] of [["tr","tr-pm","ov"],["tr","tr-ov","pm"],["pka","pka-zbv","zmzhv"],["pka","pka-zmzhv","zbv"],["pm","pm-dv","pm"],["ov","ov-vtk","ov"]]){
+   for(const tech of ["prov","tt","rtt","T","rT","cul","crush","dk"]){
+    if(!await savedSetup(p,k,bm,bs,tech,[[k,k==="tr"?"o":"1"],[bs,bs===k?"2":"o"]]))continue;
+    checked++;
+    const svg=saved(p,k).locator(".mini11 svg.stage2-scene");
+    for(const v of z){
+     await zoom(p,v);
+     await visibleSvg(svg,tech==="prov"?1:2);
+     const ids=await svg.locator(".sm-number[data-bfgo]").evaluateAll(ns=>ns.map(n=>n.dataset.bfgo));
+     assert.equal(new Set(ids).size,tech==="prov"?1:2);
+    }
+    if(["T","rT"].includes(tech)&&["tr","pka"].includes(k))
+     assert.equal(await svg.locator("[data-tech-mark=tap]").count(),1);
+   }
+  }
+  assert.ok(checked>=32,checked);
+  console.log("Saved cross-technique configurations inspected:",checked);
+ }finally{await p.close()}
 });
 
 test("Actual LM wizard and editor replace a template with the selected route and support Undo",async()=>{

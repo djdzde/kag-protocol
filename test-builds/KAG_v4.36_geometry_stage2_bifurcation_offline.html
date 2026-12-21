@@ -6406,7 +6406,8 @@ const BIF_SCENE=(()=>{
    const memberIds=new Set([...ids.keys(),...own.map(e=>e.dataset.seq)]);
    for(const p of all.filter(p=>memberIds.has(String(p.id)))){
     const last=p.route.at(-1).artery;
-    const role=p.card.dataset.bfPickRole||(t.oldMain||last===t.side&&last!==t.main?"side":"main");
+    const role=p.card.dataset.bfPickRole||(t.oldMain?"side":last===t.main?"main":
+    last===t.side?"side":rec?.st.find(x=>x.el===p.card)?.role||"main");
     add(role,p,null,ids.get(String(p.id))||Number($(".enum",p.card)?.textContent)||null);
    }
   }
@@ -6455,10 +6456,11 @@ const BIF_SCENE=(()=>{
   const child=layout.axes.get(t.branch),parent=layout.axes.get(t.stem);
   if(!child||!parent)return "";
   const [x,y]=parent.point(child.at),coord=(x,y)=>x.toFixed(2)+" "+y.toFixed(2);
-  const [bx,by]=child.point(Math.min(child.limit,.46));
+  const exit=E.parent(t.side)===t.stem?layout.axes.get(t.side):child;
+  const [bx,by]=exit.point(Math.min(exit.limit,.46));
   const tap=t.tech==="T"||t.tech==="rT",crush=t.tech==="crush"||t.tech==="dk";
   const side=scene.implants.find(i=>i.members.some(p=>p.role==="side"));
-  const atJunction=side?.route.some(r=>r.artery===t.branch&&r.from===0||
+  const atJunction=side?.route.some(r=>r.artery===exit.k&&r.from===0||
     r.artery===t.stem&&r.from<=child.at&&r.to>=child.at);
   const marker=atJunction&&tap?'<path data-tech-mark="tap" d="M'+coord(x-2,y)+'L'+coord(bx,by)+'" stroke="#145a98" stroke-width="2.3" stroke-linecap="round"/>':
    atJunction&&crush?'<path data-tech-mark="crush" d="M'+coord(x-5,y-3)+'l3 2 3 -2 3 2 3 -2" stroke="#145a98" stroke-width="2.6" fill="none"/>':"";
