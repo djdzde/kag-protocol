@@ -57,7 +57,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    const added=['коронарная фистула','режущий БК','попытка реканализации','попытка реканализации: субинтимальный ход','дегенерация шунта','диффузно изменённое русло шунта','эффект струны','коллатерали из шунта','протяжка МРК','протяжка ФРК','протяжка МРК в шунте','протяжка ФРК в шунте','ФРК/МРК в шунте','ФРК/МРК в артерии','шунт лМКШ: ПМЖВ','шунт пМКШ: ОВ','шунт АКШ: ВТК','протяжка: смешанный паттерн','протяжка: фокальный паттерн','протяжка: диффузный паттерн','несколько измерений МРК','диаметр по третям'];
    const target=mode===0?'o3':'o2'; const button=p.locator('.btn[data-c='+target+']').first();
    await button.click();await p.waitForTimeout(300);
-   let sessions=requests.filter(r=>r.body.c);assert.equal(sessions.length,1);assert.equal(sessions[0].path,'/common');assert(sessions[0].body.c.includes('стентов: 1'));
+   let sessions=requests.filter(r=>r.body.c);assert.equal(sessions.length,1);assert.equal(sessions[0].path,'/common');assert(sessions[0].body.c.includes('стентов: 1'));assert(sessions[0].body.c.includes('окклюзия хроническая: ПКА'));assert.equal(await p.locator('#cnttoast').count(),0,'common statistic shows a toast');assert(!('password' in sessions[0].body),'personal password in common payload');
    for(const tag of added)assert(sessions[0].body.c.includes(tag),tag+' missing: '+JSON.stringify(sessions[0].body.c));
    assert(sessions[0].body.c.includes('баллонная ангиопластика'));
    assert(!sessions[0].body.c.some(x=>/SYNTHETIC|0,8[34]|0,7[67]|2,75/.test(x)),'free-text or values leaked');
@@ -126,6 +126,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await compare('single new complete',['стентов: 1','стент: ОВ'],['стент: ПМЖВ','стентов: 2']);
    await p.evaluate(()=>setTab('in'));await p.locator('.srow[data-k=ov] .ent [data-del]').click();
    await compare('last implant removed',['стентов: 0'],['стентов: 1','стентирование','стент: ОВ']);
+   // CTO distribution uses the same chronic criterion as the original tag.
+   const cto=['ПМЖВ','ПКА','ОВ','другие'].map(x=>'окклюзия хроническая: '+x);
+   const setOc=async items=>p.evaluate(items=>{for(const [k,type] of items){const r=row(k);$('.occ',r).checked=true;$('.oc',r).checked=true;$('.ot',r).value=type;}upd()},items);
+   await setup();await setOc([['pm','c'],['pka','c'],['ov','c'],['dv','c'],['vtk','c']]);
+   await compare('CTO all four buckets, multiple other branches deduplicated',['окклюзия хроническая',...cto],['окклюзия острая']);
+   await setup();await p.evaluate(()=>{$('#oks').checked=true;upd()});
+   await setOc([['pm','a'],['pka','c'],['ov','k']]);
+   await compare('acute PMJV and non-occlusive OV excluded, CTO PCA',['окклюзия хроническая','окклюзия острая',cto[1]],[cto[0],cto[2],cto[3]]);
+   await setup();await p.evaluate(()=>{confirmGraftTargets(new Set(['ov']));upd()});await setOc([['g_ov','c']]);
+   await compare('CTO graft belongs to other, not native OV',['окклюзия хроническая',cto[3]],[cto[0],cto[1],cto[2]]);
+   await setup();await compare('no CTO, no stale location tags',[],['окклюзия хроническая',...cto]);
    const sizeChecks=await p.evaluate(()=>['','3','3,0','3 ×','0 × 18','3000','3,0 × 0','abc3018','3018','318','22518','3,0 × 18','2.75 x 22'].map(x=>statStentSize(x)));
    assert.deepEqual(sizeChecks,[false,false,false,false,false,false,false,false,true,true,true,true,true]);
    // Two and three targets are additional anastomoses on ONE graft, not

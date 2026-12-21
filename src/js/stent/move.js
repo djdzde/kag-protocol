@@ -43,7 +43,7 @@ const GR=grafts();if(GR.length){
 $$("#arts .row").forEach(r=>{
  if(r.hidden||r.classList.contains("hid"))return;
  const o=R(r),k=r.dataset.k,graft=k.startsWith("g_");
- if(isOc(o)){P(on("oks")&&o.ot=="a"?"окклюзия острая":"окклюзия хроническая");if(!graft&&o.col==="g"&&o.gsrc&&GR.some(g=>g.k===o.gsrc)&&o.post!=="n"&&graftPerfusionRelation(o.gsrc,k)==="collateral")P("коллатерали из шунта")}
+ if(isOc(o)){const acute=on("oks")&&o.ot=="a";P(acute?"окклюзия острая":"окклюзия хроническая");if(!acute)P("окклюзия хроническая: "+({pm:"ПМЖВ",pka:"ПКА",ov:"ОВ"}[k]||"другие"));if(!graft&&o.col==="g"&&o.gsrc&&GR.some(g=>g.k===o.gsrc)&&o.post!=="n"&&graftPerfusionRelation(o.gsrc,k)==="collateral")P("коллатерали из шунта")}
  if(o.stn)P(o.rs?"рестеноз в стенте":"ранее установленный стент");if(o.th)P("тромбоз (ОКС)");if(o.ane)P("аневризма");if(o.ect)P("эктазия");
  if(o.fistulas?.length)P("коронарная фистула");
  if(o.dia&&o.ds&&["0","1","2"].includes(o.darea))P("диаметр по третям");if(o.mlt&&o.v.some(v=>v>0))P("множественные стенозы");

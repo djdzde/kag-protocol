@@ -37,6 +37,9 @@ async function run(){
     assert.equal(await button.textContent(),`Скачать ${newer}`);
     for(const width of [390,960,1280,1366,1920]){
       await page.setViewportSize({width,height:900});
+      // ResizeObserver updates the toolbar offset asynchronously; measure
+      // the settled frame rather than the previous viewport's cached height.
+      await page.waitForFunction(()=>parseInt(document.documentElement.style.getPropertyValue("--hh"),10)===Math.round(document.querySelector(".topc").getBoundingClientRect().height));
       const result=await banner.evaluate(b=>{
         const box=b.getBoundingClientRect(),btn=b.querySelector("button").getBoundingClientRect();
         const toolbar=b.closest(".topc").getBoundingClientRect();
