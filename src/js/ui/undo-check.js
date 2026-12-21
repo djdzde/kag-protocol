@@ -58,15 +58,16 @@ $$("#arts .row:not(.grow)").forEach(r=>{if(r.classList.contains("hid")||r.hidden
   check(main,dg[0],"ПКА");
   // The form does not identify which daughter is the distal main vessel.
   // Count documented significant ostial lesions, without inventing their roles.
-  const daughters=(SIDE[k]||[]).map(ost).filter(v=>v!==undefined),need=Number(dg[1])+Number(dg[2]);
-  if(need&&daughters.filter(v=>v!=null&&v>=50).length<need)add(mi,prefix+"уточните стенозы устьев "+AN("zbv")+"/"+AN("zmzhv"));
-  else if(!need&&daughters.some(v=>v!=null&&v>=50))add(mi,prefix+"в устье ветви указан стеноз ≥50%, а в Medina 0");
-  else if(need===1&&daughters.filter(v=>v!=null&&v>=50).length>need)add(mi,prefix+"стенозы ≥50% указаны в обоих устьях, а в Medina — только в одном");
+  const {need,count}=medinaRcaOstia(o);
+  if(need&&count<need)add(mi,prefix+"уточните стенозы устьев "+AN("zbv")+"/"+AN("zmzhv"));
+  else if(!need&&count)add(mi,prefix+"в устье ветви указан стеноз ≥50%, а в Medina 0");
+  else if(need===1&&count>need)add(mi,prefix+"стенозы ≥50% указаны в обоих устьях, а в Medina — только в одном");
  }else{
   // P and D here are relative to the bifurcation, not arterial thirds.
   // Do not infer which third is missing or contradict a separate stenosis.
   const needsMain=dg[0]==="1"||dg[1]==="1";
   if(needsMain)check(main,"1","основная ветвь",false);
+  else if((k==="pm"||k==="ov")&&medinaLinkedMainSeverity(o)>=50)add(mi,n+": Проверьте соответствие Medina "+dg.split("").join(",")+" и стеноза основной артерии ≥50% в области бифуркации");
   const keys=(k==="pm"||k==="ov")?SBK[k].filter((x,i)=>o.sb[i]||(!o.sb.some(Boolean)&&!i)):(SIDE[k]||[]);
   const values=keys.map(ost).filter(v=>v!==undefined);
   if(values.length){const v=values.some(x=>x!=null)?Math.max(...values.filter(x=>x!=null)):null;check(v,dg[2],"устье "+j(keys.map(x=>AN(x))))}

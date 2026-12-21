@@ -68,7 +68,21 @@ const treatedLowTimi=new Map();
 A.forEach(a=>{if(!vis(a.k))return;const x=art(a,row(a.k)),o=x.o,dl_=dlT(a.k,o);
 if(oks&&on("stent")&&o.timi&&["0","I","II"].includes(o.tm)&&E.some(e=>covK(e,a.k))){
  treatedLowTimi.set(a.k,"кровоток TIMI "+o.tm);
-}if(occNeedsSite(o))occDraft.push(BNm(a.k));for(const d of x.drafts)findingDraft.push(BNm(a.k)+": "+d.text);if(!x.noStenosis&&!x.items.length&&!dl_)findingDraft.push(BNm(a.k)+": характер поражения не уточнён");T[a.k]=x.items.length?x.items.join(", ")+(dl_?", "+dl_:"")+".":(dl_?dl_+(x.noStenosis?", стенотического поражения не выявлено.":"."):x.noStenosis?"стенотического поражения не выявлено.":"характер поражения не уточнён.");if(x.descriptiveOnly&&x.items.length&&!/стенотического поражения не выявлено/i.test(T[a.k]))T[a.k]+=o.unev?" Гемодинамически значимого стенотического поражения не выявлено.":" Стенотического поражения не выявлено.";if(x.medinaNote)T[a.k]+=" "+x.medinaNote;for(const item of o.fistulas||[]){T[a.k]+=" "+fistulaWording(a.k,item);if(item.conclusion)FIST.push(fistulaConclusion(a.k,item))}if(o.tor){const ti=torIx(o),tr_=a.k=="tr";T[a.k]=`${o.tmd?"":"выраженно "}извит${AGR(a.k,"","а")} ${ti.length==3?"на всём протяжении":"в "+j(ti.map(i=>(tr_?N2:N1)[i]))+SEGW(a.k,ti,"п")}, `+T[a.k]}if(x.o.fst){const mk=PAR[a.k]||"tr";T[a.k]=`отходит от ранее стентированного ${mk=="tr"?"ствола ЛКА":"участка "+sh(mk)}, `+T[a.k].charAt(0).toLowerCase()+T[a.k].slice(1)}
+}if(occNeedsSite(o))occDraft.push(BNm(a.k));for(const d of x.drafts)findingDraft.push(BNm(a.k)+": "+d.text);
+if(a.k==="pka"){
+ const m=medinaRcaOstia(o);
+ if(m&&m.count<m.need){
+  // When both ostia were selected, their existing artery-specific draft already
+  // says which finding is incomplete. Do not duplicate that finding.
+  const hasDaughterDraft=m.need===2&&m.daughters.filter(d=>d.o.ost&&!(d.value>=50)&&arteryDrafts(d.o,d.r,d.k).some(draft=>draft.field===".v")).length===m.need-m.count;
+  if(!hasDaughterDraft){
+   const code="Medina "+m.code.split("").join(",");
+   if(!x.drafts.some(d=>d.text.includes(code)))findingDraft.push("Бифуркация ПКА — "+code);
+   findingDraft.push(m.need===1?"Не уточнено поражённое устье "+AN("zbv")+" или "+AN("zmzhv"):"Не уточнены значимые поражения устьев "+AN("zbv")+" и "+AN("zmzhv"));
+  }
+ }
+}
+if(!x.noStenosis&&!x.items.length&&!dl_)findingDraft.push(BNm(a.k)+": характер поражения не уточнён");T[a.k]=x.items.length?x.items.join(", ")+(dl_?", "+dl_:"")+".":(dl_?dl_+(x.noStenosis?", стенотического поражения не выявлено.":"."):x.noStenosis?"стенотического поражения не выявлено.":"характер поражения не уточнён.");if(x.descriptiveOnly&&x.items.length&&!/стенотического поражения не выявлено/i.test(T[a.k]))T[a.k]+=o.unev?" Гемодинамически значимого стенотического поражения не выявлено.":" Стенотического поражения не выявлено.";if(x.medinaNote)T[a.k]+=" "+x.medinaNote;for(const item of o.fistulas||[]){T[a.k]+=" "+fistulaWording(a.k,item);if(item.conclusion)FIST.push(fistulaConclusion(a.k,item))}if(o.tor){const ti=torIx(o),tr_=a.k=="tr";T[a.k]=`${o.tmd?"":"выраженно "}извит${AGR(a.k,"","а")} ${ti.length==3?"на всём протяжении":"в "+j(ti.map(i=>(tr_?N2:N1)[i]))+SEGW(a.k,ti,"п")}, `+T[a.k]}if(x.o.fst){const mk=PAR[a.k]||"tr";T[a.k]=`отходит от ранее стентированного ${mk=="tr"?"ствола ЛКА":"участка "+sh(mk)}, `+T[a.k].charAt(0).toLowerCase()+T[a.k].slice(1)}
 const lgF=x.fi.length>1&&lkG(o).some(g=>x.fi.every(i=>g.includes(i)))&&a.k!="tr",rawMx=x.fi.length?(lgF?rngE(x.fi.map(i=>o.v[i])):Math.max(...x.fi.map(i=>o.v[i]))):0;INFO[a.k]={mx:rawMx,mlt:!!(o.mlt&&x.fi.length&&lkG(o).some(g=>g.length>1&&x.fi.every(i=>g.includes(i)))),occ:x.oci.length||x.occInStent,occT:o.ot=="a"&&oks?"острая":"хроническая",occD:o.ot=="a"&&oks&&o.post=="s"?"":null,fr:o.fr,mr:o.mr,phys:o.phys,ois:x.occInStent&&!o.ocx,ocr:x.occInStent&&o.ocx,sth:o.stn&&o.th&&o.ths,th:o.th&&!o.ths,rs:o.stn&&o.rs?(o.rv||"?"):""};const b=[];
 INFO[a.k].epic={o,thirds:x.fi,oc:x.oci};
 // A local diameter exclusion applies only to its own anatomically selected third in the KAG conclusion.

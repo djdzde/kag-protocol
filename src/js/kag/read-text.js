@@ -16,6 +16,22 @@ const medinaMainExpected=(o,k)=>{const code=medinaDigits(o);return !code||(k==="
 // Linear bifurcations require the actual main-vessel percent even when both
 // Medina main bits are zero (a mild stenosis remains valid).
 const medinaNeedsPercent=(o,k)=>k==="pm"||k==="ov"||medinaMainExpected(o,k);
+// The RCA editor records two ostia, not their distal-main/side assignment.
+// Keep the documented count shared by warnings and the final conclusion.
+function medinaRcaOstia(o){
+ const code=medinaDigits(o);if(!code)return null;
+ const daughters=(SIDE.pka||[]).flatMap(k=>{const r=row(k);if(!r||r.hidden||r.classList.contains("hid"))return [];const z=R(r);return [{k,r,o:z,value:z.occ&&z.oost?100:z.ost?z.v[0]:null}]});
+ return {code,need:Number(code[1])+Number(code[2]),count:daughters.filter(x=>x.value!=null&&x.value>=50).length,daughters};
+}
+// art() appends the bifurcation wording to the last documented stenosis group.
+// Only that group should prompt a soft comparison; separate earlier lesions may be remote.
+function medinaLinkedMainSeverity(o){
+ const firstOc=o.occ&&o.oost?0:o.occ?o.oc.findIndex(Boolean):-1;
+ const before=firstOc<0?3:firstOc;
+ const last=lkG(o).map(g=>g.filter(i=>i<before&&o.v[i]!=null)).filter(g=>g.length).at(-1);
+ return last?Math.max(...last.map(i=>o.v[i])):null;
+}
+
 // Incomplete dependent findings must not fall through to an automatic normal description.
 function arteryDrafts(o,r,k){
  const d=[],missing=!o.v.some(x=>x!=null&&x>0),occ=o.occ||o.cf;
