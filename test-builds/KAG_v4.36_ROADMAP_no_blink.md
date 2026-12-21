@@ -1,0 +1,3 @@
+# Test-only: retire obsolete personalization / slow passage highlighting
+Base f8d180fa3c9bd6afc823b5d679f635ec53928350. Removed old personalization and slow-passage novelty announcements (menu item, tab and input highlight). Gear, personal settings, saved passage phrase, other tooltips and warnings are unchanged. Actual UI checks passed with and without reduced motion: no animation, no old notice classes, save/restore passage phrase in conclusion, cancel, reload, initial startup-tour animation intact; no JS errors. No clinical logic, production HTML, version, changelog, or release changes. Offline preview, network disabled.
+SHA-256 eb0becc9d350c97191a42be8b6aedc65271f7318245bfcdb159c362832e513b3
