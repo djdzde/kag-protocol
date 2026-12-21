@@ -24,3 +24,5 @@
  .ent:has(>.stent-mini)>.eh{padding-right:8px;padding-top:34px;padding-bottom:61px}
  .ent>.stent-mini{align-self:end;margin:0 8px 4px 0}
 }
+.rca-route-notice{margin:0 10px 8px;padding:5px 8px;border-left:3px solid #b45309;color:#78350f;font-size:12px}
+.rca-route-notice[hidden]{display:none}
