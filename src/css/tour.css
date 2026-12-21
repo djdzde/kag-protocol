@@ -483,3 +483,34 @@ dialog.dualA[open]{height:fit-content}
 /* Иллюстрация стента не участвует в раскладке карточки. */
 .ent>.stent-mini{position:absolute;display:flex;align-items:center;justify-content:center;left:0;top:0;width:164px;height:63px;visibility:hidden;pointer-events:none;z-index:1;overflow:hidden}
 .ent:is(.bap,.recan,.inbif,[data-dual-role])>.stent-mini,.bent>.stent-mini{display:none!important}
+
+
+/* Existing stent editor: same two-column rhythm as the card, progressive disclosure. */
+#bfch .wbody:has(.wiz-edit-form){padding:8px 15px 4px}
+#bfch .wbody:has(.wiz-edit-form) h3{margin:5px 0 6px}
+#bfch .wiz-edit-form{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+#bfch .wiz-edit-form .wiz-existing{font-weight:600;color:var(--fg);margin:0;font-size:12px}
+#bfch .wiz-edit-form .wiz-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#bfch .wiz-edit-form .wiz-fields>label{display:grid;gap:3px;min-width:0}
+#bfch .wiz-edit-form .wiz-fields input{height:30px}
+#bfch .wiz-pre{display:grid;gap:6px;border-top:1px solid var(--bd);padding-top:6px}
+#bfch .wiz-pre-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+#bfch .wiz-section{font-size:12px;font-weight:600;letter-spacing:.035em;text-transform:uppercase;color:var(--mut)}
+#bfch .wiz-edit-form :is(.wiz-pre2,.wiz-support){display:inline-flex;align-items:center;justify-content:center;justify-self:start;gap:4px;font-size:12px;line-height:1.3;min-height:26px;padding:3px 8px;color:var(--fg)}
+#bfch .wiz-edit-form :is(.wiz-pre2,.wiz-support):has(input:checked){color:var(--card)}
+#bfch .wiz-edit-form :is(.wiz-pre2,.wiz-support) input{width:1px;height:1px}
+#bfch .wiz-edit-form .wiz-pre2:not(:has(input:checked)) .wiz-pre2-remove,#bfch .wiz-edit-form .wiz-pre2:has(input:checked) .wiz-pre2-add,#bfch .wiz-edit-form [hidden]{display:none!important}
+#bfch .wiz-second-bk{display:grid;gap:4px}
+#bfch .wiz-edit-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#bfch .wiz-edit-actions button{grid-column:auto;min-height:32px;padding:7px 10px;text-align:center}
+#bfch .wiz-edit-actions .wiz-edit-back{background:var(--card);color:var(--fg);border-color:var(--bd)}
+#bfch .wiz-edit-actions:not(:has(.wiz-edit-back)) button{grid-column:1/-1}
+#bfch .wiz-edit-form .wiz-route{padding:6px;gap:5px}
+#bfch .wiz-edit-form .wiz-route label{gap:3px}
+#bfch .wiz-edit-form .wiz-route-preview{padding:2px 6px;font-size:11.5px}
+#bfch .wiz-edit-route-preview{margin:12px 0 0;text-align:left;background:var(--acc2);border-radius:4px;padding:6px 8px}
+
+/* Only shown when an existing crossover implant is selected as the side stent. */
+#bfch .wiz-side-confirm{display:grid;gap:8px;align-content:start}
+#bfch .wiz-side-confirm p{font-size:13px;line-height:1.45;margin:2px 0}
+#bfch .wiz-side-confirm button{text-align:center;padding:7px 10px}

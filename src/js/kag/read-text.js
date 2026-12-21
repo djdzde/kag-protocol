@@ -8,11 +8,16 @@ const row=k=>k?$(`.row[data-k=${k}]`):null,vis=k=>!row(k).classList.contains("hi
 // Неполная отметка не равнозначна ни норме, ни локализованной окклюзии.
 const occNeedsSite=o=>(o.occ||o.cf)&&!o.oost&&!o.oterm&&!o.ocs&&!o.ocx&&!o.oc.some(Boolean);
 const OCC_DRAFT="отмечена окклюзия, локализация не указана";
+// Medina uses ≥50% in three bifurcation-relative segments. The main
+// vessel's P/C/D fields are not necessarily those three segments.
+// The stem and RCA bifurcation end in separately recorded daughter vessels.
+const medinaDigits=o=>{const code=String(o.m||"").replace(/\D/g,"");return o.bif&&o.md&&/^[01]{3}$/.test(code)?code:""};
+const medinaMainExpected=(o,k)=>{const code=medinaDigits(o);return !code||(k==="tr"||k==="pka"?code[0]==="1":code.slice(0,2).includes("1"))};
 // Incomplete dependent findings must not fall through to an automatic normal description.
 function arteryDrafts(o,r,k){
  const d=[],missing=!o.v.some(x=>x!=null&&x>0),occ=o.occ||o.cf;
  const add=(text,field)=>d.push({text,field});
- if(o.bif&&missing&&!occ){const code=String(o.m||"").replace(/\D/g,"");const med=o.md&&/^[01]{3}$/.test(code)?" (Medina "+code.split("").join(",")+")":"";add("отмечено бифуркационное поражение"+med+", степень стеноза не указана",".v")}
+ if(o.bif&&missing&&!occ&&medinaMainExpected(o,k)){const code=medinaDigits(o),med=code?" (Medina "+code.split("").join(",")+")":"";add("отмечено бифуркационное поражение"+med+", степень стеноза не указана",".v")}
  else if(o.ost&&missing&&!occ&&!o.stn&&!o.th)add("отмечена локализация от устья, степень стеноза не указана",".v");
  if(k==="pm"&&$(".brg",r)?.checked&&!o.brg)add("отмечен миокардиальный мостик, степень сужения в систолу не указана",".brv");
  if(o.v.every(v=>v==null)&&$$(".v",r).some(f=>f.value.trim())&&!d.some(x=>x.field===".v"))add("степень стеноза не уточнена",".v");
@@ -40,10 +45,10 @@ const acO=OK&&o.ot=="a",opp=a.sys=="L"?"ПКА":"ЛКА",cl=o.col=="i"?"внут
 const graftCollateral=o.col=="g"&&o.gsrc&&graftPerfusionRelation(o.gsrc,k)=="collateral";
 const acT=`(острая окклюзия, кровоток TIMI ${o.post=="w"?"I":"0"})`,aS=acO&&o.post=="s",aW=acO&&o.post=="w",psN=graftCollateral?(o.post=="w"?"слабо, фрагментарно заполняются":"заполняются")+" по коллатералям из "+gNm(o.gsrc,true,true):o.col=="g"&&o.gsrc?`${o.post=="w"?"слабо, фрагментарно":"удовлетворительно"} контрастируются из ${(()=>{if(k!="tr")return gNm(o.gsrc,true,false);const gl=grafts().filter(g=>ag(g.k).sys=="L"&&!R($(`.grow[data-k=g_${g.k}]`)).occ);if(!gl.some(g=>g.k==o.gsrc))return gNm(o.gsrc,true,false);return j(gl.map(g=>gNm(g.k,true,false)))})()}`:(o.post=="w"?"слабо, фрагментарно контрастируются по "+cl:"удовлетворительно контрастируются по "+cl),ps=acO?(o.post=="w"?"контрастируются слабо, фрагментарно":"не контрастируются")+" (острая окклюзия)":psN,acR=aS?`, постокклюзионные отделы ${psN}`:aW?` ${acT}, постокклюзионные отделы ${psN}`:` ${acT}`;
 const gs=lkG(o);
-const md3=(o.m||"").split(",")[2],SN_={pm:AN("dv"),ov:AN("vtk"),pka:AN("zmzhv")};let sd0=0;const stI=[];
+const md3=medinaDigits(o)[2],SN_={pm:AN("dv"),ov:AN("vtk"),pka:AN("zmzhv")};let sd0=0;const stI=[];
 gs.forEach(g=>{const vs=g.filter(i=>fi.includes(i)).map(i=>o.v[i]);if(!vs.length)return;const ix=g.filter(i=>i<beforeOc),lg=ix.length>1&&k!="tr",sdT=!sd0&&o.bif&&k!="tr"&&md3=="0"?((k=="pm"||k=="ov")&&SBM(k)?`, в области отхождения ${j(SBN(k,o))},`:`, в области отхождения крупной ${SN_[k]},`):"";sd0=1;
 const x={key:Math.min(...g.filter(i=>fi.includes(i))),ix,os:1,grp:"s",loc:sp(ix,k),rest:`${sdT} ${lg?"на протяжении ":""}стенозирован${V} ${lg?(o.mlt?"с множественными участками стеноза ":vs.length>1?"с участками стеноза ":"с участком стеноза "):""}до ${lg&&vs.length>1?rngE(vs):Math.max(...vs)}%`,sh:sdT||lg?null:` – до ${Math.max(...vs)}%`};it.push(x);stI.push(x)});
-if(stI.length&&o.bif){let t=k=="tr"?(o.bs=="ПМЖВ и ОВ"?" с вовлечением устьев "+AN("pm")+" и "+AN("ov"):" с вовлечением устья "+AN(o.bs=="ОВ"?"ov":"pm")):md3=="0"?"":(k=="pm"||k=="ov")&&SBM(k)?(n=>n.length>1?" с вовлечением устьев "+j(n):" с вовлечением устья "+n[0])(SBN(k,o)):k=="pm"?" с вовлечением устья крупной "+AN("dv"):k=="ov"?" с вовлечением устья "+AN("vtk"):" с вовлечением бифуркации ПКА ("+AN("zmzhv")+" и "+AN("zbv")+")";if(o.md&&o.m&&o.m.length==5)t+=` (${o.m} по классификации Medina)`;stI[stI.length-1].rest+=t;if(stI[stI.length-1].sh)stI[stI.length-1].sh+=t}
+if(stI.length&&o.bif){const code=medinaDigits(o),stemBranches=code&&k==="tr"?[["pm",code[1]],["ov",code[2]]].filter(x=>x[1]==="1").map(x=>AN(x[0])):null;let t=k=="tr"?(stemBranches?stemBranches.length===2?" с вовлечением устьев "+j(stemBranches):stemBranches.length?" с вовлечением устья "+stemBranches[0]:"":o.bs=="ПМЖВ и ОВ"?" с вовлечением устьев "+AN("pm")+" и "+AN("ov"):" с вовлечением устья "+AN(o.bs=="ОВ"?"ov":"pm")):md3=="0"?"":(k=="pm"||k=="ov")&&SBM(k)?(n=>n.length>1?" с вовлечением устьев "+j(n):" с вовлечением устья "+n[0])(SBN(k,o)):k=="pm"?" с вовлечением устья крупной "+AN("dv"):k=="ov"?" с вовлечением устья "+AN("vtk"):" с вовлечением бифуркации ПКА ("+AN("zmzhv")+" и "+AN("zbv")+")";if(code)t+=` (${code.split("").join(",")} по классификации Medina)`;stI[stI.length-1].rest+=t;if(stI[stI.length-1].sh)stI[stI.length-1].sh+=t}
 if(o.th&&!o.ths){const mp={};o.tv.forEach((v,i)=>{if(v!=null)(mp[v]=mp[v]||[]).push(i)});const ks=Object.keys(mp);
 const mg=(ix,v)=>{const x=it.find(y=>y.grp=="s"&&ix.every(i=>y.ix.includes(i)));if(!x)return false;const mxs=Math.max(...x.ix.filter(i=>o.v[i]!=null).map(i=>o.v[i])),t_=` с признаками пристеночного тромбоза (TTG ${o.tg})`+(v!=null&&+v!==mxs?`, суживающего просвет артерии до ${v}%`:"");x.rest+=t_;if(x.sh)x.sh+=t_;return true};
 if(ks.length)ks.forEach(v=>{if(!mg(mp[v],v))it.push({key:mp[v][0],ix:mp[v],grp:"t",loc:sp(mp[v],k),rest:` визуализируется пристеночный тромбоз (TTG ${o.tg}), суживающий просвет артерии до ${v}%`})});
@@ -80,7 +85,12 @@ const items=[...pre];let pv=null;it.forEach(x=>{const t=(x.loc+x.rest).replace(/
 if(k!=="tr"&&o.dia&&darea==="all"){if(a.w){const f=items.findIndex(x=>/стенозирован|окклюзирован|визуализ/.test(x));if(f>=0)items[f]=`диаметром ${o.ds}, `+items[f];else items.unshift(`диаметром ${o.ds}`)}else items.unshift("диаметр артерии "+o.ds)}
 {let f=physSummary(k,o,physPlaced);f=physKagWording(f.replace(/\) \(/g,"; "));if(f){if(items.length){const L=items[items.length-1],m=L.match(/ \((\d(?:,\d)*) по классификации Medina\)$/);items[items.length-1]=m?L.slice(0,m.index)+" (Medina "+m[1]+"; "+f.trim().slice(1):L+f}else items.push(f.trim())}}
 if(occNeedsSite(o))items.push(OCC_DRAFT);
-const drafts=arteryDrafts(o,r,k);items.push(...drafts.map(x=>x.text));
+const drafts=arteryDrafts(o,r,k),medCode=medinaDigits(o);
+// A zero Medina segment does not require inventing a percent. Keep the
+// anatomical classification without falsely saying a local stenosis is missing.
+if(medCode&&!medinaMainExpected(o,k)&&!stI.length&&!o.occ&&!o.cf)
+ items.push((medCode==="000"?"бифуркация":"отмечено бифуркационное поражение")+" (Medina "+medCode.split("").join(",")+")");
+items.push(...drafts.map(x=>x.text));
 // A descriptive feature is not itself a stenosis. Do not infer normality from incomplete or pathological findings.
 const noStenosis=!drafts.length&&!o.occ&&!o.cf&&!o.th&&!o.ath&&!o.brg&&!o.rs&&!o.bif&&!o.ost
  &&!(o.timi&&o.tm!=="III")&&!(on("frk")&&$(".fr",r)?.checked)&&!(on("mrk")&&$(".mr",r)?.checked)

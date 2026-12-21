@@ -245,6 +245,8 @@ function wizard(b,tech){
  $(".wfoot button",host).onclick=()=>{if(index){index--;show()}else render()};
  function finish(){
   const target=edit?.live||b;
+  const g=chosen.side?.el&&bfSideGeometry(b,chosen.side.el,"side");
+  if(g&&chosen.side.sideConfirmed!==g.signature&&!bfSideClin(b,chosen.side.el)){if(g.tech==="T"){index=roles.indexOf("side");show();return}else chosen.side.sideConfirmed=g.signature}
   if(edit){
    const message=$(".wiz-edit-message",body);
    const say=text=>{message.textContent=text;message.hidden=false};
@@ -308,7 +310,7 @@ function wizard(b,tech){
     if(choice.support!=null)$(".wireSupport",e).checked=choice.support==="1";
     if(choice.pre2!=null)$(".pre2on",e).checked=choice.pre2==="1";
    }
-   const linked=edit&&!edit.relink||bfPickLink(target,role,e);
+   const linked=edit&&!edit.relink&&!bfSideGeometry(target,e,role)||bfPickLink(target,role,e,choice.sideConfirmed);
    if(linked&&isTransition(role)){
     if(choice.el&&choice.loc)setStart(e,choice.loc);
     const end=endInput(e);
@@ -326,6 +328,7 @@ function wizard(b,tech){
   const role=roles[index],other=roles[1-index];
   const map=$(".wmap",host);
   $(".pair11",map)?.remove();
+  $(".wiz-edit-route-preview",map)?.remove();
   map.dataset.active=role||"both";
   const steps=$(".steps11",host);steps.replaceChildren();
   titles.forEach((title,i)=>{
@@ -350,6 +353,17 @@ function wizard(b,tech){
   body.innerHTML=`<div class="l">Шаг ${index+1} из ${titles.length} · ${index?"Боковая":"Основная"} ветвь</div><h3>Стент · ${wizEscape(labels[role])}</h3><div class="woptions"></div>`;
   const options=$(".woptions",body);
   function accept(choice){
+   const g=choice.el&&bfSideGeometry(b,choice.el,role);
+   if(g?.tech==="T"&&choice.sideConfirmed!==g.signature&&!bfSideClin(b,choice.el)){
+    const detail=`Стент будет описан от устья в ${SA[0][g.end]} треть ${sh(g.side)} с небольшой протрузией в стентированный участок ${sh(g.main)}. Исходная карточка сохранится.`;
+    options.innerHTML='<div class="wiz-side-confirm"><p></p><button class="create11" type="button">Подтвердить →</button><button class="sm" type="button">К списку стентов</button></div>';
+    $("p",options).textContent=detail;
+    const buttons=$$("button",options);
+    buttons[0].onclick=()=>accept({...choice,sideConfirmed:g.signature});
+    buttons[1].onclick=show;
+    return;
+   }
+   if(g)choice.sideConfirmed=g.signature;
    chosen[role]=choice;
    index++;show()
   }
@@ -392,10 +406,24 @@ function wizard(b,tech){
    const keep=existing?`<option value="">Не менять (${wizEscape(oldLoc)})</option>`:"";
    const loc=title=>`<label>${wizEscape(title)}<select name="loc">${keep}${locOptions(locKeys)}</select></label>`;
    const routeFields=`<div class="wiz-route">${loc("Начало в "+firstBranch)}<span aria-hidden="true">→</span><label>${wizEscape("Конец в "+lastBranch)}<select name="end">${locOptions(endKeys)}</select></label></div>`;
-   options.innerHTML=`<form class="wform">${isRoute?routeFields:sizeOnly?"":loc("Сегмент")}
-   ${existing?`<div class="wiz-existing">${wizEscape(number)} · ${wizEscape($(".en",existing).selectedOptions[0]?.textContent||"")} · </div><label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>${edit?`<label>Давление имплантации, атм<input name="pressure"></label><label>БК предилатации, мм<input name="preSize"></label><label>Давление БК, атм<input name="prePressure"></label><label><input type="checkbox" name="pre2">Второй БК предилатации</label><label>Второй БК, мм<input name="preSize2"></label><label>Давление второго БК, атм<input name="prePressure2"></label><label><input type="checkbox" name="support">При поддержке БК</label>`:""}`:`<label>Стент<select name="model">${lopts("stent")}</select></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
-   ${isRoute?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
-   <button type="submit">Далее →</button></form>`;
+   const editExisting=!!(existing&&edit);
+   const fields=(labels,inputs)=>`<div class="wiz-fields">${labels.map((label,i)=>`<label>${label}<input name="${inputs[i]}" inputmode="decimal"></label>`).join("")}</div>`;
+   const implant=existing?`<div class="wiz-existing">${wizEscape(number)} · ${wizEscape($(".en",existing).selectedOptions[0]?.textContent||"")}</div>`:"";
+   const supportVisible=editExisting&&(!$(".preSupport",existing)?.hidden||$(".wireSupport",existing)?.checked);
+   const editFields=editExisting?`${implant}
+    <div class="wiz-fields"><label>Размер стента, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label><label>Давление имплантации, атм<input name="pressure" inputmode="decimal"></label></div>
+    <div class="wiz-pre">
+     <div class="wiz-pre-head"><span class="wiz-section">Предилатация</span><label class="c wiz-pre2"><input type="checkbox" name="pre2" aria-label="Второй БК предилатации"><span class="wiz-pre2-add">+ Второй БК</span><span class="wiz-pre2-remove">× Второй БК</span></label></div>
+     ${fields(["Размер БК, мм","Давление БК, атм"],["preSize","prePressure"])}
+     <div class="wiz-second-bk" hidden>${fields(["Второй БК, мм","Давление БК, атм"],["preSize2","prePressure2"])}</div>
+     <label class="c wiz-support"${supportVisible?"":" hidden"}><input type="checkbox" name="support"><span>При поддержке БК</span></label>
+    </div>`:"";
+   options.innerHTML=`<form class="wform${editExisting?" wiz-edit-form":""}">${isRoute?routeFields:sizeOnly?"":loc("Сегмент")}
+   ${editExisting?editFields:existing?`${implant}<label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<select name="model">${lopts("stent")}</select></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
+   ${isRoute&&!editExisting?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
+   ${editExisting?'<div class="wiz-edit-actions"><button type="submit">Далее →</button></div>':'<button type="submit">Далее →</button>'}</form>`;
+   $(".wiz-edit-route-preview",map)?.remove();
+   if(isRoute&&editExisting)map.insertAdjacentHTML("beforeend",'<div class="wiz-route-preview wiz-edit-route-preview"><b>В протоколе</b><span></span></div>');
    const f=$("form",options),source=role+":"+(existing?.dataset.seq||"new");
    if(f.elements.loc)f.elements.loc.value=existing?"":keys[role]==="tr"?"o":"0";
    if(existing)f.elements.size.value=$(".ez",existing).value;
@@ -417,11 +445,12 @@ function wizard(b,tech){
     const ost=v?v==="o"||trunk:!!$(".eo2",existing)?.checked;
     const part=ix.length?spS(ix,k,gr):"в выбранном сегменте";
     const begin=ost?(trunk?"от устья":gr?"от устья до "+part.replace(/^на границе /,"границы "):"от устья в "+spaS([Math.max(...ix,0)],k)):trunk&&ix.length?"от "+N3[Math.min(...ix)]+" сегмента":part;
-    $(".wiz-route-preview span",f).textContent=`…${begin} ${sh(k)} ${trunk?"в":"с переходом в"} ${SA[0][+end]} треть ${trunk?sh(TRK(route)):shB(TRK(route))}.`;
+    $(".wiz-route-preview span",editExisting?map:f).textContent=`…${begin} ${sh(k)} ${trunk?"в":"с переходом в"} ${SA[0][+end]} треть ${trunk?sh(TRK(route)):shB(TRK(route))}.`;
    }
    const capture=()=>{const values=Object.fromEntries(new FormData(f));for(const el of f.elements)if(el.type==="checkbox")values[el.name]=el.checked?"1":"0";return values};
-   f.oninput=f.onchange=()=>{f.elements.size.setCustomValidity("");draft[source]=capture();preview()};
-   preview();
+   const revealSecond=()=>{if(editExisting)$(".wiz-second-bk",f).hidden=!f.elements.pre2.checked};
+   f.oninput=f.onchange=()=>{f.elements.size.setCustomValidity("");revealSecond();draft[source]=capture();preview()};
+   revealSecond();preview();
    f.onsubmit=ev=>{
     ev.preventDefault();
     const values=capture();
@@ -434,7 +463,7 @@ function wizard(b,tech){
     accept({...values,...(existing?{el:existing}:{}),name});
    };
    if(existing&&!wizardStentSize(f.elements.size.value))f.elements.size.focus();
-   if(back){const btn=document.createElement("button");btn.type="button";btn.textContent="К списку стентов";btn.onclick=show;options.append(btn)}
+   if(back){const btn=document.createElement("button");btn.type="button";btn.textContent="К списку стентов";btn.onclick=show;if(editExisting){btn.className="wiz-edit-back";$(".wiz-edit-actions",f).prepend(btn)}else options.append(btn)}
   }
   if(!options.children.length)form();
   else{const btn=document.createElement("button");btn.type="button";btn.textContent="+ Новый стент";btn.onclick=()=>form();options.append(btn)}

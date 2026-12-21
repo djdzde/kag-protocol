@@ -10,7 +10,7 @@ const entKey=e=>{const k=q=>!!($(q,e)&&$(q,e).checked),gb=$$(".egb",e).map(x=>x.
 const locS=e=>{{const q=$(".esq",e);if(q&&!q.hidden&&q.value&&q.selectedOptions[0])return q.selectedOptions[0].textContent}const k=q=>!!($(q,e)&&$(q,e).checked),tx=q=>{const x=$(q,e);return x&&x.selectedOptions[0]?x.selectedOptions[0].textContent:""},gb=$$(".egb",e).map(x=>x.checked),es=$$(".es",e).map((x,i)=>x.checked?SG[i]:"").filter(Boolean).join("–");
 if(k(".ean"))return"анастомоз";const seg=gb[0]?"граница П/С":gb[1]?"граница С/Д":es||"П";
 if(k(".tr1"))return(k(".eo2")?"от устья":seg)+" → "+tx(".trs")+" "+tx(".trt");return(k(".eo2")?"от устья, ":"")+seg+(k(".etx")?" → "+tx(".exb")+" "+tx(".ext"):"")};
-function EAL(e,sr){const q_=c=>{const x=$(c,e);return x&&x.checked},v_=c=>{const x=$(c,e);return x?x.value:""},base=e.classList.contains("kiss")?BNm(kissInfo(e).pair.artery):$("b",sr).textContent,bb_=q_(".ebf")&&bfOfE(e),bmv_=bb_&&$(".bm",bb_)?$(".bm",bb_).value:"",tg_=e.classList.contains("bap")?"":bb_?(TRM(bmv_)&&TB(bmv_)==sr.dataset.k&&(sr.dataset.k=="tr"?q_(".tr1")||!!v_(".trs"):q_(".etx"))?TRK(bmv_):""):q_(".tr1")&&v_(".trs")?v_(".trs"):q_(".etx")&&v_(".exb")?v_(".exb"):"",lb=base+(tg_?"-"+BNm(tg_):""),ea=$(".ea",e);if(!ea)return;syncUiProp(ea.dataset,"b",base);if(ea.textContent!==lb)ea.textContent=lb;{const k_=sr.dataset.k,cs_=[base].concat((k_=="tr"?["pm","ov"]:XB[k_]||[]).map(x=>base+"-"+BNm(x))),key_=cs_.join("|");if(ea.dataset.wk!==key_){ea.dataset.wk=key_;const cx_=EAW.c||(EAW.c=document.createElement("canvas").getContext("2d")),st_=getComputedStyle(ea);cx_.font=`${st_.fontWeight} ${st_.fontSize} ${st_.fontFamily}`;let m_="";cs_.forEach(x=>{if(cx_.measureText(x).width>cx_.measureText(m_).width)m_=x});ea.dataset.w=m_}}}const EAW={};
+function EAL(e,sr){const q_=c=>{const x=$(c,e);return x&&x.checked},v_=c=>{const x=$(c,e);return x?x.value:""},base=e.classList.contains("kiss")?BNm(kissInfo(e).pair.artery):$("b",sr).textContent,bb_=q_(".ebf")&&bfOfE(e),bmv_=bb_&&$(".bm",bb_)?$(".bm",bb_).value:"",tg_=e.classList.contains("bap")?"":bb_?(TRM(bmv_)&&TB(bmv_)==sr.dataset.k&&(sr.dataset.k=="tr"?q_(".tr1")||!!v_(".trs"):q_(".etx"))?TRK(bmv_):""):q_(".tr1")&&v_(".trs")?v_(".trs"):q_(".etx")&&v_(".exb")?v_(".exb"):"",special=bb_&&bfSideClin(bb_,e),lb=special?(special.tech==="T"?BNm(special.side):base+"-"+BNm(special.side)):base+(tg_?"-"+BNm(tg_):""),ea=$(".ea",e);if(!ea)return;syncUiProp(ea.dataset,"b",base);if(ea.textContent!==lb)ea.textContent=lb;{const k_=sr.dataset.k,cs_=[base].concat((k_=="tr"?["pm","ov"]:XB[k_]||[]).map(x=>base+"-"+BNm(x))),key_=cs_.join("|");if(ea.dataset.wk!==key_){ea.dataset.wk=key_;const cx_=EAW.c||(EAW.c=document.createElement("canvas").getContext("2d")),st_=getComputedStyle(ea);cx_.font=`${st_.fontWeight} ${st_.fontSize} ${st_.fontFamily}`;let m_="";cs_.forEach(x=>{if(cx_.measureText(x).width>cx_.measureText(m_).width)m_=x});ea.dataset.w=m_}}}const EAW={};
 /* Условная мини-схема стента. Рисунок только отражает уже выбранные поля:
    без вычисления длины, геометрии сосуда или зоны перекрытия для протокола. */
 const STENT_MINI=(()=>{
@@ -129,7 +129,7 @@ const STENT_MINI=(()=>{
    peers.find(p=>p.bf?.id&&p.k===s.main&&!p.target&&p.coverage[s.main]):null;
   if(bifMain){
    const a=rawSegments(m,s.main),b=rawSegments(bifMain,s.main);
-   const cap=Math.min(48,.17*Math.min(a[1]-a[0],b[1]-b[0])),right=a[0]+a[1]>=b[0]+b[1];
+   const cap=Math.min(14,.14*Math.min(a[1]-a[0],b[1]-b[0])),right=a[0]+a[1]>=b[0]+b[1];
    const half=(b[1]-b[0])/2,margin=cap+30;
    branchOrigin=Math.max(145,Math.min(325,(b[0]+b[1])/2));
    // Maintain enough pale mesh before and after the branch junction that
@@ -145,12 +145,28 @@ const STENT_MINI=(()=>{
     overrides.set(m,new Map([[s.main,active]]));
    }
   }
+  // A bifurcation stent incoming from a parent (e.g. LM → LAD) must
+  // cross the carina, but its drawn child segment must never engulf an
+  // ordinary overlap card. Keep the junction fixed and use a short symbolic
+  // edge overlap on the child axis, independently of any entered dimensions.
+  const bifChild=s.kind==="branch-overlap"&&m.k===s.branch&&!fixed(m,s.branch)?
+    peers.find(p=>p.bf?.id&&p.coverage[s.branch]&&(p.target===s.branch||p.k===s.branch)):null;
+  if(bifChild){
+   const a=rawSegments(m,s.branch),b=rawSegments(bifChild,s.branch);
+   const length=a[1]-a[0],cap=Math.min(14,.14*Math.min(length,b[1]-b[0]));
+   const end=Math.min(branchLen-Math.max(36,length*.6)+cap,Math.max(46,a[0]+cap,b[0]+cap*3));
+   const active=[end-cap,Math.min(branchLen,Math.max(a[1],end-cap+length*.6))];
+   if(cap>2&&active[1]-active[0]>cap+3){
+    overrides.set(bifChild,new Map([[s.branch,[b[0],end]]]));
+    overrides.set(m,new Map([[s.branch,active]]));
+   }
+  }
   const pair=peers.find(p=>p.bf?.id&&context.some(q=>q.bf.id===p.bf.id));
   if(pair)for(const k of [s.main,s.branch].filter(Boolean)){
-   if(bifMain&&k===s.main&&overrides.has(m))continue;
+   if(bifMain&&k===s.main&&overrides.has(m)||bifChild&&k===s.branch&&overrides.has(m))continue;
    const a=rawSegments(m,k),b=rawSegments(pair,k);
    if(!a||!b)continue;
-   const shared=Math.min(a[1],b[1])-Math.max(a[0],b[0]),cap=Math.min(48,.17*Math.min(a[1]-a[0],b[1]-b[0]));
+   const shared=Math.min(a[1],b[1])-Math.max(a[0],b[0]),cap=Math.min(14,.14*Math.min(a[1]-a[0],b[1]-b[0]));
    if(shared<=cap||cap<3)continue;
    // Move the ordinary decorative mesh first; anchored ostia and transition
    // junctions are never moved. If only the pale mesh is free, adjust that.
@@ -168,6 +184,14 @@ const STENT_MINI=(()=>{
   }
   function draw(model,ghost){
    const a=segments(model,s.main),b=branched?segments(model,s.branch):null;
+   const other=s.activeBranch&&sibling(s.main,s.branch),otherCov=ghost&&other&&model.bf&&model.coverage[other];
+   if(otherCov){
+    const toward=model.target===other,half=a&&toward?a[0]:branchOrigin;
+    const c=interval(otherCov,toward||model.ost),end=branchOrigin+(529-branchOrigin)*Math.min(.62,c[1]);
+    // The known other branch is the horizontal continuation of this
+    // drawing. Its mesh is pale context, never part of the blue overlap.
+    return mesh(id,half,axisY-18,end-half,36,true);
+   }
    if(a&&b&&model.k===s.main&&model.target===s.branch){
     // One polygon through the bend, rather than two apparent implants.
     const theta=branchAngle*Math.PI/180,u=Math.cos(theta),v=Math.sin(theta),half=18,offset=half*Math.tan(theta/2);
@@ -294,7 +318,7 @@ const STENT_MINI=(()=>{
    // A second existing stent of the same confirmed bifurcation is contextual,
    // not a directly intersecting neighbor: never mark it as an overlap.
    const bfIds=new Set(peers.map(p=>p.bf?.id).filter(Boolean));
-   const context=s.branch?models.filter(p=>p!==m&&!peers.includes(p)&&p.present&&p.bf?.id&&bfIds.has(p.bf.id)&&Object.keys(p.coverage).some(k=>k===s.branch||k===s.main)).slice(0,2):[];
+   const context=s.branch?models.filter(p=>p!==m&&!peers.includes(p)&&p.present&&p.bf?.id&&bfIds.has(p.bf.id)&&Object.keys(p.coverage).some(k=>k===s.branch||k===s.main||s.activeBranch&&k===sibling(s.main,s.branch))).slice(0,2):[];
    const key=JSON.stringify([sig(m),peers.map(sig),context.map(sig),[...coincident].map(x=>x.seq).sort(),s,name(s.main),s.branch&&name(s.branch),s.branch&&sibling(s.main,s.branch)&&name(sibling(s.main,s.branch)),s.branch&&sibling(s.main,s.branch)&&vis(sibling(s.main,s.branch))]);
    if(key!==st.key){
     st.key=key;st.branch=!!s.branch;st.count=coincident.size;st.host.innerHTML=render(m,peers,s,"kag-st-mini-"+(++serial),context,coincident);st.el.dataset.kind=s.kind;st.el.dataset.label=m.label;st.el.dataset.peers=peers.map(x=>x.seq).join(",");queue(st)

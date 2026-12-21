@@ -89,7 +89,7 @@ E_.forEach(e=>{
  else if(e.sqx)v.push("секвенциальный сегмент");
  else {
   if(e.ost)v.push("устье");
-  const ix=$$(".es",e.el).flatMap((x,i)=>x.checked?[i]:[]);
+  const ix=e.bfSideRoute?.tech==="T"?e.ix.slice():$$(".es",e.el).flatMap((x,i)=>x.checked?[i]:[]);
   if(e.gr)for(const i of e.ix)ix.push(i);
   if(!e.ost||ix.length)v.push(...[...new Set(ix)].sort().map(i=>segments[i]).filter(Boolean));
  }

@@ -28,7 +28,7 @@ if(on("stent")){$$(".srow:not(.hid) .ent:not(.bap):not(.inbif) .pre2on:checked")
 $$(".srow:not(.hid) .ent:not(.bap)").forEach(e=>m($(".ez",e),$(".ez",e).value.replace(/\D/g,"").length<3));
 $$(".srow:not(.hid) .bifb").forEach(b=>{const kk=$(".kk",b).checked,t=$(".bt",b).value;m($(".k1",b),(kk||t=="crush"||t=="dk")&&em($(".k1",b)));m($(".k2",b),kk&&em($(".k2",b)))});
 $$(".srow:not(.hid) .bifb").forEach(b=>{const bmv=$(".bm",b).value,mtv=TRM(bmv)?TRK(bmv):bmv,bsv=$(".bs2",b).value,tech=$(".bt",b).value,mem=$$(".srow:not(.hid) .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b);
-const tg=e=>{const k=e.closest(".srow").dataset.k;return TRM(bmv)&&k==TB(bmv)?(k=="tr"?$(".trs",e).value:$(".etx",e).checked?$(".exb",e).value:k):k=="tr"?"tr":k},pv_=!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),nm0=mem.filter(e=>tg(e)==mtv).length,nm=nm0+(pv_?1:0),ns=mem.filter(e=>tg(e)==bsv).length,oth=mem.length-nm0-ns,ml=mem.length+(pv_?1:0);{const wm=$(".wm",b),ws=$(".ws",b);if(wm){wm.hidden=nm>0;const t_="+ стент в "+BNm(TRM(mtv)?TB(mtv):mtv);if(wm.matches("button")&&wm.textContent!==t_)wm.textContent=t_}if(ws){ws.hidden=tech=="prov"||ns>0;const t_="+ стент в "+BNm(bsv);if(ws.matches("button")&&ws.textContent!==t_)ws.textContent=t_}}
+const tg=e=>{const special=bfSideGeometry(b,e,e.dataset.bfPickRole);if(special)return bfSideClin(b,e)?special.side:"";const k=e.closest(".srow").dataset.k;return TRM(bmv)&&k==TB(bmv)?(k=="tr"?$(".trs",e).value:$(".etx",e).checked?$(".exb",e).value:k):k=="tr"?"tr":k},pv_=!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),nm0=mem.filter(e=>tg(e)==mtv).length,nm=nm0+(pv_?1:0),ns=mem.filter(e=>tg(e)==bsv).length,oth=mem.length-nm0-ns,ml=mem.length+(pv_?1:0);{const wm=$(".wm",b),ws=$(".ws",b);if(wm){wm.hidden=nm>0;const t_="+ стент в "+BNm(TRM(mtv)?TB(mtv):mtv);if(wm.matches("button")&&wm.textContent!==t_)wm.textContent=t_}if(ws){ws.hidden=tech=="prov"||ns>0;const t_="+ стент в "+BNm(bsv);if(ws.matches("button")&&ws.textContent!==t_)ws.textContent=t_}}
 const bad2=tech=="prov"?(ns>0||oth>0||nm>1):(ml>2||oth>0||nm>1||ns>1),one=tech!="prov"&&ml==1&&!bad2;
 if(bad2){m(b,true);mem.forEach(e=>m(e,true));b.title="Стенты бифуркации не соответствуют выбранной технике: нужен один стент в основной и один в боковой ветви"}else if(one||!mem.length){m(b,true);b.title=mem.length?"Для этой техники нужен второй стент бифуркации"+($(".bpv",b).hidden?"":" (или отметьте «ранее уст. стент», если основная ветвь стентирована ранее)"):"В бифуркацию не включён ни один стент"}else b.title=""});
 m($("#cat2"),on("c2on")&&em($("#cat2")))}
@@ -46,11 +46,31 @@ if(on("stent")){const C=[];if($$(".srow:not(.hid) .dxc").length)C.push("дисс
 if(on("stent")&&(on("ivus")||on("oct")))(window.IVL||[]).filter(x=>x.ph=="post").forEach(x=>{const r=IVEXP(x.k),el=$(`#stline .ivch[data-ivk="${x.k}"][data-ivph="post"]`);if(r.ok!==false||!el)return;const m=IVOC()?"ОКТ":"ВСУЗИ";add(el,`${m} ${BNm(x.k)} после стентирования: ${!isNaN(r.ex)&&r.ex<80?"экспансия стента "+Math.round(r.ex)+"% (< 80%)":""}${!isNaN(r.ex)&&r.ex<80&&r.msa<r.thr?", ":""}${r.msa<r.thr?"MSA "+IVN(r.msa)+" мм² (< "+String(r.thr).replace(".",",")+" мм²)":""} — в тексте «раскрытие» без «достаточное», но фраза «Позиционирование и раскрытие стента адекватное» остаётся — проверьте постдилатацию и заключение`)});
 if(on("stent"))$$(".srow:not(.hid) .bifb").forEach(b=>{const t=$(".bt",b).value;if(!t||t=="prov")return;const sk=$(".bs2",b).value,sr=sk&&row(sk);if(!sr)return;const q=R(sr);if(!(q.v.some(x=>x!=null&&x>0)||q.occ||(q.th&&q.tv.some(x=>x!=null))))add($(".bt",b),`Бифуркация: ${BTL[t]||t} — два стента, а в боковой ветви ${BNm(sk)} стеноз не отмечен — заполните строку ${BNm(sk)} или выберите провизорную технику`)});
 $$("#arts .row:not(.grow)").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const w=$(".sopw",r);if(w&&!w.hidden&&!$(".sop1",r).checked&&!$(".sop2",r).checked){const no_=$(".sop1",r).closest("label").hidden&&$(".sop2",r).closest("label").hidden;add(no_?$(".rs",r):$(".sop1",r),no_?`${BNm(r.dataset.k)}: стеноз внутри ранее установленного стента (не у его начала и не за концом) — если это сужение в стенте, отметьте «рестеноз»; иначе проверьте трети стента и стеноза`:`${BNm(r.dataset.k)}: стеноз и ранее установленный стент в одной трети — укажите в строке «Стент»: стеноз перед стентом или за ним (если сужение в самом стенте — отметьте «рестеноз»)`)}});
-$$("#arts .row:not(.grow)").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const k=r.dataset.k,bf=$(".bif",r),md=$(".md",r),mi=$("input.m",r);if(!(bf&&bf.checked&&md&&md.checked&&mi))return;const dg=mi.value.replace(/\D/g,""),n=BNm(k);if(dg.length!=3){add(mi,`${n}: Medina — введите три цифры (например 110)`);return}
-const o=R(r),has=ix=>ix.some(i=>o.v[i]!=null&&o.v[i]>0)||(o.occ&&ix.some(i=>o.oc[i])),ost=x=>{const q=row(x);if(!q||q.classList.contains("hid"))return null;const z=R(q);return(z.ost&&z.v[0]!=null&&z.v[0]>0)||(z.occ&&z.oost)};
-const sbL=K=>SBK[K].filter((x,i)=>o.sb[i]||(!o.sb.some(Boolean)&&!i)),P=has([0,1,2]),D=k=="tr"?ost("pm"):null,S=k=="tr"?ost("ov"):(()=>{const L=(k=="pm"||k=="ov"?sbL(k):SIDE[k]||[]).map(ost).filter(v=>v!=null);return L.length?L.some(Boolean):null})();
-const lb=k=="tr"?["ствол ЛКА","устье "+AN("pm"),"устье "+AN("ov")]:k=="pka"?["ПКА","—","устья "+AN("zbv")+"/"+AN("zmzhv")]:[n,"—",`устье ${AN(k=="pm"?"dv":"vtk")}`];
-[P,D,S].forEach((h,i)=>{if(h==null)return;if(dg[i]=="1"&&!h)add(mi,`${n}: Medina ${dg.split("").join(",")} — ${lb[i]}: стеноз не указан`);else if(dg[i]=="0"&&h&&i!=1)add(mi,`${n}: Medina ${dg.split("").join(",")} — ${lb[i]}: указан стеноз, а в Medina 0`)})});
+$$("#arts .row:not(.grow)").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const k=r.dataset.k,bf=$(".bif",r),md=$(".md",r),mi=$(".bifd input.m",r);if(!(bf&&bf.checked&&md&&md.checked&&mi))return;const o=R(r),dg=medinaDigits(o),n=BNm(k);if(!dg){add(mi,`${n}: Medina — введите три цифры 0 или 1 (например 110)`);return}
+ // Distinguish an empty field from an explicitly entered mild stenosis.
+ const severity=(vals,oc)=>oc?100:vals.some(v=>v!=null&&v>0)?Math.max(...vals.filter(v=>v!=null)) : null;
+ const main=severity(o.v,isOc(o)),ost=x=>{const q=row(x);if(!q||q.hidden||q.classList.contains("hid"))return undefined;const z=R(q);return severity(z.ost?[z.v[0]]:[],z.occ&&z.oost)};
+ const prefix=`${n}: Medina ${dg.split("").join(",")} — `;
+ const check=(v,bit,label,zero=true)=>{if(v===undefined)return;if(bit==="1"){if(v==null)add(mi,prefix+label+": стеноз не указан");else if(v<50)add(mi,prefix+label+": указан стеноз <50%, а в Medina 1")}else if(zero&&v!=null&&v>=50)add(mi,prefix+label+": указан стеноз ≥50%, а в Medina 0")};
+ if(k==="tr"){
+  check(main,dg[0],"ствол ЛКА");check(ost("pm"),dg[1],"устье "+AN("pm"));check(ost("ov"),dg[2],"устье "+AN("ov"));
+ }else if(k==="pka"){
+  check(main,dg[0],"ПКА");
+  // The form does not identify which daughter is the distal main vessel.
+  // Count documented significant ostial lesions, without inventing their roles.
+  const daughters=(SIDE[k]||[]).map(ost).filter(v=>v!==undefined),need=Number(dg[1])+Number(dg[2]);
+  if(need&&daughters.filter(v=>v!=null&&v>=50).length<need)add(mi,prefix+"уточните стенозы устьев "+AN("zbv")+"/"+AN("zmzhv"));
+  else if(!need&&daughters.some(v=>v!=null&&v>=50))add(mi,prefix+"в устье ветви указан стеноз ≥50%, а в Medina 0");
+ }else{
+  // P and D here are relative to the bifurcation, not arterial thirds.
+  // Do not infer which third is missing or contradict a separate stenosis.
+  const needsMain=dg[0]==="1"||dg[1]==="1";
+  if(needsMain)check(main,"1","основная ветвь",false);
+  const keys=(k==="pm"||k==="ov")?SBK[k].filter((x,i)=>o.sb[i]||(!o.sb.some(Boolean)&&!i)):(SIDE[k]||[]);
+  const values=keys.map(ost).filter(v=>v!==undefined);
+  if(values.length){const v=values.some(x=>x!=null)?Math.max(...values.filter(x=>x!=null)):null;check(v,dg[2],"устье "+j(keys.map(x=>AN(x))))}
+ }
+});
 $$("#arts .row:not(.grow)").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const k=r.dataset.k,cb=$(".cabg",r),col=$(".col",r),gs=$(".gsrc",r);if(cb&&cb.checked&&$(".occ",r).checked&&col&&col.value=="g"&&gs&&gs.value&&gs.value!==k&&["same","unknown"].includes(graftPerfusionRelation(gs.value,k))){const g=row(gs.value);add(cb,`${BNm(k)}: добавлен ${gRightTarget()?graftAbbr(k):gtype(k)} к ${BNm(k)}, а отмечено, что ${BNm(k)} контрастируется из ${gRightTarget()?graftAbbr(gs.value):gtype(gs.value)} к ${g?BNm(gs.value):gs.value} — уберите лишний шунт или выберите «из шунта к ${BNm(k)}»`)}});
 if(on("stent")){$$(".srow:not(.hid) .bent").forEach(e=>{const n=$("b",e.closest(".srow")).textContent;if(!$(".ez",e).value.trim())add($(".ez",e),`${n}: поломанный стент — укажите размер`);if(!$$(".srow:not(.hid) .ent",e.closest(".srow")).length)add($(".ez",e),`${n}: стент поломан, а другой стент в эту артерию не добавлен — нажмите «+» под нужной третью`)});
 $$(".srow:not(.hid) .ent .fcc").forEach(c=>{if(!$(".fcv",c).value.trim())add($(".fcv",c),`${$("b",c.closest(".srow")).textContent}: контроль ${$(".fck",c).value} после стентирования — впишите значение`)})}
