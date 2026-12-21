@@ -1,0 +1,26 @@
+/* The miniature has a reserved column in the stent header. */
+.ent:has(>.stent-mini):not(.bap,.recan,.inbif,[data-dual-role]){
+ container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;
+}
+.ent:has(>.stent-mini)>*{grid-column:1/-1}
+.ent:has(>.stent-mini)>.eh{
+ grid-row:1;align-content:center;min-height:116px;box-sizing:border-box;
+ padding-right:calc(16px + var(--stent-schema, 164px));
+}
+.ent:has(>.stent-mini) .g-loc{flex-basis:100%;min-width:0}
+.ent:has(>.stent-mini) .g-loc>.in{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.ent:has(>.stent-mini) .g-loc>.in>.seg3{flex-shrink:0}
+.ent>.stent-mini{
+ grid-row:1;grid-column:2;align-self:center;justify-self:end;
+ margin:42px 8px 0 0;width:var(--stent-schema,164px);aspect-ratio:190/74;pointer-events:none;
+}
+@container (max-width:560px){
+ .ent>.eh,.ent>.stent-mini{--stent-schema:148px}
+}
+@container (max-width:480px){
+ .ent>.eh,.ent>.stent-mini{--stent-schema:132px}
+}
+@container (max-width:369px){
+ .ent:has(>.stent-mini)>.eh{padding-right:8px;padding-top:34px;padding-bottom:61px}
+ .ent>.stent-mini{align-self:end;margin:0 8px 4px 0}
+}
