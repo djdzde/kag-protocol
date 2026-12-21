@@ -3,7 +3,7 @@ const STENT_MINI=(()=>{
  const W=190,H=74,END=6;
  const parent=k=>k==="pm"||k==="ov"?"tr":PAR[k]||"";
  const terminal=k=>k==="tr"||k==="pka";
- const available=k=>!!row(k)&&(vis(k)||OZ(k));
+ const available=k=>XB.pka.includes(k)?rcaDestinationEligible(k):!!row(k)&&(vis(k)||OZ(k));
  const name=k=>k.startsWith("g_")?graftUiName(k.slice(2)):BNm(k);
  const compare=(a,b)=>a.order-b.order||a.id-b.id;
  const range=(from,to)=>({from,to});
@@ -26,7 +26,7 @@ const STENT_MINI=(()=>{
    const proposed=o.tr1?o.tb:o.xt?(o.bfSideRoute?.side||o.xb):"";
    // A selected implant route is still valid when the diagnostic row is
    // suppressed distal to an occlusion.
-   const target=proposed&&parent(proposed)===o.k&&row(proposed)?proposed:"";
+   const target=proposed&&parent(proposed)===o.k&&row(proposed)&&(o.k!=="pka"||rcaDestinationEligible(proposed))?proposed:"";
    const end=Number(o.tr1?o.tt:o.bfSideRoute?.end??o.xtt)||0;
    const origin=o.ost?0:o.ean?4.6:from;
    const route=[{artery:o.k,from:origin,to:o.ean?5.85:to,ostial:!!o.ost}];
