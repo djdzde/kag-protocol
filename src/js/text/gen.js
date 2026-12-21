@@ -108,7 +108,8 @@ if(NST.length){const pl_=NST.length>1||NST.pl,st_=oks&&$("#oksT").value=="s";CI.
 {const re_=/^состояние после стентирования (.+?), (.+)$/,ix_=CI.map((x,i)=>re_.test(x)?i:-1).filter(i=>i>=0);if(ix_.length>1){const pr_=ix_.map(i=>{const m=CI[i].match(re_);return`${m[1]} (${m[2]})`}),mg_="состояние после стентирования "+(pr_.some(x=>/ и /.test(x))?pr_.join(", "):j(pr_)),rest_=CI.map((x,i)=>i==ix_[0]?mg_:ix_.includes(i)?null:x).filter(x=>x!=null);CI.length=0;CI.push(...rest_)}}
 const GR=grafts();let GS="";if(GR.length){GS="Состояние после "+(GR.some(g=>g.t==="МКШ"&&(gRightTarget()||g.k==="pm"&&LS.pz?.lvga))?j(GR.map(g=>graftOperationName(g.k))):GR.map(g=>gNm(g.k,1,1)).join(", "))+".";const iss=[],okL=[],morph=[];
 GR.forEach(g=>{const r=$(`.grow[data-k=g_${g.k}]`),o=R(r),Q=SQ(g.k),nm=gNm(g.k,1,1),oc=[0,1,2].some(i=>o.occ&&o.oc[i])||(o.occ&&o.ocs),vs=[0,1,2].filter(i=>o.v[i]!=null).map(i=>o.v[i]),b=[];
-if(oc)b.push(`${oks&&o.ot=="a"?"острая":"хроническая"} окклюзия ${nm}`);if(vs.length&&!oc)b.push(`стеноз ${Q?"проксимального сегмента ":""}${nm} до ${Math.max(...vs)}%`);if(!isNaN(o.va))b.push(Q?`стеноз анастомоза ${nm} с ${BNm(g.k)} до ${o.va}%`:`стеноз ${g.t=="МКШ"?"":"дистального "}анастомоза ${nm} до ${o.va}%`);if(Q&&!oc){let st_=0;Q.L.forEach((x,i)=>{if(st_)return;const sg=`межанастомозного сегмента ${BNm(Q.ns[i])}–${BNm(x.k)} ${nm}`;if(x.oc){b.push(`окклюзия ${sg}`);st_=1;return}if(!isNaN(x.sv))b.push(`стеноз ${sg} до ${x.sv}%`);if(!isNaN(x.av))b.push(`стеноз анастомоза ${nm} с ${BNm(x.k)} до ${x.av}%`)})}
+const gk="g_"+g.k,localThirds=oc?[]:[0,1,2].filter(i=>physAt(o,i).length),localStenoses=localThirds.length?physStenoses(gk,o,[...new Set([0,1,2].filter(i=>o.v[i]>0).concat(localThirds))].sort()):[];
+if(oc)b.push(`${oks&&o.ot=="a"?"острая":"хроническая"} окклюзия ${nm}`);if(localStenoses.length)b.push((Q?"":cap(gNm(g.k,0,1))+" – ")+localStenoses.join(", "));else if(vs.length&&!oc)b.push(`стеноз ${Q?"проксимального сегмента ":""}${nm} до ${Math.max(...vs)}%`);if(!isNaN(o.va))b.push(Q?`стеноз анастомоза ${nm} с ${BNm(g.k)} до ${o.va}%`:`стеноз ${g.t=="МКШ"?"":"дистального "}анастомоза ${nm} до ${o.va}%`);if(Q&&!oc){let st_=0;Q.L.forEach((x,i)=>{if(st_)return;const sg=`межанастомозного сегмента ${BNm(Q.ns[i])}–${BNm(x.k)} ${nm}`;if(x.oc){b.push(`окклюзия ${sg}`);st_=1;return}if(!isNaN(x.sv))b.push(`стеноз ${sg} до ${x.sv}%`);if(!isNaN(x.av))b.push(`стеноз анастомоза ${nm} с ${BNm(x.k)} до ${x.av}%`)})}
 if(o.stn&&!oc)b.push(`состояние после стентирования ${nm}, ${o.th&&o.ths?"стент с признаками пристеночного тромбоза":o.rs?"рестеноз стента"+(o.rv?" до "+o.rv+"%":""):"стент без признаков рестеноза"+(oks?" и тромбоза":"")}`);
 if(occNeedsSite(o))occDraft.push(cap(gNm(g.k,0,1)));
 const morphology=graftDegeneration(o),unlocalized=occNeedsSite(o),ocAny=oc||unlocalized||!!Q?.L.some(x=>x.oc),string=o.gstr&&!ocAny;
@@ -120,7 +121,7 @@ if(morphology||string){
  }
  if(string)morph.push(name+" прослеживается на всём протяжении в виде нитевидного канала (эффект струны).");
 }
-const ph=physSummary("g_"+g.k,o);if(ph){if(b.length)b[b.length-1]+=ph;else b.push(cap(gNm(g.k,0,1))+ph)}
+const ph=physSummary(gk,o,localStenoses.length?localThirds:[]);if(ph){if(localStenoses.length)b[0]+=ph;else if(b.length)b[b.length-1]+=ph;else b.push(cap(gNm(g.k,0,1))+ph)}
 if(b.length){if(Q)iss.push(cap(gNm(g.k,0,1))+" – "+b.map(x=>x.replace(" "+nm,"")).join(", "));else iss.push(...b)}else if(!unlocalized&&!morphology&&!o.gstr)okL.push(gNm(g.k,0,1))});
 if(iss.length)GS+=" "+cap(iss.join(", "))+".";if(morph.length)GS+=" "+morph.join(" ");if(okL.length)GS+=" "+(okL.length==GR.length?(GR.length>1?"Шунты проходимы.":"Шунт проходим."):`${cap(j(okL))} ${PLF(okL.length,"проходим","проходимы")}.`)}
 C[0]=(C[0]?C[0]+"\n":"")+(GS?GS+" ":"")+(CI.length?cap(CI.join(", "))+".":occDraft.length||findingDraft.length?"":(CI.dzh?"Гемодинамически значимого стенотического поражения не выявлено":"Стенотического поражения коронарных артерий не выявлено")+".")+(occDraft.length?(CI.length?" ":"")+occDraft.map(n=>n+": "+OCC_DRAFT+".").join(" "):"")+(findingDraft.length?(CI.length||occDraft.length?" ":"")+findingDraft.map(t=>t+".").join(" "):"")+(()=>{const nm=k=>k=="tr"?"ствола ЛКА":BNm(k),R_=[...FIST];const wo=DLA.filter(x=>!x.th).map(x=>nm(x.k)),wt=DLA.filter(x=>x.th).map(x=>nm(x.k)),pa=[];if(wo.length)pa.push("аневризма "+j(wo));if(wt.length)pa.push("аневризма "+j(wt)+" с пристеночным тромбом");if(pa.length)R_.push(cap(pa.join(", "))+".");
@@ -526,7 +527,7 @@ rcK:()=>{if(Bf.kk)t.push(rc)},
 comp:()=>{if(!TRM(bm))t.push(`На ангиограмме отмечается компрометация устья ${sd_()}.`)},
 crush:()=>{if(S.length)t.push(BF_CRUSH_TEXT(bk(),d1(G(".k1")),TRM(bm)?NOM():ml(),sd_()))},
 K:()=>{if(Bf.kk&&(sM||sS)){const x=`${bk()} ${d1(G(".k1"))} мм (${kl1()}, давлением ${G(".k1p")} атм) и ${bk()} ${d1(G(".k2"))} мм (${kl2()}, давлением ${G(".k2p")} атм) выполнена «киссинг»-дилатация.`;if(FRP){t.push(FRP+lc2(x));FRP=null}else t.push(x)}},
-FR:()=>{const sig=FSIG(Bf.bfk,Bf.bfr),MSb=Bf.bfk=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),base=`Проводник для измерения давления проведен через ячейку стента в дистальный отдел ${sd_()}, выполнено измерение ${MSb} в устье ${sd_()} – ${Bf.bfr}${sig==null?"":` (гемодинамически ${sig?"значимый":"незначимый"})`}`;if(sig&&Bf.kk&&(sM||sS))FRP=base+", в связи с чем ";else if(sig===false&&!Bf.kk)t.push(base+`, в связи с чем дальнейшее вмешательство на ${sd_()} не выполнялось.`);else t.push(base+".")},
+FR:()=>{const sig=FSIG(Bf.bfk,Bf.bfr),MSb=Bf.bfk=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),base=`Проводник для измерения давления проведен через ячейку стента в дистальный отдел ${sd_()}, выполнено измерение ${MSb} в устье ${sd_()} – ${Bf.bfr}${sig==null?"":` (гемодинамически ${sig?"значимое":"незначимое"} поражение)`}`;if(sig&&Bf.kk&&(sM||sS))FRP=base+", в связи с чем ";else if(sig===false&&!Bf.kk)t.push(base+`, в связи с чем дальнейшее вмешательство на ${sd_()} не выполнялось.`);else t.push(base+".")},
 pot:()=>{if(PREPOT){const x_=PREPOT();PREPOT=null;if(x_)t.push(x_)}if(G(".pb"))t.push(`${bk()} NC ${d1(G(".pb"))} мм выполнена ${ab("ПОТ","проксимальная оптимизация")} ${IV&&M[0]&&M[0].on!=null&&E.length>1&&ORDP[M[0].on]?(M[0].on==1?"во ":"в ")+ORDP[M[0].on]+" стенте":"в СЛП "+(TRM(bm)?sh(tb_):ml())} давлением ${G(".pp")} атм.`)}};if(IV){const P={bm,bs,Pp,Pd,M:M[0],S:S[0]};M.concat(S).forEach(e=>e.ivp=P);if(S[0]){const g=$(".es",S[0].el);const w=g&&g.closest(".in");if(w){const tt_=`Отметьте сегменты ${sh(bs)} для обоих стентов: самый проксимальный – стент ${sh(bs)} с переходом в ${sh(bm)}, самый дистальный – стент ${sh(bs)} после отхождения ${sh(bm)}`;FX.push(()=>{const W_=RL(w);W_.classList.add("bfz");W_.title=tt_})}}}
 const PLAN={prov:["M","comp","rcK","K","pot"],tt:["M","rc","cell","S","K","pot"],rtt:["S","M","rc","K","pot"],T:["M","rc","cell","S","K","pot"],rT:["S","K","M","rcK","K","pot"],crush:["S","crush","M","rcK","K","pot"],dk:["S","crush","rc","K","M","rcK","K","pot"],cul:["M","rc","K","S","rcK","K","pot"]};
 const X=u.X||[],m0=Math.min(...u.L.map(LK)),XB=X.filter(e=>LK(e)<m0),XA=X.filter(e=>!XB.includes(e));let PREPOT=G(".pb")&&X.some(e=>e.db)?()=>postE((Bf.prv?S:M).concat(X)):null;
@@ -616,7 +617,7 @@ const bs=ocx&&kx.length?kx.map(k=>sh(k)):s=="L"?((ks.includes("tr")||(ks.include
 t.push(`На контрольной ангиограмме ${bs?"коронарный кровоток в бассейне "+j(bs):"кровоток по "+tgn(s)} TIMI ${RMN[NRF[s]==null?3:NRF[s]]}${CTLX(s)}${ES.length?` Позиционирование и раскрытие ${PLF(ES.length,"стента","стентов")} адекватное.`:""}`)};
 {const mem_=units.filter(u=>u.bi>=0).map(u=>[B[u.bi].el,u.L.map(e=>e.sq).join(",")]);FX.push(()=>{B.forEach(b=>RL(b.el).dataset.mem="");mem_.forEach(([el,m])=>{RL(el).dataset.mem=m})})}
 let FQ=0;const PPS={};const fbody=g=>{const L=g.ffr,s0=g.sys,cc=s0!=catSys;let pre;if(ACSYS[s0]&&(!started||cc))pre="Далее, ";else if(!started)pre=ST2?"":`${VIA_} катетер ${sz}F ${cat1} установлен в устье ${tgn(s0)}, `;else if(cc)pre=`Далее, проводниковый катетер ${sz}F ${on("c2on")&&s0==s1_?c2v:defCat(s0)} установлен в устье ${tgn(s0)}, `;else pre="Далее, ";
-const MS=k=>k=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),sg=x=>x.sig==null?"":` (гемодинамически ${x.sig?"значимый":"незначимый"})`,zl=x=>{const o=R(row(x.k)),ix=[0,1,2].filter(i=>o.v[i]!=null&&o.v[i]>0);return ix.length?`${PLF(ix.length,"стеноза","стенозов")} ${spg(ix,x.k)} ${sh(x.k)}`:`поражения ${sh(x.k)}`};
+const MS=k=>k=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),sg=x=>x.sig==null?"":` (гемодинамически ${x.sig?"значимое":"незначимое"} поражение)`,zl=x=>{const o=R(row(x.k)),ix=[0,1,2].filter(i=>o.v[i]!=null&&o.v[i]>0);return ix.length?`${PLF(ix.length,"стеноза","стенозов")} ${spg(ix,x.k)} ${sh(x.k)}`:`поражения ${sh(x.k)}`};
 /* 4.26: проводник для измерения давления в стволе ЛКА не стоит — он проводится в ветвь (как RotaWire): измеряемые ветви,
    а если меряют только ствол — ветвь, где уже стоит проводник (та же система), иначе ветвь стента из ствола, иначе ПМЖВ (ОВ при окклюзии ПМЖВ); ствол — только в списке значений, со строчной */
 const WK_=(()=>{const d=uniq(L.map(x=>x.k).filter(k=>k!="tr"));if(d.length)return d;const w=!cc&&[...wired].reverse().find(k=>k!="tr"&&!k.startsWith("g_")&&ag(k)&&ag(k).sys=="L");if(w)return[w];const e=E.find(e=>e.k=="tr"&&e.tr1&&e.tb);return[e?e.tb:(R(row("pm")).occ?"ov":"pm")]})(),NML=k=>k=="tr"?BNm(k).replace(/^С/,"с"):BNm(k);
@@ -629,7 +630,7 @@ if(L.some(x=>x.readings)){
   groups.get(key).push(x);
  }
  const intro=`${pre}проводник для измерения давления ${WK_.length>1?"поочерёдно проведен в дистальные отделы":"проведен в дистальный отдел"} ${ds}`;
- const suffix=separate.length?`, выполнено измерение ${j(uniq(separate.map(x=>x.kind)).map(MS))}: ${separate.map(x=>`${x.kind} ${NML(x.k)}${x.i==null?"":" "+physLoc(x.k,x.i)} — ${x.v}`).join("; ")}`:"";
+ const suffix=separate.length?`, выполнено измерение ${j(uniq(separate.map(x=>x.kind)).map(MS))}: ${separate.map(x=>`${x.kind} ${NML(x.k)}${x.i==null?"":" "+physLoc(x.k,x.i)} — ${x.v}${sg({...x,sig:FSIG(x.kind,x.v)})}`).join("; ")}`:"";
  t.push(cap(intro+suffix+"."));
  for(const group of groups.values())t.push(physPullbackText(group[0].k,group[0].kind,group));
 }
@@ -699,52 +700,63 @@ const FK2=on("frk")&&MVAL("ФРК"),MK2=on("mrk")&&MVAL("МРК"),meas=FK2&&MK2?
 put("o4",cap(tlp(1,($$("#evts .evt[data-t=ra]").length?" с ротационной атерэктомией":"")+(imx?" под контролем "+imx:"")))+(meas?" с "+meas:""));
 // эпикриз
 const tp=$("#oksT").value,cl=oks?(tp=="n"?"нестабильной стенокардии":tp=="b"?"острого коронарного синдрома без подъема сегмента ST":tp=="i"?"острого инфаркта миокарда без подъема сегмента ST":"острого коронарного синдрома с подъемом сегмента ST"):"стенокардии";
-const gInf=k=>{const o=R($(`.grow[data-k=${k}]`)),oci=[0,1,2].filter(i=>o.occ&&o.oc[i]),vs=[0,1,2].filter(i=>o.v[i]!=null&&!oci.includes(i)).map(i=>o.v[i]),ois=o.occ&&o.ocs,mxb=vs.length?Math.max(...vs):0;if(!isNaN(o.va))vs.push(o.va);const Q=SQ(k.slice(2)),sqp=[];if(Q&&!(oci.length||ois)){let st_=0;Q.L.forEach((x,i)=>{if(st_)return;if(x.oc){sqp.push(`окклюзия межанастомозного сегмента ${BNm(Q.ns[i])}–${BNm(x.k)}`);st_=1;return}if(!isNaN(x.sv))vs.push(x.sv);if(!isNaN(x.av))vs.push(x.av)})}return{sqp,mxb,an:isNaN(o.va)?null:o.va,at:gtype(k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза",mx:vs.length?Math.max(...vs):0,occ:oci.length||ois||(o.occ&&o.oost),occT:o.ot=="a"&&oks?"острая":"хроническая",fr:o.fr,mr:o.mr,phys:o.phys,ois,sth:o.stn&&o.th&&o.ths,th:o.th&&!o.ths,rs:o.stn&&o.rs?(o.rv||"?"):""}};
+const gInf=k=>{const o=R($(`.grow[data-k=${k}]`)),oci=[0,1,2].filter(i=>o.occ&&o.oc[i]),vs=[0,1,2].filter(i=>o.v[i]!=null&&!oci.includes(i)).map(i=>o.v[i]),ois=o.occ&&o.ocs,mxb=vs.length?Math.max(...vs):0;if(!isNaN(o.va))vs.push(o.va);const Q=SQ(k.slice(2)),sqp=[];if(Q&&!(oci.length||ois)){let st_=0;Q.L.forEach((x,i)=>{if(st_)return;if(x.oc){sqp.push(`окклюзия межанастомозного сегмента ${BNm(Q.ns[i])}–${BNm(x.k)}`);st_=1;return}if(!isNaN(x.sv))vs.push(x.sv);if(!isNaN(x.av))vs.push(x.av)})}return{o,thirds:[0,1,2].filter(i=>o.v[i]!=null&&!oci.includes(i)),sqp,mxb,an:isNaN(o.va)?null:o.va,at:gtype(k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза",mx:vs.length?Math.max(...vs):0,occ:oci.length||ois||(o.occ&&o.oost),occT:o.ot=="a"&&oks?"острая":"хроническая",fr:o.fr,mr:o.mr,phys:o.phys,ois,sth:o.stn&&o.th&&o.ths,th:o.th&&!o.ths,rs:o.stn&&o.rs?(o.rv||"?"):""}};
 const lesE=aOrd(uniq(keys.flatMap(k=>[k,...(E0.length?E0:E).filter(e=>e.k==k&&e.tr1&&e.tb).map(e=>e.tb),...(E0.length?E0:E).filter(e=>e.k==k&&e.xt&&e.xb).map(e=>e.xb)]).concat([...treatedLowTimi.keys()]).filter(k=>k&&(k.startsWith("g_")||INFO[k]))));
 // Фильтр эпикриза работает по поражениям. Замер одной трети не меняет оценку другой.
 const epicThreshold=k=>k==="tr"?50:70;
-const epicMeasure=({kind,v})=>fr(kind,v,physLimit(kind)).trim().slice(1,-1);
-const epicSigned=x=>x.pullback?pbSigText(x)+", "+x.kind+" "+x.v:"гемодинамически "+(FSIG(x.kind,x.v)?"":"не")+"значимое поражение, "+x.kind+" "+x.v;
+const epicMeasure=({kind,v})=>physValue({kind,v});
+const epicSigned=x=>x.pullback?x.kind+" "+x.v+" – "+pbSigText(x):epicMeasure(x);
+const epicNote=L=>L.map(epicSigned).join("; ");
+const epicTreated=k=>new Set((E0.length?E0:EA).flatMap(e=>e.k===k?e.ix||[]:e.tr1&&e.tb===k?[0,1,2].filter(i=>i<=e.tt):e.xt&&e.xb===k?[0,1,2].filter(i=>i<=e.xtt):[]));
 const epicFindings=(k,o,thirds)=>{
  const threshold=epicThreshold(k);
  const readings=o.phys??[{kind:"ФРК",v:frv(o.fr),i:null},{kind:"МРК",v:frv(o.mr),i:null}];
  const valid=readings.filter(({kind,v})=>FSIG(kind,v)!=null);
+ const ordinary=valid.filter(x=>!x.pullback),local=ordinary.filter(x=>x.i!=null),general=ordinary.filter(x=>x.i==null);
  const pullback=physCompact(valid).filter(x=>x.pullback);
  if(pullback.length){
-  // lesE is already limited to intervention targets. Keep the actual anatomy and both methods, even if a method is negative.
-  const measured=physCompact(valid);
-  const entries=thirds.filter(i=>o.v[i]!=null&&o.v[i]>0),above=entries.filter(i=>o.v[i]>=threshold),listed=above.length?above:entries.length?[entries.reduce((a,b)=>o.v[a]>=o.v[b]?a:b)]:[];
-  const note=measured.map(epicSigned).join("; ");
-  const anatomy=listed.map(i=>physLoc(k,i)+" стенозирован"+AGR(k,"","а")+" до "+o.v[i]+"%").join(", ");
-  return [anatomy?anatomy+" ("+note+")":note];
+  // The compact pullback result describes the vessel. Never use its presence to move ordinary readings to another lesion.
+  const entries=thirds.filter(i=>o.v[i]!=null&&o.v[i]>0),treated=epicTreated(k);
+  let picked=entries.filter(i=>o.v[i]>=threshold||treated.has(i)||local.some(x=>x.i===i));
+  if(!picked.length&&entries.length)picked=[entries.reduce((a,b)=>o.v[a]>=o.v[b]?a:b)];
+  const listed=uniq(picked.concat(local.map(x=>x.i))).sort((a,b)=>a-b);
+  const bindGeneral=listed.length===1&&picked.length===1&&!local.length;
+  const glue="стенозирован"+(k.startsWith("g_")?"":AGR(k,"","а"))+" до ";
+  let count=0;
+  const parts=listed.map(i=>{
+   const at=local.filter(x=>x.i===i).concat(bindGeneral?general:[]);
+   const note=at.length?" ("+epicNote(at)+")":"";
+   if(!picked.includes(i))return "измерение "+physLoc(k,i)+note;
+   return physLoc(k,i)+(count++?" — до ":" "+glue)+o.v[i]+"%"+note;
+  });
+  const loose=bindGeneral?[]:general;
+  // A single anatomical lesion with pullback alone retains the established compact bracket format.
+  if(picked.length===1&&listed.length===1&&!ordinary.length)return [parts[0]+" ("+epicNote(pullback)+")"];
+  if(loose.length)parts.push(epicNote(loose));
+  const summary="При протяжке по "+pbName(k)+": "+epicNote(pullback);
+  if(!parts.length)return [summary.charAt(0).toLowerCase()+summary.slice(1)];
+  return [parts.join(", ")+". "+summary];
  }
- const local=valid.filter(({i})=>i!=null);
- const general=valid.filter(({i})=>i==null);
  const candidates=uniq(thirds.concat(local.map(({i})=>i))).sort((a,b)=>a-b);
  const groups=local.length?candidates.map(i=>[i]):lkG(o).map(g=>g.filter(i=>candidates.includes(i))).filter(g=>g.length);
  const single=groups.length<=1;
  const result=groups.flatMap(ix=>{
-  const values=ix.map(i=>o.v[i]).filter(pct=>pct!=null);
+  const values=ix.map(i=>o.v[i]).filter(pct=>pct!=null&&pct>0);
   const specific=local.filter(x=>ix.includes(x.i));
   const at=specific.length?specific:single?general:[];
   if(!at.length&&!values.some(pct=>pct>=threshold))return [];
   return [{ix,values,at}];
  });
  const lines=result.map(({ix,values,at})=>{
-  const loc=result.length>1?" "+(ix.length===1?physLoc(k,ix[0]):sp(ix,k)):"";
+  const loc=result.length>1||at.some(x=>x.i!=null)?" "+(ix.length===1?physLoc(k,ix[0]):sp(ix,k)):"";
   const extent=values.length?" до "+(values.length===1?values[0]:rngE(values))+"%":"";
-  const pullback=at.filter(x=>x.pullback);
-  if(pullback.length&&(!values.some(pct=>pct>0)||!pullback.some(x=>FSIG(x.kind,x.v)))){
-   return pullback.map(x=>x.kind+" "+physLoc(k,x.i)+" — "+x.v).join("; ");
-  }
   const positive=at.some(({kind,v})=>FSIG(kind,v)),negative=at.some(({kind,v})=>!FSIG(kind,v));
-  if(!values.some(pct=>pct>0)&&at.length&&!positive)return at.map(epicSigned).join("; ");
-  const note=!at.length?"":!negative?", "+at.map(epicMeasure).join("; "):
-   " ("+at.map(epicSigned).join("; ")+(positive?"; результаты расходятся":"")+")";
+  const note=at.length?" ("+epicNote(at)+(positive&&negative?"; результаты расходятся":"")+")":"";
+  if(!values.length&&at.length)return (at.some(x=>x.i!=null)?"измерение "+physLoc(k,ix[0])+note:epicNote(at));
   return "стеноз"+loc+extent+note;
  });
  const extra=general.filter(x=>!result.some(g=>g.at.includes(x)));
- if(extra.length)lines.push(extra.map(extra.every(({kind,v})=>FSIG(kind,v))?epicMeasure:epicSigned).join("; "));
+ if(extra.length)lines.push(epicNote(extra));
  return lines;
 };
 const les=lesE.map(k=>{
@@ -752,14 +764,22 @@ const les=lesE.map(k=>{
  if(G){
   const readings=i.phys??[{kind:"ФРК",v:frv(i.fr)},{kind:"МРК",v:frv(i.mr)}];
   const valid=physCompact(readings.filter(({kind,v})=>FSIG(kind,v)!=null));
-  if(i.an!=null){
-   if(i.mxb>=epicThreshold(k))p.push("стеноз до "+i.mxb+"%");
-   if(i.an>=epicThreshold(k))p.push("стеноз "+i.at+" до "+i.an+"%");
-  }else if(i.mx>=epicThreshold(k))p.push("стеноз до "+i.mx+"%");
-  if(valid.length){
-   if(!p.length&&i.mx>0)p.push(i.an===i.mx?"стеноз "+i.at+" до "+i.mx+"%":"стеноз до "+i.mx+"%");
-   if(valid.some(x=>x.pullback||!FSIG(x.kind,x.v))){const note=valid.map(epicSigned).join("; ");if(p.length)p[p.length-1]+=" ("+note+")";else p.push(note)}
-   else p.push(valid.map(epicMeasure).join("; "));
+  const localized=valid.some(x=>x.pullback||x.i!=null);
+  if(localized){
+   const parts=epicFindings(k,i.o,i.thirds);
+   // A narrowed anastomosis is distinct from a native segment reading.
+   if(i.an>0&&(i.an>=epicThreshold(k)||!i.mxb||epicTreated(k).size===0))p.push("стеноз "+i.at+" до "+i.an+"%");
+   if(!i.thirds.some(t=>i.o.v[t]>0)&&i.an==null&&i.mx>0)p.push("стеноз до "+i.mx+"%");
+   p.push(...parts);
+  }else{
+   if(i.an!=null){
+    if(i.mxb>=epicThreshold(k))p.push("стеноз до "+i.mxb+"%");
+    if(i.an>=epicThreshold(k))p.push("стеноз "+i.at+" до "+i.an+"%");
+   }else if(i.mx>=epicThreshold(k))p.push("стеноз до "+i.mx+"%");
+   if(valid.length){
+    if(!p.length&&i.mx>0)p.push(i.an===i.mx?"стеноз "+i.at+" до "+i.mx+"%":"стеноз до "+i.mx+"%");
+    const note=epicNote(valid);if(p.length===1)p[0]+=" ("+note+")";else p.push(note);
+   }
   }
  }else{
   const {o,thirds}=i.epic;
@@ -782,7 +802,7 @@ const les=lesE.map(k=>{
   p.splice(p.indexOf("окклюзия"),1);
   return "окклюзия "+name+(p.length?", "+p.join(", "):"");
  }
- return p.length?name+(!G&&i.epic?.o.phys?.some(x=>x.pullback)&&p[0].startsWith("в ")?" ":" – ")+p.join(", "):"";
+ return p.length?name+(p[0].startsWith("в ")?" ":" – ")+p.join(", "):"";
 }).filter(Boolean).join("; ");
 const cs=cnSEL();
 put("o5",`Учитывая клиническую картину ${cl}${on("str")&&!oks?" с положительным стресс-тестом":""}, данные инструментальных методов обследования, результат коронарной ангиографии${les?" ("+les.replace(/ \((диаметр [^)]*)\)/g,", $1")+")":""}, коллегиально с ${j(cs)} принято решение об эндоваскулярной реваскуляризации в бассейне ${(()=>{const keys0=uniq(lesE.filter(k=>k.startsWith("g_")||EA.some(e=>e.k==k)||(INFO[k]&&(INFO[k].mx||INFO[k].occ)))),keys=keys0.length?keys0:uniq(EA.map(e=>e.k));if(!keys.length)return"___";const ira=oks&&tp=="s"?keys.filter(k=>INFO[k]&&INFO[k].occ&&INFO[k].occT=="острая"):[],rest=keys.filter(k=>!ira.includes(k));return oks&&tp=="s"?"инфаркт-зависимой "+j((ira.length?ira:keys.slice(0,1)).concat(ira.length?rest:keys.slice(1)).map(k=>sh(k))):j(keys.map(k=>sh(k)))})()}.`)}

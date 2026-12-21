@@ -457,3 +457,25 @@ dialog.dualA[open]{height:fit-content}
 #bfch .card>.wfoot{flex-shrink:0}
 
 .bifb:not(.fold14).line>.bhd>.bf-edit{grid-area:5/1/6/-1;justify-self:start}
+
+/* Справка: поиск в существующей шапке; подсветка без изменения геометрии. */
+#clb.how header{gap:7px;flex-wrap:wrap}
+#clb.how header .clt{min-width:max-content;flex:1 0 auto}
+#clb .hw-find{display:flex;align-items:center;gap:2px;box-sizing:border-box;min-width:190px;max-width:315px;flex:1 1 255px;padding:2px 3px 2px 6px;border:1px solid var(--bd);border-radius:8px;background:var(--card);height:31px}
+#clb .hw-find[hidden]{display:none}
+#clb .hw-find:focus-within{border-color:var(--acc)}
+#clb .hw-find input{flex:1 1 75px;width:75px;min-width:0;margin:0;padding:2px 3px;border:0;background:transparent;outline:0!important;box-shadow:none!important;text-align:left;font:inherit;font-size:12px;color:var(--fg)}
+#clb .hw-magnify{flex:none;position:relative;width:9px;height:9px;border:1.5px solid var(--mut);border-radius:50%;margin:0 4px 2px 1px}
+#clb .hw-magnify::after{content:"";position:absolute;background:var(--mut);width:5px;height:1.5px;right:-4px;bottom:-2px;transform:rotate(45deg);border-radius:1px}
+#clb .hw-count{font:500 11px/1.2 system-ui,sans-serif;flex:none;width:36px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+#clb .hw-find button{display:grid;place-items:center;flex:none;width:18px;height:22px;border:0;border-radius:4px;padding:0;background:none;color:var(--acc);font:500 19px/1 system-ui,sans-serif;cursor:pointer}
+#clb .hw-find button:disabled{opacity:.3;cursor:default}
+#clb .hw-find button:not(:disabled):hover,#clb .hw-find button:focus-visible{background:var(--soft)}
+#clh .hsubnav{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px;row-gap:2px;margin:2px 0 7px;font-size:12px}
+#clh .hw-link{color:var(--acc);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+#clh .hsubnav .hw-link{text-decoration:none}
+#clh .hsubnav .hw-link:is(:hover,:focus-visible){text-decoration:underline}
+#clh .hws h4{font-size:13px;font-weight:650;margin:11px 0 4px;color:var(--fg)}
+#clh .hw-hit{background:color-mix(in srgb,var(--acc) 15%,var(--card));border-radius:4px;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent);transition:background .22s}
+#clh .h-example th{text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--bd);padding:3px 8px}
+#clh .h-example td:first-child{width:37%;white-space:normal}

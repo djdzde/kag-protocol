@@ -29,7 +29,17 @@ const sr=$(`.srow[data-k=g_${gk}]`);if(sr)$$(".esq",sr).forEach(q=>{const cur=q.
 window.STATC=(count=0)=>{const c=["КАГ"],P=x=>{if(!c.includes(x))c.push(x)},ac=AC[$("#acc").value]||[];
 if(on("oks")){P("ОКС");P("ОКС: "+({i:"ОИМ без подъёма ST",s:"ОКС с подъёмом ST",b:"ОКС без подъёма ST",n:"нестабильная стенокардия"})[$("#oksT").value])}else P("плановый");const combined=on("st2")&&on("stent");if(combined)P("2 этап");P("Режим: "+(combined?(on("nkg")?"Только ЧКВ":"Один протокол"):"Два протокола"));
 P("доступ: "+({r:/локтев/.test(ac[0]||"")?"локтевой":"лучевой",b:"плечевой",f:"бедренный"})[ac[2]]);
-const GR=grafts();if(GR.length){P("шунты");GR.forEach(g=>{const f=FAMK[g.k],target=g.k==="pka"?"ПКА":f?ANV[f[0]][0][0]+(f[1]?"-"+f[1]:"")+(f[2]?" "+ANV[f[2]][0][0]:""):"";P(SQ(g.k)?"шунт секвенциальный":"шунт "+g.t);if(target)P("шунт "+g.t+": "+target);if(g.t==="МКШ"&&(gRightTarget()||g.k==="pm")){const side=gRightTarget()===g.k?"пМКШ":"лМКШ";P("шунт "+side);if(target)P("шунт "+side+": "+target)}})}
+const GR=grafts();if(GR.length){
+ P("шунты");P("шунтов: "+GR.length);
+ const targetName=k=>{const f=FAMK[k];return k==="pka"?"ПКА":f?ANV[f[0]][0][0]+(f[1]?"-"+f[1]:"")+(f[2]?" "+ANV[f[2]][0][0]:""):""};
+ let anastomoses=0;
+ GR.forEach(g=>{const seq=SQ(g.k),targets=seq?.ns||[g.k];anastomoses+=targets.length;
+  P("шунт "+g.t);if(seq)P("шунт секвенциальный");
+  const side=g.t==="МКШ"&&(gRightTarget()||g.k==="pm")?(gRightTarget()===g.k?"пМКШ":"лМКШ"):"";
+  if(side)P("шунт "+side);
+  for(const key of targets){const target=targetName(key);if(!target)continue;P("шунт "+g.t+": "+target);if(side)P("шунт "+side+": "+target)}
+ });P("анастомозов: "+anastomoses);
+}
 $$("#arts .row").forEach(r=>{
  if(r.hidden||r.classList.contains("hid"))return;
  const o=R(r),k=r.dataset.k,graft=k.startsWith("g_");
@@ -63,7 +73,12 @@ $$(".srow:not(.hid) .acs").forEach(a=>{if(a.hidden)return;const bg=$(".bug",a),t
 if((window.FFRL||[]).length)P("ФРК/МРК при стентировании");
 $$("#evts .evt").forEach(d=>{const t=d.dataset.t,g=c=>(($("."+c,d)||{}).value||"");if(t=="ta")P("тромбаспирация");else if(t=="gp")P("IIb/IIIa");else if(t=="de")P("дистальная эмболизация");else if(t=="nr"){P("no-reflow / slow-flow");P("no-reflow / slow-flow: "+({sf:"slow-flow",n1:"no-reflow TIMI I",n0:"no-reflow TIMI 0"}[g("nrk")]||"no-reflow"))}else if(t=="pf"){P("перфорация");P("перфорация: тип "+({"1":"I","2":"II","3":"III","3cs":"III-CS"}[g("pfe")]||"II")+" по Ellis");if(g("pfi")=="t")P("перфорация проводником");if(g("t_pap")=="1")P("перфорация: стент Papyrus");if(g("t_emb")=="1"||g("t_coil")=="1")P("перфорация: эмболизация")}else if(t=="ca"){P("остановка кровообращения");if(g("cam")=="vf")P("фибрилляция желудочков")}else if(t=="ra")P("ротационная атерэктомия");else if(t=="ac")P("доп. доступ: "+(g("adm")=="b"?"билатеральное контрастирование":g("adm")=="sp"?"спазм":"поддержка"))})}return c};
 /* Только структурированные категории: текст заключения, размеры и другие поля не передаются. */
-const STCOUNT=()=>on("stent")?sl().filter(e=>!e.bap&&e.el&&!e.el.closest(".hid")):[];
+// Accept the constructor's compact (3018) and explicit (3,0 × 18) size
+// syntax only; an empty/partial or nonpositive value is not an implant.
+const statStentSize=z=>{const v=String(z||"").trim();if(!/^\d{3,5}$/.test(v)&&!/^\d+(?:[.,]\d+)?\s*[xхXХ*×]\s*\d+$/.test(v))return false;
+ const m=zs(v).match(/^(\d+(?:,\d+)?) × (\d+)$/);if(!m)return false;
+ const d=Number(m[1].replace(",",".")),l=Number(m[2]);return Number.isFinite(d)&&d>0&&Number.isFinite(l)&&l>0};
+const STCOUNT=()=>on("stent")?sl().filter(e=>!e.bap&&!e.recan&&e.el&&!e.el.hidden&&!e.el.closest(".hid")&&statStentSize(e.z)):[];
 const STPAP=()=>on("stent")?$$("#evts .evt[data-t=pf]").filter(d=>($(".t_pap",d)||{}).value=="1"&&row(($(".evk",d)||{}).value)):[];
 window.STATF=()=>{const c=[],P=x=>{if(x&&!c.includes(x))c.push(x)},SN=k=>k.startsWith("g_")?"шунт":k=="tr"?"ствол ЛКА":ANV[k]?ANV[k][0][0]:((ag(k)||{}).n||k),E_=STCOUNT(),pps=STPAP();
 const segments=["П","С","Д"],add=(k,places)=>{if(!k||!ag(k))return;const name=SN(k);P("стент: "+name);if(places.length)P("стент сегмент: "+name+" · "+[...new Set(places)].join("/"))};

@@ -8,11 +8,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    .replace(/const PERSONAL_URL="[^"]+"/,'const PERSONAL_URL="https://example.invalid/personal"')
    .replace(/hs\(pw.value.trim\(\)\)=="[^"]+"/,'hs(pw.value.trim())=="'+h.toString(36)+'"');
  assert(mock.includes('https://example.invalid/common')&&mock.includes('https://example.invalid/personal'));
- const file='/tmp/kag-counter-mock.html';fs.writeFileSync(file,mock);
- const b=await chromium.launch();
+ const dir=fs.mkdtempSync('/tmp/kag-counter-mock-'),file=dir+'/mock.html';fs.writeFileSync(file,mock);
+ const native=process.env.KAG_CHROMIUM;const b=native?null:await chromium.launch();
  try{
-  for(const mode of [0,1,2]){
-   const p=await b.newPage({viewport:{width:1366,height:900}}),requests=[],errors=[];
+  for(const mode of (process.env.STATS_MODES?process.env.STATS_MODES.split(",").map(Number):[0,1,2])){
+   const ctx=native?await chromium.launchPersistentContext(dir+'/profile-'+mode,{executablePath:native,viewport:{width:1366,height:900},args:['--no-sandbox','--disable-dev-shm-usage','--no-zygote','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}):await b.newContext({viewport:{width:1366,height:900}});
+   const p=await ctx.newPage(),requests=[],errors=[];
    p.on('pageerror',e=>errors.push(e.message));p.on('requestfailed',r=>console.log('FAILED',r.url(),r.failure()));p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,200))});
    await p.route(/^https?:/,async r=>{
     const url=new URL(r.request().url());if(url.hostname!=='example.invalid')return r.abort();
@@ -24,7 +25,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    assert(await p.locator('#cntoff').evaluate(x=>x.hidden));assert(await p.locator('#cntadmin').evaluate(x=>x.hidden));
    await p.evaluate(()=>{const f=$("#cntpw");f.value="wrong-qa-code";f.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('cntadmin').click()});
    assert(await p.locator('#cntadmin').evaluate(x=>x.hidden));assert.equal(await p.evaluate(()=>localStorage.getItem('kagCntAdminOff')),null);
-   await p.evaluate(mode=>{window._ETR=1;RESET();$("#stent").checked=true;$("#st2").checked=mode>0;$("#nkg").checked=mode===2;$$(".v",row("pm"))[1].value="90";upd();addSt($(".srow[data-k=pm]"),"1");upd();setTab("out")},mode);
+   await p.evaluate(mode=>{window._ETR=1;RESET();$("#stent").checked=true;$("#st2").checked=mode>0;$("#nkg").checked=mode===2;$$(".v",row("pm"))[1].value="90";upd();addSt($(".srow[data-k=pm]"),"1");$(".ez",$(".srow[data-k=pm]")).value="3018";upd();setTab("out")},mode);
    // Populate real constructor controls: never submit any actual record.
    await p.evaluate(()=>{
     confirmGraftTargets(new Set(['pm','vtk']),'ov');
@@ -75,10 +76,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    assert.match(await p.locator('#cntadmin').textContent(),/выкл/);
    await p.evaluate(()=>document.getElementById('cntoff').click());assert(await p.locator('#cntadmin').evaluate(x=>x.hidden));
    await p.evaluate(()=>{document.getElementById('cntadmin').click();$$('.v',row('pm'))[1].value='85';upd()});await button.click();await p.waitForTimeout(300);assert.equal(requests.filter(r=>r.body.c).length,2);
-   assert.equal(await p.evaluate(()=>localStorage.getItem('kagCntAdminOff')),'1','locked click cannot mutate setting');await p.waitForTimeout(1000);await p.reload();assert(await p.locator('#cntadmin').evaluate(x=>x.hidden));assert.equal(await p.evaluate(()=>localStorage.getItem('kagCntAdminOff')),'1','admin state after browser reload');
+   assert.equal(await p.evaluate(()=>localStorage.getItem('kagCntAdminOff')),'1','locked click cannot mutate setting');await p.waitForTimeout(2500);const storageBefore=await p.evaluate(()=>({origin:location.origin,marker:localStorage.getItem('qaLegacyFlag'),off:localStorage.getItem('kagCntAdminOff')}));await p.reload();assert(await p.locator('#cntadmin').evaluate(x=>x.hidden));const storageAfter=await p.evaluate(()=>({origin:location.origin,marker:localStorage.getItem('qaLegacyFlag'),off:localStorage.getItem('kagCntAdminOff')}));assert.equal(storageAfter.off,'1','admin state after browser reload '+JSON.stringify({storageBefore,storageAfter}));
    await p.evaluate(password=>{const f=$("#cntpw");f.value=password;f.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('cntadmin').click();document.getElementById('cntoff').click()},password);
    assert.equal(await p.evaluate(()=>localStorage.getItem('kagCntAdminOff')),null);
-   await p.evaluate(mode=>{window._ETR=1;RESET();$("#stent").checked=true;$("#st2").checked=mode>0;$("#nkg").checked=mode===2;$$('.v',row('pm'))[1].value='90';upd();addSt($(".srow[data-k=pm]"),"1");upd();setTab("out")},mode);
+   await p.evaluate(mode=>{window._ETR=1;RESET();$("#stent").checked=true;$("#st2").checked=mode>0;$("#nkg").checked=mode===2;$$('.v',row('pm'))[1].value='90';upd();addSt($(".srow[data-k=pm]"),"1");$(".ez",$(".srow[data-k=pm]")).value="3018";upd();setTab("out")},mode);
    await button.click();await p.waitForTimeout(300);sessions=requests.filter(r=>r.body.c);assert.equal(sessions.length,3);assert.equal(sessions[2].path,'/common');for(const tag of added)assert(!sessions[2].body.c.includes(tag),'stale tag after reset: '+tag);
    // Merely opening pullback or disabled measurement does not count; no false BAP/stent on recan only.
    const checks=await p.evaluate(()=>{
@@ -91,7 +92,58 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    });
    assert(!checks.empty.includes('протяжка МРК')&&checks.entered.includes('протяжка МРК')&&!checks.off.includes('протяжка МРК'));
    assert(checks.attempt.includes('попытка реканализации')&&!checks.attempt.includes('баллонная ангиопластика')&&checks.count.includes('стентов: 0'));
-   assert.deepEqual(errors,[]);await p.close();console.log('STATS mode',mode,'PASS (intercepted only)');
+   // Regression from the independent audit: incomplete implants must neither
+   // increase the implanted count nor create corresponding locations.
+   const setup=()=>p.evaluate(mode=>{RESET();$("#stent").checked=true;$("#st2").checked=mode>0;$("#nkg").checked=mode===2;$$('.v',row('pka'))[1].value='75';upd();
+    // A real independent BAP keeps the CHKV copy available in modes 1/2
+    // even after every implant card is removed; it must never count as a stent.
+    const sr=$('.srow[data-k=pka]');addSt(sr,'1');BAPT($('.ent',sr),true);upd();setTab("in")},mode);
+   const payloads=()=>requests.filter(r=>r.body.c);
+   const copy=async()=>{await p.evaluate(()=>{upd();setTab("out")});const before=payloads().length;await button.click();for(let i=0;i<60&&payloads().length<=before;i++)await p.waitForTimeout(50);assert.equal(payloads().length,before+1,'copy sends exactly one snapshot');return payloads().at(-1)};
+   const compare=async(label,yes,no=[])=>{
+    const common=await copy();assert.equal(common.path,'/common',label);
+    await p.evaluate(password=>{const f=$("#cntpw");f.value=password;f.dispatchEvent(new Event('input',{bubbles:true}))},password);
+    const personal=await copy();assert.equal(personal.path,'/personal',label);assert.deepEqual(personal.body.c,common.body.c,label+' identical routing');
+    const tags=common.body.c;for(const t of yes)assert(tags.includes(t),label+' missing '+t+' in '+JSON.stringify(tags));for(const t of no)assert(!tags.includes(t),label+' stale '+t);
+    assert.equal(new Set(tags).size,tags.length,label+' unique tags');
+    await p.evaluate(()=>$("#cntoff").click());console.log('  '+label+' PASS');
+   };
+   await setup();
+   await p.evaluate(()=>{
+    for(const k of ['pm','ov']){$$('.v',row(k))[1].value='75'}upd();
+    addSt($('.srow[data-k=pm]'),'1');addSt($('.srow[data-k=ov]'),'2');upd();
+   });
+   const pmSize=p.locator('.srow[data-k=pm] .ent .ez'),ovSize=p.locator('.srow[data-k=ov] .ent .ez');
+   await pmSize.fill('3018');await pmSize.blur();
+   await compare('one complete + one empty',['стентов: 1','стентирование','стент: ПМЖВ','стент сегмент: ПМЖВ · С'],['стентов: 2','стент: ОВ','стент сегмент: ОВ · Д']);
+   await p.evaluate(()=>setTab('in'));await ovSize.fill('2,75 × 22');await ovSize.blur();
+   await compare('both complete',['стентов: 2','стент: ПМЖВ','стент: ОВ','стент сегмент: ОВ · Д'],['стентов: 1']);
+   await p.evaluate(()=>setTab('in'));await ovSize.fill('2,75');await ovSize.blur();
+   await compare('partial size excluded',['стентов: 1','стент: ПМЖВ'],['стентов: 2','стент: ОВ']);
+   await p.evaluate(()=>setTab('in'));await p.locator('.srow[data-k=pm] .ent [data-del]').click();await ovSize.fill('');await ovSize.blur();
+   await compare('deleted complete, only empty remaining',['стентов: 0'],['стентов: 1','стентирование','стент: ПМЖВ','стент: ОВ','стент сегмент: ПМЖВ · С','стент сегмент: ОВ · Д']);
+   await p.evaluate(()=>setTab('in'));await ovSize.fill('2,75 × 18');await ovSize.blur();
+   await compare('single new complete',['стентов: 1','стент: ОВ'],['стент: ПМЖВ','стентов: 2']);
+   await p.evaluate(()=>setTab('in'));await p.locator('.srow[data-k=ov] .ent [data-del]').click();
+   await compare('last implant removed',['стентов: 0'],['стентов: 1','стентирование','стент: ОВ']);
+   const sizeChecks=await p.evaluate(()=>['','3','3,0','3 ×','0 × 18','3000','3,0 × 0','abc3018','3018','318','22518','3,0 × 18','2.75 x 22'].map(x=>statStentSize(x)));
+   assert.deepEqual(sizeChecks,[false,false,false,false,false,false,false,false,true,true,true,true,true]);
+   // Two and three targets are additional anastomoses on ONE graft, not
+   // additional grafts. All labels use canonical names even if personalized.
+   await setup();
+   await p.evaluate(()=>{confirmGraftTargets(new Set(['ov']));const g=row('g_ov');SQADD(g);$('.sqk',g).value='vtk';SQSYNC(g,'ov');upd()});
+   await compare('sequential AKШ, two targets',['шунтов: 1','анастомозов: 2','шунт АКШ','шунт секвенциальный','шунт АКШ: ОВ','шунт АКШ: ВТК','стентов: 0'],['шунтов: 2','анастомозов: 1']);
+   await p.evaluate(()=>{const g=row('g_ov');SQADD(g);$$('.sqk',g)[1].value='zbvo';SQSYNC(g,'ov');upd()});
+   await compare('sequential AKШ, three targets',['шунтов: 1','анастомозов: 3','шунт АКШ','шунт секвенциальный','шунт АКШ: ОВ','шунт АКШ: ВТК','шунт АКШ: ЗБВ ОВ'],['шунтов: 2','анастомозов: 2']);
+   await setup();
+   await p.evaluate(()=>{confirmGraftTargets(new Set(['pm']));const g=row('g_pm');SQADD(g);$('.sqk',g).value='dv';SQSYNC(g,'pm');upd()});
+   await compare('sequential МКШ, two targets',['шунтов: 1','анастомозов: 2','шунт МКШ','шунт секвенциальный','шунт МКШ: ПМЖВ','шунт МКШ: ДВ','шунт лМКШ: ПМЖВ','шунт лМКШ: ДВ'],['шунтов: 2','шунт АКШ']);
+   await p.evaluate(()=>{const g=row('g_pm');SQADD(g);$$('.sqk',g)[1].value='dv2';SQSYNC(g,'pm');upd();confirmGraftTargets(new Set(['pka']));upd()});
+   await compare('sequential МКШ three + independent АКШ',['шунтов: 2','анастомозов: 4','шунт МКШ','шунт секвенциальный','шунт МКШ: ПМЖВ','шунт МКШ: ДВ','шунт МКШ: ДВ-2','шунт лМКШ: ДВ-2','шунт АКШ: ПКА'],['шунтов: 4','анастомозов: 3']);
+   await setup();
+   await p.evaluate(()=>{$$('.v',row('pm'))[1].value='85';upd();EVADD('pf','pm');const d=$('#evts .evt[data-t=pf]');$('.evk',d).value='pm';$('.pfi',d).value='1';$('.t_pap',d).value='1';upd()});
+   await compare('Papyrus event count unchanged',['стентов: 1','стентирование','перфорация: стент Papyrus','стент: ПМЖВ','стент сегмент: ПМЖВ · С'],['стентов: 0','шунт МКШ','шунтов: 2','анастомозов: 4']);
+   assert.deepEqual(errors,[]);await ctx.close();console.log('STATS mode',mode,'PASS (intercepted only)');
   }
- }finally{await b.close()}
+ }finally{if(b)await b.close();fs.rmSync(dir,{recursive:true,force:true})}
 })().catch(e=>{console.error(e);process.exit(1)});
