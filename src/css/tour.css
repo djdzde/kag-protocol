@@ -239,7 +239,7 @@ dialog.dual14,dialog.pick15{color:var(--fg);background:var(--card);border:1px so
 .dualLinks button{border:1px solid color-mix(in srgb,var(--dual-color) 45%,var(--bd));background:color-mix(in srgb,var(--dual-color) 8%,var(--card));color:var(--dual-color);font:inherit;font-size:12px;border-radius:6px;cursor:pointer}
 /* Start screen: same hierarchy, controls and previews as the generator's other forms. */
 #bfch .card:has(.bfStartLayout){
- width:min(950px,95vw);height:auto;max-height:92vh;padding:0;gap:0;overflow:auto;
+ width:min(1120px,96vw);height:auto;max-height:96vh;padding:0;gap:0;overflow:auto;
  border:1px solid var(--bd);border-radius:14px;box-shadow:0 12px 40px #10233636
 }
 #bfch .bfStartLayout{display:grid;min-width:0}
@@ -279,19 +279,42 @@ dialog.dual14,dialog.pick15{color:var(--fg);background:var(--card);border:1px so
 #bfch .bfStartLayout .dualStart b,#bfch .bfStartLayout .dualStart small{grid-column:1;min-height:0;line-height:1.22}
 #bfch .bfStartLayout .dualStart small{font-size:11px;color:var(--mut)}
 #bfch .bfStartLayout .dualArrow{grid-column:2;grid-row:1/4;align-self:center;text-align:right;font-size:16px}
-#bfch .bfStartLayout .bfch-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#bfch .bfStartLayout .bfch-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #bfch .bfStartLayout .bfc{
  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto) auto auto;
  gap:4px;min-height:100px;border:1px solid var(--bd);border-radius:10px;padding:6px 8px 7px;text-align:left;background:var(--card)
 }
 #bfch .bfStartLayout .bfc .bfv{display:grid;place-items:center;min-height:0;min-width:0;background:#f2f6f9;border-radius:6px;padding:3px}
-#bfch .bfStartLayout .bfc .bfv svg{display:block;width:100%;height:auto;max-width:100%;max-height:112px;padding:0}
+#bfch .bfStartLayout .bfc .bfv svg{display:block;width:100%;height:auto;max-width:100%;max-height:100px;padding:0}
 #bfch .bfStartLayout .bfc b{min-height:0;font-size:12.5px;line-height:1.2}
 #bfch .bfStartLayout .bfc i{justify-self:start;font-size:11px;line-height:1.2;border:1px solid var(--bd);border-radius:20px;padding:1px 5px}
 #bfch .bfStartLayout .bfc:is(.on,:hover){border-color:var(--acc)}
 #bfch .bfStartLayout .bfc.on{background:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
 #bfch .bfStartLayout button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 #bfch .bfStartLayout .bfch-f{margin:0;padding:7px 16px;background:var(--card);border-top:1px solid var(--bd);font-size:11px}
+/* Keep all eight techniques visible on compact desktop/workstation viewports. */
+@media (max-height:650px){
+ #bfch .bfStartHead{padding:9px 13px 8px}
+ #bfch .bfStartBody{gap:7px;padding:8px 12px 9px}
+ #bfch .bfStartGroup{padding:6px 8px}
+ #bfch .bfStartGroup .bfch-l,#bfch .bfStartTech .bfch-l{margin-bottom:4px}
+ #bfch .bfStartLayout .bfch-r{margin-bottom:4px}
+ #bfch .bfStartLayout .bfch-t .bfs{min-height:40px;padding:3px 6px;gap:2px 6px}
+ #bfch .bfStartLayout .bfch-g{gap:6px}
+ #bfch .bfStartLayout .bfc{gap:3px;padding:4px 6px 5px;min-height:0}
+ #bfch .bfStartLayout .bfc .bfv{padding:1px}
+ #bfch .bfStartLayout .bfc .bfv svg{max-height:78px}
+ #bfch .bfStartLayout .bfch-f{padding:5px 12px}
+}
+@media (max-height:550px){#bfch .bfStartLayout:has(.bfch-r) .bfc .bfv svg{max-height:68px}}
+@media (max-height:500px){
+ #bfch .bfStartHead{padding:6px 12px}
+ #bfch .bfStartBody{gap:6px;padding:6px 10px}
+ #bfch .bfStartGroup{padding:4px 7px}
+ #bfch .bfStartLayout .bfch-t .bfs{min-height:36px}
+ #bfch .bfStartLayout .bfc .bfv svg{max-height:60px}
+ #bfch .bfStartLayout:has(.bfch-r) .bfc .bfv svg{max-height:56px}
+}
 @media (max-width:720px){#bfch .bfStartLayout .bfch-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){#bfch .bfStartLayout .bfch-g{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){#bfch .bfStartTop{grid-template-columns:1fr}#bfch .bfStartLayout .dualStart{min-height:65px}}

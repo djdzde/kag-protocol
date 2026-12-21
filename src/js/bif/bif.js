@@ -1,3 +1,10 @@
+// Preserve explicit manual choices; only clear kissing that derives from a current measurement.
+function applyBifPhysKiss(card,value,method,former=null){
+ const kk=$(".kk",card);if(!kk||kk.dataset.m)return;
+ const trimmed=String(value||"").trim(),g=trimmed?FSIG(method,trimmed):null;
+ if(g!=null){kk.checked=g;if(g)kk.dataset.autoPhys="1";else delete kk.dataset.autoPhys}
+ else if(!trimmed&&(kk.dataset.autoPhys||former!=null)){kk.checked=false;delete kk.dataset.autoPhys}
+}
 function syncBifMeasurements(){
  const method=on("frk")?"ФРК":on("mrk")?"МРК":"";
  $$(".bifb").forEach(card=>{
@@ -14,9 +21,7 @@ function syncBifMeasurements(){
    input.dataset.readings=JSON.stringify(saved);
    const former=FSIG(previous.split(":")[0],input.value.trim());
    input.value=saved[key]||"";
-   const kiss=$(".kk",card);
-   const current=input.value.trim()?FSIG(method,input.value.trim()):null;
-   if(kiss&&!kiss.dataset.m&&(former!=null||current!=null))kiss.checked=!!current;
+   applyBifPhysKiss(card,input.value,method,former);
   }
   input.dataset.measurement=key;
   syncUiProp($(".bfrl",panel),"textContent",method+" бок. · "+BNm(branch));
@@ -179,6 +184,46 @@ document.addEventListener("change",e=>{
  entries.filter(e=>e.dataset.bfx===b.dataset.seq&&e.dataset.bfPickRole===role&&e!==next).forEach(bfPickClear);
  upd();
 },true);
+// Completed master cards must never mutate their anatomic branches outside the edit transaction.
+// Cache the committed values in the normal synchronization pass to also catch native or synthetic select changes.
+const bfBranchesCommitted=new WeakMap();
+function bfRememberBranches(b){
+ if(!b.dataset.bfPick)return;
+ const fields=[$(".bm",b),$(".bs2",b)];
+ bfBranchesCommitted.set(b,fields.map(x=>x.value));
+ fields.forEach((f,i)=>{
+  const name=i?"боковую":"основную";
+  f.title="Изменить "+name+" ветвь в мастере бифуркации";
+  f.setAttribute("aria-label",f.title);
+  f.setAttribute("aria-haspopup","dialog");
+ });
+}
+function bfProtectedBranch(t){return t?.matches?.(".bifb[data-bf-pick] select.bm,.bifb[data-bf-pick] select.bs2")&&bfBranchesCommitted.has(t.closest(".bifb"));}
+function bfOpenBranchEditor(t){if(!$("#bfch"))window.BFEDITOPEN?.(t);}
+// Do not open the native dropdown; click (including touch-generated click) opens the editor.
+for(const type of ["pointerdown","mousedown"])document.addEventListener(type,e=>{
+ if(!bfProtectedBranch(e.target)||e.button!==0)return;
+ e.preventDefault();e.stopImmediatePropagation();
+},true);
+document.addEventListener("click",e=>{
+ if(!bfProtectedBranch(e.target))return;
+ e.preventDefault();e.stopImmediatePropagation();bfOpenBranchEditor(e.target);
+},true);
+document.addEventListener("keydown",e=>{
+ if(!bfProtectedBranch(e.target)||e.key==="Tab"||e.key==="Escape"||e.ctrlKey||e.metaKey)return;
+ if(!["Enter"," ","F2","F4","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Home","End","PageUp","PageDown"].includes(e.key)&&e.key.length!==1)return;
+ e.preventDefault();e.stopImmediatePropagation();bfOpenBranchEditor(e.target);
+},true);
+// An input/change sent by a select (keyboard, assistive technology or tests) must be reverted before
+// any normal change listener can unlink stents, regenerate the protocol or record an undo step.
+for(const type of ["input","change"])document.addEventListener(type,e=>{
+ const t=e.target;if(!bfProtectedBranch(t))return;
+ const b=t.closest(".bifb"),values=bfBranchesCommitted.get(b),fields=[$(".bm",b),$(".bs2",b)];
+ const changed=fields.some((f,i)=>f.value!==values[i]);
+ fields.forEach((f,i)=>{f.value=values[i]});
+ e.stopImmediatePropagation();
+ if(changed)bfOpenBranchEditor(t);
+},true);
 function autoBif(){$$(".bifb").forEach(b=>{const src=b.dataset.src,bm=$(".bm",b),bs=$(".bs2",b),cu=$(".bt",b).value=="cul";$(".lbm",b).textContent=cu?"1-й стент":"осн.";$(".lbs",b).textContent=cu?"2-й стент":"бок.";{const nm=$(".bnm",b);if(nm){const o_=$(".bm",b).selectedOptions[0],sd=$(".bs2",b).value;nm.textContent=(o_?o_.textContent:"")+(sd?" / "+BNm(sd):"")}}
 [bm,bs].forEach(sel=>{[...sel.options].forEach(o=>{const kk=TRM(o.value)?TRK(o.value):o.value;o.hidden=!(vis(kk)||ohid(kk))});if(sel.selectedOptions[0]&&sel.selectedOptions[0].hidden){const f=[...sel.options].find(o=>!o.hidden);if(f)sel.value=f.value}});
 if((TRM(bm.value)?TRK(bm.value):bm.value)==bs.value){const pm_=b.dataset.pm,ps_=b.dataset.ps,mk=TRM(bm.value)?TRK(bm.value):bm.value;
@@ -194,7 +239,7 @@ const set=(o,bad,ti)=>{if(o.disabled!==bad)o.disabled=bad;ti=bad?ti:"";if(o.titl
 [...bm.options].forEach(o=>{if(o.value===bm.value)return set(o,false);set(o,PV||tb(o),PV?PVT:BTL[tv]+" недоступен для "+o.textContent.trim())});
 /* 4.25: боковая, выбор которой поменял бы основную на недоступную (как в autoBif: боковая = ветвь основной → основная становится той, что ведёт в прежнюю боковую) */
 [...bs.options].forEach(o=>{if(o.value===bs.value)return set(o,false);let bad=PV,ti=PVT;if(!bad&&o.value===mk){const t2=[...bm.options].find(x=>!x.hidden&&(TRM(x.value)?TRK(x.value):x.value)==bs.value);if(t2&&tb(t2)){bad=true;ti=BTL[tv]+" недоступен для "+t2.textContent.trim()}}set(o,bad,ti)})}
-if(!b.dataset.bfPick&&pt&&TB(bm.value)==src){const me=$$(`.srow[data-k=${src}] .ent`).filter(e=>$(".ebf",e).checked&&bfOfE(e)===b),mn=e=>{const a=$$(".es",e).map((x,i)=>x.checked?i:9).concat($$(".egb",e).map((x,i)=>x.checked?i+.5:9));return Math.min(...a)};const mi=me.length?me.reduce((a,e)=>mn(e)<mn(a)?e:a,me[0]):null;me.forEach(e=>{const x=$(".etx",e);if(!x)return;x.checked=e===mi;if(e===mi)$(".exb",e).value=TRK(bm.value)})}}if(b.dataset.bfPick)bfPickSync(b);});
+if(!b.dataset.bfPick&&pt&&TB(bm.value)==src){const me=$$(`.srow[data-k=${src}] .ent`).filter(e=>$(".ebf",e).checked&&bfOfE(e)===b),mn=e=>{const a=$$(".es",e).map((x,i)=>x.checked?i:9).concat($$(".egb",e).map((x,i)=>x.checked?i+.5:9));return Math.min(...a)};const mi=me.length?me.reduce((a,e)=>mn(e)<mn(a)?e:a,me[0]):null;me.forEach(e=>{const x=$(".etx",e);if(!x)return;x.checked=e===mi;if(e===mi)$(".exb",e).value=TRK(bm.value)})}}if(b.dataset.bfPick){bfPickSync(b);bfRememberBranches(b)};});
 $$(".srow[data-k=tr] .ent").forEach(e=>{const inb=$(".ebf",e).checked&&!!bfOfE(e);$(".tr1",e).closest("label").hidden=false;$(".tr1",e).closest("label").classList.toggle("bfoff",inb);$(".trs",e).hidden=false;$(".trs",e).classList.toggle("bfoff",inb)})}
 window.BIFS=sel=>{const b=sel.closest(".bifb");if(!b)return"";const tech=sel.value,bm=$(".bm",b).value,bs=$(".bs2",b).value,tr=TRM(bm),pn=k=>k=="tr"?"ствол ЛКА":ag(k).n;
 const P=tr?(TB(bm)=="tr"?"Ствол ЛКА":ag(TB(bm)).n):ag(bm).n,D=tr?ag(TRK(bm)).n:ag(bm).n,Sd=ag(bs).n,M=tr?pn(TB(bm))+"-"+ag(TRK(bm)).n:ag(bm).n,S=Sd;

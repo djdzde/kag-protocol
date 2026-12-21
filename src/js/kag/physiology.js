@@ -45,13 +45,13 @@ function physPullbackText(k,kind,readings){
  const distal=readings.find(x=>x.i===2&&pbValid(x.v));
  const point=distal&&physNumber(distal.v)===physNumber(worst.v)?"Дистальный "+kind:kind+" "+physLoc(k,worst.i);
  const intro="Протяжка "+kind+" "+("по "+pbName(k))+". "+point+" "+worst.v+" ("+pbSigText(worst)+").";
- const rows=worst.pattern||[],focal=rows.filter(x=>!x.diffuse&&pbDeltaValid(x.d)&&physNumber(x.d)>=pbFocalThreshold(kind)),diffuse=rows.filter(x=>x.diffuse&&pbDeltaValid(x.d)&&physNumber(x.d)>0);
+ const rows=worst.pattern||[],complete=rows.length===3&&rows.every(x=>pbDeltaValid(x.d)),focal=rows.filter(x=>!x.diffuse&&pbDeltaValid(x.d)&&physNumber(x.d)>=pbFocalThreshold(kind)),diffuse=rows.filter(x=>x.diffuse&&pbDeltaValid(x.d)&&physNumber(x.d)>0);
  const labels=L=>j(L.map((x,i)=>(L.length===1?physLoc(k,x.i):(i===0?"в ":"")+N1[x.i]) + " (Δ"+kind+" "+x.d+")"))+(L.length>1?" третях":"");
  const f=focal.length===1?"фокальный перепад "+labels(focal):focal.length===2?"два фокальных перепада, "+labels(focal):"три фокальных перепада, "+labels(focal);
  if(focal.length&&diffuse.length)return intro+" Смешанный паттерн: "+f+" на фоне диффузной потери "+labels(diffuse)+".";
  if(focal.length)return intro+" Фокальный паттерн: "+(focal.length===1?"перепад "+labels(focal):f.replace("фокальных ",""))+".";
- if(diffuse.length)return intro+" Диффузный паттерн: постепенное снижение "+kind+" "+labels(diffuse)+" без значимых фокальных перепадов.";
- return intro+(rows.some(x=>pbDeltaValid(x.d))?" Значимых фокальных перепадов не выявлено.":"");
+ if(diffuse.length)return intro+" Диффузный паттерн: постепенное снижение "+kind+" "+labels(diffuse)+(complete?" без значимых фокальных перепадов.":".");
+ return intro+(complete?" Значимых фокальных перепадов не выявлено.":"");
 }
 function pbPoints(group){return $$(".phys-pb-set",group).map(s=>({i:+s.dataset.pbi,v:frv($(".phys-pbv",s).value),d:frv($(".phys-pbd",s).value),diffuse:$(".phys-pb-diff",s).checked}))}
 function physReadings(r){

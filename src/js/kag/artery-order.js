@@ -87,7 +87,7 @@ function bfChoiceDiagram(b,tech){
   if(/[А-ЯЁ]{2,}/u.test(label)){
    e.setAttribute("fill","#153e5e");
    const upper=Number(e.getAttribute("y"))<150;
-   e.setAttribute("font-size",label.length>6?"37":"49");
+   e.setAttribute("font-size",label.length>6?"25":"33");
    e.setAttribute("font-weight","750");
    e.setAttribute("text-anchor","end");
    e.setAttribute("x",upper?"550":"552");
@@ -143,6 +143,15 @@ window.bifMini=(b,nums)=>{
  if(el.dataset.key===key)return;
  el.innerHTML=diagram(b,tech);el.dataset.key=key;
  const svg=$("svg",el);
+ svg.setAttribute("viewBox","0 30 558 215");
+ // The compact saved-card scheme needs larger artery labels, independently of the choice previews.
+ for(const label of $$("svg text",el)){
+  const name=label.textContent.trim();if(!/[А-ЯЁ]{2,}/u.test(name))continue;
+  const upper=Number(label.getAttribute("y"))<150;
+  label.setAttribute("font-size",name.length>6?"31":"40");label.setAttribute("font-weight","700");
+  label.setAttribute("text-anchor","end");label.setAttribute("x","550");label.setAttribute("y",upper?"80":"227");
+  label.setAttribute("paint-order","stroke");label.setAttribute("stroke","#f3f6f9");label.setAttribute("stroke-width","1.5");
+ }
  $$("svg>circle",el).forEach((dot,i)=>{
   const label=dot.nextElementSibling,role=i?"side":"main",link=links[role];
   if(!link){dot.remove();label.remove();return}
@@ -196,7 +205,7 @@ function wizard(b,tech){
   e.dataset.m="1";
  }
  const titles=roles.map(r=>r==="main"?"Основная ветвь":"Боковая ветвь").concat("Дилатация");
- const params=edit?.params||{kk:$(".kk",b).checked};
+ const params=edit?.params||{kk:$(".kk",b).checked};let kissTouched=!!edit?.kissTouched;
  if(!edit?.params)for(const field of ["bpb","bpq","k1","k2","k1p","k2p","pb","pp"])params[field]=$("."+field,b).value;
  if(edit)edit.params=params;
  function balloons(map){
@@ -223,7 +232,7 @@ function wizard(b,tech){
   for(const el of $$("input",body)){
    const field=el.name;
    if(field==="kk")el.checked=params.kk;else el.value=params[field];
-   el.oninput=()=>{params[field]=field==="kk"?el.checked:el.value;sync()};
+   el.oninput=()=>{if(field==="kk"){kissTouched=true;if(edit)edit.kissTouched=true}params[field]=field==="kk"?el.checked:el.value;sync()};
   }
   sync();
   $(".create11",body).onclick=finish;
@@ -308,7 +317,7 @@ function wizard(b,tech){
   }
   for(const [field,value] of Object.entries(params)){
    const el=$("."+field,target);
-   if(field==="kk"){if(!edit||el.checked!==value)el.dataset.m="1";el.checked=value}
+   if(field==="kk"){if(kissTouched||edit&&el.checked!==value){el.dataset.m="1";delete el.dataset.autoPhys}el.checked=value}
    else el.value=["bpb","k1","k2","pb"].includes(field)&&value?d1(value):value;
   }
   if(edit){close(false);upd()}else close(true);
@@ -493,14 +502,15 @@ m.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="
 const f=$(".bfc.on",m);if(f)f.focus({preventScroll:true})};
 window.BFCH=b=>{BFEDIT=null;CH=b;FT="prov";render()};
 window.BFCHX=()=>{const m=$("#bfch");if(m)m.remove();CH=null;BFEDIT=null};
-document.addEventListener("click",event=>{
- const trigger=event.target.closest(".bf-edit");
- if(!trigger)return;
- const live=trigger.closest(".bifb"),card=live.cloneNode(true),original=$$("input,select",live);
+window.BFEDITOPEN=trigger=>{
+ const live=trigger?.closest(".bifb");
+ if(!live||$("#bfch"))return;
+ const card=live.cloneNode(true),original=$$("input,select",live);
  $$("input,select",card).forEach((input,i)=>{if(input.type==="checkbox")input.checked=original[i].checked;else input.value=original[i].value});
  const entries=$$(".srow .ent:not(.bap)").filter(e=>$(".ebf",e).checked&&bfOfE(e)===live);
  BFEDIT={live,card,entries,trigger};CH=card;FT=$(".bt",card).value;render();
-});
+};
+document.addEventListener("click",event=>{const trigger=event.target.closest(".bf-edit");if(trigger)window.BFEDITOPEN(trigger)});
 document.addEventListener("click",ev=>{const m=$("#bfch");if(!m)return;const t=ev.target;if(t===m){close(false);return}const x=t.closest&&t.closest("[data-bfch],[data-bfch-s],[data-bfch-t],[data-bfch-i],[data-bfch-add]");if(!x||!m.contains(x))return;ev.preventDefault();ev.stopPropagation();const b=CH;if(!b)return;
 if(x.dataset.bfch=="x"){close(false);return}
 if(x.dataset.bfchAdd){const q=x.dataset.bfchAdd,r_=row(q);if(r_&&r_.classList.contains("hid")){r_.classList.remove("hid");upd()}setCfg(b,q,false);render();return}if(x.dataset.bfchS){if(BFEDIT){BFEDIT.chosen={};BFEDIT.draft={}}setCfg(b,x.dataset.bfchS,cfgOf(b).inv);render();return}

@@ -13,8 +13,9 @@ const bad=bl.find((x,i)=>x.f&&bl.findIndex(y=>!y.f&&!y.ev&&y.L.some(e=>cov(e,x.f
 if(bad){const n=Date.now();if(!window._ffT||n-window._ffT>1500){window._ffT=n;try{const m=document.createElement("div");m.className="oktoast";m.textContent=`${BNm(bad.f.k)}: ${bad.f.kind} этой артерии измеряется до её стента. Контроль после стента — «+» → «контроль МРК / ФРК» в карточке стента`;document.body.append(m);setTimeout(()=>m.remove(),3200)}catch(_){ERR(_)}}return false}}
 {const sysB=x=>{if(x.f)return(ag(x.f.k)||{}).sys;if(x.ev)return x.ev.k?(ag(x.ev.k)||{}).sys:null;const e=x.pd?x.pd.L[0].el:x.L[0];const k=e.classList?.contains("kiss")?kissInfo(e).pair.artery:e.closest&&e.closest(".srow")?e.closest(".srow").dataset.k:"";return k.startsWith("g_")?"G"+k.slice(2):(ag(k)||{}).sys};const exp=x=>x.pd&&(x===a||(placeAnchor&&x===b)||x.pd.L.some(e=>$(".epo",e.el).value!==""));const bad=bl.some((x,i)=>{if(!exp(x))return false;const ms=new Set(x.pd.L.map(e=>e.el));const mi=bl.findIndex(y=>!y.pd&&y.L.some(e=>ms.has(e)));if(mi<0||mi<i)return true;const nx=bl.slice(i+1).find(y=>!y.pd&&sysB(y));return!nx||sysB(nx)!==sysB(x)});if(bad)return false}
 bl.forEach((x,i)=>{const n=i+1;if(x.pd){if(x===a||(placeAnchor&&x===b)||x.pd.L.some(e=>$(".epo",e.el).value!==""))x.pd.L.forEach(e=>$(".epo",e.el).value=n);return}if(x.bf){$(".bord",x.bf).value=n;x.L.forEach((e,j)=>$(".eord",e).value=n+"."+(j+1))}else if(x.f)x.f.el.value=n;else if(x.ev){if(!x.ev.prim||x.ev.el.value!==""||x===a)x.ev.el.value=n}else $(".eord",x.L[0]).value=n});upd()}
-document.addEventListener("input",e=>{const t=e.target;if(!(t.matches&&t.matches(".bfv")))return;const b=t.closest(".bifb"),kk=$(".kk",b),g=FSIG(on("frk")?"ФРК":"МРК",t.value.trim());if(kk&&!kk.dataset.m&&g!=null&&kk.checked!==g)kk.checked=g;upd()});
-document.addEventListener("change",e=>{const t=e.target;if(t.matches&&t.matches(".kk")&&e.isTrusted){const b=t.closest(".bifb"),i=b&&$(".bfv",b);if(i&&i.value.trim())t.dataset.m=1}});
+document.addEventListener("input",e=>{const t=e.target;if(!(t.matches&&t.matches(".bfv")))return;const b=t.closest(".bifb");applyBifPhysKiss(b,t.value,on("frk")?"ФРК":"МРК");upd()});
+// Record the user's explicit toggle before the ordinary change/update/Undo listeners.
+document.addEventListener("change",e=>{const t=e.target;if(t.matches&&t.matches(".kk")&&e.isTrusted){t.dataset.m="1";delete t.dataset.autoPhys}},true);
 const entBy=q=>String(q).startsWith("p-")?$(`.srow .ent[data-seq="${String(q).slice(2)}"] .epo`):String(q).startsWith("v-")?(window.EVBY||{})[String(q).slice(2)]:String(q).startsWith("f-")?$(`#arts .row[data-k=${String(q).slice(2)}] .ford`):$(`.srow .ent[data-seq="${q}"]`);
 function goEnt(e){if(!e)return;if(e.classList&&e.classList.contains("ford"))e=e.closest(".row");if(TAB=="out")setTab("in");try{e.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){ERR(_)}e.classList.remove("hl2");void e.offsetWidth;e.classList.add("hl2");setTimeout(()=>e.classList.remove("hl2"),1500);const f=$(".ez",e)||$(".bord",e);if(f)try{f.focus({preventScroll:true})}catch(_){ERR(_)}}
 function stStep(e,d){const bl=stBlocks().filter(b=>!b.iv),a=bl.find(b=>b.L.includes(e)),i=bl.indexOf(a),sig=()=>stBlocks().map(b=>b.id).join(),s0=sig();if(!a||!bl[i+d])return;let j=i+d;QK=1;try{while(bl[j]){stMove(e,bl[j].L[0],d>0);if(sig()!=s0)break;j+=d}}finally{QK=0}upd()}
@@ -28,13 +29,36 @@ const sr=$(`.srow[data-k=g_${gk}]`);if(sr)$$(".esq",sr).forEach(q=>{const cur=q.
 window.STATC=(count=0)=>{const c=["КАГ"],P=x=>{if(!c.includes(x))c.push(x)},ac=AC[$("#acc").value]||[];
 if(on("oks")){P("ОКС");P("ОКС: "+({i:"ОИМ без подъёма ST",s:"ОКС с подъёмом ST",b:"ОКС без подъёма ST",n:"нестабильная стенокардия"})[$("#oksT").value])}else P("плановый");const combined=on("st2")&&on("stent");if(combined)P("2 этап");P("Режим: "+(combined?(on("nkg")?"Только ЧКВ":"Один протокол"):"Два протокола"));
 P("доступ: "+({r:/локтев/.test(ac[0]||"")?"локтевой":"лучевой",b:"плечевой",f:"бедренный"})[ac[2]]);
-const GR=grafts();if(GR.length){P("шунты");GR.forEach(g=>{P(SQ(g.k)?"шунт секвенциальный":"шунт "+g.t);if(g.t==="МКШ"&&gRightTarget()){const side=gRightTarget()===g.k?"пМКШ":"лМКШ";P("шунт "+side);P("шунт "+side+": "+BNm(g.k))}})}
-$$("#arts .row").forEach(r=>{if(r.hidden||r.classList.contains("hid"))return;const o=R(r);if(isOc(o))P(on("oks")&&o.ot=="a"?"окклюзия острая":"окклюзия хроническая");if(o.stn)P(o.rs?"рестеноз в стенте":"ранее установленный стент");if(o.th)P("тромбоз (ОКС)");if(o.ane)P("аневризма");if(o.ect)P("эктазия");if(o.fr||o.mr)P("ФРК/МРК в артерии")});
+const GR=grafts();if(GR.length){P("шунты");GR.forEach(g=>{const f=FAMK[g.k],target=g.k==="pka"?"ПКА":f?ANV[f[0]][0][0]+(f[1]?"-"+f[1]:"")+(f[2]?" "+ANV[f[2]][0][0]:""):"";P(SQ(g.k)?"шунт секвенциальный":"шунт "+g.t);if(target)P("шунт "+g.t+": "+target);if(g.t==="МКШ"&&(gRightTarget()||g.k==="pm")){const side=gRightTarget()===g.k?"пМКШ":"лМКШ";P("шунт "+side);if(target)P("шунт "+side+": "+target)}})}
+$$("#arts .row").forEach(r=>{
+ if(r.hidden||r.classList.contains("hid"))return;
+ const o=R(r),k=r.dataset.k,graft=k.startsWith("g_");
+ if(isOc(o)){P(on("oks")&&o.ot=="a"?"окклюзия острая":"окклюзия хроническая");if(!graft&&o.col==="g"&&o.gsrc&&GR.some(g=>g.k===o.gsrc)&&o.post!=="n"&&graftPerfusionRelation(o.gsrc,k)==="collateral")P("коллатерали из шунта")}
+ if(o.stn)P(o.rs?"рестеноз в стенте":"ранее установленный стент");if(o.th)P("тромбоз (ОКС)");if(o.ane)P("аневризма");if(o.ect)P("эктазия");
+ if(o.fistulas?.length)P("коронарная фистула");
+ if(o.dia&&o.ds&&["0","1","2"].includes(o.darea))P("диаметр по третям");if(o.mlt&&o.v.some(v=>v>0))P("множественные стенозы");
+ if(graft){if(o.gdi)P("диффузно изменённое русло шунта");if(o.gdm)P("дегенерация шунта");if(o.gstr&&!isOc(o))P("эффект струны")}
+ const readings=(o.phys??[{kind:"ФРК",v:o.fr},{kind:"МРК",v:o.mr}]).filter(x=>pbValid(x.v));
+ if(readings.length){
+  P(graft?"ФРК/МРК в шунте":"ФРК/МРК в артерии");
+  for(const kind of ["МРК","ФРК"]){
+   const points=readings.filter(x=>x.kind===kind);if(!points.length)continue;
+   const x=points.find(x=>x.pullback);
+   if(x){P("протяжка "+kind);if(graft)P("протяжка "+kind+" в шунте");
+    const rows=x.pattern||[],focal=rows.some(z=>!z.diffuse&&pbDeltaValid(z.d)&&physNumber(z.d)>=pbFocalThreshold(kind)),diffuse=rows.some(z=>z.diffuse&&pbDeltaValid(z.d)&&physNumber(z.d)>0);
+    if(focal||diffuse)P("протяжка: "+(focal&&diffuse?"смешанный":focal?"фокальный":"диффузный")+" паттерн");
+   }else if(points.length>1)P("несколько измерений "+kind);
+  }
+ }
+});
 if(on("ivus"))P("ВСУЗИ");if(on("oct"))P("ОКТ");
 if(count>0)P("стентирование");
 if(on("stent")){const E_=STCOUNT();if(E_.some(e=>e.k.startsWith("g_")))P("стент в шунт");if(E_.some(e=>e.k=="tr"))P("стент в ствол ЛКА");
 $$(".srow:not(.hid) .bifb").forEach(b=>{P("бифуркация");const t=$(".bt",b).value;P("бифуркация: "+(BTL[t]||t));if($(".kk",b)&&$(".kk",b).checked)P("киссинг");if($(".pb",b)&&$(".pb",b).value.trim())P("ПОТ");const fv=$(".bfv",b);if(fv&&fv.value.trim()&&!$(".bfrc",b).hidden)P("ФРК/МРК боковой ветви")});
-if($$(".srow:not(.hid) .dxc").length)P("диссекция");if($$(".srow:not(.hid) .bent").length)P("стент поломан");if($$(".srow:not(.hid) .gzc").length)P("гайд-экстензор");if($$(".srow:not(.hid) .ent.bap:not(.recan)").length)P("баллонная ангиопластика");if($$(".srow:not(.hid) .fcc .fcv").some(x=>x.value.trim()))P("контроль ФРК/МРК после стента");
+if($$(".srow:not(.hid) .dxc").length)P("диссекция");if($$(".srow:not(.hid) .bent").length)P("стент поломан");if($$(".srow:not(.hid) .gzc").length)P("гайд-экстензор");const ballots=$$(".srow:not(.hid) .ent.bap:not(.recan)").filter(e=>!e.hidden&&!e.closest(".hid"));
+if(ballots.length)P("баллонная ангиопластика");if(ballots.some(e=>!e.classList.contains("kiss")&&$(".bap-cut",e)?.checked))P("режущий БК");
+const attempts=$$(".srow:not(.hid) .ent.recan").filter(e=>!e.hidden&&!e.closest(".hid"));
+if(attempts.length)P("попытка реканализации");if(attempts.some(e=>$(".rc-sub",e)?.checked))P("попытка реканализации: субинтимальный ход");if($$(".srow:not(.hid) .fcc .fcv").some(x=>x.value.trim()))P("контроль ФРК/МРК после стента");
 $$(".srow:not(.hid) .acs").forEach(a=>{if(a.hidden)return;const bg=$(".bug",a),th=$(".thr2",a);if(bg&&bg.value)P("бужирование");if(th&&th.value)P("тромбаспирация");if($(".gp",a).checked)P("IIb/IIIa")});
 if((window.FFRL||[]).length)P("ФРК/МРК при стентировании");
 $$("#evts .evt").forEach(d=>{const t=d.dataset.t,g=c=>(($("."+c,d)||{}).value||"");if(t=="ta")P("тромбаспирация");else if(t=="gp")P("IIb/IIIa");else if(t=="de")P("дистальная эмболизация");else if(t=="nr"){P("no-reflow / slow-flow");P("no-reflow / slow-flow: "+({sf:"slow-flow",n1:"no-reflow TIMI I",n0:"no-reflow TIMI 0"}[g("nrk")]||"no-reflow"))}else if(t=="pf"){P("перфорация");P("перфорация: тип "+({"1":"I","2":"II","3":"III","3cs":"III-CS"}[g("pfe")]||"II")+" по Ellis");if(g("pfi")=="t")P("перфорация проводником");if(g("t_pap")=="1")P("перфорация: стент Papyrus");if(g("t_emb")=="1"||g("t_coil")=="1")P("перфорация: эмболизация")}else if(t=="ca"){P("остановка кровообращения");if(g("cam")=="vf")P("фибрилляция желудочков")}else if(t=="ra")P("ротационная атерэктомия");else if(t=="ac")P("доп. доступ: "+(g("adm")=="b"?"билатеральное контрастирование":g("adm")=="sp"?"спазм":"поддержка"))})}return c};

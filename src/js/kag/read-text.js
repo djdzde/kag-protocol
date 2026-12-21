@@ -8,6 +8,17 @@ const row=k=>k?$(`.row[data-k=${k}]`):null,vis=k=>!row(k).classList.contains("hi
 // Неполная отметка не равнозначна ни норме, ни локализованной окклюзии.
 const occNeedsSite=o=>(o.occ||o.cf)&&!o.oost&&!o.oterm&&!o.ocs&&!o.ocx&&!o.oc.some(Boolean);
 const OCC_DRAFT="отмечена окклюзия, локализация не указана";
+// Incomplete dependent findings must not fall through to an automatic normal description.
+function arteryDrafts(o,r,k){
+ const d=[],missing=!o.v.some(x=>x!=null&&x>0),occ=o.occ||o.cf;
+ const add=(text,field)=>d.push({text,field});
+ if(o.bif&&missing&&!occ){const code=String(o.m||"").replace(/\D/g,"");const med=o.md&&/^[01]{3}$/.test(code)?" (Medina "+code.split("").join(",")+")":"";add("отмечено бифуркационное поражение"+med+", степень стеноза не указана",".v")}
+ else if(o.ost&&missing&&!occ&&!o.stn&&!o.th)add("отмечена локализация от устья, степень стеноза не указана",".v");
+ if(k==="pm"&&$(".brg",r)?.checked&&!o.brg)add("отмечен миокардиальный мостик, степень сужения в систолу не указана",".brv");
+ if(o.v.every(v=>v==null)&&$$(".v",r).some(f=>f.value.trim())&&!d.some(x=>x.field===".v"))add("степень стеноза не уточнена",".v");
+ for(const [kind,toggle,check,cls] of PHYS){if(!on(toggle)||!$("."+check,r)?.checked)continue;const readings=o.phys??[{kind:"ФРК",v:o.fr},{kind:"МРК",v:o.mr}];if(!readings.some(x=>x.kind===kind&&pbValid(x.v)))add("отмечено измерение "+kind+", значение не указано","."+cls)}
+ return d;
+}
 function graftPerfusionRelation(source,recipient){
  const targets=SQ(source)?.ns||[source];
  if(targets.includes(recipient))return "direct";
@@ -50,7 +61,7 @@ const occInStent=o.occ&&(o.ocs||o.ocx);let stDist=false;
 if(o.stn){const si=[0,1,2].filter(i=>o.ss[i]),s=si.length?si:[0],pl=s.length>1,base=pl?"визуализируются установленные ранее стенты":"визуализируется установленный ранее стент";
 stDist=!!(o.occ&&!occInStent&&!acO&&oci.length&&Math.min(...s)>Math.max(...oci));
 const trx=k=="tr"&&(o.str||o.sost)?(o.sost?" от устья":"")+(o.str?" с переходом в "+o.strb:"")+",":"";
-const wh=g=>g=="e"?"от проксимального края":"в "+N2[+g]+" сегменте",rest=occInStent?(o.ocx?`${pl?"визуализируются установленные ранее стенты, окклюзированные":"визуализируется установленный ранее стент, окклюзированный"} ${wh(o.ocxg)}, постокклюзионные отделы ${ps}`:`${pl?"визуализируются установленные ранее стенты с признаками тромбоза, окклюзированные":"визуализируется установленный ранее стент с признаками тромбоза, окклюзированный"} ${wh(o.ocsg)}${acO?acR:", постокклюзионные отделы "+ps}`.replace(" ,",",")):o.th&&o.ths?`${base} с признаками пристеночного тромбоза`:stDist?base+trx.replace(/,$/,""):`${base}${trx} ${o.rs?"с рестенозом до "+o.rv+"%":"без признаков рестеноза"+(OK?" и тромбоза":"")}`;
+const wh=g=>g=="e"?"от проксимального края":"в "+N2[+g]+" сегменте",rest=occInStent?(o.ocx?`${pl?"визуализируются установленные ранее стенты, окклюзированные":"визуализируется установленный ранее стент, окклюзированный"} ${wh(o.ocxg)}, постокклюзионные отделы ${ps}`:`${pl?"визуализируются установленные ранее стенты с признаками тромбоза, окклюзированные":"визуализируется установленный ранее стент с признаками тромбоза, окклюзированный"} ${wh(o.ocsg)}${acO?acR:", постокклюзионные отделы "+ps}`.replace(" ,",",")):o.th&&o.ths?`${base} с признаками пристеночного тромбоза`:stDist?base+trx.replace(/,$/,""):`${base}${trx} ${o.rs?(o.rv.trim()?"с рестенозом до "+o.rv+"%":"с рестенозом, степень не указана"):"без признаков рестеноза"+(OK?" и тромбоза":"")}`;
 const stx={key:s[0],ix:s,os:1,loc:k=="tr"&&(o.sost||!si.length)?"":sp(s,k)+(k!="tr"&&o.str?" с переходом на "+o.strb+",":""),rest:" "+rest};it.push(stx);
 const sx=o.sop&&!occInStent&&!(o.th&&o.ths)&&it.find(y=>y.grp=="s"&&y.ix.some(i=>s.includes(i)));if(sx){it.splice(it.indexOf(sx),1);it.splice(it.indexOf(stx),1);const ix=[...new Set(sx.ix.concat(s))].sort();
 const exS=stx.loc&&s.some(i=>!sx.ix.includes(i)),exV=sx.loc&&sx.ix.some(i=>!s.includes(i));it.push(o.sop=="p"?{key:Math.min(sx.key,stx.key),ix,os:1,grp:"c",loc:sx.loc,rest:sx.rest+", далее"+(exS?", "+stx.loc.replace(/,$/,""):"")+stx.rest}:{key:Math.min(sx.key,stx.key),ix,os:1,grp:"c",loc:stx.loc||sp(s,k),rest:stx.rest+(exV?", дистальнее, "+sx.loc+(k=="tr"?"":" артерия"):", дистальнее "+(k=="tr"?"":"артерия"))+sx.rest})}}
@@ -69,15 +80,16 @@ const items=[...pre];let pv=null;it.forEach(x=>{const t=(x.loc+x.rest).replace(/
 if(k!=="tr"&&o.dia&&darea==="all"){if(a.w){const f=items.findIndex(x=>/стенозирован|окклюзирован|визуализ/.test(x));if(f>=0)items[f]=`диаметром ${o.ds}, `+items[f];else items.unshift(`диаметром ${o.ds}`)}else items.unshift("диаметр артерии "+o.ds)}
 {let f=physSummary(k,o,physPlaced);f=physKagWording(f.replace(/\) \(/g,"; "));if(f){if(items.length){const L=items[items.length-1],m=L.match(/ \((\d(?:,\d)*) по классификации Medina\)$/);items[items.length-1]=m?L.slice(0,m.index)+" (Medina "+m[1]+"; "+f.trim().slice(1):L+f}else items.push(f.trim())}}
 if(occNeedsSite(o))items.push(OCC_DRAFT);
-if(o.unev){if(items.length)items.unshift("неровность контуров");else items.push("неровность контуров, гемодинамически значимого стенотического поражения не выявлено")}
-if(o.wk)items.unshift(`слабо развита, диаметром ${o.wds}`);
-if(o.timi&&!(acO&&(oci.length||occInStent)))items.push(`кровоток TIMI ${o.tm}`);
+const drafts=arteryDrafts(o,r,k);items.push(...drafts.map(x=>x.text));
 // A descriptive feature is not itself a stenosis. Do not infer normality from incomplete or pathological findings.
-const noStenosis=!o.occ&&!o.cf&&!o.th&&!o.ath&&!o.brg&&!o.rs&&!o.bif&&!o.ost
+const noStenosis=!drafts.length&&!o.occ&&!o.cf&&!o.th&&!o.ath&&!o.brg&&!o.rs&&!o.bif&&!o.ost
  &&!(o.timi&&o.tm!=="III")&&!(on("frk")&&$(".fr",r)?.checked)&&!(on("mrk")&&$(".mr",r)?.checked)
  &&o.v.every(v=>v==null)&&$$(".v",r).every(field=>!field.value.trim());
+if(o.unev){if(items.length||!noStenosis)items.unshift("неровность контуров");else items.push("неровность контуров, гемодинамически значимого стенотического поражения не выявлено")}
+if(o.wk)items.unshift(`слабо развита, диаметром ${o.wds}`);
+if(o.timi&&!(acO&&(oci.length||occInStent)))items.push(`кровоток TIMI ${o.tm}`);
 const descriptiveOnly=noStenosis&&(o.dia||o.wk||o.bt||k==="pka"&&on("calR")||o.timi||o.stn||o.tor||o.ane||o.ect||o.unev);
-return{o,items,fi,oci,occInStent,stDist,descriptiveOnly,noStenosis}}
+return{o,items,fi,oci,occInStent,stDist,descriptiveOnly,noStenosis,drafts}}
 
 function graftDegeneration(o){
  if(!o.gdm)return "";
@@ -117,7 +129,7 @@ gs.forEach(g=>{const ii=g.filter(i=>fi.includes(i));if(!ii.length)return;const i
 if(o.th&&!o.ths){const ix=o.tv.map((v,i)=>v!=null?i:-1).filter(i=>i>=0),mx=ix.length?Math.max(...ix.map(i=>o.tv[i])):null,jx=ix.length?ix:(fi.length?fi:[0]);it.push({key:jx[0],ix:jx,t:`${sp(jx,k)} визуализируется пристеночный тромбоз (TTG ${o.tg})${mx?`, суживающий просвет шунта до ${mx}%`:""}`})}
 const occInStent=o.occ&&o.ocs;
 if(o.stn){const si=[0,1,2].filter(i=>o.ss[i]),s=si.length?si:[0],pl=s.length>1,base=pl?"визуализируются установленные ранее стенты":"визуализируется установленный ранее стент";
-it.push({key:s[0],ix:s,os:1,t:`${sp(s,k)} ${occInStent?`${pl?"визуализируются установленные ранее стенты с признаками тромбоза, окклюзированные":"визуализируется установленный ранее стент с признаками тромбоза, окклюзированный"} ${o.ocsg=="e"?"от проксимального края":"в "+N2[+o.ocsg]+" сегменте"}${OK&&o.ot=="a"?" (острая окклюзия, кровоток TIMI 0)":""}`:o.th&&o.ths?`${base} с признаками пристеночного тромбоза`:`${base} ${o.rs?"с рестенозом до "+o.rv+"%":"без признаков рестеноза"+(OK?" и тромбоза":"")}`}`})}
+it.push({key:s[0],ix:s,os:1,t:`${sp(s,k)} ${occInStent?`${pl?"визуализируются установленные ранее стенты с признаками тромбоза, окклюзированные":"визуализируется установленный ранее стент с признаками тромбоза, окклюзированный"} ${o.ocsg=="e"?"от проксимального края":"в "+N2[+o.ocsg]+" сегменте"}${OK&&o.ot=="a"?" (острая окклюзия, кровоток TIMI 0)":""}`:o.th&&o.ths?`${base} с признаками пристеночного тромбоза`:`${base} ${o.rs?(o.rv.trim()?"с рестенозом до "+o.rv+"%":"с рестенозом, степень не указана"):"без признаков рестеноза"+(OK?" и тромбоза":"")}`}`})}
 if(oci.length&&!occInStent)it.push({key:o.oost?-1:oci[0],ix:oci,t:`${o.oost?"от устья":sp(oci,k)} окклюзирован${OK&&o.ot=="a"?" (острая окклюзия, кровоток TIMI 0)":""}`});
 it.sort((x,y)=>x.key-y.key);if(o.ost){const f=it.find(x=>x.os&&x.ix.includes(0))||it.find(x=>x.os);if(f)f.t="от устья "+f.t}
 const occ=oci.length||occInStent,p=[];const SQq=SQ(k);if(SQq)return gtxtS(k,o,t,it,occ,SQq,OK,fi);
