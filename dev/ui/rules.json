@@ -130,7 +130,9 @@
    "pp": "16",
    "#sz": "6",
    "#hep": "10",
-   ".adf": "7"
+   ".adf": "7",
+   ".phys-pbv": "1,00",
+   ".phys-pbd": "0,99"
   },
   "примечание": "ключ без # и . — класс поля в карточке стента (.ent) или бифуркации (.bifb); с # или . — селектор на всей странице",
   "исключения": []
@@ -177,7 +179,9 @@
    ".fistula-toggle",
    ".recan-sub-toggle",
    ".graft-multiple-toggle",
-   ".graft-right-toggle"
+   ".graft-right-toggle",
+   ".graft-left-toggle",
+   ".phys-diff"
   ],
   "ширина_px": 22,
   "высота_px": 12,
@@ -213,6 +217,12 @@
      "fontFamily",
      "color"
     ]
+   },
+   {
+    "состояние": "graftChooser",
+    "новый": "#graft-targets .graft-left-toggle",
+    "аналог": "#synlb",
+    "свойства": ["borderTopLeftRadius", "fontFamily", "fontSize"]
    },
    {
     "состояние": "graftChooser",
@@ -273,6 +283,51 @@
      "fontSize",
      "width",
      "height"
+    ]
+   },
+   {
+    "состояние": "physiology",
+    "новый": ".row[data-k=pm] .mrd .phys-pbv",
+    "аналог": ".row[data-k=pm] .frd .fv",
+    "свойства": [
+     "borderTopWidth",
+     "borderTopLeftRadius",
+     "fontFamily",
+     "fontSize"
+    ]
+   },
+   {
+    "состояние": "physiology",
+    "новый": ".row[data-k=pm] .mrd .phys-pbd",
+    "аналог": ".row[data-k=pm] .frd .fv",
+    "свойства": [
+     "borderTopWidth",
+     "borderTopLeftRadius",
+     "fontFamily",
+     "fontSize"
+    ]
+   },
+   {
+    "состояние": "physiology",
+    "новый": ".row[data-k=pm] .mrd .phys-diff",
+    "аналог": ".row[data-k=pm] .mrd .phys-pullback",
+    "свойства": [
+     "borderTopWidth",
+     "borderTopLeftRadius",
+     "fontFamily",
+     "fontSize",
+     "height"
+    ]
+   },
+   {
+    "состояние": "physiology",
+    "новый": ".phys-pb-tip",
+    "аналог": "#manual-text-review",
+    "свойства": [
+     "borderTopWidth",
+     "backgroundColor",
+     "fontFamily",
+     "color"
     ]
    }
   ],

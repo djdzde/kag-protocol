@@ -30,7 +30,8 @@ function openGraftTargets(){
  const dialog=document.createElement("dialog"),selected=new Set();
  dialog.id="graft-targets";dialog.className="kag-dialog";
  dialog.setAttribute("aria-labelledby","graft-targets-title");
- const rightLabel=LS.pz?.lvga?"Правая ВГА":"пМКШ";
+ const rightLabel=LS.pz?.lvga?"Правая ВГА":"пМКШ",leftLabel=LS.pz?.lvga?"ЛВГА":"МКШ";
+ let leftMammary=true;
  const oldRight=gRightTarget();
  dialog.innerHTML='<form method="dialog"><h3 id="graft-targets-title">К какой артерии</h3><input type="search" aria-label="Поиск артерии" placeholder="Поиск" autofocus><p role="status"></p><div class="graft-target-list"></div><label class="c swc graft-right-toggle"><input type="checkbox" role="switch" id="graft-right-toggle"><span class="swt"></span></label><div class="graft-right-field" hidden><span class="l">Одна артерия для правого шунта</span><div class="graft-right-options" role="group" aria-label="Артерия для правого шунта"></div></div><p class="graft-dialog-actions"><button class="sm" value="cancel">Отмена</button> <button class="sm" value="apply" title="Добавить выбранные шунты" aria-label="Добавить выбранные шунты"><span class="graft-apply-label">ОК</span></button></p></form>';
  const form=$("form",dialog),search=$("input[type=search]",form),status=$("[role=status]",form),list=$(".graft-target-list",form),right=$("#graft-right-toggle",form),field=$(".graft-right-field",form),rightList=$(".graft-right-options",form),apply=$("button[value=apply]",form);
@@ -39,14 +40,14 @@ function openGraftTargets(){
  if(oldRight){right.closest("label").title="Правый маммарный шунт уже добавлен к "+BNm(oldRight);right.closest("label").classList.add("disabled")}
  const available=A.filter(a=>a.k!=="tr"&&!row(a.k)?.querySelector(".cabg")?.checked);
  let rightKey="";
- const count=()=>{status.textContent="Выбрано АКШ: "+selected.size+(right.checked?(rightKey?"; "+rightLabel+" к "+BNm(rightKey):"; выберите одну артерию для правого шунта"):"");apply.disabled=(!selected.size&&!rightKey)||(right.checked&&!rightKey)};
+ const count=()=>{const left=selected.has("pm")&&leftMammary;status.textContent="Выбрано АКШ: "+(selected.size-(left?1:0))+(left?"; "+leftLabel+" к "+BNm("pm"):"")+(right.checked?(rightKey?"; "+rightLabel+" к "+BNm(rightKey):"; выберите одну артерию для правого шунта"):"");apply.disabled=(!selected.size&&!rightKey)||(right.checked&&!rightKey)};
  function drawRight(){
   field.hidden=!right.checked;
   rightList.replaceChildren();
   if(!right.checked)return;
   for(const artery of available){
    const b=document.createElement("button");b.type="button";b.className="sm graft-right-option";b.dataset.graftRightChoice=artery.k;b.textContent=BNm(artery.k);
-   b.setAttribute("aria-pressed",String(rightKey===artery.k));b.title="Правый маммарный шунт к "+BNm(artery.k);b.setAttribute("aria-label",b.title);b.disabled=selected.has(artery.k);if(b.disabled)b.title="Уже выбрана для АКШ";
+   b.setAttribute("aria-pressed",String(rightKey===artery.k));b.title="Правый маммарный шунт к "+BNm(artery.k);b.setAttribute("aria-label",b.title);b.disabled=selected.has(artery.k);if(b.disabled)b.title="Уже выбрана для другого шунта";
    b.addEventListener("click",()=>{rightKey=rightKey===artery.k?"":artery.k;draw();drawRight();const active=rightList.querySelector('[data-graft-right-choice="'+artery.k+'"]');active?.focus({preventScroll:true});count()});
    rightList.append(b);
   }
@@ -57,10 +58,18 @@ function openGraftTargets(){
   for(const artery of available){
    if(![BNm(artery.k),artery.f].some(name=>String(name||"").toLocaleLowerCase("ru").includes(query)))continue;
    const label=document.createElement("label"),box=document.createElement("input");
-   label.className="graft-target-option";box.type="checkbox";box.checked=selected.has(artery.k);box.disabled=rightKey===artery.k;
+   label.className="graft-target-option";box.type="checkbox";box.dataset.graftTarget=artery.k;box.checked=selected.has(artery.k);box.disabled=rightKey===artery.k;
    if(box.disabled)label.title="Выбрана для правого шунта";
-   box.addEventListener("change",()=>{if(box.checked)selected.add(artery.k);else selected.delete(artery.k);drawRight();count()});
-   label.append(box,document.createTextNode(" "+BNm(artery.k)));list.append(label);
+   let toggle=null;
+   box.addEventListener("change",()=>{if(box.checked)selected.add(artery.k);else selected.delete(artery.k);if(toggle)toggle.disabled=!box.checked||box.disabled;drawRight();count()});
+   label.append(box,document.createTextNode(" "+BNm(artery.k)));
+   if(artery.k==="pm"){
+    const line=document.createElement("div"),switchLabel=document.createElement("label"),name=document.createElement("span");
+    line.className="graft-target-pm";switchLabel.className="c swc graft-left-toggle";name.className="swt";name.textContent=leftLabel;
+    switchLabel.title="Маммарный шунт к "+BNm("pm")+"; выключите для АКШ";
+    toggle=document.createElement("input");toggle.type="checkbox";toggle.id="graft-left-toggle";toggle.setAttribute("role","switch");toggle.setAttribute("aria-label",leftLabel+" к "+BNm("pm"));toggle.checked=leftMammary;toggle.disabled=!box.checked||box.disabled;
+    toggle.addEventListener("change",()=>{leftMammary=toggle.checked;count()});switchLabel.append(toggle,name);line.append(label,switchLabel);list.append(line);
+   }else list.append(label);
   }
   count();
  }
@@ -68,10 +77,10 @@ function openGraftTargets(){
  search.addEventListener("input",draw);
  search.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();if(!apply.disabled)dialog.close("apply")}});
  dialog.addEventListener("click",event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){if(!apply.disabled)dialog.close("apply");else dialog.close("cancel")}});
- dialog.addEventListener("close",()=>{const commit=dialog.returnValue==="apply"&&!apply.disabled;dialog.remove();if(!commit)return;confirmGraftTargets(selected,rightKey)}, {once:true});
+ dialog.addEventListener("close",()=>{const commit=dialog.returnValue==="apply"&&!apply.disabled;dialog.remove();if(!commit)return;confirmGraftTargets(selected,rightKey,leftMammary)}, {once:true});
  draw();document.body.append(dialog);dialog.showModal();
 }
-function confirmGraftTargets(selected,rightKey=""){
+function confirmGraftTargets(selected,rightKey="",leftMammary=true){
  if(rightKey&&(!A.some(a=>a.k===rightKey&&a.k!=="tr")||gRightTarget()||$(".cabg",row(rightKey))?.checked))return;
  let first=null;
  const keys=[...selected].filter(k=>k!==rightKey);
@@ -85,7 +94,7 @@ function confirmGraftTargets(selected,rightKey=""){
   delete graft.dataset.auto;graft.checked=true;
   const type=$(".gtp",r);
   if(key===rightKey){$("#gRightTarget").value=key;if(type)type.value="МКШ"}
-  else if(type)type.value="АКШ";
+  else if(type)type.value=key==="pm"&&leftMammary?"МКШ":"АКШ";
   first??=key;
  }
  if(first==null)return;
@@ -355,7 +364,7 @@ document.addEventListener("keydown",e=>{const t=e.target;if(!(t.matches&&t.match
 if(!(oc[i]&&oc[i].checked&&$(".occ",r).checked)&&!(ss[i]&&ss[i].checked&&$(".stn",r).checked))return;e.preventDefault();QK=1;
 try{if(oc[i]&&oc[i].checked&&$(".occ",r).checked){setC(oc[i],false);if(!oc.some(x=>x.checked)&&!$(".oost",r).checked)setC($(".occ",r),false)}
 if(ss[i]&&ss[i].checked&&$(".stn",r).checked){setC(ss[i],false);if(!ss.some(x=>x.checked))setC($(".stn",r),false)}}finally{QK=0}upd();flash(t)});
-["input","change"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!(t.matches&&t.matches(".fv,.mv,.phys-extra")))return;const d=t.value.trim();if(/^\d{3}$/.test(d))t.value=d[0]+","+d.slice(1);else if(ev=="change"&&/^\d{2}$/.test(d))t.value="0,"+d},true));
+["input","change"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!(t.matches&&t.matches(".fv,.mv,.phys-extra,.phys-pbv,.phys-pbd")))return;const d=t.value.trim();if(/^\d{3}$/.test(d))t.value=d[0]+","+d.slice(1);else if(ev=="change"&&/^\d{2}$/.test(d))t.value="0,"+d},true));
 let DRG=null;const LC={id:"",t:0},dropT=e=>e.target.closest&&e.target.closest("#stline .mb");
 document.addEventListener("dragstart",e=>{const h=e.target.closest&&e.target.closest("#stline .mb");if(!h)return;DRG=h;h.classList.add("drg");try{e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain","stent")}catch(_){ERR(_)}});
 document.addEventListener("dragover",e=>{if(!DRG)return;const t=dropT(e);if(!t)return;e.preventDefault();const r=t.getBoundingClientRect(),af=e.clientX>r.left+r.width/2;$$(".dpa,.dpb").forEach(x=>x.classList.remove("dpa","dpb"));if(t!==DRG)t.classList.add(af?"dpa":"dpb")});

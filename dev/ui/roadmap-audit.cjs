@@ -51,7 +51,7 @@ const results=[],errors=[];
     await step(p,['on',toggle]);await step(p,['r','pm',check]);
     const g=p.locator('.row[data-k=pm] .'+dr+' .phys-values'),add=g.locator('.phys-add'),pb=g.locator('.phys-pullback'),slots=g.locator('.phys-slot input');
     await add.click();assert.equal(await slots.count(),2);assert(await pb.isVisible());assert(await add.isVisible());
-    assert(await add.evaluate(e=>e.nextElementSibling.matches('.phys-pullback')),'plus must precede Pullback in DOM');
+    assert(await add.evaluate(e=>{let n=e.nextElementSibling;while(n&&n.hidden)n=n.nextElementSibling;return n?.matches('.phys-pullback')}),'visible plus must precede Pullback');
     const plus=await audit(p,add,'plus'),sw=await audit(p,pb,'switch'),cross=await audit(p,g.locator('.phys-remove').first(),'cross');
     assert(await pb.evaluate(e=>getComputedStyle(e,'::before').width==='22px'));
     assert(plus.y<sw.y||plus.x<sw.x,'third plus not before Pullback');
@@ -63,12 +63,21 @@ const results=[],errors=[];
     assert.equal(pickerInk.length,2,'both third pickers must be measured');
     for(const v of pickerInk)assert(v.off!==null&&Math.abs(v.off)<=rules.R5_центровка.заглавные_и_цифры_px,JSON.stringify(v));
     await screenshot(g,'phys-'+toggle+'-two',z);
-    await pb.click();assert(await pb.locator('input').isChecked());await add.click();assert.equal(await slots.count(),3);
-    const vals={'0':'0,94','1':'0,87','2':'0,77'};for(let i=0;i<3;i++){let f=slots.nth(i);await f.fill(vals[await f.getAttribute('data-physeg')]);}
+    return {plus,sw,cross,centered,pickerInk};
+   });
+   await run('pullback-'+toggle,z,async p=>{
+    for(let i=0;i<3;i++)await step(p,['v','pm',i,'80']);
+    await step(p,['on',toggle]);await step(p,['r','pm',check]);
+    const g=p.locator('.row[data-k=pm] .'+dr+' .phys-values'),add=g.locator('.phys-add'),pb=g.locator('.phys-pullback'),slots=g.locator('.phys-slot input');
+    assert(await pb.isVisible());
+    await pb.click();assert(await pb.locator('input').isChecked());assert(!await add.isVisible());assert.equal(await g.locator('.phys-pbv:visible').count(),3);
+    const vals=['0,94','0,87','0,77'];for(let i=0;i<3;i++){await g.locator('.phys-pbv').nth(i).fill(vals[i]);await g.locator('.phys-pbd').nth(i).fill('0,06')}
+    const dims=()=>g.locator('.phys-pb-grid').evaluate(e=>[...e.querySelectorAll('input,label')].map(x=>{const b=x.getBoundingClientRect();return [b.x,b.y,b.width,b.height]}));const before=await dims();await g.locator('.phys-diff').last().click();assert.deepEqual(await dims(),before);
     await screenshot(g,'phys-'+toggle+'-three',z);
     const txt=await out(p);assert(txt.o3.includes('0,77')&&!txt.o3.includes('0,94'),txt.o3);
-    await g.locator('.phys-remove').last().click();assert.equal(await slots.count(),2);await p.locator('#undo').click();assert.equal(await slots.count(),3);
-    return {plus,sw,cross,centered,pickerInk,txt};
+    await g.locator('.phys-pb-help').click();assert(await p.locator('.phys-pb-tip').isVisible());assert.match(await p.locator('.phys-pb-tip').innerText(),/ΔМРК ≥ 0,03.*ΔФРК ≥ 0,05/);await p.keyboard.press('Escape');assert.equal(await p.locator('.phys-pb-tip').count(),0);
+    await pb.click();assert.equal(await slots.count(),3);await p.locator('#undo').click();assert(await pb.locator('input').isChecked());assert.equal(await g.locator('.phys-pbv:visible').count(),3);
+    return {txt};
    });
   }
   await run('shared-balloon',z,async p=>{
@@ -188,7 +197,7 @@ const results=[],errors=[];
   });
   await run('graft-chooser',z,async p=>{
    await p.locator('#addt').click();await p.locator('#addg').click();const d=p.locator('#graft-targets');assert(await d.isVisible());
-   const opts=d.locator('.graft-target-option');assert(await opts.count()>=2);await audit(p,opts.first(),'graft target row');await opts.first().click();await opts.nth(1).click();assert.equal(await d.locator('input[type=checkbox]:checked').count(),2);await screenshot(d,'graft-choice',z);assert.equal(await d.locator('button[value=apply]').getAttribute('title'),'Добавить выбранные шунты');await d.locator('button[value=apply]').click();await p.waitForFunction(()=>document.querySelectorAll('.row:not(.grow) .cabg:checked').length===2);assert.equal(await p.locator('.row:not(.grow) .cabg:checked').count(),2);return true;
+   const opts=d.locator('.graft-target-option');assert(await opts.count()>=2);await audit(p,opts.first(),'graft target row');await opts.first().click();await opts.nth(1).click();assert.equal(await d.locator('.graft-target-option input:checked').count(),2);await screenshot(d,'graft-choice',z);assert.equal(await d.locator('button[value=apply]').getAttribute('title'),'Добавить выбранные шунты');await d.locator('button[value=apply]').click();await p.waitForFunction(()=>document.querySelectorAll('.row:not(.grow) .cabg:checked').length===2);assert.equal(await p.locator('.row:not(.grow) .cabg:checked').count(),2);return true;
   });
   async function openGraft(p){
    if(!await p.locator('#addg').isVisible())await p.locator('#addt').click();

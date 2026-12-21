@@ -736,11 +736,11 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .phys-add::after{transform:rotate(90deg)}
 .phys-remove::before{transform:rotate(45deg)}.phys-remove::after{transform:rotate(-45deg)}
 .phys-add:hover,.phys-remove:hover{border-color:var(--acc);color:var(--acc);background:var(--acc2)}
-:is(.phys-pullback,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle).c{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:26px;height:26px;padding:0 8px 0 5px;background:var(--card);color:var(--mut);border:1px solid var(--bd);white-space:nowrap;font-size:13px}
-:is(.phys-pullback,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle).c::before{content:"";width:22px;height:12px;flex:none;border-radius:999px;background-color:#cfd6de;background-image:radial-gradient(circle at 6px 6px,#fff 4px,transparent 4.5px);pointer-events:none}
-:is(.phys-pullback,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle).c:has(input:checked){background:var(--card);color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,var(--bd))}
-:is(.phys-pullback,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle).c:has(input:checked)::before{background-color:var(--acc);background-image:radial-gradient(circle at 16px 6px,#fff 4px,transparent 4.5px)}
-:is(.phys-pullback,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle)[hidden],.phys-add[hidden]{display:none!important}
+:is(.phys-pullback,.phys-diff,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle).c{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:26px;height:26px;padding:0 8px 0 5px;background:var(--card);color:var(--mut);border:1px solid var(--bd);white-space:nowrap;font-size:13px}
+:is(.phys-pullback,.phys-diff,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle).c::before{content:"";width:22px;height:12px;flex:none;border-radius:999px;background-color:#cfd6de;background-image:radial-gradient(circle at 6px 6px,#fff 4px,transparent 4.5px);pointer-events:none}
+:is(.phys-pullback,.phys-diff,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle).c:has(input:checked){background:var(--card);color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,var(--bd))}
+:is(.phys-pullback,.phys-diff,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle).c:has(input:checked)::before{background-color:var(--acc);background-image:radial-gradient(circle at 16px 6px,#fff 4px,transparent 4.5px)}
+:is(.phys-pullback,.phys-diff,.bap-cut-label,.fistula-toggle,.recan-sub-toggle,.graft-multiple-toggle,.graft-right-toggle)[hidden],.phys-add[hidden]{display:none!important}
 #clear-pci{display:none;margin-left:6px;white-space:nowrap;color:var(--mut)}
 body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{margin-left:4px}
 .ent[data-cut-pre] .g-pre .u:has(input[readonly]){background:var(--soft);opacity:.85}
@@ -802,3 +802,27 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 
 /* The existing ribbon menu shows only the legal cutting-balloon targets. */
 #stadd .stpp.pd-cut-picker>:not(.pd-cut-options){display:none}
+
+/* Pullback, approved design 3: equal fixed groups, index and delta on top, switch under. */
+.phys-values[data-pb-active]>.phys-slot,.phys-values[data-pb-active]>.phys-add,.phys-pb-grid[hidden],.phys-pb-help[hidden]{display:none!important}
+.phys-values[data-pb-active]{flex-wrap:wrap;gap:6px 8px;align-items:center;min-width:0}
+.phys-pb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:5px;flex:1 1 445px;min-width:min(445px,100%);max-width:584px}
+.phys-pb-set{display:grid;grid-template-columns:1fr;gap:4px;box-sizing:border-box;min-width:0;width:auto;padding:0 4px 0 2px;border-right:1px solid var(--bd)}
+.phys-pb-top{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.phys-pb-seg{font-size:12px;line-height:1;text-align:center;min-width:17px;font-weight:600;color:var(--mut)}
+.phys-pb-top input{width:52px!important;min-width:0!important;box-sizing:border-box;text-align:center;padding:4px!important;height:31px;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+.phys-pb-delta{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;color:var(--mut);font-weight:600;font-size:12px}
+.phys-pb-delta input{width:45px!important;min-width:0!important}
+.phys-pb-set .phys-diff{justify-self:start;margin-left:21px;white-space:nowrap}
+.phys-pb-help{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid var(--bd);border-radius:50%;font-weight:600;font-size:13px;line-height:1;background:var(--card);color:var(--acc);padding:0;cursor:help}
+
+.phys-pb-tip{position:fixed;z-index:45;width:min(360px,calc(100vw - 16px));box-sizing:border-box;border:1px solid var(--bd);background:var(--card);border-radius:8px;box-shadow:0 6px 20px #0002;padding:12px;color:var(--fg);font-size:13px;line-height:1.45;white-space:normal}
+
+@media (max-width:620px){.phys-pb-grid{grid-template-columns:repeat(3,minmax(112px,1fr));min-width:min(340px,100%)}.phys-pb-top{display:grid;grid-template-columns:17px minmax(0,1fr);gap:3px}.phys-pb-delta{grid-column:2;justify-self:start;margin-left:-13px}.phys-pb-set .phys-diff{margin-left:0}.phys-pb-top input{width:52px!important}}
+
+/* Stable graft row: separate controls, no nested labels or layout shifts. */
+#graft-targets .graft-target-pm{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:30px}
+#graft-targets .graft-left-toggle{min-width:76px;justify-content:flex-start;min-height:27px;margin:0 6px 0 0}
+#graft-targets .graft-left-toggle:has(input:disabled){opacity:.5;cursor:default}
+#cfgdd #cntadmin[hidden]{display:none}
+#cfgdd #cntadmin{align-self:flex-start;box-sizing:border-box;min-height:27px;max-width:100%;height:auto;white-space:normal;text-align:left}

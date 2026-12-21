@@ -17,7 +17,8 @@ m(c(".rv"),k(".stn")&&k(".rs")&&em(c(".rv")));
 const readings=physReadings(r);
 for(const [kind,toggle,check,cls] of PHYS){
  if(!on(toggle)||!k("."+check))continue;
- m(c("."+cls),em(c("."+cls))&&!readings?.some(x=>x.kind===kind));
+ const input=c("."+cls),group=input?.closest(".phys-values"),pb=group&&$(".phys-pb",group)?.checked;
+ m(pb?$(".phys-pb-set[data-pbi=\"2\"] .phys-pbv",group):input,(!pb&&em(input)||pb)&&!readings?.some(x=>x.kind===kind));
  $$(`.${check}d .phys-slot input[data-physeg=""]`,r).forEach(field=>m(field,!em(field)));
 }
 const od=c(".occd");if(od&&od.classList.contains("need"))bad.push($(".oc",od))});
@@ -57,15 +58,14 @@ $$(".row").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const c=q
 if(G&&k(".gstr")&&(k(".occ")||SQ(r.dataset.k.slice(2))?.L.some(x=>x.oc)))add(c(".gstr"),n+": эффект струны и окклюзия шунта отмечены одновременно, уточните состояние");
 if(G&&k(".gdm")){const p=c(".gmp"),v=p.value.trim();if(v&&(!/^\d{1,3}$/.test(v)||+v<1||+v>=100))add(p,n+": укажите сужение шунта от 1 до 99%; при полной окклюзии используйте отдельную отметку");
 }
-if(!G)for(const [kind,toggle,check,cls] of PHYS){
+for(const [kind,toggle,check,cls] of PHYS){
  if(!on(toggle)||!k("."+check))continue;
  const group=c("."+cls)?.closest(".phys-values"),pb=group&&$(".phys-pb",group);
  if(!pb||pb.closest("label").hidden)continue;
  const readings=(R(r).phys||[]).filter(x=>x.kind===kind);
- if(!physPullbackPrompt(readings))continue;
- if(pb.checked)add(pb,n+". "+kind+": проверьте последовательность точек протяжки");
- else if(pb.dataset.rejected!==physPullbackSignature(readings)){
-  add(pb,n+". "+kind+": проксимальный стеноз гемодинамически значимый, дистальный — незначимый. Выполнялась протяжка датчика давления?");
+ if(pb.checked){if(physPullbackInversion(readings))add(pb,n+". "+kind+": проверьте последовательность значений при протяжке");continue}
+ if(physPullbackPrompt(readings)&&pb.dataset.rejected!==physPullbackSignature(readings)){
+  add(pb,n+": некорректная последовательность значений "+kind+". Включить опцию протяжки?");
   w.at(-1).btn=[["Да","pby",r.dataset.k,cls],["Нет","pbn",r.dataset.k,cls]];
  }
 }

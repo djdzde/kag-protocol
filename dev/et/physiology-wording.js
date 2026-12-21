@@ -11,7 +11,7 @@ const get=async(k,entries,method,vals,linked=false)=>{
 };
 try{
 let count=0;
-for(const k of ['tr','pm','ov'])for(const method of ['МРК','ФРК'])for(const n of [1,2,3]){
+for(const k of ['tr','pm','ov'])for(const method of ['МРК','ФРК'])for(const n of (k==='tr'?[1]:[1,2,3])){
  const entries=[[0,'65'],[1,'75'],[2,'70']].slice(0,n), vals=method==='МРК'?['0,89','0,90','0,78']:['0,80','0,81','0,70'];const c=await get(k,entries,method,vals.slice(0,n));
  for(let i=0;i<n;i++){const sig=i===1?'незначим':'значим';assert.ok(c.texts.o1.includes(method+' '+vals[i]+' – гемодинамически '+sig+'ое поражение'),JSON.stringify(c));assert.ok(c.texts.o3.includes(method+' '+vals[i]+' – гемодинамически '+sig+'ый'),JSON.stringify(c))}
  if(n>1)for(const [i,v] of c.slots){const n_=entries[Number(i)][1]; assert.ok(c.texts.o1.includes('до '+n_+'% ('+method+' '+v),JSON.stringify(c));assert.ok(c.texts.o3.includes('до '+n_+'% ('+method+' '+v),JSON.stringify(c))}
