@@ -1,0 +1,7 @@
+# 4.36 Medina wording / input consistency (test only)
+Base: d530e897c7cc001009b97430b9b1d2d80535dcc1. User approved the final wording for the LM and RCA bifurcation, and confirmed the distinct rule for linear PMJV–DV / OV–VTK: always require the actual main vessel stenosis percentage, including Medina 0,0,1; <50% is permitted for the latter. The Medina ≥50% threshold and conflict validation are unchanged.
+- Clean parent with the first bit 0: a normal parent description followed by separate `Бифуркация — Medina 0,1,1.` (only once); daughter vessel percentages remain separate. Existing mild stenosis or incomplete/pathological findings never become a false normal description.
+- Linear bifurcation: `medinaNeedsPercent` separated from the ≥50% expectation; missing main percent is a draft with an actual input request. Actual mild stenosis kept in the report. 0 bit does not mean mandatory 0%.
+- Updated `Как это работает` accordingly.
+- Offline preview true and CSP connect-src none. No release, version or changelog changes. RCA actual click audit caught automatic marking of both ostia on asymmetric Medina; the form now removes only unused auto-marked ostia, preserves manual and filled values, and warns if both ostia ≥50% with only one positive bit. Actual click 32/32 matrix and edge cases, including Undo and reset, passed on identical clinical source. Exact full QA continues; no release authorization.
+SHA-256 64fdc8a87559decfdd869de1a0bf19fabf308e05d7d55e18fdd5485bc37d77dd

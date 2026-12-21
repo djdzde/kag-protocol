@@ -61,6 +61,7 @@ $$("#arts .row:not(.grow)").forEach(r=>{if(r.classList.contains("hid")||r.hidden
   const daughters=(SIDE[k]||[]).map(ost).filter(v=>v!==undefined),need=Number(dg[1])+Number(dg[2]);
   if(need&&daughters.filter(v=>v!=null&&v>=50).length<need)add(mi,prefix+"уточните стенозы устьев "+AN("zbv")+"/"+AN("zmzhv"));
   else if(!need&&daughters.some(v=>v!=null&&v>=50))add(mi,prefix+"в устье ветви указан стеноз ≥50%, а в Medina 0");
+  else if(need===1&&daughters.filter(v=>v!=null&&v>=50).length>need)add(mi,prefix+"стенозы ≥50% указаны в обоих устьях, а в Medina — только в одном");
  }else{
   // P and D here are relative to the bifurcation, not arterial thirds.
   // Do not infer which third is missing or contradict a separate stenosis.

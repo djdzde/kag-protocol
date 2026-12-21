@@ -192,7 +192,9 @@ document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[id
   return;
 }if(t.id=="dep"||t.id=="cat"||t.id=="cat2"||t.id=="syn")t.dataset.t=1;if(t.dataset.sid)(SYNS[t.dataset.sid]=SYNS[t.dataset.sid]||{})[t.dataset.sk]=t.type=="checkbox"?t.checked:t.value;if(t.classList.contains("cl1"))$("#cl").dataset.t=1;
 if(t.matches(".eb,.eq,.edb,.edp")){const en=t.closest(".ent"),c=t.classList[0];t.dataset.u=1;balloonRecipients(en,c).forEach(x=>{$("."+c,x).value=t.value})}
-if(t.matches(".bifd input.m")){const r=t.closest(".row"),k=r.dataset.k,dg=t.value.replace(/\D/g,"");if(/^[01]{3}$/.test(dg)){const so=(x,d)=>{const r_=row(x),c=r_&&$(".ost",r_);if(!c||r_.hidden||r_.classList.contains("hid"))return;if(d=="1")c.checked=true;else if(!$$(".v",r_)[0].value.trim())c.checked=false};if(k=="tr"){so("pm",dg[1]);so("ov",dg[2]);const bs=$(".bs",r);if(bs&&(dg[1]=="1"||dg[2]=="1")){bs.value=dg[1]=="1"&&dg[2]=="1"?"ПМЖВ и ОВ":dg[1]=="1"?"ПМЖВ":"ОВ"}}else if(k==="pka"){if(dg[1]===dg[2])(SIDE[k]||[]).forEach(x=>so(x,dg[2]))}else{const o=R0(r),keys=(k==="pm"||k==="ov")?SBK[k].filter((x,i)=>o.sb[i]||(!o.sb.some(Boolean)&&!i)):(SIDE[k]||[]);keys.forEach(x=>so(x,dg[2]))}}}
+if(t.matches("#arts .sg .v")&&t.value.trim()){const r=t.closest(".row"),c=r&&$(".ost",r);if(c?.dataset.medinaAuto)delete c.dataset.medinaAuto}
+if(t.matches(".bifd input.m")){const r=t.closest(".row"),k=r.dataset.k,dg=t.value.replace(/\D/g,"");if(/^[01]{3}$/.test(dg)){const so=(x,d)=>{const r_=row(x),c=r_&&$(".ost",r_);if(!c||r_.hidden||r_.classList.contains("hid"))return;if(d=="1")c.checked=true;else if(!$$(".v",r_)[0].value.trim())c.checked=false};if(k=="tr"){so("pm",dg[1]);so("ov",dg[2]);const bs=$(".bs",r);if(bs&&(dg[1]=="1"||dg[2]=="1")){bs.value=dg[1]=="1"&&dg[2]=="1"?"ПМЖВ и ОВ":dg[1]=="1"?"ПМЖВ":"ОВ"}}else if(k==="pka"){if(dg[1]===dg[2])(SIDE[k]||[]).forEach(x=>{const c=$(".ost",row(x));if(!c)return;if(dg[2]==="1"){if(!c.checked)c.dataset.medinaAuto="1";so(x,"1")}else if(c.dataset.medinaAuto)so(x,"0");if(!c.checked)delete c.dataset.medinaAuto})
+ else (SIDE[k]||[]).forEach(x=>{const rr=row(x),c=rr&&$(".ost",rr);if(!c?.dataset.medinaAuto)return;if(!$$(".v",rr)[0].value.trim())c.checked=false;delete c.dataset.medinaAuto})}else{const o=R0(r),keys=(k==="pm"||k==="ov")?SBK[k].filter((x,i)=>o.sb[i]||(!o.sb.some(Boolean)&&!i)):(SIDE[k]||[]);keys.forEach(x=>so(x,dg[2]))}}}
 if(!(t.type=="checkbox"||t.tagName=="SELECT")){
  const manualOrdinary=t.matches(".eb")&&t.value.trim()&&t.closest(".ent:not(.bap)");
  const editRow=t.matches("#arts .sg .v")?t.closest(".row"):null;
@@ -246,7 +248,8 @@ if(t.matches(".sb1,.sb2,.sb3"))t.closest(".sbw").dataset.m=1;
 if(t.matches(".lk")){const r=t.closest(".row");$(".lng",r).checked=$$(".lk",r).some(x=>x.checked)}
 if(t.matches(".occ")&&t.checked&&on("oks")&&$("#oksT").value=="s"){const r=t.closest(".row");$(".ot",r).value="a";$(".post",r).value="n"}
 if(t.matches(".ocs")&&t.checked&&on("oks")){const r=t.closest(".row"),k=r.dataset.k,sr=$(`.srow[data-k=${k}]`);if($(".ot",r).value=="a"&&sr&&!$(".ent",sr)){const sg=Math.max(0,$$(".ss",r).findIndex(x=>x.checked));$("#stent").checked=true;addSt(sr,String(sg));AFOC=()=>$(".ez",$$(".ent",sr).pop())}}
-if(t.matches(".bif")&&t.checked){const k=t.closest(".row").dataset.k;(SIDE[k]||[]).forEach(x=>{const c=$(".ost",row(x));if(c)c.checked=true})}
+if(t.matches(".ost"))delete t.dataset.medinaAuto;
+if(t.matches(".bif")&&t.checked){const k=t.closest(".row").dataset.k;(SIDE[k]||[]).forEach(x=>{const c=$(".ost",row(x));if(c){if(k==="pka"&&!c.checked)c.dataset.medinaAuto="1";c.checked=true}})}
 if(t.matches(".sg .v")&&!QK&&isQ(qnorm(t.value))){quick(t,qnorm(t.value));return}
 upd();if(AFOC){const f=AFOC();AFOC=null;if(f){f.focus();f.select();return}}if(QK)return;if(t.matches(".sg .v,.sg .va")&&t.value.trim())flash(t);
 for(const q in FM)if(t.matches(q)&&t.checked&&t.closest(".row")){const f=$(FM[q],t.closest(".row"));if(f&&!f.hidden){f.focus();break}}

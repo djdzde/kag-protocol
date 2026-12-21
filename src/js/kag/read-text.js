@@ -13,11 +13,14 @@ const OCC_DRAFT="отмечена окклюзия, локализация не 
 // The stem and RCA bifurcation end in separately recorded daughter vessels.
 const medinaDigits=o=>{const code=String(o.m||"").replace(/\D/g,"");return o.bif&&o.md&&/^[01]{3}$/.test(code)?code:""};
 const medinaMainExpected=(o,k)=>{const code=medinaDigits(o);return !code||(k==="tr"||k==="pka"?code[0]==="1":code.slice(0,2).includes("1"))};
+// Linear bifurcations require the actual main-vessel percent even when both
+// Medina main bits are zero (a mild stenosis remains valid).
+const medinaNeedsPercent=(o,k)=>k==="pm"||k==="ov"||medinaMainExpected(o,k);
 // Incomplete dependent findings must not fall through to an automatic normal description.
 function arteryDrafts(o,r,k){
  const d=[],missing=!o.v.some(x=>x!=null&&x>0),occ=o.occ||o.cf;
  const add=(text,field)=>d.push({text,field});
- if(o.bif&&missing&&!occ&&medinaMainExpected(o,k)){const code=medinaDigits(o),med=code?" (Medina "+code.split("").join(",")+")":"";add("отмечено бифуркационное поражение"+med+", степень стеноза не указана",".v")}
+ if(o.bif&&missing&&!occ&&medinaNeedsPercent(o,k)){const code=medinaDigits(o),med=code?" (Medina "+code.split("").join(",")+")":"";add("отмечено бифуркационное поражение"+med+", степень стеноза не указана",".v")}
  else if(o.ost&&missing&&!occ&&!o.stn&&!o.th)add("отмечена локализация от устья, степень стеноза не указана",".v");
  if(k==="pm"&&$(".brg",r)?.checked&&!o.brg)add("отмечен миокардиальный мостик, степень сужения в систолу не указана",".brv");
  if(o.v.every(v=>v==null)&&$$(".v",r).some(f=>f.value.trim())&&!d.some(x=>x.field===".v"))add("степень стеноза не уточнена",".v");
@@ -86,20 +89,20 @@ if(k!=="tr"&&o.dia&&darea==="all"){if(a.w){const f=items.findIndex(x=>/стен�
 {let f=physSummary(k,o,physPlaced);f=physKagWording(f.replace(/\) \(/g,"; "));if(f){if(items.length){const L=items[items.length-1],m=L.match(/ \((\d(?:,\d)*) по классификации Medina\)$/);items[items.length-1]=m?L.slice(0,m.index)+" (Medina "+m[1]+"; "+f.trim().slice(1):L+f}else items.push(f.trim())}}
 if(occNeedsSite(o))items.push(OCC_DRAFT);
 const drafts=arteryDrafts(o,r,k),medCode=medinaDigits(o);
-// A zero Medina segment does not require inventing a percent. Keep the
-// anatomical classification without falsely saying a local stenosis is missing.
-if(medCode&&!medinaMainExpected(o,k)&&!stI.length&&!o.occ&&!o.cf)
- items.push((medCode==="000"?"бифуркация":"отмечено бифуркационное поражение")+" (Medina "+medCode.split("").join(",")+")");
+// A zero parent segment and no local stenosis: the bifurcation code
+// describes anatomy separately from the parent vessel's actual findings.
+const medinaNote=(k==="tr"||k==="pka")&&medCode&&!medinaMainExpected(o,k)&&!stI.length&&!o.occ&&!o.cf
+ ?"Бифуркация — Medina "+medCode.split("").join(",")+".":"";
 items.push(...drafts.map(x=>x.text));
 // A descriptive feature is not itself a stenosis. Do not infer normality from incomplete or pathological findings.
-const noStenosis=!drafts.length&&!o.occ&&!o.cf&&!o.th&&!o.ath&&!o.brg&&!o.rs&&!o.bif&&!o.ost
+const noStenosis=!drafts.length&&!o.occ&&!o.cf&&!o.th&&!o.ath&&!o.brg&&!o.rs&&(!o.bif||medinaNote)&&!o.ost
  &&!(o.timi&&o.tm!=="III")&&!(on("frk")&&$(".fr",r)?.checked)&&!(on("mrk")&&$(".mr",r)?.checked)
  &&o.v.every(v=>v==null)&&$$(".v",r).every(field=>!field.value.trim());
 if(o.unev){if(items.length||!noStenosis)items.unshift("неровность контуров");else items.push("неровность контуров, гемодинамически значимого стенотического поражения не выявлено")}
 if(o.wk)items.unshift(`слабо развита, диаметром ${o.wds}`);
 if(o.timi&&!(acO&&(oci.length||occInStent)))items.push(`кровоток TIMI ${o.tm}`);
 const descriptiveOnly=noStenosis&&(o.dia||o.wk||o.bt||k==="pka"&&on("calR")||o.timi||o.stn||o.tor||o.ane||o.ect||o.unev);
-return{o,items,fi,oci,occInStent,stDist,descriptiveOnly,noStenosis,drafts}}
+return{o,items,fi,oci,occInStent,stDist,descriptiveOnly,noStenosis,drafts,medinaNote}}
 
 function graftDegeneration(o){
  if(!o.gdm)return "";
