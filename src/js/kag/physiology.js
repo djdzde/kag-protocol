@@ -39,7 +39,8 @@ function physPullbackInversion(readings){return readings.some(a=>a.i!=null&&pbVa
 const pbFocalThreshold=kind=>kind==="ФРК"?.05:.03;
 const pbAllDiffuse=x=>!!x.pattern&&x.pattern.length===3&&x.pattern.every(z=>z.diffuse);
 const pbSigText=x=>"гемодинамически "+(FSIG(x.kind,x.v)?"":"не")+"значимое поражение"+(pbAllDiffuse(x)?" диффузного характера":"");
-const pbName=k=>k.startsWith("g_")?gNm(k.slice(2),0,1):BNm(k);
+// After «по» the adjective and the expanded graft noun require dative, while abbreviations stay unchanged.
+const pbName=k=>k.startsWith("g_")?gNm(k.slice(2),0,0).replace(/^секвенциальный /,"секвенциальному ").replace(/^(секвенциальному )?шунт /,(_,seq)=> (seq||"")+"шунту "):BNm(k);
 function physPullbackText(k,kind,readings){
  const worst=physCompact(readings).find(x=>x.pullback&&x.kind===kind);if(!worst)return "";
  const distal=readings.find(x=>x.i===2&&pbValid(x.v));

@@ -479,3 +479,7 @@ dialog.dualA[open]{height:fit-content}
 #clh .hw-hit{background:color-mix(in srgb,var(--acc) 15%,var(--card));border-radius:4px;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent);transition:background .22s}
 #clh .h-example th{text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--bd);padding:3px 8px}
 #clh .h-example td:first-child{width:37%;white-space:normal}
+
+/* Иллюстрация стента не участвует в раскладке карточки. */
+.ent>.stent-mini{position:absolute;display:flex;align-items:center;justify-content:center;left:0;top:0;width:164px;height:63px;visibility:hidden;pointer-events:none;z-index:1;overflow:hidden}
+.ent:is(.bap,.recan,.inbif,[data-dual-role])>.stent-mini,.bent>.stent-mini{display:none!important}
