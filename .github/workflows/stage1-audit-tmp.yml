@@ -1,0 +1,29 @@
+name: Stage 1 targeted browser verification
+on:
+  push:
+    branches: [qa/stage1-audit-ui]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          node dev/geometry-redesign/stage1/build.cjs --check
+          node --test dev/geometry-redesign/stage1/tests/audit-geometry.cjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-save playwright@1.58.2 pngjs@7.0.0
+          "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - run: |
+          node dev/geometry-redesign/stage1/tests/browser.cjs &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          for i in 1 2 3 4 5; do
+            if curl -fsS -o /dev/null http://127.0.0.1:8766/QA.html; then break; fi
+            sleep 1
+          done
+          NODE_PATH="$RUNNER_TEMP/kag-qa/node_modules" node --test dev/geometry-redesign/stage1/tests/audit-ui.cjs
