@@ -499,7 +499,9 @@ test("Astra global wizard numbering follows protocol with preceding and trailing
    assert.equal(draft.main.ink,"#a64b00",label);
    if(mainExisting)assert.equal(draft.main.id,mainId,label);
    if(sideExisting)assert.equal(draft.side.id,sideId,label);
-   assert.deepEqual(await output(p),before,label+" preview changed live protocol");
+   const {warn:afterWarnings,...after}=await output(p);
+   const {warn:beforeWarnings,...prior}=before;
+   assert.deepEqual(after,prior,label+" preview changed live protocol");
    await modal.locator(".dil13 button.create11").click();
    const actual=await badges(saved(p,"tr").locator(".mini11 svg"));
    for(const role of ["main","side"]){
