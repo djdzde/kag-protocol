@@ -217,3 +217,30 @@ test("Actual LM wizard and editor replace a template with the selected route and
   await visibleSvg(mini,2);
  }finally{await p.close()}
 });
+
+test("Ribbon drag renumbers the same bifurcation implants and Undo restores numbers",async()=>{
+ const p=await pageFor();
+ try{
+  const entries=[["pm","1"],["dv","o"],["pm","2",null,0,"3015",false]];
+  assert.equal(await savedSetup(p,"pm","pm","dv","cul",entries),true);
+  const mini=saved(p,"pm").locator(".mini11 svg.stage2-scene");
+  await visibleSvg(mini,2);
+  const numbered=()=>mini.locator(".sm-number[data-bfgo]").evaluateAll(ns=>ns.map(n=>[n.dataset.bfgo,n.textContent]));
+  const before=await numbered();
+  const group=p.locator("#stline>.mb[data-bf]"),ordinary=p.locator("#stline>.mb.one").last();
+  await group.scrollIntoViewIfNeeded();
+  await ordinary.scrollIntoViewIfNeeded();
+  const a=await ordinary.boundingBox(),b=await group.boundingBox();
+  assert.ok(a&&b);
+  await p.mouse.move(a.x+a.width/2,a.y+a.height/2);
+  await p.mouse.down();
+  await p.mouse.move(a.x+a.width/2,a.y+a.height/2+6);
+  await p.mouse.move(b.x+3,b.y+b.height/2,{steps:10});
+  await p.mouse.up();
+  const after=await numbered();
+  assert.deepEqual(after.map(x=>x[0]),before.map(x=>x[0]));
+  assert.notDeepEqual(after,before);
+  await p.locator("#undo").click();
+  assert.deepEqual(await numbered(),before);
+ }finally{await p.close()}
+});

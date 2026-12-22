@@ -1,4 +1,4 @@
-name: Stage 2 bifurcation targeted UI
+name: Stage 2 bifurcation final regression
 on:
   push:
     branches: [qa/stage2-bifurcation-ui]
@@ -15,10 +15,19 @@ jobs:
           persist-credentials: false
       - run: node dev/geometry-redesign/stage2/build.cjs --check
       - run: |
-          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-save playwright@1.58.2
+          npm install --prefix "$RUNNER_TEMP/kag-qa" --no-save playwright@1.58.2 pngjs@7.0.0
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
-      - run: |
-          NODE_PATH="$RUNNER_TEMP/kag-qa/node_modules" KAG_STAGE2_SHOTS="$RUNNER_TEMP/kag-shots" node --test dev/geometry-redesign/stage2/tests/stage2-ui.cjs
-      - if: always()
+      - name: Ribbon drag targeted regression
+        run: NODE_PATH="$RUNNER_TEMP/kag-qa/node_modules" node --test --test-name-pattern='Ribbon drag' dev/geometry-redesign/stage2/tests/stage2-ui.cjs
+      - name: Full Stage 1 parity and audit regressions on Stage 2
+        env:
+          KAG_AUDIT_BUILD: ${{ github.workspace }}/test-builds/KAG_v4.36_geometry_stage2_bifurcation_offline.html
         run: |
-          node -e 'const fs=require("node:fs"), p=process.env.RUNNER_TEMP+"/kag-shots"; if(fs.existsSync(p))for(const f of fs.readdirSync(p)){const b=fs.readFileSync(p+"/"+f).toString("base64");for(let i=0;i<b.length;i+=3200)console.log("SHOT "+f+" "+i+" "+b.slice(i,i+3200));}'
+          export NODE_PATH="$RUNNER_TEMP/kag-qa/node_modules"
+          node dev/geometry-redesign/stage2/tests/full-regression.cjs "$RUNNER_TEMP/kag-stage2.json"
+          node dev/geometry-redesign/stage1/tests/verify.cjs "$RUNNER_TEMP/kag-stage2.json"
+          node dev/geometry-redesign/stage1/tests/browser.cjs "" "$KAG_AUDIT_BUILD" &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8766/QA.html -o /dev/null
+          node --test dev/geometry-redesign/stage1/tests/audit-ui.cjs dev/geometry-redesign/stage1/tests/audit-export.cjs
