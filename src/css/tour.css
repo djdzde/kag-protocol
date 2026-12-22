@@ -135,6 +135,14 @@
 .create11{background:var(--acc);color:white;width:100%;padding:10px;margin-top:10px}
 
 .bifb.line .bhd{padding-right:44px!important}
+/* The same SVG uses the reserved bifurcation slot, including compact cards. */
+.bifb.fold14 .mini11:has(.stage2-scene){width:156px;max-width:100%}
+.mini11 .stage2-scene,.wmap .stage2-scene{height:auto}
+#bfch .bfStartLayout .bfc .bfv svg.stage2-scene{max-height:76px}
+.wmap .stage2-scene [data-mesh]{opacity:1;animation:none;filter:none}
+.wmap[data-active=main] .stage2-scene [data-mesh=main],.wmap[data-active=side] .stage2-scene [data-mesh=side]{filter:drop-shadow(0 0 2px #73b5e3)}
+.stage2-scene .sm-active > :not(.sm-hit),.stage2-scene .sm-ghost,.stage2-scene .sm-number-leader,.stage2-scene [data-tech-mark]{pointer-events:none}
+.stage2-scene .sm-hit{pointer-events:stroke;cursor:pointer}
 .mini11{width:164px;display:inline-flex;flex:none}
 .mini11 [data-bfgo]{cursor:pointer;transition:filter .16s;pointer-events:all}
 .mini11 .lit12{filter:drop-shadow(0 0 7px #00a2ff)}
@@ -480,8 +488,34 @@ dialog.dualA[open]{height:fit-content}
 #clh .h-example th{text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--bd);padding:3px 8px}
 #clh .h-example td:first-child{width:37%;white-space:normal}
 
-/* Иллюстрация стента не участвует в раскладке карточки. */
-.ent>.stent-mini{position:absolute;display:flex;align-items:center;justify-content:center;left:0;top:0;width:164px;height:63px;visibility:hidden;pointer-events:none;z-index:1;overflow:hidden}
+/* The miniature has a reserved column in the stent header. */
+.ent:has(>.stent-mini):not(.bap,.recan,.inbif,[data-dual-role]){
+ container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;
+}
+.ent:has(>.stent-mini)>*{grid-column:1/-1}
+.ent:has(>.stent-mini)>.eh{
+ grid-row:1;align-content:center;min-height:116px;box-sizing:border-box;
+ padding-right:calc(16px + var(--stent-schema, 164px));
+}
+.ent:has(>.stent-mini) .g-loc{flex-basis:100%;min-width:0}
+.ent:has(>.stent-mini) .g-loc>.in{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.ent:has(>.stent-mini) .g-loc>.in>.seg3{flex-shrink:0}
+.ent>.stent-mini{
+ grid-row:1;grid-column:2;align-self:center;justify-self:end;
+ margin:42px 8px 0 0;width:var(--stent-schema,164px);aspect-ratio:190/74;pointer-events:none;
+}
+@container (max-width:560px){
+ .ent>.eh,.ent>.stent-mini{--stent-schema:148px}
+}
+@container (max-width:480px){
+ .ent>.eh,.ent>.stent-mini{--stent-schema:132px}
+}
+@container (max-width:369px){
+ .ent:has(>.stent-mini)>.eh{padding-right:8px;padding-top:34px;padding-bottom:61px}
+ .ent>.stent-mini{align-self:end;margin:0 8px 4px 0}
+}
+.rca-route-notice{margin:0 10px 8px;padding:5px 8px;border-left:3px solid #b45309;color:#78350f;font-size:12px}
+.rca-route-notice[hidden]{display:none}
 .ent:is(.bap,.recan,.inbif,[data-dual-role])>.stent-mini,.bent>.stent-mini{display:none!important}
 
 
@@ -514,3 +548,6 @@ dialog.dualA[open]{height:fit-content}
 #bfch .wiz-side-confirm{display:grid;gap:8px;align-content:start}
 #bfch .wiz-side-confirm p{font-size:13px;line-height:1.45;margin:2px 0}
 #bfch .wiz-side-confirm button{text-align:center;padding:7px 10px}
+/* Align expanded bifurcation action buttons with the actual first grid row. */
+.bifb:not(.fold14).line>.bhd{position:relative}
+.bifb:not(.fold14).line>.bhd>:is(.bxd,.foldButton14){grid-row:1/2;top:0!important;bottom:0;margin-block:auto}

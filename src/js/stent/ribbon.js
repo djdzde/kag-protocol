@@ -7,326 +7,350 @@ function placeBif(){
  });
 }
 const entKey=e=>{const k=q=>!!($(q,e)&&$(q,e).checked),gb=$$(".egb",e).map(x=>x.checked);return k(".ean")?"a":k(".eo2")?"o":gb[0]?"b0":gb[1]?"b1":String(Math.max(0,$$(".es",e).findIndex(x=>x.checked)))};
-const locS=e=>{{const q=$(".esq",e);if(q&&!q.hidden&&q.value&&q.selectedOptions[0])return q.selectedOptions[0].textContent}const k=q=>!!($(q,e)&&$(q,e).checked),tx=q=>{const x=$(q,e);return x&&x.selectedOptions[0]?x.selectedOptions[0].textContent:""},gb=$$(".egb",e).map(x=>x.checked),es=$$(".es",e).map((x,i)=>x.checked?SG[i]:"").filter(Boolean).join("–");
+const locS=e=>{if(unresolvedRcaTransition(e))return"Переход требует уточнения";{const q=$(".esq",e);if(q&&!q.hidden&&q.value&&q.selectedOptions[0])return q.selectedOptions[0].textContent}const k=q=>!!($(q,e)&&$(q,e).checked),tx=q=>{const x=$(q,e);return x&&x.selectedOptions[0]?x.selectedOptions[0].textContent:""},gb=$$(".egb",e).map(x=>x.checked),es=$$(".es",e).map((x,i)=>x.checked?SG[i]:"").filter(Boolean).join("–");
 if(k(".ean"))return"анастомоз";const seg=gb[0]?"граница П/С":gb[1]?"граница С/Д":es||"П";
 if(k(".tr1"))return(k(".eo2")?"от устья":seg)+" → "+tx(".trs")+" "+tx(".trt");return(k(".eo2")?"от устья, ":"")+seg+(k(".etx")?" → "+tx(".exb")+" "+tx(".ext"):"")};
-function EAL(e,sr){const q_=c=>{const x=$(c,e);return x&&x.checked},v_=c=>{const x=$(c,e);return x?x.value:""},base=e.classList.contains("kiss")?BNm(kissInfo(e).pair.artery):$("b",sr).textContent,bb_=q_(".ebf")&&bfOfE(e),bmv_=bb_&&$(".bm",bb_)?$(".bm",bb_).value:"",tg_=e.classList.contains("bap")?"":bb_?(TRM(bmv_)&&TB(bmv_)==sr.dataset.k&&(sr.dataset.k=="tr"?q_(".tr1")||!!v_(".trs"):q_(".etx"))?TRK(bmv_):""):q_(".tr1")&&v_(".trs")?v_(".trs"):q_(".etx")&&v_(".exb")?v_(".exb"):"",special=bb_&&bfSideClin(bb_,e),lb=special?(special.tech==="T"?BNm(special.side):base+"-"+BNm(special.side)):base+(tg_?"-"+BNm(tg_):""),ea=$(".ea",e);if(!ea)return;syncUiProp(ea.dataset,"b",base);if(ea.textContent!==lb)ea.textContent=lb;{const k_=sr.dataset.k,cs_=[base].concat((k_=="tr"?["pm","ov"]:XB[k_]||[]).map(x=>base+"-"+BNm(x))),key_=cs_.join("|");if(ea.dataset.wk!==key_){ea.dataset.wk=key_;const cx_=EAW.c||(EAW.c=document.createElement("canvas").getContext("2d")),st_=getComputedStyle(ea);cx_.font=`${st_.fontWeight} ${st_.fontSize} ${st_.fontFamily}`;let m_="";cs_.forEach(x=>{if(cx_.measureText(x).width>cx_.measureText(m_).width)m_=x});ea.dataset.w=m_}}}const EAW={};
-/* Условная мини-схема стента. Рисунок только отражает уже выбранные поля:
-   без вычисления длины, геометрии сосуда или зоны перекрытия для протокола. */
+function EAL(e,sr){const q_=c=>{const x=$(c,e);return x&&x.checked},v_=c=>{const x=$(c,e);return x?x.value:""},base=e.classList.contains("kiss")?BNm(kissInfo(e).pair.artery):$("b",sr).textContent,bb_=q_(".ebf")&&bfOfE(e),bmv_=bb_&&$(".bm",bb_)?$(".bm",bb_).value:"",tg_=e.classList.contains("bap")||unresolvedRcaTransition(e)?"":bb_?(TRM(bmv_)&&TB(bmv_)==sr.dataset.k&&(sr.dataset.k=="tr"?q_(".tr1")||!!v_(".trs"):q_(".etx"))?TRK(bmv_):""):q_(".tr1")&&v_(".trs")?v_(".trs"):q_(".etx")&&v_(".exb")?v_(".exb"):"",special=bb_&&bfSideClin(bb_,e),lb=special?(special.tech==="T"?BNm(special.side):base+"-"+BNm(special.side)):base+(tg_?"-"+BNm(tg_):""),ea=$(".ea",e);if(!ea)return;syncUiProp(ea.dataset,"b",base);if(ea.textContent!==lb)ea.textContent=lb;{const k_=sr.dataset.k,cs_=[base].concat((k_=="tr"?["pm","ov"]:XB[k_]||[]).map(x=>base+"-"+BNm(x))),key_=cs_.join("|");if(ea.dataset.wk!==key_){ea.dataset.wk=key_;const cx_=EAW.c||(EAW.c=document.createElement("canvas").getContext("2d")),st_=getComputedStyle(ea);cx_.font=`${st_.fontWeight} ${st_.fontSize} ${st_.fontFamily}`;let m_="";cs_.forEach(x=>{if(cx_.measureText(x).width>cx_.measureText(m_).width)m_=x});ea.dataset.w=m_}}}const EAW={};
+/* Presentation-only geometry. All axial stations are schematic, never mm. */
 const STENT_MINI=(()=>{
- const states=new Map(),pending=new Set();let serial=0,frame=0;
- const name=k=>k==="tr"?"Ствол ЛКА":k.startsWith("g_")?graftUiName(k.slice(2)):BNm(k);
- const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const parent=k=>["pm","ov"].includes(k)?"tr":PAR[k]||"";
- const related=(p,k)=>p&&parent(k)===p;
- const sibling=(p,k)=>p==="tr"?(k==="pm"?"ov":"pm"):p==="pka"&&["zbv","zmzhv"].includes(k)?(k==="zbv"?"zmzhv":"zbv"):"";
- const validCard=e=>e?.matches?.(".ent:not(.bap):not(.recan)")&&!e.hidden&&!e.closest(".srow.hid");
- const associated=e=>e.matches(".inbif,[data-dual-role]");
- // gen() already publishes the immutable semantic device/branch snapshot.
- // Read its locations rather than rebuilding the clinical model from controls.
- const read=(o,bifs)=>{
-  const e=RL(o.el),k=o.k,ix=o.ix?.length?o.ix:[0],parts=o.gr&&ix.length===2?[(ix[0]+ix[1])/2]:ix.slice();
-  const proposed=o.tr1?o.tb:o.xt?o.xb:"",target=proposed&&related(k,proposed)?proposed:"",end=Number(o.tr1?o.tt:o.xtt)||0;
-  const sq=o.sqx||"",seq=o.sq,order=Number(e.dataset.on),coverage={[k]:o.ean?[3]:ix.slice()};
-  if(target){coverage[target]=[0,1,2].filter(i=>i<=end);if(k==="tr")coverage[k]=[0,1,2]}
-  const candidates=bifs.filter(q=>q.src===k||(TRM(q.route)?TB(q.route)===k||TRK(q.route)===k:q.route===k)||q.side===k);
-  const byMember=bifs.filter(q=>q.members.includes(String(seq)));
-  const b=byMember.length===1?byMember[0]:o.bf?(bifs.find(q=>q.id===e.dataset.bfx)||(candidates.length===1?candidates[0]:null)):null;
-  return {e,k,label:$( ".ea",e)?.textContent||name(k),parts,ost:!!o.ost,anast:!!o.ean,target,prefTarget:o.tr1?o.tb:k,end,sq,seq,order:Number.isFinite(order)?order:900+seq,ov:!!o.ovc,coverage,present:!!o.z?.trim(),countable:statStentSize(o.z),bf:b?{id:b.id,route:b.route,side:b.side}:null,linked:associated(e)||!!b||!!(o.bf&&candidates.length)};
- };
- const adjacent=(a,b,k)=>a.coverage[k]&&b.coverage[k]&&a.coverage[k].some(i=>b.coverage[k].some(j=>Math.abs(i-j)<=1));
- const target=m=>m.prefTarget||m.k;
- function overlapPeers(models){
-  const graph=new Map(models.map(m=>[m,[]])),previous=[];
-  for(const m of models){
-   if(m.ov){
-    const candidates=previous.filter(p=>!(m.k.startsWith("g_")&&m.k===p.k&&m.sq&&p.sq&&m.sq!==p.sq)&&Object.keys(m.coverage).some(k=>adjacent(m,p,k)));
-    const same=candidates.filter(p=>target(m)===target(p)&&adjacent(m,p,target(m))),p=(same.length?same:candidates).at(-1);
-    if(p){graph.get(m).push(p);graph.get(p).push(m)}
-   }
-   previous.push(m);
-  }
-  return graph;
- }
- // Same-third overlap has no known axial order or extent. Group only actual
- // filled ordinary implants joined by the existing overlap graph, without
- // confusing unrelated same-third cards, ostia, transitions or bifurcations.
- const sameThird=(a,b)=>a.countable&&b.countable&&!a.linked&&!b.linked&&
-  !a.ost&&!b.ost&&!a.target&&!b.target&&!a.anast&&!b.anast&&a.k===b.k&&a.sq===b.sq&&
-  a.coverage[a.k]?.length===1&&b.coverage[b.k]?.length===1&&a.parts.length===1&&b.parts.length===1&&Number.isInteger(a.parts[0])&&a.parts[0]===b.parts[0];
- function coincidentGroup(m,graph){
-  const found=new Set([m]),queue=[m];
-  for(let i=0;i<queue.length;i++)for(const p of graph.get(queue[i])||[]){
-   if(!found.has(p)&&sameThird(m,p)){found.add(p);queue.push(p)}
-  }
-  return found;
- }
- // Coordinates only indicate proximal/middle/distal order; never use mm.
- function interval(parts,ost=false,anast=false){
-  if(anast)return [.69,.99];
-  const a=Math.min(...parts),b=Math.max(...parts),mid=(a+b)/2,center=116+162*Math.max(0,Math.min(2,mid));
-  const width=a===b?190:b-a>=2?410:b-a>=1?235:206;
-  return [ost?0:Math.max(.025,(center-width/2-27)/502),Math.min(.975,(center+width/2-27)/502)];
- }
- // Standard drawing definitions match the bifurcation miniatures.
- const defs=id=>`<defs><linearGradient id="${id}-v" x2="0" y2="1"><stop stop-color="#b2c4d3"/><stop offset=".34" stop-color="#f8fafc"/><stop offset=".7" stop-color="#dbe4ec"/><stop offset="1" stop-color="#a1b4c5"/></linearGradient><pattern id="${id}-mesh" patternUnits="userSpaceOnUse" width="21" height="17"><path d="M0 0L21 17M0 17L21 0" stroke="#214d81" stroke-width="1.9" fill="none"/></pattern><pattern id="${id}-mesh-p" patternUnits="userSpaceOnUse" width="21" height="17"><path d="M0 0L21 17M0 17L21 0" stroke="#7695b0" stroke-width="1.9" fill="none"/></pattern><linearGradient id="${id}-fade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".28"/><stop offset=".27" stop-color="#fff"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient><mask id="${id}-ctx" maskUnits="userSpaceOnUse" x="0" y="0" width="558" height="215"><rect width="558" height="215" fill="url(#${id}-fade)"/></mask></defs>`;
- const vessel=(id,x,y,w,h=42)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="url(#${id}-v)"/>`;
- const mesh=(id,x,y,w,h=36,ghost=false)=>w>2?`<g class="${ghost?"sm-ghost":"sm-active"}"${ghost?' opacity=".66"':""}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${ghost?"#e4edf3":"#dbe5ed"}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="url(#${id}-mesh${ghost?"-p":""})" stroke="${ghost?"#8aacc4":"#214d81"}" stroke-width="${ghost?1.8:2.4}"/><path d="M${x} ${y}v${h}m${w} -${h}v${h}" fill="none" stroke="${ghost?"#8aacc4":"#214d81"}" stroke-width="3"/></g>`:"";
- const overlap=(left,right,top,bottom,ends)=>right-left>2?`<path class="sm-overlap" d="M${left} ${top}H${right}M${left} ${bottom}H${right}${ends.map(x=>"M"+x+" "+top+"V"+bottom).join("")}" fill="none" stroke="#7198b8" stroke-opacity=".86" stroke-width="2.8" stroke-dasharray="7 4"/>`:"";
- const group=(x,y,a,s)=>`<g transform="translate(${x} ${y}) rotate(${a})">${s}</g>`;
- function label(t,x,y,ghost=false,anchor="end",max=515){
-  const f=t.length>6?31:40,estimated=t.length*f*.64,fit=estimated>max?` textLength="${max}" lengthAdjust="spacingAndGlyphs"`:"";
-  return `<text class="sm-label${ghost?" sm-label-context":""}" x="${x}" y="${y}" text-anchor="${anchor}" font-size="${f}" font-weight="700" fill="${ghost?"#75899a":"#162e47"}" stroke="#f3f6f9" paint-order="stroke" stroke-width="1.5"${fit}>${esc(t)}</text>`;
- }
- function scene(m,peers){
-  // The actual selected transition/ostium has precedence. For a neighboring
-  // bifurcation use only the branch explicitly present in its card.
-  if(m.target)return {kind:"transition",main:m.k,branch:m.target,activeBranch:true};
-  if(m.ost&&parent(m.k))return {kind:"ostial",main:parent(m.k),branch:m.k,activeBranch:true};
-  const incoming=peers.find(p=>p.target===m.k&&related(p.k,m.k));
-  if(incoming)return {kind:"branch-overlap",main:incoming.k,branch:m.k,activeBranch:true};
-  for(const p of peers){
-   if(p.k===m.k&&p.target&&related(m.k,p.target))return {kind:"bif-overlap",main:m.k,branch:p.target,activeBranch:false};
-   if(!p.bf)continue;
-   const {route,side}=p.bf,sideKey=TRM(route)?TRK(route):"";
-   const branch=related(m.k,side)?side:related(m.k,sideKey)?sideKey:"";
-   if(branch)return {kind:"bif-overlap",main:m.k,branch,activeBranch:false};
-   // A parent bifurcation explicitly includes the current child, even if the
-   // neighbor sits in the child rather than as a crossing route.
-   if(parent(m.k)&&(side===m.k||sideKey===m.k))return {kind:"branch-overlap",main:parent(m.k),branch:m.k,activeBranch:true};
-  }
-  return {kind:peers.length?"overlap":"plain",main:m.k,branch:"",activeBranch:false};
- }
- function render(m,peers,s,id,context=[],coincident=new Set([m])){
-  const branched=!!s.branch,axisY=branched?94:105,branchAngle=33,branchLen=211;let branchOrigin=232;
-  const rawSegments=(model,k)=>{
-   const cov=model.coverage[k];if(!cov)return null;
-   // For an incoming transition the branch starts at its ostium, and for
-   // the parent segment of a transition the mesh ends at the branch origin.
-   const incoming=model.target===k;
-   let a=interval(k===model.k?model.parts:cov,incoming||k===model.k&&model.ost,k===model.k&&model.anast);
-   if(s.branch&&model.k===s.main&&model.target===s.branch&&k===s.main){
-    const start=model.ost?0:Math.min(.36,a[0]);return [27+502*start,branchOrigin];
-   }
-   if(k===s.branch){
-    if(incoming||k===model.k&&model.ost)a=[0,Math.min(.975,Math.max(a[1],.82+.07*Math.max(...cov)))];
-    return [branchLen*a[0],branchLen*a[1]];
-   }
-   return [27+502*a[0],27+502*a[1]];
+ const W=190,H=74,END=6;
+ const parent=k=>k==="pm"||k==="ov"?"tr":PAR[k]||"";
+ const terminal=k=>k==="tr"||k==="pka";
+ const available=k=>XB.pka.includes(k)?rcaDestinationEligible(k):!!row(k)&&(vis(k)||OZ(k));
+ const name=k=>k.startsWith("g_")?graftUiName(k.slice(2)):BNm(k);
+ const compare=(a,b)=>a.order-b.order||a.id-b.id;
+ const range=(from,to)=>({from,to});
+ const third=k=>1+Number(k)*2;
+ function selectedStations(thirds,boundaries,fallback){
+  const stations=thirds.map(n=>[third(n),.8]).concat(boundaries.map(n=>[2+2*n,.72]));
+  const spans=stations.length?stations:fallback.map(n=>[third(n),.8]);
+  return {
+   from:Math.min(...spans.map(([u,r])=>u-r)),
+   to:Math.max(...spans.map(([u,r])=>u+r)),
+   single:!boundaries.length&&spans.length===1?spans[0][0]:null,
   };
-  // At a two-stent bifurcation the coarse third intervals must not suggest
-  // that the ordinary stent is implanted *inside* the bifurcation stent.
-  // Show only a symbolic edge overlap; do not modify any clinical position.
-  // Keep the bifurcation geometry (including the other stent) untouched.
-  const overrides=new Map();
-  const segments=(model,k)=>overrides.get(model)?.get(k)||rawSegments(model,k);
-  const fixed=(model,k)=>model.target===k||model.k===k&&(model.ost||model.anast||!!model.target);
-  // A confirmed bifurcation belongs to the pale neighboring device(s).
-  // For a straight main-vessel overlap, the branch origin must be inside
-  // its pale main mesh and separate from the current blue ordinary stent.
-  // Place the decorative junction near the actual neighbor's coarse third.
-  const bifMain=s.kind==="bif-overlap"&&m.k===s.main&&!fixed(m,s.main)?
-   peers.find(p=>p.bf?.id&&p.k===s.main&&!p.target&&p.coverage[s.main]):null;
-  if(bifMain){
-   const a=rawSegments(m,s.main),b=rawSegments(bifMain,s.main);
-   const cap=Math.min(14,.14*Math.min(a[1]-a[0],b[1]-b[0])),right=a[0]+a[1]>=b[0]+b[1];
-   const half=(b[1]-b[0])/2,margin=cap+30;
-   branchOrigin=Math.max(145,Math.min(325,(b[0]+b[1])/2));
-   // Maintain enough pale mesh before and after the branch junction that
-   // neither blue nor the dashed overlap can be mistaken for bifurcation.
-   const center=Math.max(branchOrigin+margin-half,Math.min(branchOrigin-margin+half,(b[0]+b[1])/2));
-   const b0=Math.max(27,Math.min(529-2*half,center-half)),b1=b0+2*half;
-   const len=Math.max(cap*3,(a[1]-a[0])*.65);
-   const edge=right?b1-cap:b0+cap;
-   const active=right?[edge,Math.min(529,Math.max(a[1],edge+len))]:
-    [Math.max(27,Math.min(a[0],edge-len)),edge];
-   if(active[1]-active[0]>cap+3){
-    overrides.set(bifMain,new Map([[s.main,[b0,b1]]]));
-    overrides.set(m,new Map([[s.main,active]]));
-   }
-  }
-  // A bifurcation stent incoming from a parent (e.g. LM → LAD) must
-  // cross the carina, but its drawn child segment must never engulf an
-  // ordinary overlap card. Keep the junction fixed and use a short symbolic
-  // edge overlap on the child axis, independently of any entered dimensions.
-  const bifChild=s.kind==="branch-overlap"&&m.k===s.branch&&!fixed(m,s.branch)?
-    peers.find(p=>p.bf?.id&&p.coverage[s.branch]&&(p.target===s.branch||p.k===s.branch)):null;
-  if(bifChild){
-   const a=rawSegments(m,s.branch),b=rawSegments(bifChild,s.branch);
-   const length=a[1]-a[0],cap=Math.min(14,.14*Math.min(length,b[1]-b[0]));
-   const end=Math.min(branchLen-Math.max(36,length*.6)+cap,Math.max(46,a[0]+cap,b[0]+cap*3));
-   const active=[end-cap,Math.min(branchLen,Math.max(a[1],end-cap+length*.6))];
-   if(cap>2&&active[1]-active[0]>cap+3){
-    overrides.set(bifChild,new Map([[s.branch,[b[0],end]]]));
-    overrides.set(m,new Map([[s.branch,active]]));
-   }
-  }
-  const pair=peers.find(p=>p.bf?.id&&context.some(q=>q.bf.id===p.bf.id));
-  if(pair)for(const k of [s.main,s.branch].filter(Boolean)){
-   if(bifMain&&k===s.main&&overrides.has(m)||bifChild&&k===s.branch&&overrides.has(m))continue;
-   const a=rawSegments(m,k),b=rawSegments(pair,k);
-   if(!a||!b)continue;
-   const shared=Math.min(a[1],b[1])-Math.max(a[0],b[0]),cap=Math.min(14,.14*Math.min(a[1]-a[0],b[1]-b[0]));
-   if(shared<=cap||cap<3)continue;
-   // Move the ordinary decorative mesh first; anchored ostia and transition
-   // junctions are never moved. If only the pale mesh is free, adjust that.
-   const moving=!fixed(m,k)?m:!fixed(pair,k)?pair:null;
-   if(!moving)continue;
-   const x=moving===m?a:b,y=moving===m?b:a;
-   const min=k===s.branch?0:27,max=k===s.branch?branchLen:529;
-   const onRight=x[0]+x[1]>=y[0]+y[1],len=Math.max(cap*3,(x[1]-x[0])*.65);
-   const v=onRight?[y[1]-cap,Math.min(max,Math.max(x[1],y[1]-cap+len))]:
-    [Math.max(min,Math.min(x[0],y[0]+cap-len)),y[0]+cap];
-   if(v[1]-v[0]>cap+3){
-    if(!overrides.has(moving))overrides.set(moving,new Map());
-    overrides.get(moving).set(k,v);
-   }
-  }
-  function draw(model,ghost){
-   const a=segments(model,s.main),b=branched?segments(model,s.branch):null;
-   const other=s.activeBranch&&sibling(s.main,s.branch),otherCov=ghost&&other&&model.bf&&model.coverage[other];
-   if(otherCov){
-    const toward=model.target===other,half=a&&toward?a[0]:branchOrigin;
-    const c=interval(otherCov,toward||model.ost),end=branchOrigin+(529-branchOrigin)*Math.min(.62,c[1]);
-    // The known other branch is the horizontal continuation of this
-    // drawing. Its mesh is pale context, never part of the blue overlap.
-    return mesh(id,half,axisY-18,end-half,36,true);
-   }
-   if(a&&b&&model.k===s.main&&model.target===s.branch){
-    // One polygon through the bend, rather than two apparent implants.
-    const theta=branchAngle*Math.PI/180,u=Math.cos(theta),v=Math.sin(theta),half=18,offset=half*Math.tan(theta/2);
-    const x=branchOrigin+b[1]*u,y=axisY+b[1]*v,poly=`M${a[0]} ${axisY-half}L${branchOrigin+offset} ${axisY-half}L${x+v*half} ${y-u*half}L${x-v*half} ${y+u*half}L${branchOrigin-offset} ${axisY+half}L${a[0]} ${axisY+half}Z`;
-    return `<g class="${ghost?"sm-ghost":"sm-active"} sm-transition"${ghost?' opacity=".66"':""}><path d="${poly}" fill="${ghost?"#e4edf3":"#dbe5ed"}"/><path d="${poly}" fill="url(#${id}-mesh${ghost?"-p":""})" stroke="${ghost?"#8aacc4":"#214d81"}" stroke-width="${ghost?1.8:2.4}" stroke-linejoin="round"/></g>`;
-   }
-   let result="";
-   if(a)result+=mesh(id,a[0],axisY-18,a[1]-a[0],36,ghost);
-   if(b)result+=group(branchOrigin,axisY,branchAngle,mesh(id,b[0],-18,b[1]-b[0],36,ghost));
-   return result;
-  }
-  let art="";
-  if(branched){
-   if(s.activeBranch){
-    art+=`<g class="sm-vessel-context" opacity=".66" mask="url(#${id}-ctx)">${vessel(id,27,axisY-21,502)}</g>`;
-    art+=group(branchOrigin,axisY,branchAngle,vessel(id,0,-21,branchLen,42));
-    // The part of the parent traversed by an actual transition is active.
-    if(m.target===s.branch)art+=vessel(id,27,axisY-21,branchOrigin-27,42);
-   }else{
-    art+=`<g class="sm-vessel-context" mask="url(#${id}-ctx)" opacity=".72">${group(branchOrigin,axisY,34,vessel(id,0,-16,220,32))}</g>`;
-    art+=vessel(id,27,axisY-21,502);
-   }
-  }else art+=vessel(id,27,axisY-21,502);
-  for(const p of context)art+='<g class="sm-bif-context">'+draw(p,true)+'</g>';
-  for(const p of peers)if(!coincident.has(p))art+=draw(p,true);
-  art+=draw(m,false);
-  for(const p of peers)if(!coincident.has(p))for(const k of [s.main,s.branch].filter(Boolean)){
-   const a=segments(m,k),b=segments(p,k);if(!a||!b)continue;
-   const left=Math.max(a[0],b[0]),right=Math.min(a[1],b[1]);
-   if(right-left<=2)continue;
-   // Mark both limits when an entire neighbor is within the current stent;
-   // otherwise mark the hidden neighbor end as in the approved sketches.
-   const ends=b.filter(x=>x>=a[0]&&x<=a[1]);
-   const path=overlap(left,right,k===s.branch?-22:axisY-22,k===s.branch?22:axisY+22,ends.length?ends:[left,right]);
-   art+=k===s.branch?group(branchOrigin,axisY,branchAngle,path):path;
-  }
-  if(coincident.size>1){
-   const a=segments(m,s.main),center=branched?65:(a[0]+a[1])/2,y=branched?151:134;
-   art+=`<g class="sm-count" data-count="${coincident.size}"><title>Стентов с нахлёстом в одной трети: ${coincident.size}. Взаимное положение и длина нахлёста не определены.</title><rect x="${center-44}" y="${y}" width="88" height="39" rx="8" fill="#e8f0f7" stroke="#afc4d6" stroke-width="2"/><text x="${center}" y="${y+29}" text-anchor="middle" fill="#315e84" font-size="36" font-weight="700">×${coincident.size}</text></g>`;
-  }
-  if(!branched)art+=label(m.label,550,axisY-37);
-  else if(s.activeBranch){
-   const other=sibling(s.main,s.branch),showOther=other&&vis(other);
-   const mainName=s.main==="tr"?"ствол":name(s.main);
-   art+=label(mainName,29,57,m.target!==s.branch,"start",showOther?245:515);
-   if(showOther)art+=label(name(other),550,57,true,"end",245);
-   art+=label(name(s.branch),550,198,false,"end",220);
-  }else art+=label(name(s.main),550,57)+label(name(s.branch),550,198,true,"end",220);
-  return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 558 215" style="display:block;width:100%;height:auto;overflow:hidden"><title>Условная схема: ${esc(m.label)}. Размеры и локализация — по полям карточки.</title>${defs(id)}${art}</svg>`;
  }
- function setStyle(s,prop,v){if(s.style[prop]!==v)s.style[prop]=v}
- // Place the decorative SVG in an existing empty rectangle of the header.
- // Absolute positioning never changes a card's flex sizing or input hit areas.
- function place(st){
-  const e=st.e,el=st.el,h=st.h;
-  if(!e.isConnected||!el.isConnected||!validCard(e)||associated(e)){el.remove();return}
-  const er=e.getBoundingClientRect(),hr=h.getBoundingClientRect(),sx=er.width/e.offsetWidth||1,sy=er.height/e.offsetHeight||sx;
-  if(!hr.width||!hr.height){setStyle(el,"visibility","hidden");return}
-  const ox=er.left+e.clientLeft*sx,oy=er.top+e.clientTop*sy;
-  const toRect=r=>({l:(r.left-ox)/sx,r:(r.right-ox)/sx,t:(r.top-oy)/sy,b:(r.bottom-oy)/sy});
-  const header=toRect(hr),blockers=[];
-  for(const q of [...h.querySelectorAll(".enum,.ea,.el_,.es_,.seg3,label,button,select,input:not([type=hidden])"),...e.querySelectorAll(":scope>.dxin")]){
-   if(q.closest(".seg3")&&q!==q.closest(".seg3"))continue;
-   const r=q.getBoundingClientRect(),cs=getComputedStyle(q);
-   if(r.width>1&&r.height>1&&cs.visibility!=="hidden"&&cs.display!=="none")blockers.push(toRect(r));
-  }
-  // A one-line header (often at 130%) has no room for transparent top
-  // and bottom of the full-height drawing; crop only transparent margins.
-  const pad=4,trimmed=[st.branch?14:35,st.branch?196:st.count>1?143:105],views=header.b-header.t<71?[trimmed]:[[0,215],trimmed];
-  let chosen=null;
-  outer:for(const width of [164,148,132,120,112,104,96])for(const [viewTop,viewHeight] of views){
-   const height=width*viewHeight/558,xmin=header.l+pad,xmax=header.r-pad-width,ymin=header.t+pad,ymax=header.b-pad-height;
-   if(xmax<xmin||ymax<ymin)continue;
-   const clamp=(v,l,r)=>Math.max(l,Math.min(r,v)),px=clamp(er.width/sx-e.clientLeft-110-width,xmin,xmax),py=clamp(21,ymin,ymax);
-   const xs=[px,xmin,xmax,...blockers.flatMap(b=>[b.r+pad,b.l-pad-width])].map(x=>clamp(x,xmin,xmax));
-   const ys=[py,ymin,ymax,...blockers.flatMap(b=>[b.b+pad,b.t-pad-height])].map(y=>clamp(y,ymin,ymax));
-   let best=Infinity;
-   for(const x of xs)for(const y of ys){
-    if(blockers.some(b=>x<b.r+pad-.2&&x+width>b.l-pad+.2&&y<b.b+pad-.2&&y+height>b.t-pad+.2))continue;
-    const score=Math.abs(x-px)+Math.abs(y-py)*1.5;
-    if(score<best){best=score;chosen={x,y,width,height,viewTop,viewHeight}}
+ const edge=(a,b)=>a.from<=b.to&&b.from<=a.to;
+ const sideOstialRoute=g=>[{artery:g.side,from:0,to:third(g.end)+.8,ostial:true}];
+ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const groups=new Map();
+ let pending,frame=0,serial=0;
+
+ function resolveImplantRoutes(devices,bifurcations,cards){
+  return devices.flatMap(o=>{
+   const card=RL(o.el);
+   if(o.bap||o.recan||!cards.has(card)||card.hidden||card.closest(".srow.hid"))return [];
+   const member=bifurcations.filter(b=>b.members.includes(String(o.sq))||o.bf&&b.id===card.dataset.bfx);
+   const linked=member.length>0||card.matches(".inbif,[data-dual-role]")||!!o.bf;
+   const selected=q=>$$(q,card).flatMap((x,i)=>x.checked?[i]:[]);
+   const {from,to,single}=selectedStations(selected(".es"),selected(".egb"),o.ix?.length?o.ix:[0]);
+   const proposed=o.tr1?o.tb:o.xt?(o.bfSideRoute?.side||o.xb):"";
+   // A selected implant route is still valid when the diagnostic row is
+   // suppressed distal to an occlusion.
+   const target=proposed&&parent(proposed)===o.k&&row(proposed)&&(o.k!=="pka"||rcaDestinationEligible(proposed))?proposed:"";
+   const end=Number(o.tr1?o.tt:o.bfSideRoute?.end??o.xtt)||0;
+   const origin=o.ost?0:o.ean?4.6:from;
+   const route=o.bfSideRoute?.tech==="T"?sideOstialRoute(o.bfSideRoute):[{artery:o.k,from:origin,to:o.ean?5.85:to,ostial:!!o.ost}];
+   if(target){
+    route[0].to=END;
+    route.push({artery:target,from:0,to:third(end)+.7,ostial:true});
    }
-   if(chosen)break outer;
+   const coverage={[o.k]:o.ean?[3]:o.ix};
+   if(target){coverage[target]=[0,1,2].slice(0,end+1);if(o.k==="tr")coverage[o.k]=[0,1,2]}
+   return [{id:o.sq,order:Number(card.dataset.on ?? 900+o.sq),card,k:o.k,target,route,
+    ostial:!!o.ost,anastomosis:!!o.ean,section:o.sqx||"",coverage,
+    location:single,
+    overlap:!!o.ovc,complete:statStentSize(o.z),member,linked}];
+  }).sort(compare);
+ }
+
+ function resolveOverlapGraph(models){
+  const graph=new Map(models.map(m=>[m,new Set()])),overlaps=[];
+  const connect=(a,b)=>{graph.get(a).add(b);graph.get(b).add(a)};
+  const adjacent=(a,b,k)=>a.coverage[k]?.some(i=>b.coverage[k]?.some(j=>Math.abs(i-j)<=1));
+  const preferred=m=>m.k==="tr"&&m.target||m.k;
+  for(const [i,m] of models.entries()){
+   if(!m.overlap)continue;
+   const previous=models.slice(0,i).filter(p=>
+    !(m.k.startsWith("g_")&&m.k===p.k&&m.section&&p.section&&m.section!==p.section)&&
+    Object.keys(m.coverage).some(k=>adjacent(m,p,k)));
+   const p=previous.findLast(p=>preferred(m)===preferred(p)&&adjacent(m,p,preferred(m)))||previous.at(-1);
+   if(p){connect(p,m);overlaps.push([p,m])}
   }
-  if(!chosen){setStyle(el,"visibility","hidden");return}
-  const px=n=>Math.round(n*10)/10+"px";
-  const svg=st.host.querySelector("svg"),vb="0 "+chosen.viewTop+" 558 "+chosen.viewHeight;if(svg?.getAttribute("viewBox")!==vb)svg?.setAttribute("viewBox",vb);
-  setStyle(el,"left",px(chosen.x));setStyle(el,"top",px(chosen.y));setStyle(el,"width",px(chosen.width));setStyle(el,"height",px(chosen.height));setStyle(el,"visibility","visible");
+  for(const m of models)for(const b of m.member)
+   for(const p of models)if(p!==m&&p.member.includes(b))connect(m,p);
+  return {graph,overlaps};
  }
- function queue(st){
-  pending.add(st);if(frame)return;
-  frame=requestAnimationFrame(()=>{frame=0;const work=[...pending];pending.clear();for(const x of work)place(x)});
+
+ function component(active,graph,visited){
+  const list=[active];visited.add(active);
+  for(const m of list)for(const n of graph.get(m))
+   if(!visited.has(n)){list.push(n);visited.add(n)}
+  return list;
  }
- const owners=new WeakMap(),ro=typeof ResizeObserver==="function"?new ResizeObserver(entries=>{for(const r of entries){const st=owners.get(r.target);if(st)queue(st)}}):null;
- function observe(st){
-  for(const q of [st.h,$(".ea",st.e),$(".g-loc",st.e),$(".g-ord",st.e),$(".dxin",st.e)].filter(Boolean)){
-   if(st.observed.has(q))continue;st.observed.add(q);owners.set(q,st);ro?.observe(q)
-  }
+ function sameThird(a,b){
+  return !a.linked&&!b.linked&&!a.ostial&&!b.ostial&&
+   !a.anastomosis&&!b.anastomosis&&!a.target&&!b.target&&a.k===b.k&&
+   a.section===b.section&&a.location!==null&&a.location===b.location;
  }
- function remove(st){st.el.remove();for(const q of st.observed)ro?.unobserve(q);pending.delete(st);states.delete(st.e)}
- function paint(cards,broken){
-  if(!window.SEM)return;
-  const cardSet=new Set(cards),bifs=(SEM.bif||[]).map(b=>{const el=RL(b.el);return {id:el?.dataset.seq,src:el?.dataset.src,route:b.bm,side:b.bs,members:(el?.dataset.mem||"").split(",")}});
-  const models=(SEM.st||[]).filter(o=>!o.bap&&!o.recan&&cardSet.has(RL(o.el))&&validCard(RL(o.el))).map(o=>read(o,bifs)).sort((a,b)=>a.order-b.order||a.seq-b.seq);
-  const graph=overlapPeers(models),eligible=new Set(models.filter(m=>!m.linked).map(m=>m.e));
-  for(const [e,st] of states)if(!eligible.has(e))remove(st);
-  for(const e of cards.concat(broken))if(!eligible.has(e))e.querySelector(":scope>.stent-mini")?.remove();
+
+ function buildAnatomy(models, required=[], junctions={}){
+  const used=new Set([...required,...models.flatMap(m=>m.route.map(r=>r.artery))]);
   for(const m of models){
-   if(m.linked)continue;
-   const e=m.e,h=$(".eh",e);
-   if(!h)continue;
-   let st=states.get(e);
-   if(!st){
-    let el=e.querySelector(":scope>.stent-mini");
-    if(!el){el=document.createElement("span");el.className="stent-mini";el.setAttribute("aria-hidden","true");e.append(el)}
-    // Shadow content is decorative and does not inflate stored Undo HTML or
-    // enter clinical DOM readers. Undo recreates the illustration from fields.
-    const host=el.shadowRoot||(el.attachShadow?el.attachShadow({mode:"open"}):el);
-    st={e,h,el,host,key:"",observed:new Set()};states.set(e,st)
+   if(m.ostial&&parent(m.k)&&available(parent(m.k)))used.add(parent(m.k));
+   for(const b of m.member)for(const k of b.arteries)if(available(k))used.add(k);
+  }
+  for(const k of used){
+   const p=parent(k);
+   if(p&&used.has(p)&&terminal(p))
+    for(const s of (p==="tr"?["pm","ov"]:["zbv","zmzhv"]))if(available(s))used.add(s);
+  }
+  const nodes=[...used].sort().map(k=>({k,name:name(k),children:[],at:null,limit:END}));
+  const byKey=new Map(nodes.map(n=>[n.k,n]));
+  const roots=[];
+  for(const n of nodes){
+   const p=byKey.get(parent(n.k));
+   if(!p){roots.push(n);continue}
+   p.children.push(n);
+   const family=p.k==="tr"?["pm","ov"]:XB[p.k]||[];
+   const ordinal=Math.max(0,family.indexOf(n.k));
+   const arrivals=models.filter(m=>m.target===n.k);
+   n.at=terminal(p.k)?END:junctions[n.k]??Math.min(5.8,Math.max(2.6+ordinal*.53,
+    ...arrivals.map(m=>m.route[0].from+.8)));
+   const extent=Math.max(0,...models.flatMap(m=>m.route.filter(r=>r.artery===n.k).map(r=>r.to)));
+   n.limit=Math.min(END,Math.max(2.55,extent+.42));
+  }
+  for(const n of nodes){
+   if(n.children.length)n.limit=Math.max(n.limit,...n.children.map(c=>Math.min(END,c.at+.35)));
+   n.children.sort((a,b)=>a.at-b.at||(a.k==="pm"||a.k==="zbv"?-1:b.k==="pm"||b.k==="zbv"?1:a.k.localeCompare(b.k)));
+  }
+  return {nodes,roots};
+ }
+
+ function buildScene(models,overlaps,anatomy){
+  const implants=[],byModel=new Map(),edges=[];
+  const direct=new Map(models.map(m=>[m,new Set()]));
+  for(const [a,b] of overlaps)if(direct.has(a)&&direct.has(b)&&sameThird(a,b)){
+   direct.get(a).add(b);direct.get(b).add(a);
+  }
+  const visited=new Set();
+  for(const m of models)if(!visited.has(m)){
+   const sameLocation=component(m,direct,visited);
+   const filled=sameLocation.filter(n=>n.complete);
+   const slots=[...sameLocation.filter(n=>!n.complete).map(n=>[n]),...(filled.length?[filled]:[])];
+   for(const members of slots){
+    const first=members[0],route=first.route.map(r=>({...r}));
+    if(first.target){const child=anatomy.nodes.find(n=>n.k===first.target);route[0].to=child.at;route[0].junction=true}
+    const implant={members,route};
+    implants.push(implant);
+    for(const n of members)byModel.set(n,implant);
    }
-   observe(st);
-   const peers=(graph.get(m)||[]).sort((a,b)=>Math.abs(a.order-m.order)-Math.abs(b.order-m.order)).slice(0,2);
-   const coincident=coincidentGroup(m,graph),s=scene(m,peers),sig=n=>[n.k,n.label,n.parts,n.ost,n.anast,n.target,n.end,n.sq,n.bf];
-   // A second existing stent of the same confirmed bifurcation is contextual,
-   // not a directly intersecting neighbor: never mark it as an overlap.
-   const bfIds=new Set(peers.map(p=>p.bf?.id).filter(Boolean));
-   const context=s.branch?models.filter(p=>p!==m&&!peers.includes(p)&&p.present&&p.bf?.id&&bfIds.has(p.bf.id)&&Object.keys(p.coverage).some(k=>k===s.branch||k===s.main||s.activeBranch&&k===sibling(s.main,s.branch))).slice(0,2):[];
-   const key=JSON.stringify([sig(m),peers.map(sig),context.map(sig),[...coincident].map(x=>x.seq).sort(),s,name(s.main),s.branch&&name(s.branch),s.branch&&sibling(s.main,s.branch)&&name(sibling(s.main,s.branch)),s.branch&&sibling(s.main,s.branch)&&vis(sibling(s.main,s.branch))]);
-   if(key!==st.key){
-    st.key=key;st.branch=!!s.branch;st.count=coincident.size;st.host.innerHTML=render(m,peers,s,"kag-st-mini-"+(++serial),context,coincident);st.el.dataset.kind=s.kind;st.el.dataset.label=m.label;st.el.dataset.peers=peers.map(x=>x.seq).join(",");queue(st)
-   }else if(!ro)queue(st)
+  }
+  for(const [a,b] of overlaps){
+   const A=byModel.get(a),B=byModel.get(b);
+   if(!A||!B||A===B||a.member.some(x=>b.member.includes(x)))continue;
+   const shared=A.route.flatMap(u=>B.route.filter(v=>v.artery===u.artery).map(v=>({u,v})));
+   const pair=shared.find(({u,v})=>u.artery===(b.target||b.k)&&edge(u,v))||
+    shared.find(({u,v})=>edge(u,v))||shared[0];
+   if(pair)edges.push({...pair,bifurcation:a.linked||b.linked});
+  }
+  return {anatomy,implants,edges,byModel};
+ }
+
+ function layoutScene(scene){
+  const axes=new Map();
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function axis(n,x,y,right,bottom){
+   const terminalFork=terminal(n.k)&&n.children.length;
+   const end=terminalFork?x+(right-x)*(n.k==="tr"?.28:.56):n.children.reduce((edge,c)=>{
+    // Reserve room on the daughter axis, even for an origin in the
+    // distal third. The parent still keeps all of its local stations.
+    const reserve=Math.min((right-x)*.51,Math.max(46,c.limit*14));
+    return Math.min(edge,x+(right-x-reserve)*n.limit/c.at);
+   },right);
+   const slope=n.at===null?0:bottom-y;
+   const curve=t=>t<.38?slope*t/.38:slope;
+   const point=u=>{const t=u/n.limit;return [lerp(x,end,t),y+curve(t)]};
+   axes.set(n.k,{...n,point,unit:(end-x)/n.limit});
+   const terminalY=point(END)[1];
+   for(const [i,c] of n.children.entries()){
+    const [cx,cy]=point(c.at);
+    const offset=terminalFork?(i===0?-1:1)*(n.children.length===1?10:12):
+     (i===0?1:i%2?-1:1)*(n.children.length>2?15:16);
+    const dest=Math.max(20,Math.min(55,(terminalFork?terminalY:cy)+offset));
+    axis(c,cx,cy,Math.max(cx+17,right),dest);
+   }
+  }
+  for(const [i,root] of scene.anatomy.roots.entries())
+   axis(root,8,scene.anatomy.roots.length===1?35:25+23*i,W-8,35);
+
+  const zones=[];
+  for(const {u,v,bifurcation} of scene.edges){
+   const {unit}=axes.get(u.artery);
+   if(unit<=0)continue;
+   const incoming=r=>r.ostial&&scene.implants.some(m=>m.route[1]===r);
+   const [a,b]=incoming(u)?[u,v]:incoming(v)?[v,u]:u.from+u.to<=v.from+v.to?[u,v]:[v,u];
+   const cap=Math.min(4/unit,.14*Math.min(a.to-a.from,b.to-b.from));
+   if(cap<=0)continue;
+   // Mark confirmed adjacent implants at the boundary without moving the meshes.
+   if(bifurcation&&!a.junction&&!b.ostial&&a.to<=b.from){
+    const split=(a.to+b.from)/2;
+    if(split>a.from+cap&&split<b.to-cap){
+     zones.push({artery:a.artery,from:split-cap/2,to:split+cap/2,anchored:false,segments:[a,b]});
+     continue;
+    }
+   }
+   // An explicitly ostial device retains its selected span. The shared
+   // area is indicated by strokes, not by moving either implant.
+   const anchored=!!scene.preserve||[a,b].some(r=>r.ostial&&!incoming(r));
+   if(!anchored&&incoming(a)&&!b.ostial&&!b.junction&&b.from<a.to){
+    const split=Math.min(a.to,Math.max(8/unit,a.to*.51));
+    a.to=split+cap/2;b.from=split-cap/2;
+   }else if(!anchored&&!a.junction&&!b.ostial&&a.to<b.to&&a.from<b.to){
+    const split=(a.to+b.from)/2;
+    if(split>a.from+cap&&split<b.to-cap){a.to=split+cap/2;b.from=split-cap/2}
+   }
+   const from=Math.max(a.from,b.from),to=Math.min(a.to,b.to);
+   if(to>from&&(anchored||to-from<=cap+.01))zones.push({artery:a.artery,from,to,anchored,segments:[a,b]});
+  }
+  const coord=p=>p.map(x=>+x.toFixed(2)).join(" ");
+  const points=r=>{
+   const a=axes.get(r.artery),bend=a.limit*.38;
+   return [r.from,...(r.from<bend&&bend<r.to?[bend]:[]),r.to].map(a.point);
+  };
+  const path=ps=>ps.length?"M"+ps.map(coord).join("L"):"";
+  const route=rs=>path(rs.flatMap(points));
+  return {axes,route,points,path,zones};
+ }
+
+ function renderSceneSVG(scene,layout,active,id,options=null){
+  const selected=scene.byModel.get(active);
+  const height=options?78:H;
+  const participants=options?.participants;
+  const blueModel=m=>participants?m.members.some(p=>participants.has(p)):m===selected;
+  const badges=[];
+  const path=(d,attrs)=>'<path d="'+d+'" '+attrs+'/>';
+  const defs=[],vessels=[],ticks=[],ghost=[],blue=[],markers=[];
+  for(const a of layout.axes.values()){
+   const d=layout.route([{artery:a.k,...range(0,a.limit)}]);
+   vessels.push(path(d,'stroke="#aabfce" stroke-width="12.5" stroke-linecap="round"'+(options?' data-artery-axis="'+a.k+'"':"")),
+    path(d,'stroke="#e6eff5" stroke-width="10.8" stroke-linecap="round"'));
+   for(const u of [2,4])if(u<a.limit){
+    const [x,y]=a.point(u);
+    ticks.push(path("M"+x.toFixed(2)+" "+(y+7).toFixed(2)+"v2.6",'stroke="#829caf" stroke-width=".8"'));
+   }
+  }
+  for(const [i,m] of scene.implants.entries()){
+   const on=blueModel(m),key=id+"-"+i,d=layout.route(m.route);
+   const p=m.members[0],label=on&&options?.labels.get(p),attrs=label?.role?' data-mesh="'+label.role+'"'+(label.number?' data-number="'+label.number+'"':""):"";
+   const link=label?.card?' data-bfgo="'+label.card+'"':"";
+   const second=on&&options?.second===p;
+   const ink=on?(second?"#a64b00":"#145a98"):"#7896ad";
+   if(label?.number){
+    const end=m.route.at(-1),anchor=layout.axes.get(end.artery).point(end.to);
+    badges.push({...label,ink,anchor,device:p.id});
+   }
+   defs.push('<mask id="'+key+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'">'+
+    path(d,'stroke="white" fill="none" stroke-width="7.5" stroke-linejoin="round"')+'</mask>');
+   const contours=on?[]:layout.zones.filter(z=>z.anchored&&m.route.some(r=>z.segments.includes(r)))
+    .map(z=>path(layout.route([z]),'class="sm-context-contour" stroke="#7896ad" stroke-width="14" stroke-linejoin="round"'));
+   const intentional=!on?[]:(scene.shared||[]).filter(z=>z.device===p)
+    .map(z=>path(layout.route([z]),'class="sm-shared-contour" stroke="'+ink+'" stroke-width="14" stroke-linejoin="round"'));
+   const drawing='<g class="'+(on?"sm-active":"sm-ghost")+'" data-devices="'+m.members.map(n=>n.id).join(",")+'"'+attrs+link+'>'+contours.join("")+intentional.join("")+
+    path(d,'stroke="'+ink+'" stroke-width="10.2" stroke-linejoin="round"')+
+    path(d,'stroke="'+(on?(second?"#ffe0a6":"#d4e9fb"):"#e6eff5")+'" stroke-width="8.5" stroke-linejoin="round"')+
+    '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+(on?(second?"-amber":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
+    m.route.slice(0,1).concat(m.route.slice(-1)).map((r,j)=>{
+     const a=layout.axes.get(r.artery),u=j?r.to:r.from,[x,y]=a.point(u);
+     return path("M"+x.toFixed(2)+" "+(y-5).toFixed(2)+"v10",'stroke="'+ink+'" stroke-width="1"');
+    }).join("")+(label?path(d,'class="sm-hit" stroke="transparent" stroke-width="10.2" fill="none"'): "")+'</g>';
+   (on?blue:ghost).push(drawing);
+  }
+  for(const z of layout.zones){
+   const offset=z.anchored?8:6.6,p=layout.points(z);
+   const strokes=[-offset,offset].map(d=>layout.path(p.map(([x,y])=>[x,y+d]))).join("");
+   markers.push(path(strokes,'class="sm-overlap" stroke="#32688f" stroke-width="1" stroke-dasharray="1.25 .9"'));
+  }
+  if(options)markers.push(options.decorate?.(layout)||"");
+  const nodes=[...layout.axes.values()], labels=[];
+  for(const a of nodes){
+   const isRoot=a.at===null,band=isRoot?"upper":a.point(a.limit)[1]<=35?"upper":"lower";
+   const [ex]=a.point(a.limit);
+   labels.push({a,band,sort:isRoot?0:ex,active:participants?[...participants].some(p=>p.route.some(r=>r.artery===a.k)):active.route.some(r=>r.artery===a.k)});
+  }
+  const legend=["upper","lower"].flatMap(band=>{
+   const rowLabels=labels.filter(l=>l.band===band).sort((a,b)=>a.sort-b.sort);
+   return rowLabels.map(({a,active},i)=>{
+    const slot=(W-12)/rowLabels.length,x=a.k==="tr"&&a.children.length?37:6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);
+    const fit=a.name.length*7>slot-6?' textLength="'+(slot-6).toFixed(1)+'" lengthAdjust="spacingAndGlyphs"':"";
+    return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+(active?"#132f49":"#4e697f")+
+     '" font-size="12" font-weight="'+(active?700:600)+'"'+fit+'><title>'+title+'</title>'+title+'</text>';
+   });
+  });
+  const count=selected?.members.length||0;
+  const placed=[];
+  const numbers=badges.sort((a,b)=>a.number-b.number).map(({number,card,role,ink,anchor,device})=>{
+   const [ax,ay]=anchor;
+   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+   const candidates=[[ax+13,ay],[ax+9,ay+(ay<35?-11:11)],[ax,ay+(ay<35?15:-15)],[ax-13,ay]];
+   const positions=candidates.map(([x,y])=>[clamp(x,10,W-10),clamp(y,21,54)]);
+   const [x,y]=positions.find(([x,y])=>placed.every(([px,py])=>Math.hypot(x-px,y-py)>=17))||positions.at(-1);
+   placed.push([x,y]);
+   return '<g class="sm-number" data-for-device="'+device+'" data-number="'+number+'"'+
+    (card?' data-bfgo="'+card+'" tabindex="0" role="link" aria-label="Перейти к стенту № '+number+'"':' data-mesh="'+role+'" aria-label="Стент № '+number+'"')+'>'+
+    '<path class="sm-number-leader" d="'+layout.path([anchor,[x,y]])+'" stroke="'+ink+'" stroke-width="1.45" fill="none"/>'+
+    '<circle cx="'+x+'" cy="'+y+'" r="7.5" fill="'+ink+'" stroke="white" stroke-width="1"/>'+
+    '<text x="'+x+'" y="'+(y+3.9)+'" text-anchor="middle" fill="white" font-size="11.5" font-weight="700">'+number+'</text></g>';
+  }).join("");
+  const badge=count>1?'<rect x="162" y="57" width="23" height="15" rx="5" fill="#145a98"/>'+
+   '<text x="173.5" y="68" text-anchor="middle" fill="white" font-size="11" font-weight="700">×'+count+'</text>':"";
+  const pattern=(mode,color)=>'<pattern id="'+id+'-'+mode+'" width="7" height="7" patternUnits="userSpaceOnUse">'+
+   '<path d="M0 0L7 7M7 0L0 7" stroke="'+color+'" stroke-width="1" fill="none"/></pattern>';
+  return '<svg viewBox="0 0 '+W+' '+height+'" width="100%" height="100%" '+(options?'class="stage2-scene" data-technique="'+options.tech+'" role="group" aria-label="'+esc(options.caption)+'"':'aria-hidden="true" focusable="false"')+' style="display:block;font-family:system-ui,sans-serif">'+
+   '<defs>'+pattern("blue","#145a98")+(options?pattern("amber","#a64b00"):"")+pattern("pale","#8ba7ba")+defs.join("")+'</defs><g fill="none">'+
+   vessels.join("")+ticks.join("")+ghost.join("")+blue.join("")+markers.join("")+'</g>'+legend.join("")+badge+numbers+'</svg>';
+ }
+
+ function repaint({models,cards,broken}){
+  const {graph,overlaps}=resolveOverlapGraph(models);
+  const eligible=new Set(models.filter(m=>!m.linked).map(m=>m.card));
+  for(const card of groups.keys())if(!eligible.has(card)){groups.get(card).el.remove();groups.delete(card)}
+  for(const card of cards.concat(broken))if(!eligible.has(card))card.querySelector(":scope>.stent-mini")?.remove();
+  const visited=new Set();
+  for(const m of models)if(!visited.has(m)){
+   const chain=component(m,graph,visited).sort(compare);
+   if(chain.every(p=>p.linked))continue;
+   const anatomy=buildAnatomy(chain),ids=new Set(chain);
+   const edges=overlaps.filter(([a,b])=>ids.has(a)&&ids.has(b));
+   const signature=JSON.stringify([anatomy,chain.map(p=>[p.id,p.route,p.complete,p.section,p.linked]),edges.map(e=>e.map(p=>p.id))]);
+   let layout,scene;
+   for(const p of chain)if(!p.linked){
+    let st=groups.get(p.card);
+    if(!st){
+     let el=p.card.querySelector(":scope>.stent-mini");
+     if(!el){el=document.createElement("span");el.className="stent-mini";el.setAttribute("aria-hidden","true");p.card.append(el)}
+     st={el,host:el.shadowRoot||el.attachShadow({mode:"open"}),key:null};
+     groups.set(p.card,st);
+    }
+    if(st.key===signature)continue;
+    if(!scene){scene=buildScene(chain,edges,anatomy);layout=layoutScene(scene)}
+    st.host.innerHTML=renderSceneSVG(scene,layout,p,"kag-st-mini-"+(++serial));
+    st.key=signature;
+   }
   }
  }
- addEventListener("resize",()=>{for(const st of states.values())queue(st)});
- return paint;
+
+ const updateMiniatures=(cards,broken)=>{
+  if(!window.SEM)return;
+  const bifs=(SEM.bif||[]).map(b=>{
+   const el=RL(b.el);
+   return {id:el?.dataset.seq,members:(el?.dataset.mem||"").split(","),
+    arteries:[TRM(b.bm)?TB(b.bm):b.bm,TRM(b.bm)?TRK(b.bm):b.bm,b.bs].filter(Boolean)};
+  });
+  pending={models:resolveImplantRoutes(SEM.st||[],bifs,new Set(cards)),cards,broken};
+  if(!frame)frame=requestAnimationFrame(()=>{frame=0;repaint(pending)});
+ };
+ return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,sideOstialRoute,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG}});
 })();
 
 function bfEndField(e){
@@ -372,7 +396,7 @@ const bfp=b=>{const w=$(".bfrc",b),i=$(".bfv",b);if(!w||w.hidden||!i||!i.value.t
 const acShort=i=>(AC[+i]||AC[1])[0].replace(/ в области.*$/,"").replace(/^правая /,"пр. ").replace(/^левая /,"лев. ").replace("лучевая","луч.").replace("общая бедренная","бедр.").replace("локтевая","локт.").replace("плечевая","плеч.").replace(" артерия","");
 const evLab=x=>x.t=="ac"&&x.g("adx")=="r"?`замена интродьюсера <em>${acShort(x.g("ara")!==""?x.g("ara"):$("#acc").value)} · ${x.g("arf")||"7"}F</em>`:x.t=="ac"?`доступ <em>${(AC[+x.g("ada")]||AC[1])[0].replace(/ в области.*$/,"").replace(/^правая /,"пр. ").replace(/^левая /,"лев. ").replace("лучевая","луч.").replace("общая бедренная","бедр.").replace("локтевая","локт.").replace("плечевая","плеч.").replace(" артерия","")} · ${x.g("adm")=="b"?"билат.":x.g("adm")=="sp"?"спазм":"поддержка"}</em>`:x.t=="pf"?`перфорация <em>${BNm(x.k)} ${x.g("pfi")=="t"?"терм.":"ПСД"[+x.g("pfi")||0]} · ${({"1":"I","2":"II","3":"III","3cs":"III-CS"})[x.g("pfe")]||"II"}</em>`:x.t=="ca"?(x.g("cam")=="vf"?"ФЖ":"остановка сердца"):x.t=="ra"?`ротор <em>${BNm(x.k)} ${(x.g("rai")||"").split(",").filter(Boolean).map(i=>"ПСД"[+i]).join("")} · ${String(x.g("rab")||"1.5").replace(".",",")}</em>`:x.t=="nr"?`${x.nk=="sf"?"slow-flow":"no-reflow"} <em>${BNm(x.k)}${x.fin!=null&&x.fin<3?" · TIMI "+["0","I","II"][x.fin]:""}</em>`:x.t=="de"?`эмболизация <em>${BNm(x.k)}${x.g("dei")=="t"?" · терм.":x.g("dei")=="s"?" · < 2 мм":""}</em>`:x.t=="gp"?"IIb/IIIa":`ТА <em>${BNm(x.k)} ${(x.ix||[]).map(i=>"ПСД"[i]).join("")}${x.mig?" ↘":""}</em>`,evTit=x=>["pf","ca","ra","ac"].includes(x.t)?"перетащите, чтобы изменить момент; щелчок — настройки":x.t=="nr"?"феномен no-reflow / slow-flow · перетащите, чтобы изменить момент; щелчок — настройки":x.t=="de"?"дистальная эмболизация · перетащите, чтобы изменить момент; щелчок — настройки":x.t=="gp"?"IIb/IIIa — начало инфузии · перетащите, чтобы изменить момент; щелчок — настройки":`тромбаспирация из ${BNm(x.k)}${x.prim?" (из строки артерии)":""} · перетащите, чтобы изменить момент; щелчок — настройки`;
 
-const SB_=stBlocks(),IVK=[...new Set((window.IVL||[]).filter(x=>x.ph==="post"&&x.el&&x.el.isConnected&&$("#stent").checked&&(on("ivus")||on("oct"))).map(x=>x.k))],IVA={};{const cov=b=>{const ks=new Set();b.L.forEach(e=>{if(!e.closest)return;const sr=e.closest(".srow");if(!sr||!e.classList.contains("ent"))return;ks.add(sr.dataset.k);const q=c=>{const z=$(c,e);return z&&z.checked};if(q(".tr1")&&$(".trs",e))ks.add($(".trs",e).value);if(q(".etx")&&$(".exb",e))ks.add($(".exb",e).value)});if(b.bf){const bm=$(".bm",b.bf).value,bs=$(".bs2",b.bf).value;if(TRM(bm)){ks.add(TB(bm));ks.add(TRK(bm))}else ks.add(bm);if(bs)ks.add(bs)}return ks};const SL=SB_.filter(b=>!b.f&&!b.ev&&b.L.some(e=>e.classList&&e.classList.contains("ent")&&!e.classList.contains("bap"))),CV=SL.map(cov);IVK.forEach(k=>{let i=CV.findIndex(c=>c.has(k));if(i<0){const sy=(ag(k)||{}).sys;i=SL.findIndex(b=>b.L.some(e=>e.closest&&(ag(e.closest(".srow").dataset.k)||{}).sys==sy))}if(i<0)i=0;if(SL[i]){const id=SL[i].id||SL[i].L[0].dataset.seq;(IVA[id]=IVA[id]||[]).push(k)}})}
+const SB_=stBlocks(),IVK=[...new Set((window.IVL||[]).filter(x=>x.ph==="post"&&x.el&&x.el.isConnected&&$("#stent").checked&&(on("ivus")||on("oct"))).map(x=>x.k))],IVA={};{const cov=b=>{const ks=new Set();b.L.forEach(e=>{if(!e.closest)return;const sr=e.closest(".srow");if(!sr||!e.classList.contains("ent"))return;ks.add(sr.dataset.k);const q=c=>{const z=$(c,e);return z&&z.checked};if(q(".tr1")&&$(".trs",e))ks.add($(".trs",e).value);if(q(".etx")&&$(".exb",e)&&!unresolvedRcaTransition(e))ks.add($(".exb",e).value)});if(b.bf){const bm=$(".bm",b.bf).value,bs=$(".bs2",b.bf).value;if(TRM(bm)){ks.add(TB(bm));ks.add(TRK(bm))}else ks.add(bm);if(bs)ks.add(bs)}return ks};const SL=SB_.filter(b=>!b.f&&!b.ev&&b.L.some(e=>e.classList&&e.classList.contains("ent")&&!e.classList.contains("bap"))),CV=SL.map(cov);IVK.forEach(k=>{let i=CV.findIndex(c=>c.has(k));if(i<0){const sy=(ag(k)||{}).sys;i=SL.findIndex(b=>b.L.some(e=>e.closest&&(ag(e.closest(".srow").dataset.k)||{}).sys==sy))}if(i<0)i=0;if(SL[i]){const id=SL[i].id||SL[i].L[0].dataset.seq;(IVA[id]=IVA[id]||[]).push(k)}})}
 const ivStrip=x=>{const ks=IVA[x.id||x.L[0].dataset.seq];if(!ks||!ks.length)return"";const m=IVOC()?"ОКТ":"ВСУЗИ";return`<span class="ivs" title="${m}: щелчок — параметры до / после стентирования">`+ks.map(k=>{const r=IVEXP(k);return`<span class="ivrw"><b>${m} ${BNm(k)}</b><button class="ivch${isNaN(r.msa)?"":" on"}" data-ivk="${k}" data-ivph="post" tabindex="-1">после${isNaN(r.msa)?"":isNaN(r.ex)?` · <span class="${r.ok===false?"bad":"ok"}">MSA ${IVN(r.msa)}</span>`:` · <span class="${r.ok===false?"bad":"ok"}">${Math.round(r.ex)}%</span>`}</button></span>`}).join("")+`</span>`};
 const FJ=i=>{const x=SB_[i],y=SB_[i-1],z=SB_[i+1],sy=q=>q&&q.f?(ag(q.f.k)||{}).sys+"|"+q.f.kind:null;return{l:!!(y&&sy(y)&&sy(y)==sy(x)),r:!!(z&&sy(z)&&sy(z)==sy(x))}},FH=x=>{const sy=(ag(x.f.k)||{}).sys;return`<b class="fjh">${x.f.kind} · ${sy=="L"?"ЛКА":sy=="R"?"ПКА":"шунт"}</b>`};
 const pdNm=x=>[...new Set(x.L.slice().sort((a,b)=>A.findIndex(z=>z.k==a.k)-A.findIndex(z=>z.k==b.k)).map(e=>e.k=="tr"?"ствол":BNm(e.k)))].join(" · "),pdC=x=>{try{const bb_=typeof bfOfE=="function"?bfOfE(x.L[0].el):null,kb_=bb_&&(window.SEGBF||{})[bb_.dataset.seq],c=window.SEGCOL?(kb_&&SEGCOL(kb_))||SEGCOL("s"+x.L[0].sq):"";return c?c.replace(/,[\d.]+\)$/,",.9)"):"#8a96a3"}catch(_){return"#8a96a3"}};

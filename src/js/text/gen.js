@@ -23,7 +23,7 @@ function ffrItems(){
 }
 /* этап 3: gen() = сборка текста genT() + применение записей в страницу (FX) после неё */
 function gen(){const FX=[];window.GFX=FX;try{window.MDLON=1;prepareModelRows();MEL=modelElementMap;const M=MODEL(),els=MEL;MEL=null;window.MDLON=0;GM=M;GMV=MVIEW(M,els);try{genT(FX,M)}catch(e){/* запасной путь: если модели чего-то не хватило — собрать текст по странице, как до этапа 3 */ERR(e);FX.length=0;GM=null;GMV=null;window.GENFB=(window.GENFB||0)+1;genT(FX,M)}}finally{if(SEM)SEM.byRow=null;window.SEM=SEM;GM=null;GMV=null;MEL=null;window.MDLON=0;window.GFX=null;window.GFXAPPLY=1;try{FX.forEach(f=>f())}finally{window.GFXAPPLY=0}}}
-function genT(FX,M){
+function genT(FX,M,plannedNumbers){
  let wireChoice=false,wireLimit=2;
  const wireControl=$("#wrw");
  if(wireControl)FX.push(()=>{
@@ -171,7 +171,7 @@ units.forEach(u=>{if(u.bi<0)u.L.sort((a,b)=>LK(a)-LK(b))});
 units.forEach(u=>{if(u.bi>=0){const bo=parseFloat($(".bord",B[u.bi].el).value),mo=u.L.map(e=>e.o).filter(x=>!isNaN(x));u.key=!isNaN(bo)?bo:mo.length?Math.floor(Math.min(...mo)):1000+(+B[u.bi].el.dataset.seq)}else u.key=Math.min(...u.L.map(LK))});
 const sysOf=u=>{const kk=u.bi>=0?(TRM(B[u.bi].bm)?TRK(B[u.bi].bm):B[u.bi].bm):u.L[0].k,g=RVG(kk);return g?"G"+g:ag(kk).sys};
 units.sort((a,b)=>a.key-b.key);{const so=uniq(units.map(sysOf));units.sort((a,b)=>so.indexOf(sysOf(a))-so.indexOf(sysOf(b))||a.key-b.key)}
-units.forEach((u,pi)=>{if(u.bi<0)return;const Bf=B[u.bi],n=u.key<1000?u.key:pi+1,sd=u.L.filter(e=>isSide(e,Bf)).sort((a,b)=>LK(a)-LK(b)),mn=u.L.filter(e=>!sd.includes(e)).sort((a,b)=>LK(a)-LK(b)),seq=["rT","rtt","crush","dk"].includes(Bf.tech)?sd.concat(mn):mn.concat(sd);
+units.forEach((u,pi)=>{if(u.bi<0)return;const Bf=B[u.bi],n=u.key<1000?u.key:pi+1,sd=u.L.filter(e=>isSide(e,Bf)).sort((a,b)=>LK(a)-LK(b)),mn=u.L.filter(e=>!sd.includes(e)).sort((a,b)=>LK(a)-LK(b)),seq=BF_SIDE_FIRST(Bf.tech)?sd.concat(mn):mn.concat(sd);
 seq.forEach((e,i)=>{e.auto=n+"."+(i+1)});u.L.forEach(e=>{e.sk=isNaN(e.o)?parseFloat(e.auto):e.o;const a_=e.auto;FX.push(()=>{$(".eord",RL(e.el)).placeholder=a_})});u.L.sort((a,b)=>a.sk-b.sk)});
 const defCat=s=>s=="R"?catR():s=="L"?catL():(gtype(s.slice(1))=="МКШ"?"IMA":"JR 4,0");
 const c1=$("#cat"),c2=$("#cat2"),s0=sysOf(units[0]),s1=units.map(sysOf).find(x=>x!=s0)||(s0=="L"?"R":"L");let s1_=s1;
@@ -411,7 +411,7 @@ const dxLead=(e,sb,tail)=>{
  else if(p?.kind==="segment")where=" "+loc(e);
  return "На ангиограмме"+where+" визуализируются "+dxPh(d)+", в связи с чем ";
 };
-const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;e.on=nAll;{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
+const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
 const kkA=e=>e.tr1?e.tb:e.xt?e.xb:e.k,mArt=()=>{let b0=0;for(let i=t.length-1;i>=0;i--){if(/^(Далее, |Через ранее установленный)/.test(String(t[i]||""))){b0=i;break}}return new Set(done.filter(e=>e._ti!=null&&e._ti>=b0).map(kkA)).size>1},inA=e=>{const k=kkA(e);return mArt()&&!k.startsWith("g_")?" в "+(k=="tr"?"стволе "+tgn("L"):sh(k)):""};
 /* постдилатация: стенты объединяются по баллону (NC + диаметр), давление — общий диапазон;
    несколько баллонов — одной фразой; разница диаметров ≥ 0,5 мм — с третями */

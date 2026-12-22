@@ -3,7 +3,7 @@ function slX(L){const fcR=e=>{const c=$(".fcc",e);if(!c)return null;const v=$(".
 SRL().forEach(s=>{if(s.classList.contains("hid"))return;$$(".bent",s).forEach(e=>{if(L.some(o=>o.el===e))return;const v=c=>$(c,e)?$(c,e).value:"",ix=$$(".es",e).map((x,n)=>x.checked?n:-1).filter(n=>n>=0),gb=$$(".egb",e).map(x=>x.checked);if(gb[0])ix.push(0,1);if(gb[1])ix.push(1,2);const I=[...new Set(ix)].sort();
 const b={k:s.dataset.k,ix:I.length?I:[0],ost:!!($(".eo2",e)&&$(".eo2",e).checked),ean:!!($(".ean",e)&&$(".ean",e).checked),n:v(".en"),z:v(".ez"),b:v(".eb"),q:v(".eq"),sq:+e.dataset.seq,el:e};
 const C=L.filter(o=>o.k==b.k&&o.sq>b.sq),t=C.find(o=>o.ix.some(i=>b.ix.includes(i)))||C[0]||L.find(o=>o.k==b.k);if(t)t.brk.push(b)})});return L}
-function sl0(){const out=[];SRL().forEach(s=>{if(s.classList.contains("hid"))return;$$(".ent",s).concat($(".ent",s)?[]:$$(".bent",s).slice(0,1)).forEach((e,i)=>{const v=c=>$(c,e)?$(c,e).value:"",k=c=>$(c,e)&&$(c,e).checked,ix=new Set($$(".es",e).map((x,n)=>x.checked?n:-1).filter(n=>n>=0)),gb=$$(".egb",e).map(x=>x.checked);
+function sl0(){const out=[];SRL().forEach(s=>{if(s.classList.contains("hid"))return;$$(".ent",s).concat($(".ent",s)?[]:$$(".bent",s).slice(0,1)).forEach((e,i)=>{if(unresolvedRcaTransition(e))return;const v=c=>$(c,e)?$(c,e).value:"",k=c=>$(c,e)&&$(c,e).checked,ix=new Set($$(".es",e).map((x,n)=>x.checked?n:-1).filter(n=>n>=0)),gb=$$(".egb",e).map(x=>x.checked);
 if(gb[0]){ix.add(0);ix.add(1)}if(gb[1]){ix.add(1);ix.add(2)}const a=[...ix].sort();
 const kiss=e.classList.contains("bap")&&e.classList.contains("kiss")?kissInfo(e):null;
 if(kiss)kiss.balloons=kiss.paths.map((path,j)=>({path,segment:Number(v(".ks"+(j+1))),diameter:v(".kb"+(j+1)),pressure:v(".kp"+(j+1))}));
@@ -16,5 +16,54 @@ out.push({k:kiss?kiss.pair.artery:s.dataset.k,kiss,recan:e.classList.contains("r
   return o;
  }
  if(["pka","pm","ov"].includes(o.k)&&o.bf){const bb=bfOfE(o.el),e=o.el;if(bb&&TRM($(".bm",bb).value)&&TB($(".bm",bb).value)==o.k){const x=$(".etx",e);o.tr1=!!(x&&x.checked&&$(".exb",e).value);o.tb=$(".exb",e).value;o.tt=+($(".ext",e).value||0);o.xt=false}}return o})}
+/* Stage 1: a hidden diagnostic row and an ineligible RCA destination are distinct. */
+const RCA_TRANSITION_NOTICE="ПКА: уточните переход стента. Выбранная ветвь недоступна при текущей анатомии.";
+function rcaDestinationEligible(k){
+ return XB.pka.includes(k)&&$("#dom").value!=="л"&&!!row(k)&&(vis(k)||OZ(k));
+}
+function unresolvedRcaTransition(e){
+ return e?.closest(".srow")?.dataset.k==="pka"&&e.matches(".ent:not(.bap):not(.recan)")&&
+  $(".etx",e)?.checked&&!rcaDestinationEligible($(".exb",e)?.value);
+}
+function unresolvedRcaCards(){
+ return on("stent")?$$(".srow[data-k=pka]:not(.hid) .ent").filter(unresolvedRcaTransition):[];
+}
+function rcaExportPending(){
+ return unresolvedRcaCards().length>0;
+}
+function rcaCopyBlocked(id,pending=rcaExportPending()){
+ if(!pending)return false;
+ return id==="o1"?on("st2"):/^o[2-6]$/.test(id);
+}
+function syncRcaTransition(e,toggle,branch,third){
+ const eligible=[...branch.options].filter(o=>rcaDestinationEligible(o.value));
+ const pending=unresolvedRcaTransition(e);
+ for(const o of branch.options)syncUiProp(o,"hidden",!eligible.includes(o));
+ syncUiProp(toggle,"disabled",!eligible.length);
+ syncUiProp(toggle,"title",eligible.length?"":"Нет доступной ветви для перехода из ПКА");
+ syncUiProp(branch,"disabled",!eligible.length);
+ syncUiProp(third,"disabled",pending);
+ let notice=$(".rca-route-notice",e);
+ if(pending&&!notice){
+  notice=document.createElement("div");
+  notice.className="rca-route-notice";
+  notice.setAttribute("role","status");
+  notice.innerHTML='<span></span> <button class="sm" type="button" data-rca-route-clear>Снять переход</button>';
+  e.append(notice);
+ }
+ if(notice){
+  notice.hidden=!pending;
+  const previous=branch.selectedOptions[0]?.textContent;
+  $("span",notice).textContent=RCA_TRANSITION_NOTICE+(previous?" Выбрано: "+previous+".":"");
+ }
+}
+document.addEventListener("click",event=>{
+ const clear=event.target.closest?.("[data-rca-route-clear]");
+ if(!clear)return;
+ const e=clear.closest(".ent");
+ if(!unresolvedRcaTransition(e))return;
+ $(".etx",e).checked=false;
+ upd();
+});
 const BF_CRUSH_TEXT=(balloon,diam,main,side)=>`${balloon} ${diam} мм выполнено сминание протрузированных в ${main} ячеек стента ${side}.`;
 const BF_RECROSS_TEXT="Выполнен «рекроссинг» проводников.";
