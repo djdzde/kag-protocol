@@ -1,4 +1,4 @@
-name: Stage 2 numbered LM visual check
+name: Stage 2 shared left main layout
 on:
   push:
     branches: [qa/stage2-bifurcation-ui]
@@ -20,9 +20,11 @@ jobs:
       - run: |
           export NODE_PATH="$RUNNER_TEMP/kag-qa/node_modules"
           export KAG_STAGE2_SHOTS="$RUNNER_TEMP/kag-shots"
-          node --test --test-name-pattern='LM chooser anchors' dev/geometry-redesign/stage2/tests/stage2-ui.cjs
+          node --test --test-name-pattern='Ordinary LAD overlap' dev/geometry-redesign/stage2/tests/stage2-ui.cjs
           unset KAG_STAGE2_SHOTS
-          node --test --test-name-pattern='Actual LM wizard|Ribbon drag|Mixed saved technique' dev/geometry-redesign/stage2/tests/stage2-ui.cjs
+          node --test --test-name-pattern='LM chooser anchors' dev/geometry-redesign/stage2/tests/stage2-ui.cjs
+          node dev/geometry-redesign/stage2/tests/full-regression.cjs "$RUNNER_TEMP/kag-stage2.json"
+          node dev/geometry-redesign/stage1/tests/verify.cjs "$RUNNER_TEMP/kag-stage2.json"
       - if: always()
         run: |
           node -e 'const fs=require("node:fs"), p=process.env.RUNNER_TEMP+"/kag-shots"; if(fs.existsSync(p))for(const f of fs.readdirSync(p)){const b=fs.readFileSync(p+"/"+f).toString("base64");for(let i=0;i<b.length;i+=3200)console.log("SHOT "+f+" "+i+" "+b.slice(i,i+3200));}'

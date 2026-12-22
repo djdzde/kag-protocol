@@ -148,11 +148,11 @@ const BIF_SCENE=(()=>{
    balloon("pot","M"+coord(x-19,y)+"H"+(x-5))+'</g>';
  }
  function render(card,tech,opts={}){
-  const {t,scene,participants,labels}=assemble(card,tech,opts),layout=E.layoutScene(scene,{compactLeftMain:t.stem==="tr"});
+  const {t,scene,participants,labels}=assemble(card,tech,opts),layout=E.layoutScene(scene);
   const second=[...participants].sort((a,b)=>(a.number??Infinity)-(b.number??Infinity))[1];
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
-    {participants:new Set(participants),labels,second,compactLeftMain:t.stem==="tr",tech,caption,decorate:l=>decoration(t,scene,opts.phases,l,second)}),
+    {participants:new Set(participants),labels,second,tech,caption,decorate:l=>decoration(t,scene,opts.phases,l,second)}),
    key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech])};
  }
  return {render};

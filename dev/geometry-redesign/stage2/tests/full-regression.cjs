@@ -29,8 +29,14 @@ const pages={ "/QA.html":html,"/base.html":apply(readBase()),"/new.html":apply(f
   fs.writeFileSync(process.argv[2]||"KAG_stage2_QA.json",data);
   const oldViews=parsed.matrix.flatMap(m=>(m.tests||[]).flatMap(t=>t.a));
   const newViews=parsed.matrix.flatMap(m=>(m.tests||[]).flatMap(t=>t.b));
-  const fingerprint=cards=>cards.map(m=>[m.route,m.groups,m.labels,m.overlap,m.vessels]);
-  if(JSON.stringify(fingerprint(oldViews))!==JSON.stringify(fingerprint(newViews)))throw Error("Stage 1 ordinary SVG geometry differs");
-  console.log("Exact Stage 1 comparison:",parsed.matrix.length,"cases,",newViews.length,"card views");
+  const compactLM=card=>card.labels?.includes("Ствол ЛКА")&&card.vessels?.length>1;
+  const fingerprint=(cards,basis)=>cards.map((m,i)=>compactLM(basis[i])?
+   [m.groups,m.labels,m.overlap?.length,m.vessels?.length]:
+   [m.route,m.groups,m.labels,m.overlap,m.vessels]);
+  if(JSON.stringify(fingerprint(oldViews,oldViews))!==JSON.stringify(fingerprint(newViews,oldViews)))
+   throw Error("Ordinary SVG differs outside the approved left main projection");
+  console.log("Stage 1 comparison:",parsed.matrix.length,"cases,",newViews.length,"card views,",
+   oldViews.filter(compactLM).length,"with compact left main");
+
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

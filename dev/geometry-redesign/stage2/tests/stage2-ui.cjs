@@ -293,3 +293,28 @@ test("LM chooser anchors each stent number to its own mesh in both directions",a
   }
  }finally{await p.close()}
 });
+
+test("Ordinary LAD overlap uses the same compact LM axis as its bifurcation card",async()=>{
+ const p=await pageFor(),ref=await pageFor("base");
+ try{
+  const entries=[["tr","o","pm",0],["ov","o"],["pm","1"]];
+  const setup=page=>savedSetup(page,"tr","tr-pm","ov","cul",entries);
+  assert.equal(await setup(p),true);
+  assert.equal(await setup(ref),true);
+  assert.deepEqual(await output(p),await output(ref));
+  const card=stent(p,"pm"),before=stent(ref,"pm").locator(".stent-mini svg");
+  const ordinary=card.locator(".stent-mini svg");
+  const bif=saved(p,"tr").locator(".mini11 svg.stage2-scene");
+  const axis=svg=>svg.locator('g>path[stroke="#aabfce"]').first().evaluate(path=>path.getTotalLength());
+  for(const v of z){
+   await zoom(p,v);
+   assert.ok(await ordinary.isVisible());
+   assert.equal(await ordinary.locator(".sm-active").count(),1);
+   assert.ok(await ordinary.locator(".sm-ghost").count()>=1);
+   assert.ok(Math.abs((await axis(ordinary))-(await axis(bif)))<.02);
+   assert.ok(Math.abs((await axis(ordinary))*2-(await axis(before)))<.02);
+   if(v===1)await capture("LM-ordinary-LAD-overlap-100",card);
+  }
+  assert.deepEqual(await output(p),await output(ref));
+ }finally{await p.close();await ref.close()}
+});
