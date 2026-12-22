@@ -2,7 +2,6 @@
 const BIF_SCENE=(()=>{
  const E=STENT_MINI.sceneEngine;
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const sideFirst=tech=>["rT","rtt","crush","dk"].includes(tech);
  let serial=0;
  function topology(card,tech){
   const route=$(".bm",card).value,side=$(".bs2",card).value;
@@ -16,7 +15,8 @@ const BIF_SCENE=(()=>{
   return E.resolveImplantRoutes(window.SEM?.st||[],[],new Set($$(".srow .ent")));
  }
  const segment=(artery,from,to,ostial=false)=>({artery,from,to,ostial});
- function makeRoute(t,role,record,choice,schematic){
+ function makeRoute(t,role,record,choice,schematic,ostial){
+  if(ostial)return E.sideOstialRoute(ostial);
   const endKey=t[role],fromStem=role==="main"&&endKey!==t.stem;
   const needsOrigin=fromStem?t.stem:endKey;
   // A selected stent carries the existing route until an explicit draft changes it.
@@ -47,12 +47,12 @@ const BIF_SCENE=(()=>{
   return route;
  }
  function model(t,role,record,choice,opts,number){
-  const route=makeRoute(t,role,record,choice,opts.template);
+  const route=makeRoute(t,role,record,choice,opts.template,opts.ostial);
   if(!route.length)return null;
   const k=route[0].artery,target=route.length>1?route.at(-1).artery:"";
   const coverage=Object.fromEntries(route.map(r=>[r.artery,[0,1,2].filter(i=>r.to>=2*i&&r.from<=2*(i+1))]));
   return {...record,id:record?.id??"plan-"+role,order:record?.order??number??990,route,k,target,coverage,
-   overlap:!!record?.overlap,linked:true,member:[],role,number,card:record?.card};
+   overlap:!opts.ostial&&!!record?.overlap,linked:true,member:[],role,number,card:record?.card};
  }
  function assemble(card,tech,opts){
   const t=topology(card,tech),all=recorded();
@@ -61,20 +61,21 @@ const BIF_SCENE=(()=>{
   const own=opts.entries||rec?.st.map(x=>x.el)||[];
   const bySeq=new Map(all.map(p=>[String(p.id),p]));
   const participants=[],labels=new Map();
-  const numberOf=role=>t.tech==="prov"?1:role==="side"?(sideFirst(tech)?1:2):(sideFirst(tech)?2:1);
+  const order=t.oldMain?["side"]:tech==="prov"?["main"]:BF_SIDE_FIRST(tech)?["side","main"]:["main","side"];
   function add(role,record,choice,num){
-   const p=model(t,role,record,choice,opts,num);
+   const g=choice?.el&&bfSideGeometry(card,choice.el,role);
+   const ostial=g?.tech==="T"&&(choice.sideConfirmed===g.signature||bfSideClin(card,choice.el))?g:null;
+   const p=model(t,role,record,choice,{...opts,ostial},num);
    if(p){participants.push(p);labels.set(p,{role,number:num,card:opts.nums&&record?String(record.id):null})}
   }
   if(opts.template||opts.choices){
-   const hasRecorded=Object.values(opts.choices||{}).some(p=>p?.el);
    for(const role of tech==="prov"?["main"]:["main","side"]){
     if(role==="main"&&t.oldMain)continue;
     const choice=opts.choices?.[role];
     const record=choice?.el&&bySeq.get(choice.el.dataset.seq);
-    if(record||choice||opts.template)add(role,record,choice,record?Number($(".enum",record.card)?.textContent)||null:hasRecorded?null:numberOf(role));
+    if(record||choice||opts.template)add(role,record,choice,order.indexOf(role)+1);
    }
-  }else{
+ }else{
    const memberIds=new Set([...ids.keys(),...own.map(e=>e.dataset.seq)]);
    for(const p of all.filter(p=>memberIds.has(String(p.id)))){
     const last=p.route.at(-1).artery;
@@ -83,6 +84,9 @@ const BIF_SCENE=(()=>{
     add(role,p,null,ids.get(String(p.id))||Number($(".enum",p.card)?.textContent)||null);
    }
   }
+  // Choose contextual overlap partners using the recorded routes, before adding shared culotte geometry.
+  const seen=new Set(participants.map(p=>p.id));
+  const graph=E.resolveOverlapGraph([...all.filter(p=>!seen.has(p.id)),...participants].sort((a,b)=>a.order-b.order));
   if(tech==="cul"){
    const main=participants.find(p=>p.role==="main"),side=participants.find(p=>p.role==="side");
    const shaft=main?.route.find(r=>r.artery===t.stem);
@@ -95,8 +99,6 @@ const BIF_SCENE=(()=>{
     side.coverage[t.stem]=[0,1,2].filter(i=>side.route[0].from<=2*(i+1)&&side.route[0].to>=2*i);
    }
   }
-  const seen=new Set(participants.map(p=>p.id));
-  const graph=E.resolveOverlapGraph([...all.filter(p=>!seen.has(p.id)),...participants].sort((a,b)=>a.order-b.order));
   const members=new Set(participants);
   if(!opts.template||opts.choices)for(const p of members)for(const next of graph.graph.get(p)||[])members.add(next);
   const local=[...members];
@@ -153,7 +155,7 @@ const BIF_SCENE=(()=>{
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
     {participants:new Set(participants),labels,second,tech,caption,decorate:l=>decoration(t,scene,opts.phases,l,second)}),
-   key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech])};
+   key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.edges,scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech])};
  }
  return {render};
 })();

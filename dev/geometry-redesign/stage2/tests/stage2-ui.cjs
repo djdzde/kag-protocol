@@ -318,3 +318,148 @@ test("Ordinary LAD overlap uses the same compact LM axis as its bifurcation card
   assert.deepEqual(await output(p),await output(ref));
  }finally{await p.close();await ref.close()}
 });
+
+async function auditWizard(page,artery,tech){
+ await page.locator('[data-addbf="'+artery+'"]:visible').first().click();
+ const modal=page.locator("#bfch");
+ await modal.locator('[data-bfch-t="'+tech+'"]').click();
+ return modal;
+}
+const auditSubmit=modal=>modal.locator('.wform [type="submit"]').click();
+const auditMesh=(map,role)=>map.locator('.sm-active[data-mesh="'+role+'"]');
+const auditRoute=(map,role)=>auditMesh(map,role).locator('path[stroke-width="10.2"]:not(.sm-hit)').getAttribute("d");
+async function auditMeshClick(page,mesh){
+ const outline=mesh.locator('path[stroke-width="10.2"]:not(.sm-hit)');
+ await outline.scrollIntoViewIfNeeded();
+ const point=await outline.evaluate(path=>{
+  const p=path.getPointAtLength(path.getTotalLength()*.88).matrixTransform(path.getScreenCTM());
+  return {x:p.x,y:p.y};
+ });
+ await page.mouse.click(point.x,point.y);
+}
+async function auditBadgeClick(page,circle){
+ await circle.scrollIntoViewIfNeeded();
+ const point=await circle.evaluate(node=>{
+  const p=new DOMPoint(node.cx.baseVal.value,node.cy.baseVal.value).matrixTransform(node.getScreenCTM());
+  return {x:p.x,y:p.y};
+ });
+ await page.mouse.click(point.x,point.y);
+}
+test("Astra P1 hit targets follow the LM TAP mesh and badges at 120%",async()=>{
+ const p=await pageFor();
+ try{
+  await seed(p,{entries:[]});await zoom(p,1.2);
+  const modal=await auditWizard(p,"tr","T"),map=modal.locator(".wmap svg");
+  await modal.locator('.wform [name="size"]').fill("3015");await auditSubmit(modal);
+  await modal.locator('.wform [name="size"]').fill("2515");await auditSubmit(modal);
+  await auditMeshClick(p,auditMesh(map,"main"));
+  assert.equal(await modal.locator(".wmap").getAttribute("data-active"),"main");
+  await auditBadgeClick(p,map.locator('.sm-number[data-mesh="side"] circle'));
+  assert.equal(await modal.locator(".wmap").getAttribute("data-active"),"side");
+  await auditSubmit(modal);
+  await auditMeshClick(p,auditMesh(map,"side"));
+  assert.equal(await modal.locator(".wmap").getAttribute("data-active"),"side");
+  await auditSubmit(modal);
+  await modal.locator(".dil13 button.create11").click();
+  const savedSvg=saved(p,"tr").locator(".mini11 svg");
+  const main=stent(p,"tr"),side=stent(p,"ov");
+  await auditMeshClick(p,auditMesh(savedSvg,"main"));
+  assert.match(await main.getAttribute("class"),/\bhl2\b/);
+  assert.doesNotMatch(await side.getAttribute("class"),/\bhl2\b/);
+  const sideId=await side.getAttribute("data-seq");
+  await auditBadgeClick(p,savedSvg.locator('.sm-number[data-bfgo="'+sideId+'"] circle'));
+  assert.match(await side.getAttribute("class"),/\bhl2\b/);
+ }finally{await p.close()}
+});
+
+test("Astra P1 confirmed TAP draft is ostial immediately and culotte still crosses",async()=>{
+ const p=await pageFor(),ref=await pageFor("base");
+ try{
+  async function pick(page,tech){
+   await seed(page,{entries:[["pm","1"],["pm","1","dv",0]]});
+   const modal=await auditWizard(page,"pm",tech);
+   await modal.locator(".wiz-stent-line").first().click();
+   await modal.locator(".wiz-stent-line").first().click();
+   return {modal,map:modal.locator(".wmap svg")};
+  }
+  for(const tech of ["T","cul"]){
+   const {modal,map}=await pick(p,tech);
+   const baseline=await pick(ref,tech);
+   if(tech==="T"){
+    const unconfirmed=await auditRoute(map,"side");
+    await modal.locator(".wiz-side-confirm .create11").click();
+    await baseline.modal.locator(".wiz-side-confirm .create11").click();
+    const confirmed=await auditRoute(map,"side");
+    assert.notEqual(confirmed,unconfirmed);
+    const ostium=await map.locator('[data-artery-axis="dv"]').evaluate(path=>path.getPointAtLength(0).x);
+    await modal.locator(".steps11 button").nth(1).click();
+    await modal.locator(".wiz-stent-line").first().click();
+    assert.equal(await modal.locator(".wiz-side-confirm").count(),0);
+    assert.equal(await auditRoute(map,"side"),confirmed);
+    assert.ok(Math.abs(+confirmed.match(/^M([\d.]+)/)[1]-ostium)<.02);
+   }else{
+    const crossing=await auditRoute(map,"side");
+    const ostium=await map.locator('[data-artery-axis="dv"]').evaluate(path=>path.getPointAtLength(0).x);
+    assert.ok(+crossing.match(/^M([\d.]+)/)[1]<ostium);
+   }
+   const draft=await auditRoute(map,"side");
+   await modal.locator(".dil13 button.create11").click();
+   await baseline.modal.locator(".dil13 button.create11").click();
+   assert.equal(await auditRoute(saved(p,"pm").locator(".mini11 svg"),"side"),draft);
+   assert.deepEqual(await output(p),await output(ref));
+   await p.locator("#undo").click();
+   await ref.locator("#undo").click();
+   assert.deepEqual(await output(p),await output(ref));
+   assert.equal(await p.locator('.srow[data-k="pm"] .ent.inbif').count(),0);
+  }
+ }finally{await p.close();await ref.close()}
+});
+
+test("Astra P1 reverse TAP, reverse T, crush and DK drafts use saved protocol order",async()=>{
+ const p=await pageFor(),ref=await pageFor("base");
+ try{
+  async function pick(page,tech){
+   await seed(page,{entries:[["tr","o","pm",0],["ov","o"]]});
+   const modal=await auditWizard(page,"tr",tech);
+   await modal.locator(".wiz-stent-line").first().click();await auditSubmit(modal);
+   await modal.locator(".wiz-stent-line").first().click();
+   return modal;
+  }
+  const numbers=svg=>svg.locator(".sm-active").evaluateAll(gs=>Object.fromEntries(gs.map(g=>[g.dataset.mesh,+g.dataset.number])));
+  for(const tech of ["rT","rtt","crush","dk"]){
+   const modal=await pick(p,tech),baseline=await pick(ref,tech);
+   const draft=await numbers(modal.locator(".wmap svg"));
+   assert.deepEqual(draft,{main:2,side:1},tech);
+   await modal.locator(".dil13 button.create11").click();
+   await baseline.locator(".dil13 button.create11").click();
+   assert.deepEqual(await numbers(saved(p,"tr").locator(".mini11 svg")),draft,tech);
+   assert.deepEqual(await output(p),await output(ref),tech);
+  }
+ }finally{await p.close();await ref.close()}
+});
+
+test("Astra P1 culotte and adjacent ordinary LAD show the same short overlap marker",async()=>{
+ const p=await pageFor(),ref=await pageFor("base");
+ try{
+  const entries=[["pm","1"],["dv","o"],["pm","2"]];
+  for(const page of [p,ref])assert.equal(await savedSetup(page,"pm","pm","dv","cul",entries),true);
+  assert.deepEqual(await output(p),await output(ref));
+  const bif=saved(p,"pm").locator(".mini11 svg"),ordinary=stent(p,"pm",1).locator(".stent-mini svg");
+  const marker=svg=>svg.locator(".sm-overlap").first().evaluate(path=>{
+   const mid=path.getPointAtLength(path.getTotalLength()/4);
+   return {span:path.getTotalLength()/2,x:mid.x};
+  });
+  const shapes=svg=>svg.locator(".sm-active,.sm-ghost").evaluateAll(gs=>gs.map(g=>[g.dataset.mesh,g.dataset.devices,g.querySelector('path[stroke-width="10.2"]').getAttribute("d")]));
+  assert.ok(await bif.locator(".sm-overlap").count(),JSON.stringify(await shapes(bif)));
+  assert.ok(await ordinary.locator(".sm-overlap").count(),JSON.stringify(await shapes(ordinary)));
+  const a=await marker(bif),b=await marker(ordinary);
+  assert.ok(a.span>0&&a.span<=4.05&&Math.abs(a.span-b.span)<.05,JSON.stringify({a,b}));
+
+  const mainEnd=await auditMesh(bif,"main").locator('path[stroke-width="10.2"]:not(.sm-hit)').evaluate(path=>path.getPointAtLength(path.getTotalLength()).x);
+  const externalStart=await bif.locator('.sm-ghost path[stroke-width="10.2"]:not(.sm-hit)').first().evaluate(path=>path.getPointAtLength(0).x);
+  assert.ok(mainEnd<a.x&&a.x<externalStart,JSON.stringify({a,b,mainEnd,externalStart,bif:await shapes(bif),ordinary:await shapes(ordinary)}));
+  const ordinaryEnd=await ordinary.locator('.sm-ghost path[stroke-width="10.2"]').first().evaluate(path=>path.getPointAtLength(path.getTotalLength()).x);
+  const ordinaryStart=await ordinary.locator('.sm-active path[stroke-width="10.2"]').evaluate(path=>path.getPointAtLength(0).x);
+  assert.ok(ordinaryEnd<b.x&&b.x<ordinaryStart,JSON.stringify({b,ordinaryStart,ordinaryEnd}));
+ }finally{await p.close();await ref.close()}
+});

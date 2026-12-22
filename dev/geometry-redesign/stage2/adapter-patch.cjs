@@ -18,6 +18,34 @@ function updateStage2(html,adapter,css) {
   "n.at=terminal(p.k)?END:junctions[n.k]??Math.min(5.8,Math.max(2.6+ordinal*.53,\n    ...arrivals.map(m=>m.route[0].from+.8)));"
  ],
  [
+  ' const edge=(a,b)=>a.from<=b.to&&b.from<=a.to;',
+  ' const edge=(a,b)=>a.from<=b.to&&b.from<=a.to;\n const sideOstialRoute=g=>[{artery:g.side,from:0,to:third(g.end)+.8,ostial:true}];'
+ ],
+ [
+  'const route=[{artery:o.k,from:origin,to:o.ean?5.85:to,ostial:!!o.ost}];',
+  'const route=o.bfSideRoute?.tech==="T"?sideOstialRoute(o.bfSideRoute):[{artery:o.k,from:origin,to:o.ean?5.85:to,ostial:!!o.ost}];'
+ ],
+ [
+  'if(pair)edges.push(pair);',
+  'if(pair)edges.push({...pair,bifurcation:a.linked||b.linked});'
+ ],
+ [
+  'for(const {u,v} of scene.edges){',
+  'for(const {u,v,bifurcation} of scene.edges){'
+ ],
+ [
+  'if(cap<=0)continue;',
+  'if(cap<=0)continue;\n'+
+   '   // Mark confirmed adjacent implants at the boundary without moving the meshes.\n'+
+   '   if(bifurcation&&!a.junction&&!b.ostial&&a.to<=b.from){\n'+
+   '    const split=(a.to+b.from)/2;\n'+
+   '    if(split>a.from+cap&&split<b.to-cap){\n'+
+   '     zones.push({artery:a.artery,from:split-cap/2,to:split+cap/2,anchored:false,segments:[a,b]});\n'+
+   '     continue;\n'+
+   '    }\n'+
+   '   }'
+ ],
+ [
   "const anchored=[a,b].some(r=>r.ostial&&!incoming(r));",
   "const anchored=!!scene.preserve||[a,b].some(r=>r.ostial&&!incoming(r));"
  ],
@@ -59,6 +87,10 @@ function updateStage2(html,adapter,css) {
   "   const intentional=!on?[]:(scene.shared||[]).filter(z=>z.device===p)\n    .map(z=>path(layout.route([z]),'class=\"sm-shared-contour\" stroke=\"'+ink+'\" stroke-width=\"14\" stroke-linejoin=\"round\"'));\n   const drawing='<g class=\"'+(on?\"sm-active\":\"sm-ghost\")+'\" data-devices=\"'+m.members.map(n=>n.id).join(\",\")+'\"'+attrs+link+'>'+contours.join(\"\")+intentional.join(\"\")+"
  ],
  [
+  ").join(\"\")+'</g>';\n   (on?blue:ghost).push(drawing);",
+  ").join(\"\")+(label?path(d,'class=\"sm-hit\" stroke=\"transparent\" stroke-width=\"10.2\" fill=\"none\"'): \"\")+'</g>';\n   (on?blue:ghost).push(drawing);"
+ ],
+ [
   "  const nodes=[...layout.axes.values()], labels=[];",
   "  if(options)markers.push(options.decorate?.(layout)||\"\");\n  const nodes=[...layout.axes.values()], labels=[];"
  ],
@@ -92,7 +124,7 @@ function updateStage2(html,adapter,css) {
  ],
  [
   " };\n})();",
-  " };\n return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG}});\n})();"
+  " };\n return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,sideOstialRoute,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG}});\n})();"
  ]
 ];
  // Anchor geometry edits inside the existing renderer.
@@ -104,6 +136,8 @@ function updateStage2(html,adapter,css) {
   g=g.replace(from,()=>to);
  }
  html=html.slice(0,a)+g+html.slice(b);
+ change('const BTD=["prov","T","rT","tt","rtt","crush","dk","cul"],BTL=', 'const BTD=["prov","T","rT","tt","rtt","crush","dk","cul"],BF_SIDE_FIRST=tech=>["rT","rtt","crush","dk"].includes(tech),BTL=');
+ change('seq=["rT","rtt","crush","dk"].includes(Bf.tech)?sd.concat(mn):mn.concat(sd);','seq=BF_SIDE_FIRST(Bf.tech)?sd.concat(mn):mn.concat(sd);');
  section("const drawDefs=","window.bifArt=diagram;",adapter.trimEnd()+"\n");
  section(" const links={};\n for(const [n,id] of nums){","\n};\nfunction wizard(b,tech){"," const drawing=BIF_SCENE.render(b,tech,{nums});\n let el=$(\".mini11\",head);\n if(!el){el=document.createElement(\"span\");el.className=\"mini11\";$(\".bt\",head).after(el)}\n if(el.dataset.key===drawing.key)return;\n el.innerHTML=drawing.html;el.dataset.key=drawing.key;\n for(const part of $$(\"[data-bfgo]\",el)){\n  const id=part.dataset.bfgo,peer=$$(\"[data-bfgo]\",el).filter(p=>p.dataset.bfgo===id);\n  if(part.matches(\".sm-number\"))part.onkeydown=e=>{\n   if([\"Enter\",\" \"].includes(e.key)){e.preventDefault();e.stopPropagation();go($('.srow .ent[data-seq=\"'+id+'\"]'))}\n  };\n  part.onmouseenter=part.onfocus=()=>peer.forEach(x=>x.classList.add(\"lit12\"));\n  part.onmouseleave=part.onblur=()=>peer.forEach(x=>x.classList.remove(\"lit12\"));\n }");
  for(const [from,to] of [
@@ -121,7 +155,11 @@ function updateStage2(html,adapter,css) {
  ],
  [
   " function show(){\n  const role=roles[index],other=roles[1-index];",
-  " function refreshMap(override={}){\n  const map=$(\".wmap\",host);\n  const old=$(\"svg\",map);\n  const choices={...chosen,...override};\n  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,phases:index>=roles.length});\n  old.insertAdjacentHTML(\"beforebegin\",drawing.html);\n  old.remove();\n  for(const shape of $$(\"[data-mesh]\",map))shape.onclick=()=>{\n   const step=roles.indexOf(shape.dataset.mesh);\n   if(step>=0&&step!==index&&(step===0||chosen.main)){index=step;show()}\n  };\n }\n function show(){\n  const role=roles[index],other=roles[1-index];"
+  " function refreshMap(override={}){\n  const map=$(\".wmap\",host);\n  const old=$(\"svg\",map);\n  const choices={...chosen};\n  for(const [role,choice] of Object.entries(override)){\n   const prior=chosen[role];\n   choices[role]=prior?.el===choice.el?{...prior,...choice}:choice;\n  }\n  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,phases:index>=roles.length});\n  old.insertAdjacentHTML(\"beforebegin\",drawing.html);\n  old.remove();\n  for(const shape of $$(\"[data-mesh]\",map))shape.onclick=()=>{\n   const step=roles.indexOf(shape.dataset.mesh);\n   if(step>=0&&step!==index&&(step===0||chosen.main)){index=step;show()}\n  };\n }\n function show(){\n  const role=roles[index],other=roles[1-index];"
+ ],
+ [
+  " function accept(choice){\n   const g=choice.el&&bfSideGeometry(b,choice.el,role);",
+  " function accept(choice){\n   if(choice.el&&choice.el===chosen[role]?.el&&!choice.sideConfirmed)choice.sideConfirmed=chosen[role].sideConfirmed;\n   const g=choice.el&&bfSideGeometry(b,choice.el,role);"
  ],
  [
   "f.oninput=f.onchange=()=>{f.elements.size.setCustomValidity(\"\");revealSecond();draft[source]=capture();preview()};\n   revealSecond();preview();",
