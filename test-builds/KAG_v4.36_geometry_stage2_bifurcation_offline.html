@@ -4019,12 +4019,12 @@ const STENT_MINI=(()=>{
   return {anatomy,implants,edges,byModel};
  }
 
- function layoutScene(scene,options={}){
+ function layoutScene(scene){
   const axes=new Map();
   const lerp=(a,b,t)=>a+(b-a)*t;
   function axis(n,x,y,right,bottom){
    const terminalFork=terminal(n.k)&&n.children.length;
-   const end=terminalFork?x+(right-x)*(options.compactLeftMain&&n.k==="tr"?.28:.56):n.children.reduce((edge,c)=>{
+   const end=terminalFork?x+(right-x)*(n.k==="tr"?.28:.56):n.children.reduce((edge,c)=>{
     // Reserve room on the daughter axis, even for an origin in the
     // distal third. The parent still keeps all of its local stations.
     const reserve=Math.min((right-x)*.51,Math.max(46,c.limit*14));
@@ -4135,7 +4135,7 @@ const STENT_MINI=(()=>{
   const legend=["upper","lower"].flatMap(band=>{
    const rowLabels=labels.filter(l=>l.band===band).sort((a,b)=>a.sort-b.sort);
    return rowLabels.map(({a,active},i)=>{
-    const slot=(W-12)/rowLabels.length,x=options?.compactLeftMain&&a.k==="tr"?37:6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);
+    const slot=(W-12)/rowLabels.length,x=a.k==="tr"&&a.children.length?37:6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);
     const fit=a.name.length*7>slot-6?' textLength="'+(slot-6).toFixed(1)+'" lengthAdjust="spacingAndGlyphs"':"";
     return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+(active?"#132f49":"#4e697f")+
      '" font-size="12" font-weight="'+(active?700:600)+'"'+fit+'><title>'+title+'</title>'+title+'</text>';
@@ -6488,11 +6488,11 @@ const BIF_SCENE=(()=>{
    balloon("pot","M"+coord(x-19,y)+"H"+(x-5))+'</g>';
  }
  function render(card,tech,opts={}){
-  const {t,scene,participants,labels}=assemble(card,tech,opts),layout=E.layoutScene(scene,{compactLeftMain:t.stem==="tr"});
+  const {t,scene,participants,labels}=assemble(card,tech,opts),layout=E.layoutScene(scene);
   const second=[...participants].sort((a,b)=>(a.number??Infinity)-(b.number??Infinity))[1];
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
-    {participants:new Set(participants),labels,second,compactLeftMain:t.stem==="tr",tech,caption,decorate:l=>decoration(t,scene,opts.phases,l,second)}),
+    {participants:new Set(participants),labels,second,tech,caption,decorate:l=>decoration(t,scene,opts.phases,l,second)}),
    key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech])};
  }
  return {render};

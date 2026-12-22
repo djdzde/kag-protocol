@@ -22,12 +22,8 @@ function updateStage2(html,adapter,css) {
   "const anchored=!!scene.preserve||[a,b].some(r=>r.ostial&&!incoming(r));"
  ],
  [
-  " function layoutScene(scene){",
-  " function layoutScene(scene,options={}){"
- ],
- [
   "const end=terminalFork?x+(right-x)*.56:",
-  "const end=terminalFork?x+(right-x)*(options.compactLeftMain&&n.k===\"tr\"?.28:.56):"
+  "const end=terminalFork?x+(right-x)*(n.k===\"tr\"?.28:.56):"
  ],
  [
   " function renderSceneSVG(scene,layout,active,id){",
@@ -72,7 +68,7 @@ function updateStage2(html,adapter,css) {
  ],
  [
   'x=6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);',
-  'x=options?.compactLeftMain&&a.k==="tr"?37:6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);'
+  'x=a.k==="tr"&&a.children.length?37:6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);'
  ],
  [
   "active:active.route.some(r=>r.artery===a.k)",
