@@ -26,13 +26,24 @@ function updateStage2(html,adapter,css) {
   'const route=o.bfSideRoute?.tech==="T"?sideOstialRoute(o.bfSideRoute):[{artery:o.k,from:origin,to:o.ean?5.85:to,ostial:!!o.ost}];'
  ],
  [
-  'if(to>from&&(anchored||to-from<=cap+.01))zones.push({artery:a.artery,from,to,anchored,segments:[a,b]});',
-  'if(to>from&&(anchored||to-from<=cap+.01))zones.push({artery:a.artery,from,to,anchored,segments:[a,b]});'+
-   '\n   // A confirmed adjacent pair can be marked without shifting either endpoint.'+
-   '\n   else if(scene.preserve&&!a.junction&&!b.ostial&&to<=from){'+
-   '\n    const split=(a.to+b.from)/2;'+
-   '\n    if(split>a.from+cap&&split<b.to-cap)zones.push({artery:a.artery,from:split-cap/2,to:split+cap/2,anchored:false,segments:[a,b]});'+
-   '\n   }'
+  'if(pair)edges.push(pair);',
+  'if(pair)edges.push({...pair,bifurcation:a.linked||b.linked});'
+ ],
+ [
+  'for(const {u,v} of scene.edges){',
+  'for(const {u,v,bifurcation} of scene.edges){'
+ ],
+ [
+  'if(cap<=0)continue;',
+  'if(cap<=0)continue;\n'+
+   '   // Mark confirmed adjacent implants at the boundary without moving the meshes.\n'+
+   '   if(bifurcation&&!a.junction&&!b.ostial&&a.to<=b.from){\n'+
+   '    const split=(a.to+b.from)/2;\n'+
+   '    if(split>a.from+cap&&split<b.to-cap){\n'+
+   '     zones.push({artery:a.artery,from:split-cap/2,to:split+cap/2,anchored:false,segments:[a,b]});\n'+
+   '     continue;\n'+
+   '    }\n'+
+   '   }'
  ],
  [
   "const anchored=[a,b].some(r=>r.ostial&&!incoming(r));",

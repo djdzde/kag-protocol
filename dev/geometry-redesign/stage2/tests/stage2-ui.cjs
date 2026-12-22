@@ -460,6 +460,6 @@ test("Astra P1 culotte and adjacent ordinary LAD show the same short overlap mar
   assert.ok(mainEnd<a.x&&a.x<externalStart,JSON.stringify({a,b,mainEnd,externalStart,bif:await shapes(bif),ordinary:await shapes(ordinary)}));
   const ordinaryEnd=await ordinary.locator('.sm-ghost path[stroke-width="10.2"]').first().evaluate(path=>path.getPointAtLength(path.getTotalLength()).x);
   const ordinaryStart=await ordinary.locator('.sm-active path[stroke-width="10.2"]').evaluate(path=>path.getPointAtLength(0).x);
-  assert.ok(ordinaryStart<=b.x&&b.x<=ordinaryEnd,JSON.stringify({b,ordinaryStart,ordinaryEnd}));
+  assert.ok(ordinaryEnd<b.x&&b.x<ordinaryStart,JSON.stringify({b,ordinaryStart,ordinaryEnd}));
  }finally{await p.close();await ref.close()}
 });

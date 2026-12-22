@@ -4017,7 +4017,7 @@ const STENT_MINI=(()=>{
    const shared=A.route.flatMap(u=>B.route.filter(v=>v.artery===u.artery).map(v=>({u,v})));
    const pair=shared.find(({u,v})=>u.artery===(b.target||b.k)&&edge(u,v))||
     shared.find(({u,v})=>edge(u,v))||shared[0];
-   if(pair)edges.push(pair);
+   if(pair)edges.push({...pair,bifurcation:a.linked||b.linked});
   }
   return {anatomy,implants,edges,byModel};
  }
@@ -4050,13 +4050,21 @@ const STENT_MINI=(()=>{
    axis(root,8,scene.anatomy.roots.length===1?35:25+23*i,W-8,35);
 
   const zones=[];
-  for(const {u,v} of scene.edges){
+  for(const {u,v,bifurcation} of scene.edges){
    const {unit}=axes.get(u.artery);
    if(unit<=0)continue;
    const incoming=r=>r.ostial&&scene.implants.some(m=>m.route[1]===r);
    const [a,b]=incoming(u)?[u,v]:incoming(v)?[v,u]:u.from+u.to<=v.from+v.to?[u,v]:[v,u];
    const cap=Math.min(4/unit,.14*Math.min(a.to-a.from,b.to-b.from));
    if(cap<=0)continue;
+   // Mark confirmed adjacent implants at the boundary without moving the meshes.
+   if(bifurcation&&!a.junction&&!b.ostial&&a.to<=b.from){
+    const split=(a.to+b.from)/2;
+    if(split>a.from+cap&&split<b.to-cap){
+     zones.push({artery:a.artery,from:split-cap/2,to:split+cap/2,anchored:false,segments:[a,b]});
+     continue;
+    }
+   }
    // An explicitly ostial device retains its selected span. The shared
    // area is indicated by strokes, not by moving either implant.
    const anchored=!!scene.preserve||[a,b].some(r=>r.ostial&&!incoming(r));
@@ -4069,11 +4077,6 @@ const STENT_MINI=(()=>{
    }
    const from=Math.max(a.from,b.from),to=Math.min(a.to,b.to);
    if(to>from&&(anchored||to-from<=cap+.01))zones.push({artery:a.artery,from,to,anchored,segments:[a,b]});
-   // A confirmed adjacent pair can be marked without shifting either endpoint.
-   else if(scene.preserve&&!a.junction&&!b.ostial&&to<=from){
-    const split=(a.to+b.from)/2;
-    if(split>a.from+cap&&split<b.to-cap)zones.push({artery:a.artery,from:split-cap/2,to:split+cap/2,anchored:false,segments:[a,b]});
-   }
   }
   const coord=p=>p.map(x=>+x.toFixed(2)).join(" ");
   const points=r=>{
