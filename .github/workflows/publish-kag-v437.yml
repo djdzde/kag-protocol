@@ -1,0 +1,49 @@
+name: Publish KAG 4.37
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kag-v437.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v437
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify the tested HTML and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+          EXPECTED_NEW: 53ae430c84ac90204f01e0ee1c0dde09563a0e96f2b09bdd4f44b72782057b2d
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 1 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat version.txt)" = "4.36"
+          printf '%s  %s\n' '8a829f304a774d6018922fdad542e61d40ff83c425f930f79585b26d5e8a3c54' KAG.html | sha256sum --check
+          if git ls-remote --exit-code origin refs/tags/v4.37 >/dev/null; then exit 1; else test "$?" -eq 2; fi
+          python3 .github/kag-437/mirror.py preflight
+          printf '%s  %s\n' '6cb1397382b650e626c6ab0bcb2d56ed35bf6d6e403e3176b72ca3f8d3295da1' src/changelog.txt | sha256sum --check
+          node build.js KAG.html
+          node build.js "$RUNNER_TEMP/KAG_v4.37.html"
+          cmp KAG.html "$RUNNER_TEMP/KAG_v4.37.html"
+          printf '%s  %s\n' "$EXPECTED_NEW" "$RUNNER_TEMP/KAG_v4.37.html" | sha256sum --check
+          printf '4.37\n' > version.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KAG.html version.txt
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = 'KAG.html version.txt '
+          git commit -m "Выпуск КАГ и ЧКВ 4.37"
+          git push origin HEAD:refs/tags/v4.37
+          gh release create v4.37 "$RUNNER_TEMP/KAG_v4.37.html" -R "$GITHUB_REPOSITORY" --verify-tag --title "КАГ и ЧКВ 4.37" --notes "Новые динамические схемы стентов и бифуркаций, протяжка МРК/ФРК, уточнения диссекций, шунтов и интерфейса." --latest
+          gh release download v4.37 -R "$GITHUB_REPOSITORY" -p KAG_v4.37.html -O "$RUNNER_TEMP/published.html"
+          cmp "$RUNNER_TEMP/KAG_v4.37.html" "$RUNNER_TEMP/published.html"
+          python3 .github/kag-437/mirror.py
+          git push origin HEAD:main
