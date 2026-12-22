@@ -2925,7 +2925,7 @@ function ffrItems(){
 }
 /* этап 3: gen() = сборка текста genT() + применение записей в страницу (FX) после неё */
 function gen(){const FX=[];window.GFX=FX;try{window.MDLON=1;prepareModelRows();MEL=modelElementMap;const M=MODEL(),els=MEL;MEL=null;window.MDLON=0;GM=M;GMV=MVIEW(M,els);try{genT(FX,M)}catch(e){/* запасной путь: если модели чего-то не хватило — собрать текст по странице, как до этапа 3 */ERR(e);FX.length=0;GM=null;GMV=null;window.GENFB=(window.GENFB||0)+1;genT(FX,M)}}finally{if(SEM)SEM.byRow=null;window.SEM=SEM;GM=null;GMV=null;MEL=null;window.MDLON=0;window.GFX=null;window.GFXAPPLY=1;try{FX.forEach(f=>f())}finally{window.GFXAPPLY=0}}}
-function genT(FX,M){
+function genT(FX,M,plannedNumbers){
  let wireChoice=false,wireLimit=2;
  const wireControl=$("#wrw");
  if(wireControl)FX.push(()=>{
@@ -3313,7 +3313,7 @@ const dxLead=(e,sb,tail)=>{
  else if(p?.kind==="segment")where=" "+loc(e);
  return "На ангиограмме"+where+" визуализируются "+dxPh(d)+", в связи с чем ";
 };
-const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;e.on=nAll;{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
+const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
 const kkA=e=>e.tr1?e.tb:e.xt?e.xb:e.k,mArt=()=>{let b0=0;for(let i=t.length-1;i>=0;i--){if(/^(Далее, |Через ранее установленный)/.test(String(t[i]||""))){b0=i;break}}return new Set(done.filter(e=>e._ti!=null&&e._ti>=b0).map(kkA)).size>1},inA=e=>{const k=kkA(e);return mArt()&&!k.startsWith("g_")?" в "+(k=="tr"?"стволе "+tgn("L"):sh(k)):""};
 /* постдилатация: стенты объединяются по баллону (NC + диаметр), давление — общий диапазон;
    несколько баллонов — одной фразой; разница диаметров ≥ 0,5 мм — с третями */
@@ -6424,7 +6424,7 @@ const BIF_SCENE=(()=>{
     if(role==="main"&&t.oldMain)continue;
     const choice=opts.choices?.[role];
     const record=choice?.el&&bySeq.get(choice.el.dataset.seq);
-    if(record||choice||opts.template)add(role,record,choice,order.indexOf(role)+1);
+    if(record||choice||opts.template)add(role,record,choice,opts.planned?opts.planned[role]:order.indexOf(role)+1);
    }
  }else{
    const memberIds=new Set([...ids.keys(),...own.map(e=>e.dataset.seq)]);
@@ -6654,9 +6654,14 @@ function wizard(b,tech){
    }
    edit.relink=!!changed;
   }
+  applyPlan(target,chosen,edit?.relink);
+  if(edit){close(false);upd()}else close(true);
+ }
+ function applyPlan(target,choices,relink){
   $("#stent").checked=true;
+  const ids={};
   for(const role of roles){
-   const choice=chosen[role];
+   const choice=choices[role];
    let e=choice.el;
    if(!e){
     const rowEl=$('.srow[data-k="'+keys[role]+'"]');
@@ -6681,7 +6686,8 @@ function wizard(b,tech){
     if(choice.support!=null)$(".wireSupport",e).checked=choice.support==="1";
     if(choice.pre2!=null)$(".pre2on",e).checked=choice.pre2==="1";
    }
-   const linked=edit&&!edit.relink&&!bfSideGeometry(target,e,role)||bfPickLink(target,role,e,choice.sideConfirmed);
+   ids[role]=e.dataset.seq;
+   const linked=edit&&!relink&&!bfSideGeometry(target,e,role)||bfPickLink(target,role,e,choice.sideConfirmed);
    if(linked&&isTransition(role)){
     if(choice.el&&choice.loc)setStart(e,choice.loc);
     const end=endInput(e);
@@ -6693,7 +6699,60 @@ function wizard(b,tech){
    if(field==="kk"){if(kissTouched||edit&&el.checked!==value){el.dataset.m="1";delete el.dataset.autoPhys}el.checked=value}
    else el.value=["bpb","k1","k2","pb"].includes(field)&&value?d1(value):value;
   }
-  if(edit){close(false);upd()}else close(true);
+  return ids;
+ }
+ let lastPlanKey,lastPlanNumbers;
+ function plannedNumbers(choices){
+  const key=JSON.stringify(roles.map(role=>{
+   const c=choices[role];
+   return [c?.el?.dataset.seq,c?.loc,c?.end,c?.sideConfirmed];
+  }));
+  if(key===lastPlanKey)return lastPlanNumbers;
+  lastPlanKey=key;lastPlanNumbers={};
+  // This is a read-only protocol pass. All card edits and deferred UI writes
+  // are confined to the detached snapshot or discarded.
+  const snapshot=document.body.cloneNode(true);
+  const fields=$$("input,select,textarea",document.body);
+  $$("input,select,textarea",snapshot).forEach((el,i)=>{
+   const source=fields[i];
+   if(el.tagName==="SELECT")el.selectedIndex=source.selectedIndex;
+   else if(el.type!=="file")el.value=source.value;
+   if(el.type==="checkbox"||el.type==="radio")el.checked=source.checked;
+  });
+  const seq=SEQ,oldView=GMV,oldSemantic=SEM,oldPublished=window.SEM,oldGenerated={...GEN};
+  const oldAS=AS,oldSF=SF,oldEffects=window.GFX;
+  const fx=[],numbers=new Map(),seqOf=x=>x?.dataset.seq;
+  try{
+   GMV=snapshot;window.GFX=fx;
+   const target=$(".bifb[data-seq="+JSON.stringify(seqOf(edit?.live||b))+"]");
+   const implant=id=>$(".srow .ent[data-seq="+JSON.stringify(id)+"]");
+   const plan=Object.fromEntries(roles.map(role=>{
+    const c=choices[role];
+    return [role,{loc:c?.el?"":keys[role]==="tr"?"o":"0",end:c?.el?undefined:"0",size:"3015",
+     model:"",pressure:"12",...c,el:c?.el?implant(seqOf(c.el)):null}];
+   }));
+   if(edit){
+    for(const name of ["bm","bs2","bt"])$("."+name,target).value=$("."+name,b).value;
+    target.dataset.bfPick="1";
+    for(const e of edit.entries.filter(e=>!roles.some(role=>choices[role]?.el===e))){
+     const former=implant(seqOf(e));
+     delete former.dataset.bfPickTransition;
+     delete former.dataset.bfauto;
+     bfPickClear(former);
+    }
+   }
+   const side=plan.side?.el&&bfSideGeometry(target,plan.side.el,"side");
+   if(side)plan.side.sideConfirmed=side.signature;
+   const ids=applyPlan(target,plan,true);
+   genT(fx,{focus:""},numbers);
+   for(const role of roles)lastPlanNumbers[role]=numbers.get(ids[role]);
+  }catch(error){console.warn("Bifurcation numbering preview",error)}
+  finally{
+   SEQ=seq;GMV=oldView;SEM=oldSemantic;window.SEM=oldPublished;AS=oldAS;SF=oldSF;window.GFX=oldEffects;
+   for(const k in GEN)delete GEN[k];
+   Object.assign(GEN,oldGenerated);
+  }
+  return lastPlanNumbers;
  }
  function refreshMap(override={}){
   const map=$(".wmap",host);
@@ -6703,7 +6762,7 @@ function wizard(b,tech){
    const prior=chosen[role];
    choices[role]=prior?.el===choice.el?{...prior,...choice}:choice;
   }
-  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,phases:index>=roles.length});
+  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,planned:plannedNumbers(choices),phases:index>=roles.length});
   old.insertAdjacentHTML("beforebegin",drawing.html);
   old.remove();
   for(const shape of $$("[data-mesh]",map))shape.onclick=()=>{

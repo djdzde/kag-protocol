@@ -73,7 +73,7 @@ const BIF_SCENE=(()=>{
     if(role==="main"&&t.oldMain)continue;
     const choice=opts.choices?.[role];
     const record=choice?.el&&bySeq.get(choice.el.dataset.seq);
-    if(record||choice||opts.template)add(role,record,choice,order.indexOf(role)+1);
+    if(record||choice||opts.template)add(role,record,choice,opts.planned?opts.planned[role]:order.indexOf(role)+1);
    }
  }else{
    const memberIds=new Set([...ids.keys(),...own.map(e=>e.dataset.seq)]);
