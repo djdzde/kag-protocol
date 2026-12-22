@@ -244,3 +244,47 @@ test("Ribbon drag renumbers the same bifurcation implants and Undo restores numb
   assert.deepEqual(await numbered(),before);
  }finally{await p.close()}
 });
+
+test("LM chooser anchors each stent number to its own mesh in both directions",async()=>{
+ const p=await pageFor();
+ try{
+  await seed(p,{entries:[]});
+  for(const v of z){
+   await zoom(p,v);
+   await p.locator('#stadd [data-addbf="tr"]').click();
+   const modal=p.locator("#bfch");
+   const directions=modal.locator("[data-bfch-i]");
+   assert.equal(await directions.count(),2);
+   const mainHeights=[];
+   for(let dir=0;dir<2;dir++){
+    await directions.nth(dir).click();
+    const figures=await modal.locator("button[data-bfch-t] svg.stage2-scene").evaluateAll(nodes=>nodes.map(node=>{
+     const stem=node.querySelector('[data-artery-axis="tr"]');
+     const badges=[...node.querySelectorAll(".sm-number")].map(badge=>{
+      const mesh=[...node.querySelectorAll(".sm-active")].find(p=>p.dataset.devices===badge.dataset.forDevice);
+      const path=mesh.querySelector("path[stroke-width='10.2']");
+      const end=path.getPointAtLength(path.getTotalLength());
+      const leader=badge.querySelector(".sm-number-leader").getPointAtLength(0);
+      const circle=badge.querySelector("circle");
+      return {number:+badge.textContent,meshNumber:+mesh.dataset.number,role:mesh.dataset.mesh,
+       x:+circle.getAttribute("cx"),y:+circle.getAttribute("cy"),tip:end.y,anchor:Math.hypot(end.x-leader.x,end.y-leader.y),
+       sameInk:circle.getAttribute("fill")===path.getAttribute("stroke"),textSize:badge.querySelector("text").getBoundingClientRect().height};
+     });
+     return {tech:node.dataset.technique,stem:stem.getTotalLength(),badges};
+    }));
+    assert.equal(figures.length,8);
+    for(const {tech,stem,badges} of figures){
+     assert.ok(Math.abs(stem-174*.56/2)<.01,stem);
+     assert.deepEqual(badges.map(b=>b.number),tech==="prov"?[1]:[1,2],tech);
+     assert.equal(badges[0].role,["rT","rtt","crush","dk"].includes(tech)?"side":"main",tech);
+     assert.ok(badges.every(b=>b.number===b.meshNumber&&b.anchor<.02&&b.sameInk&&b.textSize>=8),JSON.stringify({tech,v,dir,badges}));
+     if(badges.length===2)assert.ok(Math.hypot(badges[0].x-badges[1].x,badges[0].y-badges[1].y)>=15,tech);
+    }
+    mainHeights.push(figures.find(f=>f.tech==="T").badges.find(b=>b.role==="main").tip);
+    if(v===1)await capture("LM-numbered-"+(dir+1)+"-100",modal.locator(".card"));
+   }
+   assert.notEqual(...mainHeights);
+   await p.keyboard.press("Escape");
+  }
+ }finally{await p.close()}
+});
