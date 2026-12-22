@@ -1,4 +1,4 @@
-name: Stage 2 Astra P1 targeted browser regressions
+name: Stage 2 prospective global numbering
 on:
   push:
     branches: [qa/stage2-bifurcation-ui]
@@ -19,4 +19,4 @@ jobs:
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
       - run: |
           export NODE_PATH="$RUNNER_TEMP/kag-qa/node_modules"
-          node --test --test-name-pattern='Astra P1|Actual LM wizard|Ribbon drag' dev/geometry-redesign/stage2/tests/stage2-ui.cjs
+          node --test --test-name-pattern='Astra global wizard numbering|Astra P1 reverse TAP|Actual LM wizard' dev/geometry-redesign/stage2/tests/stage2-ui.cjs

@@ -463,3 +463,53 @@ test("Astra P1 culotte and adjacent ordinary LAD show the same short overlap mar
   assert.ok(ordinaryEnd<b.x&&b.x<ordinaryStart,JSON.stringify({b,ordinaryStart,ordinaryEnd}));
  }finally{await p.close();await ref.close()}
 });
+
+test("Astra global wizard numbering follows protocol with preceding and trailing external implants",async()=>{
+ const p=await pageFor();
+ p.on("console",msg=>{if(msg.text().includes("Bifurcation numbering preview"))console.log(msg.text())});
+ try{
+  const badges=svg=>svg.locator(".sm-active").evaluateAll(gs=>Object.fromEntries(gs.map(g=>[
+   g.dataset.mesh,{number:+g.dataset.number,id:g.dataset.devices,ink:g.querySelector('path[stroke-width="10.2"]').getAttribute("stroke")}
+  ])));
+  for(const [mainExisting,sideExisting,preceding,trailing] of [
+   [true,true,1,false],[true,false,2,true],[false,true,1,false],[false,false,2,false]
+  ]){
+   const label=JSON.stringify({mainExisting,sideExisting,preceding,trailing});
+   const entries=[...Array.from({length:preceding},()=>["pm","2",null,0,"2717",false]),
+    ...(mainExisting?[["tr","o","pm",0,"3028",false]]:[]),
+    ...(sideExisting?[["ov","o",null,0,"2519",false]]:[]),
+    ...(trailing?[["pm","1",null,0,"3218",false]]:[])];
+   await seed(p,{entries});
+   const ordinals=await stent(p,"pm").locator(".enum").first().textContent();
+   assert.equal(ordinals,"1",label);
+   const mainId=mainExisting?await stent(p,"tr").getAttribute("data-seq"):null;
+   const sideId=sideExisting?await stent(p,"ov").getAttribute("data-seq"):null;
+   const modal=await auditWizard(p,"tr","rT"),map=modal.locator(".wmap svg");
+   const before=await output(p);
+   if(mainExisting)await modal.locator('.wiz-stent-line[data-seq="'+mainId+'"]').click();
+   else await modal.locator('.wform [name="size"]').fill("3028");
+   await auditSubmit(modal);
+   if(sideExisting)await modal.locator('.wiz-stent-line[data-seq="'+sideId+'"]').click();
+   else{await modal.locator('.wform [name="size"]').fill("2519");await auditSubmit(modal)}
+   const draft=await badges(map);
+   const offset=preceding+(trailing&&!mainExisting&&!sideExisting?1:0);
+   assert.equal(draft.side.number,offset+1,label);
+   assert.equal(draft.main.number,offset+2,label);
+   assert.equal(draft.side.ink,"#145a98",label);
+   assert.equal(draft.main.ink,"#a64b00",label);
+   if(mainExisting)assert.equal(draft.main.id,mainId,label);
+   if(sideExisting)assert.equal(draft.side.id,sideId,label);
+   assert.deepEqual(await output(p),before,label+" preview changed live protocol");
+   await modal.locator(".dil13 button.create11").click();
+   const actual=await badges(saved(p,"tr").locator(".mini11 svg"));
+   for(const role of ["main","side"]){
+    assert.equal(actual[role].number,draft[role].number,label);
+    assert.equal(actual[role].ink,draft[role].ink,label);
+    if(!draft[role].id.startsWith("plan-"))assert.equal(actual[role].id,draft[role].id,label);
+   }
+   const protocol=await p.locator("#o2").inputValue();
+   const sidePos=protocol.indexOf("2,5 × 19"),mainPos=protocol.indexOf("3,0 × 28");
+   assert.ok(sidePos>=0&&mainPos>sidePos,label+" saved protocol order");
+  }
+ }finally{await p.close()}
+});

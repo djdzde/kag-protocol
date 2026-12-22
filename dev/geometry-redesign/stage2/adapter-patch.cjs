@@ -138,6 +138,8 @@ function updateStage2(html,adapter,css) {
  html=html.slice(0,a)+g+html.slice(b);
  change('const BTD=["prov","T","rT","tt","rtt","crush","dk","cul"],BTL=', 'const BTD=["prov","T","rT","tt","rtt","crush","dk","cul"],BF_SIDE_FIRST=tech=>["rT","rtt","crush","dk"].includes(tech),BTL=');
  change('seq=["rT","rtt","crush","dk"].includes(Bf.tech)?sd.concat(mn):mn.concat(sd);','seq=BF_SIDE_FIRST(Bf.tech)?sd.concat(mn):mn.concat(sd);');
+ change("function genT(FX,M){","function genT(FX,M,plannedNumbers){");
+ change("e.ovl=!!pv;e.ovp=pv;e.on=nAll;","e.ovl=!!pv;e.ovp=pv;e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);");
  section("const drawDefs=","window.bifArt=diagram;",adapter.trimEnd()+"\n");
  section(" const links={};\n for(const [n,id] of nums){","\n};\nfunction wizard(b,tech){"," const drawing=BIF_SCENE.render(b,tech,{nums});\n let el=$(\".mini11\",head);\n if(!el){el=document.createElement(\"span\");el.className=\"mini11\";$(\".bt\",head).after(el)}\n if(el.dataset.key===drawing.key)return;\n el.innerHTML=drawing.html;el.dataset.key=drawing.key;\n for(const part of $$(\"[data-bfgo]\",el)){\n  const id=part.dataset.bfgo,peer=$$(\"[data-bfgo]\",el).filter(p=>p.dataset.bfgo===id);\n  if(part.matches(\".sm-number\"))part.onkeydown=e=>{\n   if([\"Enter\",\" \"].includes(e.key)){e.preventDefault();e.stopPropagation();go($('.srow .ent[data-seq=\"'+id+'\"]'))}\n  };\n  part.onmouseenter=part.onfocus=()=>peer.forEach(x=>x.classList.add(\"lit12\"));\n  part.onmouseleave=part.onblur=()=>peer.forEach(x=>x.classList.remove(\"lit12\"));\n }");
  for(const [from,to] of [
@@ -170,6 +172,76 @@ function updateStage2(html,adapter,css) {
   " const live=BFEDIT?.live,same=live&&o.value===$(\".bt\",live).value&&bm.value===$(\".bm\",live).value&&$(\".bs2\",b).value===$(\".bs2\",live).value;\n const sv=same?BIF_SCENE.render(live,o.value,{entries:BFEDIT.entries}).html:bfChoiceDiagram(b,o.value);"
  ]
 ])change(from,to);
+ // Use the same card edits for the saved operation and its detached numbering preview.
+ const wizardStart=html.indexOf("function wizard(b,tech){");
+ const applyStart=html.indexOf('  $("#stent").checked=true;\n  for(const role of roles){',wizardStart);
+ const applyEnd=html.indexOf("  if(edit){close(false);upd()}else close(true);",applyStart);
+ if(wizardStart<0||applyStart<wizardStart||applyEnd<applyStart)throw new Error("Missing wizard commit");
+ const edits=html.slice(applyStart,applyEnd)
+  .replace("  for(const role of roles){\n   const choice=chosen[role];","  const ids={};\n  for(const role of roles){\n   const choice=choices[role];")
+  .replace("const linked=edit&&!edit.relink","ids[role]=e.dataset.seq;\n   const linked=edit&&!relink");
+ html=html.slice(0,applyStart)+"  applyPlan(target,chosen,edit?.relink);\n"+html.slice(applyEnd);
+ const planner=` function applyPlan(target,choices,relink){
+`+edits+`  return ids;
+ }
+ let lastPlanKey,lastPlanNumbers;
+ function plannedNumbers(choices){
+  const key=JSON.stringify(roles.map(role=>{
+   const c=choices[role];
+   return [c?.el?.dataset.seq,c?.loc,c?.end,c?.sideConfirmed];
+  }));
+  if(key===lastPlanKey)return lastPlanNumbers;
+  lastPlanKey=key;lastPlanNumbers={};
+  // This is a read-only protocol pass. All card edits and deferred UI writes
+  // are confined to the detached snapshot or discarded.
+  const snapshot=document.body.cloneNode(true);
+  const fields=$$("input,select,textarea",document.body);
+  $$("input,select,textarea",snapshot).forEach((el,i)=>{
+   const source=fields[i];
+   if(el.tagName==="SELECT")el.selectedIndex=source.selectedIndex;
+   else if(el.type!=="file")el.value=source.value;
+   if(el.type==="checkbox"||el.type==="radio")el.checked=source.checked;
+  });
+  const seq=SEQ,oldView=GMV,oldSemantic=SEM,oldPublished=window.SEM,oldGenerated={...GEN};
+  const oldAS=AS,oldSF=SF,oldEffects=window.GFX;
+  const fx=[],numbers=new Map(),seqOf=x=>x?.dataset.seq;
+  try{
+   GMV=snapshot;window.GFX=fx;
+   const target=$(".bifb[data-seq="+JSON.stringify(seqOf(edit?.live||b))+"]");
+   const implant=id=>$(".srow .ent[data-seq="+JSON.stringify(id)+"]");
+   const plan=Object.fromEntries(roles.map(role=>{
+    const c=choices[role];
+    return [role,{loc:c?.el?"":keys[role]==="tr"?"o":"0",end:c?.el?undefined:"0",size:"3015",
+     model:"",pressure:"12",...c,el:c?.el?implant(seqOf(c.el)):null}];
+   }));
+   if(edit){
+    for(const name of ["bm","bs2","bt"])$("."+name,target).value=$("."+name,b).value;
+    target.dataset.bfPick="1";
+    for(const e of edit.entries.filter(e=>!roles.some(role=>choices[role]?.el===e))){
+     const former=implant(seqOf(e));
+     delete former.dataset.bfPickTransition;
+     delete former.dataset.bfauto;
+     bfPickClear(former);
+    }
+   }
+   const side=plan.side?.el&&bfSideGeometry(target,plan.side.el,"side");
+   if(side)plan.side.sideConfirmed=side.signature;
+   const ids=applyPlan(target,plan,true);
+   genT(fx,{focus:""},numbers);
+   for(const role of roles)lastPlanNumbers[role]=numbers.get(ids[role]);
+  }catch(error){console.warn("Bifurcation numbering preview",error)}
+  finally{
+   SEQ=seq;GMV=oldView;SEM=oldSemantic;window.SEM=oldPublished;AS=oldAS;SF=oldSF;window.GFX=oldEffects;
+   for(const k in GEN)delete GEN[k];
+   Object.assign(GEN,oldGenerated);
+  }
+  return lastPlanNumbers;
+ }
+`;
+ const refresh=html.indexOf(" function refreshMap(override={}){",wizardStart);
+ if(refresh<0)throw new Error("Missing numbering preview");
+ html=html.slice(0,refresh)+planner+html.slice(refresh);
+ change("BIF_SCENE.render(b,tech,{template:true,choices,phases:index>=roles.length})","BIF_SCENE.render(b,tech,{template:true,choices,planned:plannedNumbers(choices),phases:index>=roles.length})");
  const cssHook=".bifb.line .bhd{padding-right:44px!important}";
  change(cssHook,cssHook+"\n"+css.trimEnd());
  return html;
