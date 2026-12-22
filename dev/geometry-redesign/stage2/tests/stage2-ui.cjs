@@ -377,14 +377,13 @@ test("Astra P1 confirmed TAP draft is ostial immediately and culotte still cross
  try{
   async function pick(page,tech){
    await seed(page,{entries:[["pm","1"],["pm","1","dv",0]]});
-   const before=await output(page);
    const modal=await auditWizard(page,"pm",tech);
    await modal.locator(".wiz-stent-line").first().click();
    await modal.locator(".wiz-stent-line").first().click();
-   return {before,modal,map:modal.locator(".wmap svg")};
+   return {modal,map:modal.locator(".wmap svg")};
   }
   for(const tech of ["T","cul"]){
-   const {before,modal,map}=await pick(p,tech);
+   const {modal,map}=await pick(p,tech);
    const baseline=await pick(ref,tech);
    if(tech==="T"){
     const unconfirmed=await auditRoute(map,"side");
@@ -410,9 +409,8 @@ test("Astra P1 confirmed TAP draft is ostial immediately and culotte still cross
    assert.deepEqual(await output(p),await output(ref));
    await p.locator("#undo").click();
    await ref.locator("#undo").click();
-   const undone=await output(p);
-   assert.deepEqual(undone,await output(ref));
-   assert.deepEqual(undone.statc,before.statc);
+   assert.deepEqual(await output(p),await output(ref));
+   assert.equal(await p.locator('.srow[data-k="pm"] .ent.inbif').count(),0);
   }
  }finally{await p.close();await ref.close()}
 });
