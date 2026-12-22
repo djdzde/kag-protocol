@@ -19,4 +19,4 @@ jobs:
           "$RUNNER_TEMP/kag-qa/node_modules/.bin/playwright" install --with-deps chromium
       - run: |
           export NODE_PATH="$RUNNER_TEMP/kag-qa/node_modules"
-          node --test --test-name-pattern='Astra P1 confirmed TAP|Astra P1 culotte and adjacent' dev/geometry-redesign/stage2/tests/stage2-ui.cjs
+          node --test --test-name-pattern='Astra P1|Actual LM wizard|Ribbon drag' dev/geometry-redesign/stage2/tests/stage2-ui.cjs
