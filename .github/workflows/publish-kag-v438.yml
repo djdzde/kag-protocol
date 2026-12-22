@@ -1,0 +1,49 @@
+name: Publish KAG 4.38
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kag-v438.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v438
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify the tested HTML and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+          EXPECTED_NEW: 8233afa71763a9f0201ee58717bc4fb615584e40dceb6c448e8a49571c2ca9f6
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 1 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat version.txt)" = "4.37"
+          printf '%s  %s\n' '53ae430c84ac90204f01e0ee1c0dde09563a0e96f2b09bdd4f44b72782057b2d' KAG.html | sha256sum --check
+          if git ls-remote --exit-code origin refs/tags/v4.38 >/dev/null; then exit 1; else test "$?" -eq 2; fi
+          python3 .github/kag-438/mirror.py preflight
+          printf '%s  %s\n' 'b11cc9ed98d6f33e4483a07e428825d2ca094bd1b2cc7049e87873c99af80132' src/changelog.txt | sha256sum --check
+          node build.js KAG.html
+          node build.js "$RUNNER_TEMP/KAG_v4.38.html"
+          cmp KAG.html "$RUNNER_TEMP/KAG_v4.38.html"
+          printf '%s  %s\n' "$EXPECTED_NEW" "$RUNNER_TEMP/KAG_v4.38.html" | sha256sum --check
+          printf '4.38\n' > version.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KAG.html version.txt
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = 'KAG.html version.txt '
+          git commit -m "Выпуск КАГ и ЧКВ 4.38"
+          git push origin HEAD:refs/tags/v4.38
+          gh release create v4.38 "$RUNNER_TEMP/KAG_v4.38.html" -R "$GITHUB_REPOSITORY" --verify-tag --title "КАГ и ЧКВ 4.38" --notes "Новогоднее оформление сохраняется при сбросе и отмене действий, автоматически исчезает после 10 января." --latest
+          gh release download v4.38 -R "$GITHUB_REPOSITORY" -p KAG_v4.38.html -O "$RUNNER_TEMP/published.html"
+          cmp "$RUNNER_TEMP/KAG_v4.38.html" "$RUNNER_TEMP/published.html"
+          python3 .github/kag-438/mirror.py
+          git push origin HEAD:main
