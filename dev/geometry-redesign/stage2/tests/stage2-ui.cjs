@@ -484,7 +484,14 @@ test("Astra global wizard numbering follows protocol with preceding and trailing
    assert.equal(ordinals,"1",label);
    const mainId=mainExisting?await stent(p,"tr").getAttribute("data-seq"):null;
    const sideId=sideExisting?await stent(p,"ov").getAttribute("data-seq"):null;
-   const modal=await auditWizard(p,"tr","rT"),map=modal.locator(".wmap svg");
+   if(!mainExisting){
+    // With no LM implant the row action is hidden. Enter through the same
+    // delegated action to exercise creation of a new main implant.
+    await p.locator('.srow[data-k="tr"] [data-addbf="tr"]').evaluate(button=>button.click());
+   }else await p.locator('[data-addbf="tr"]:visible').first().click();
+   const modal=p.locator("#bfch");
+   await modal.locator('[data-bfch-t="rT"]').click();
+   const map=modal.locator(".wmap svg");
    const before=await output(p);
    if(mainExisting)await modal.locator('.wiz-stent-line[data-seq="'+mainId+'"]').click();
    else await modal.locator('.wform [name="size"]').fill("3028");
