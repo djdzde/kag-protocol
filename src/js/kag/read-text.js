@@ -135,7 +135,7 @@ function graftMorphText(name,o,occlusion,patent,parts,phys){
  const findings=[...(patent&&!string?["проходим"]:[]),...(degeneration?[degeneration]:[])];
  const sentences=[];
  if(findings.length)sentences.push(name+" "+findings.join(", "));
- if(string)sentences.push(name+" прослеживается на всём протяжении в виде нитевидного канала (эффект струны)");
+ if(string)sentences.push(name+" нитевидно сужен на всём протяжении");
  if(parts.length)sentences.push(cap(parts.join(", ")));
  return sentences.join(". ")+phys+".";
 }

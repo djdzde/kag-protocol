@@ -133,7 +133,7 @@ if(morphology||string){
   const patent=!ocAny&&!(o.th&&!o.ths)&&!(o.gdm&&+o.gmp>=100)&&!string;
   morph.push(name+(patent?" проходим, ":" ")+morphology+".");
  }
- if(string)morph.push(name+" прослеживается на всём протяжении в виде нитевидного канала (эффект струны).");
+ if(string)morph.push(cap(gNm(g.k,0,1))+" нитевидно сужен на всём протяжении.");
 }
 const ph=physSummary(gk,o,localStenoses.length?localThirds:[]);if(ph){if(localStenoses.length)b[0]+=ph;else if(b.length)b[b.length-1]+=ph;else b.push(cap(gNm(g.k,0,1))+ph)}
 if(b.length){if(Q)iss.push(cap(gNm(g.k,0,1))+" – "+b.map(x=>x.replace(" "+nm,"")).join(", "));else iss.push(...b)}else if(!unlocalized&&!morphology&&!o.gstr)okL.push(gNm(g.k,0,1))});
