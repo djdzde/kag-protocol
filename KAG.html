@@ -841,6 +841,11 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 .srow .dxloc-warning{color:var(--err);font-weight:700;min-width:9px}
 .srow .dxloc-warning[hidden]{display:none}
 
+/* Personal route only on explicitly configured workstations. */
+#cfgdd #cntremember[hidden]{display:none}
+#cfgdd #cntremember{align-self:flex-start;box-sizing:border-box;min-height:27px;max-width:100%;height:auto;white-space:normal;text-align:left;font-size:12px}
+#cfgdd #cntadmin:disabled,#cfgdd #cntoff:disabled{opacity:1;cursor:default;color:var(--fg);background:var(--card)}
+
 /* Экскурсии КАГ: свои классы, без изменений компоновки карточек. */
 .kt-help.sm{color:var(--acc);border-color:var(--acc);white-space:nowrap;vertical-align:middle}
 .kt-help.sm:focus-visible,#kt-panel button:focus-visible{outline:2px solid #e27932;outline-offset:3px}
@@ -1427,7 +1432,7 @@ function add(){document.body.insertBefore(d,document.body.firstChild);document.b
 <div class="tbar"><span id="mode"></span><span class="fl1"></span><div class="kag-update" id="upbanner" hidden>
 <div class="kag-update-copy" role="status"><strong>Неактуальная версия генератора</strong><span id="upversions"></span><span id="upstatus" hidden></span></div>
 <button class="sm" id="updownload" type="button">Скачать</button>
-</div><button class="sm" id="tipsb" hidden title="Вернуть отключённые и скрытые подсказки">Вернуть подсказки</button><button class="sm" id="undo" disabled title="отменить последнее действие (Ctrl+Z)">↶ Отменить</button><button class="sm" id="miss" hidden title="перейти к незаполненному полю"></button><button class="sm" id="warn" hidden title="возможные неточности — нажмите, чтобы посмотреть"></button><button type="button" class="sm" id="clear-pci" title="Сбросить только ЧКВ, сохранив КАГ">Сброс ЧКВ</button><button class="sm" id="rst" title="очистить всё и начать заново">Сброс</button><span id="zmw" title="масштаб страницы (запоминается на этом компьютере)"><button class="sm" id="zmm" tabindex="-1" title="мельче">−</button><button class="sm" id="zmr" tabindex="-1" title="масштаб подобран по ширине окна; − и + — подстроить">авто 100%</button><button class="sm" id="zmp" tabindex="-1" title="крупнее">+</button></span><span id="cfgw"><button class="sm" id="cfgm" title="настройки: сохранить или загрузить списки и порядок артерий">⚙</button><div id="cfgdd" hidden><div class="cfgn">Списки (стенты, катетеры, отделения), порядок вариантов и артерий хранятся <b>только в этом браузере</b>. «Сброс» их не стирает. Чтобы перенести на другой компьютер или в другой браузер — «сохранить в файл» здесь и «загрузить из файла» там.</div><button class="sm" id="pzb" tabindex="-1" title="названия артерий и другие личные настройки текста">персонализация</button><button class="sm" id="cfgsave" tabindex="-1" title="сохранить списки стентов и гайдов, порядок артерий и отключённые подсказки в файл">сохранить в файл</button><button class="sm" id="cfgload" tabindex="-1" title="загрузить настройки из ранее сохранённого файла">загрузить из файла</button><input type="file" id="cfgfile" accept=".json,application/json" hidden><button class="sm" id="appb" tabindex="-1" title="открывать генератор в своём окне, с ярлыком на панели задач">установить генератор как приложение</button><button class="sm" id="howb" tabindex="-1" title="что генератор делает автоматически">как это работает</button><button class="sm" id="ordrst" tabindex="-1" hidden title="вернуть стандартный порядок строк артерий">порядок артерий по умолчанию</button><input id="cntpw" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-label="код"><button class="sm" id="cntoff" hidden tabindex="-1" title="Личная статистика" aria-label="Личная статистика" aria-pressed="false"></button><button class="sm" id="cntadmin" hidden tabindex="-1" aria-pressed="true" title="Управление общей статистикой (администратор)"></button><button class="sm" id="etrun" hidden tabindex="-1" title="прогнать типовые случаи и сравнить тексты с эталонными">проверить по эталонам…</button><input type="file" id="etfile" accept=".json,application/json" hidden><span class="l" id="cfgmsg"></span></div></span></div>
+</div><button class="sm" id="tipsb" hidden title="Вернуть отключённые и скрытые подсказки">Вернуть подсказки</button><button class="sm" id="undo" disabled title="отменить последнее действие (Ctrl+Z)">↶ Отменить</button><button class="sm" id="miss" hidden title="перейти к незаполненному полю"></button><button class="sm" id="warn" hidden title="возможные неточности — нажмите, чтобы посмотреть"></button><button type="button" class="sm" id="clear-pci" title="Сбросить только ЧКВ, сохранив КАГ">Сброс ЧКВ</button><button class="sm" id="rst" title="очистить всё и начать заново">Сброс</button><span id="zmw" title="масштаб страницы (запоминается на этом компьютере)"><button class="sm" id="zmm" tabindex="-1" title="мельче">−</button><button class="sm" id="zmr" tabindex="-1" title="масштаб подобран по ширине окна; − и + — подстроить">авто 100%</button><button class="sm" id="zmp" tabindex="-1" title="крупнее">+</button></span><span id="cfgw"><button class="sm" id="cfgm" title="настройки: сохранить или загрузить списки и порядок артерий">⚙</button><div id="cfgdd" hidden><div class="cfgn">Списки (стенты, катетеры, отделения), порядок вариантов и артерий хранятся <b>только в этом браузере</b>. «Сброс» их не стирает. Чтобы перенести на другой компьютер или в другой браузер — «сохранить в файл» здесь и «загрузить из файла» там.</div><button class="sm" id="pzb" tabindex="-1" title="названия артерий и другие личные настройки текста">персонализация</button><button class="sm" id="cfgsave" tabindex="-1" title="сохранить списки стентов и гайдов, порядок артерий и отключённые подсказки в файл">сохранить в файл</button><button class="sm" id="cfgload" tabindex="-1" title="загрузить настройки из ранее сохранённого файла">загрузить из файла</button><input type="file" id="cfgfile" accept=".json,application/json" hidden><button class="sm" id="appb" tabindex="-1" title="открывать генератор в своём окне, с ярлыком на панели задач">установить генератор как приложение</button><button class="sm" id="howb" tabindex="-1" title="что генератор делает автоматически">как это работает</button><button class="sm" id="ordrst" tabindex="-1" hidden title="вернуть стандартный порядок строк артерий">порядок артерий по умолчанию</button><input id="cntpw" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" tabindex="-1" aria-label="код"><button class="sm" id="cntoff" hidden tabindex="-1" title="Личная статистика" aria-label="Личная статистика" aria-pressed="false"></button><button class="sm" id="cntadmin" hidden tabindex="-1" aria-pressed="true" title="Управление общей статистикой (администратор)"></button><button class="sm" id="cntremember" hidden tabindex="-1" aria-pressed="false"></button><button class="sm" id="etrun" hidden tabindex="-1" title="прогнать типовые случаи и сравнить тексты с эталонными">проверить по эталонам…</button><input type="file" id="etfile" accept=".json,application/json" hidden><span class="l" id="cfgmsg"></span></div></span></div>
 <div class="top" id="cfg">
 <span class="tg km-group"><span class="l" id="km-label">Режим</span><span id="km-wrap">
 <button class="sm" id="km-toggle" type="button" aria-labelledby="km-label km-value" aria-controls="km-popup" aria-expanded="false"><span id="km-value">Два протокола</span><svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -9855,36 +9860,143 @@ const G_=id=>document.getElementById(id)||{};let unl=false;
 const PERSONAL_URL="https://script.google.com/macros/s/AKfycbzD2YuP76zvdhZ5-Kr69b2B5GoKVfdG0pDT9NBJNlTaCilNndhV8OEDLmpzDV8BcMyM1Q/exec";
 let personalPassword="";
 const hs=t=>{let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
-// The common counter is enabled by default, even with an old legacy flag.
-// This is an offline UI access gate, not server-side authentication.
-const paint=()=>{const off=ls.g(K_OFF)==="1",active=unl&&!!personalPassword,btn=G_("cntoff"),pw=G_("cntpw"),admin=G_("cntadmin");btn.hidden=!active;admin.hidden=!active;pw.hidden=active;G_("etrun").hidden=!active;
-if(btn.classList){btn.classList.toggle("on",active);btn.textContent="✓ Личная статистика";btn.title="Личная статистика активна: нажмите, чтобы выйти в общий режим";btn.setAttribute("aria-label","Личная статистика");btn.setAttribute("aria-pressed",String(active))}
-if(admin.classList){admin.textContent="Общая статистика: "+(off?"выкл":"вкл");admin.setAttribute("aria-pressed",String(!off));admin.title=off?"Включить общую статистику":"Выключить общую статистику"}};paint();window.CNTPAINT=paint;
-document.addEventListener("input",e=>{const pw=e.target;if(pw.id=="cntpw"&&hs(pw.value.trim())=="1bowf04"){unl=true;personalPassword=pw.value.trim();pw.value="";paint()}});
-document.addEventListener("click",e=>{if(!unl||!personalPassword)return;
- if(e.target.id==="cntadmin"){ls.s(K_OFF,ls.g(K_OFF)==="1"?null:"1");paint()}
- else if(e.target.id==="cntoff"){unl=false;personalPassword="";paint()}
-});
+// Remembering a personal route is opt-in. The administrator gate itself
+// remains page-local. Store only encrypted credentials in a browser vault;
+// this is protection against casual inspection, not against other trusted
+// local-origin scripts or a compromised computer.
+const K_REM="kagCntPersonalRemember";
+const canRemember=!KAG_TOUR_DEMO&&!KAG_PREVIEW_BUILD&&location.protocol==="file:";
+let remembered=canRemember&&ls.g(K_REM)==="1",restoring=remembered,busy=false,vaultEpoch=0;
+const personalActive=()=>!!personalPassword;
+const personalSelected=()=>personalActive()||remembered||restoring;
 const toast=t=>{let e=document.getElementById("cnttoast");if(!e){e=document.createElement("div");e.id="cnttoast";document.body.append(e)}e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
+const vaultName="kagPersonalVault.v1",vaultPath=location.pathname;
+const enc=new TextEncoder(),dec=new TextDecoder();
+function vault(op,value){
+ return new Promise((resolve,reject)=>{
+  let db,done=false;
+  const finish=(ok,result)=>{if(done)return;done=true;clearTimeout(timer);db?.close();ok?resolve(result):reject(result)};
+  const fail=()=>finish(false,Error("personal vault unavailable"));
+  const timer=setTimeout(fail,4000);
+  let request;try{request=indexedDB.open(vaultName,1)}catch(_){fail();return}
+  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("credentials"))request.result.createObjectStore("credentials")};
+  request.onerror=request.onblocked=fail;
+  request.onsuccess=()=>{
+   db=request.result;if(done){db.close();return}
+   try{
+    const tx=db.transaction("credentials",op==="get"?"readonly":"readwrite"),store=tx.objectStore("credentials");
+    const q=op==="get"?store.get(vaultPath):op==="put"?store.put(value,vaultPath):store.delete(vaultPath);
+    tx.oncomplete=()=>finish(true,q.result);tx.onerror=tx.onabort=fail;
+   }catch(_){fail()}
+  };
+ });
+}
+function eraseRemembered(){
+ ++vaultEpoch;restoring=false;busy=false;remembered=false;
+ ls.s(K_REM,null);
+ // A failed removal may leave an old marker; keep routing fail-closed.
+ if(ls.g(K_REM)==="1")remembered=true;
+ vault("delete").catch(()=>{});
+}
+const paint=()=>{
+ const off=ls.g(K_OFF)==="1",active=personalActive(),show=unl||active||remembered||off;
+ const btn=G_("cntoff"),pw=G_("cntpw"),admin=G_("cntadmin"),rem=G_("cntremember");
+ btn.hidden=!show;admin.hidden=!show;pw.hidden=unl;G_("etrun").hidden=!unl;
+ rem.hidden=!canRemember||(!active&&!remembered);
+ if(btn.classList){
+  btn.classList.toggle("on",active);
+  btn.textContent=active?"✓ Личная статистика: вкл":restoring?"Личная статистика: восстановление…":remembered?"Личная статистика: нужен код":"Личная статистика: выкл";
+  btn.disabled=!active;
+  btn.title=active?"Нажмите, чтобы выключить личную статистику и забыть сохранённый режим":btn.textContent;
+  btn.setAttribute("aria-label",btn.textContent);btn.setAttribute("aria-pressed",String(active));
+ }
+ if(admin.classList){
+  admin.disabled=!unl;
+  admin.textContent="Общая статистика: "+(off?"выкл":personalSelected()?"вкл · приостановлена":"вкл");
+  admin.setAttribute("aria-pressed",String(!off));
+  admin.title=!unl?"Введите код администратора для изменения":off?"Включить общую статистику":"Выключить общую статистику";
+ }
+ if(rem.classList){
+  rem.disabled=busy;
+  rem.textContent=busy?"Сохранение…":remembered?"✓ Запомнено · забыть":"Запомнить на этом компьютере";
+  rem.setAttribute("aria-pressed",String(remembered));
+  rem.title=remembered?"Удалить сохранённый личный режим":"Только на доверенном компьютере. Сохранить зашифрованный код в браузере.";
+ }
+ if(pw.placeholder!==undefined){
+  pw.placeholder=show&&!unl?"код администратора":"";
+ }
+};
+paint();window.CNTPAINT=paint;
+async function saveRemembered(){
+ if(!canRemember||!personalActive()||busy)return;
+ const epoch=++vaultEpoch,value=personalPassword;
+ busy=true;restoring=false;paint();
+ try{
+  const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(value));
+  if(epoch!==vaultEpoch)return;
+  await vault("put",{key,iv,data});
+  if(epoch!==vaultEpoch){if(!remembered)vault("delete").catch(()=>{});return}
+  ls.s(K_REM,"1");
+  if(ls.g(K_REM)!=="1"){vault("delete").catch(()=>{});throw Error("personal route not saved")}
+  remembered=true;toast("Личный режим запомнен");
+ }catch(_){if(epoch===vaultEpoch)toast("Не удалось запомнить личный режим")}
+ finally{if(epoch===vaultEpoch){busy=false;paint()}}
+}
+async function restoreRemembered(){
+ if(!remembered)return;
+ const epoch=++vaultEpoch;restoring=true;paint();
+ try{
+  const record=await vault("get");
+  if(!record||record.key?.extractable!==false||record.key?.algorithm?.name!=="AES-GCM")throw Error("invalid credential");
+  const value=dec.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:record.iv},record.key,record.data));
+  if(!(hs(value)=="1bowf04"))throw Error("invalid credential");
+  // Even when the personal credential was restored, admin controls remain locked.
+  if(epoch===vaultEpoch&&remembered)personalPassword=value;
+ }catch(_){/* Keep the remembered route selected, never fall back to common. */}
+ finally{if(epoch===vaultEpoch){restoring=false;paint()}}
+}
+if(remembered)restoreRemembered();
+document.addEventListener("input",e=>{
+ const pw=e.target;
+ if(pw.id==="cntpw"&&hs(pw.value.trim())=="1bowf04"){
+  const value=pw.value.trim(),changed=value!==personalPassword;
+  ++vaultEpoch;restoring=false;busy=false;unl=true;personalPassword=value;pw.value="";
+  paint();if(remembered&&changed)saveRemembered();
+ }
+});
+document.addEventListener("click",e=>{
+ const target=e.target;
+ if(target.id==="cntadmin"&&unl){ls.s(K_OFF,ls.g(K_OFF)==="1"?null:"1");paint()}
+ else if(target.id==="cntoff"&&personalActive()){
+  if(remembered||busy)eraseRemembered();
+  unl=false;personalPassword="";paint();
+ }else if(target.id==="cntremember"&&!busy&&canRemember){
+  if(remembered){eraseRemembered();paint()}
+  else if(personalActive())saveRemembered();
+ }
+});
 if(KAG_TOUR_DEMO||KAG_PREVIEW_BUILD||!CNT_URL||location.protocol!=="file:")return;
 let id=ls.g(K_ID);if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,36);ls.s(K_ID,id)}
 const ver=((document.getElementById("ver")||{}).textContent||"").replace(/[^\d.]/g,"");
-setTimeout(()=>{if(unl||ls.g(K_OFF)==="1"||rcaExportPending())return;try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({v:ver,id})}).catch(()=>{})}catch(_){ERR(_)}},5000);
+setTimeout(()=>{if(personalSelected()||ls.g(K_OFF)==="1"||rcaExportPending())return;try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({v:ver,id})}).catch(()=>{})}catch(_){ERR(_)}},5000);
 /* Снимок случая только по выбранной кнопке «Копировать». Сброс начинает новый случай без отправки. */
 const NK=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const newCase=()=>({key:NK(),common:{last:"",pending:Promise.resolve()},personal:{last:"",rev:0,pending:Promise.resolve()}});let current=newCase();
 const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);current=newCase();return x};
 document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||b.disabled||rcaExportPending()||(!unl&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
+ const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||b.disabled||rcaExportPending()||(!personalSelected()&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
  const target=on("st2")&&on("stent")?"o2":"o3";
  if(b.dataset.c!==target||b.closest("[hidden]")||!b.getClientRects().length||!G_(target).value?.trim())return;
+ if(personalSelected()&&!personalActive()){toast(restoring?"Личная статистика: восстановление…":"Личная статистика: введите код");return}
  let c;try{
   const detail=STATF(),total=detail.find(x=>x.startsWith("стентов: ")),count=Number(total?.slice(9)||0);
   const basic=STATC(count),mode=basic.find(x=>x.startsWith("Режим: "));
   // Эти две метки не теряются даже при большом числе категорий.
   c=[...new Set([total,mode,...[...basic,...detail].sort()].filter(Boolean))];
  }catch(_){ERR(_);return}
- const personal=unl&&!!personalPassword;
+ const personal=personalActive();
  const j=JSON.stringify(c),entry=personal?current.personal:current.common;
  if(entry.last===j)return;entry.last=j;
  const payload=JSON.stringify(personal?{v:ver,s:current.key,rev:++entry.rev,c,password:personalPassword}:{t:"s",v:ver,id,s:current.key,snapshot:1,c});
@@ -9892,7 +10004,7 @@ document.addEventListener("click",e=>{
  entry.pending=entry.pending.then(()=>{
   if(rcaExportPending()){if(entry.last===j)entry.last="";return}
   if(personal)return fetch(PERSONAL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:payload}).then(r=>r.json()).then(result=>{if(!result.ok)throw Error("personal statistics");toast("Личная статистика: записано")});
-  if(ls.g(K_OFF)=="1"||unl){if(entry.last===j)entry.last="";return}
+  if(ls.g(K_OFF)=="1"||personalSelected()){if(entry.last===j)entry.last="";return}
   return fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:payload});
  }).catch(()=>{if(entry.last===j)entry.last="";if(personal)toast("Личная статистика: запись не подтверждена")});
 },true)})();
