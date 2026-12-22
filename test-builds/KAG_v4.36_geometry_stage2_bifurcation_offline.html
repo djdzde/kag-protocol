@@ -4019,12 +4019,12 @@ const STENT_MINI=(()=>{
   return {anatomy,implants,edges,byModel};
  }
 
- function layoutScene(scene){
+ function layoutScene(scene,options={}){
   const axes=new Map();
   const lerp=(a,b,t)=>a+(b-a)*t;
   function axis(n,x,y,right,bottom){
    const terminalFork=terminal(n.k)&&n.children.length;
-   const end=terminalFork?x+(right-x)*.56:n.children.reduce((edge,c)=>{
+   const end=terminalFork?x+(right-x)*(options.compactLeftMain&&n.k==="tr"?.28:.56):n.children.reduce((edge,c)=>{
     // Reserve room on the daughter axis, even for an origin in the
     // distal third. The parent still keeps all of its local stations.
     const reserve=Math.min((right-x)*.51,Math.max(46,c.limit*14));
@@ -4079,7 +4079,7 @@ const STENT_MINI=(()=>{
 
  function renderSceneSVG(scene,layout,active,id,options=null){
   const selected=scene.byModel.get(active);
-  const height=options?92:H;
+  const height=options?78:H;
   const participants=options?.participants;
   const blueModel=m=>participants?m.members.some(p=>participants.has(p)):m===selected;
   const badges=[];
@@ -4087,7 +4087,7 @@ const STENT_MINI=(()=>{
   const defs=[],vessels=[],ticks=[],ghost=[],blue=[],markers=[];
   for(const a of layout.axes.values()){
    const d=layout.route([{artery:a.k,...range(0,a.limit)}]);
-   vessels.push(path(d,'stroke="#aabfce" stroke-width="12.5" stroke-linecap="round"'),
+   vessels.push(path(d,'stroke="#aabfce" stroke-width="12.5" stroke-linecap="round"'+(options?' data-artery-axis="'+a.k+'"':"")),
     path(d,'stroke="#e6eff5" stroke-width="10.8" stroke-linecap="round"'));
    for(const u of [2,4])if(u<a.limit){
     const [x,y]=a.point(u);
@@ -4096,10 +4096,13 @@ const STENT_MINI=(()=>{
   }
   for(const [i,m] of scene.implants.entries()){
    const on=blueModel(m),key=id+"-"+i,d=layout.route(m.route);
-   const p=m.members[0],label=on&&options?.labels.get(p),attrs=label?.role?' data-mesh="'+label.role+'"':"";
+   const p=m.members[0],label=on&&options?.labels.get(p),attrs=label?.role?' data-mesh="'+label.role+'"'+(label.number?' data-number="'+label.number+'"':""):"";
    const link=label?.card?' data-bfgo="'+label.card+'"':"";
-   if(label?.number)badges.push(label);
-   const ink=on?"#145a98":"#7896ad";
+   const ink=on?(options?.second===p?"#007493":"#145a98"):"#7896ad";
+   if(label?.number){
+    const end=m.route.at(-1),anchor=layout.axes.get(end.artery).point(end.to);
+    badges.push({...label,ink,anchor,device:p.id});
+   }
    defs.push('<mask id="'+key+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'">'+
     path(d,'stroke="white" fill="none" stroke-width="7.5" stroke-linejoin="round"')+'</mask>');
    const contours=on?[]:layout.zones.filter(z=>z.anchored&&m.route.some(r=>z.segments.includes(r)))
@@ -4109,7 +4112,7 @@ const STENT_MINI=(()=>{
    const drawing='<g class="'+(on?"sm-active":"sm-ghost")+'" data-devices="'+m.members.map(n=>n.id).join(",")+'"'+attrs+link+'>'+contours.join("")+intentional.join("")+
     path(d,'stroke="'+ink+'" stroke-width="10.2" stroke-linejoin="round"')+
     path(d,'stroke="'+(on?"#d4e9fb":"#e6eff5")+'" stroke-width="8.5" stroke-linejoin="round"')+
-    '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+(on?"-blue":"-pale")+')" mask="url(#'+key+')" />'+
+    '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+(on?(options?.second===p?"-blue-two":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
     m.route.slice(0,1).concat(m.route.slice(-1)).map((r,j)=>{
      const a=layout.axes.get(r.artery),u=j?r.to:r.from,[x,y]=a.point(u);
      return path("M"+x.toFixed(2)+" "+(y-5).toFixed(2)+"v10",'stroke="'+ink+'" stroke-width="1"');
@@ -4131,25 +4134,33 @@ const STENT_MINI=(()=>{
   const legend=["upper","lower"].flatMap(band=>{
    const rowLabels=labels.filter(l=>l.band===band).sort((a,b)=>a.sort-b.sort);
    return rowLabels.map(({a,active},i)=>{
-    const slot=(W-12)/rowLabels.length,x=6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);
+    const slot=(W-12)/rowLabels.length,x=options?.compactLeftMain&&a.k==="tr"?37:6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);
     const fit=a.name.length*7>slot-6?' textLength="'+(slot-6).toFixed(1)+'" lengthAdjust="spacingAndGlyphs"':"";
     return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+(active?"#132f49":"#4e697f")+
      '" font-size="12" font-weight="'+(active?700:600)+'"'+fit+'><title>'+title+'</title>'+title+'</text>';
    });
   });
   const count=selected?.members.length||0;
-  const numbers=badges.sort((a,b)=>a.number-b.number).map(({number,card,role},i)=>{
-   const x=W/2+(i-(badges.length-1)/2)*28;
-   return '<g class="sm-number"'+(card?' data-bfgo="'+card+'" tabindex="0" role="link" aria-label="Перейти к стенту № '+number+'"':role?' data-mesh="'+role+'"':"")+'>'+
-    '<rect x="'+(x-12)+'" y="75" width="24" height="15" rx="5" fill="#145a98"/>'+
-    '<text x="'+x+'" y="86" text-anchor="middle" fill="white" font-size="12" font-weight="700">'+number+'</text></g>';
+  const placed=[];
+  const numbers=badges.sort((a,b)=>a.number-b.number).map(({number,card,role,ink,anchor,device})=>{
+   const [ax,ay]=anchor;
+   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+   const candidates=[[ax+13,ay],[ax+9,ay+(ay<35?-11:11)],[ax,ay+(ay<35?15:-15)],[ax-13,ay]];
+   const positions=candidates.map(([x,y])=>[clamp(x,10,W-10),clamp(y,21,54)]);
+   const [x,y]=positions.find(([x,y])=>placed.every(([px,py])=>Math.hypot(x-px,y-py)>=17))||positions.at(-1);
+   placed.push([x,y]);
+   return '<g class="sm-number" data-for-device="'+device+'" data-number="'+number+'"'+
+    (card?' data-bfgo="'+card+'" tabindex="0" role="link" aria-label="Перейти к стенту № '+number+'"':' data-mesh="'+role+'" aria-label="Стент № '+number+'"')+'>'+
+    '<path class="sm-number-leader" d="'+layout.path([anchor,[x,y]])+'" stroke="'+ink+'" stroke-width="1.45" fill="none"/>'+
+    '<circle cx="'+x+'" cy="'+y+'" r="7.5" fill="'+ink+'" stroke="white" stroke-width="1"/>'+
+    '<text x="'+x+'" y="'+(y+3.9)+'" text-anchor="middle" fill="white" font-size="11.5" font-weight="700">'+number+'</text></g>';
   }).join("");
   const badge=count>1?'<rect x="162" y="57" width="23" height="15" rx="5" fill="#145a98"/>'+
    '<text x="173.5" y="68" text-anchor="middle" fill="white" font-size="11" font-weight="700">×'+count+'</text>':"";
   const pattern=(mode,color)=>'<pattern id="'+id+'-'+mode+'" width="7" height="7" patternUnits="userSpaceOnUse">'+
    '<path d="M0 0L7 7M7 0L0 7" stroke="'+color+'" stroke-width="1" fill="none"/></pattern>';
   return '<svg viewBox="0 0 '+W+' '+height+'" width="100%" height="100%" '+(options?'class="stage2-scene" data-technique="'+options.tech+'" role="group" aria-label="'+esc(options.caption)+'"':'aria-hidden="true" focusable="false"')+' style="display:block;font-family:system-ui,sans-serif">'+
-   '<defs>'+pattern("blue","#145a98")+pattern("pale","#8ba7ba")+defs.join("")+'</defs><g fill="none">'+
+   '<defs>'+pattern("blue","#145a98")+(options?pattern("blue-two","#007493"):"")+pattern("pale","#8ba7ba")+defs.join("")+'</defs><g fill="none">'+
    vessels.join("")+ticks.join("")+ghost.join("")+blue.join("")+markers.join("")+'</g>'+legend.join("")+badge+numbers+'</svg>';
  }
 
@@ -6475,10 +6486,11 @@ const BIF_SCENE=(()=>{
    balloon("pot","M"+coord(x-19,y)+"H"+(x-5))+'</g>';
  }
  function render(card,tech,opts={}){
-  const {t,scene,participants,labels}=assemble(card,tech,opts),layout=E.layoutScene(scene);
+  const {t,scene,participants,labels}=assemble(card,tech,opts),layout=E.layoutScene(scene,{compactLeftMain:t.stem==="tr"});
+  const second=[...participants].sort((a,b)=>(a.number??Infinity)-(b.number??Infinity))[1];
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
-    {participants:new Set(participants),labels,tech,caption,decorate:l=>decoration(t,scene,opts.phases,l)}),
+    {participants:new Set(participants),labels,second,compactLeftMain:t.stem==="tr",tech,caption,decorate:l=>decoration(t,scene,opts.phases,l)}),
    key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech])};
  }
  return {render};

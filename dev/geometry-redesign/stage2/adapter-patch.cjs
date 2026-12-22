@@ -22,16 +22,37 @@ function updateStage2(html,adapter,css) {
   "const anchored=!!scene.preserve||[a,b].some(r=>r.ostial&&!incoming(r));"
  ],
  [
+  " function layoutScene(scene){",
+  " function layoutScene(scene,options={}){"
+ ],
+ [
+  "const end=terminalFork?x+(right-x)*.56:",
+  "const end=terminalFork?x+(right-x)*(options.compactLeftMain&&n.k===\"tr\"?.28:.56):"
+ ],
+ [
   " function renderSceneSVG(scene,layout,active,id){",
   " function renderSceneSVG(scene,layout,active,id,options=null){"
  ],
  [
   "  const selected=scene.byModel.get(active);",
-  "  const selected=scene.byModel.get(active);\n  const height=options?92:H;\n  const participants=options?.participants;\n  const blueModel=m=>participants?m.members.some(p=>participants.has(p)):m===selected;\n  const badges=[];"
+  "  const selected=scene.byModel.get(active);\n  const height=options?78:H;\n  const participants=options?.participants;\n  const blueModel=m=>participants?m.members.some(p=>participants.has(p)):m===selected;\n  const badges=[];"
  ],
  [
   "const on=m===selected,key=id+\"-\"+i,d=layout.route(m.route);",
-  "const on=blueModel(m),key=id+\"-\"+i,d=layout.route(m.route);\n   const p=m.members[0],label=on&&options?.labels.get(p),attrs=label?.role?' data-mesh=\"'+label.role+'\"':\"\";\n   const link=label?.card?' data-bfgo=\"'+label.card+'\"':\"\";\n   if(label?.number)badges.push(label);"
+  "const on=blueModel(m),key=id+\"-\"+i,d=layout.route(m.route);\n   const p=m.members[0],label=on&&options?.labels.get(p),attrs=label?.role?' data-mesh=\"'+label.role+'\"'+(label.number?' data-number=\"'+label.number+'\"':\"\"):\"\";\n   const link=label?.card?' data-bfgo=\"'+label.card+'\"':\"\";"
+ ],
+ [
+  "   const ink=on?\"#145a98\":\"#7896ad\";",
+  "   const ink=on?(options?.second===p?\"#007493\":\"#145a98\"):\"#7896ad\";"+ 
+   "\n   if(label?.number){\n    const end=m.route.at(-1),anchor=layout.axes.get(end.artery).point(end.to);\n    badges.push({...label,ink,anchor,device:p.id});\n   }"
+ ],
+ [
+  '(on?"-blue":"-pale")',
+  '(on?(options?.second===p?"-blue-two":"-blue"):"-pale")'
+ ],
+ [
+  'pattern("blue","#145a98")+pattern("pale","#8ba7ba")',
+  'pattern("blue","#145a98")+(options?pattern("blue-two","#007493"):"")+pattern("pale","#8ba7ba")'
  ],
  [
   "   const drawing='<g class=\"'+(on?\"sm-active\":\"sm-ghost\")+'\" data-devices=\"'+m.members.map(n=>n.id).join(\",\")+'\">'+contours.join(\"\")+",
@@ -42,12 +63,20 @@ function updateStage2(html,adapter,css) {
   "  if(options)markers.push(options.decorate?.(layout)||\"\");\n  const nodes=[...layout.axes.values()], labels=[];"
  ],
  [
+  'path(d,\'stroke="#aabfce" stroke-width="12.5" stroke-linecap="round"\')',
+  'path(d,\'stroke="#aabfce" stroke-width="12.5" stroke-linecap="round"\'+(options?\' data-artery-axis="\'+a.k+\'"\':""))'
+ ],
+ [
+  'x=6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);',
+  'x=options?.compactLeftMain&&a.k==="tr"?37:6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);'
+ ],
+ [
   "active:active.route.some(r=>r.artery===a.k)",
   "active:participants?[...participants].some(p=>p.route.some(r=>r.artery===a.k)):active.route.some(r=>r.artery===a.k)"
  ],
  [
   "  const count=selected.members.length;",
-  "  const count=selected?.members.length||0;\n  const numbers=badges.sort((a,b)=>a.number-b.number).map(({number,card,role},i)=>{\n   const x=W/2+(i-(badges.length-1)/2)*28;\n   return '<g class=\"sm-number\"'+(card?' data-bfgo=\"'+card+'\" tabindex=\"0\" role=\"link\" aria-label=\"Перейти к стенту № '+number+'\"':role?' data-mesh=\"'+role+'\"':\"\")+'>'+\n    '<rect x=\"'+(x-12)+'\" y=\"75\" width=\"24\" height=\"15\" rx=\"5\" fill=\"#145a98\"/>'+\n    '<text x=\"'+x+'\" y=\"86\" text-anchor=\"middle\" fill=\"white\" font-size=\"12\" font-weight=\"700\">'+number+'</text></g>';\n  }).join(\"\");"
+  "  const count=selected?.members.length||0;\n  const placed=[];\n  const numbers=badges.sort((a,b)=>a.number-b.number).map(({number,card,role,ink,anchor,device})=>{\n   const [ax,ay]=anchor;\n   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));\n   const candidates=[[ax+13,ay],[ax+9,ay+(ay<35?-11:11)],[ax,ay+(ay<35?15:-15)],[ax-13,ay]];\n   const positions=candidates.map(([x,y])=>[clamp(x,10,W-10),clamp(y,21,54)]);\n   const [x,y]=positions.find(([x,y])=>placed.every(([px,py])=>Math.hypot(x-px,y-py)>=17))||positions.at(-1);\n   placed.push([x,y]);\n   return '<g class=\"sm-number\" data-for-device=\"'+device+'\" data-number=\"'+number+'\"'+\n    (card?' data-bfgo=\"'+card+'\" tabindex=\"0\" role=\"link\" aria-label=\"Перейти к стенту № '+number+'\"':' data-mesh=\"'+role+'\" aria-label=\"Стент № '+number+'\"')+'>'+\n    '<path class=\"sm-number-leader\" d=\"'+layout.path([anchor,[x,y]])+'\" stroke=\"'+ink+'\" stroke-width=\"1.45\" fill=\"none\"/>'+\n    '<circle cx=\"'+x+'\" cy=\"'+y+'\" r=\"7.5\" fill=\"'+ink+'\" stroke=\"white\" stroke-width=\"1\"/>'+\n    '<text x=\"'+x+'\" y=\"'+(y+3.9)+'\" text-anchor=\"middle\" fill=\"white\" font-size=\"11.5\" font-weight=\"700\">'+number+'</text></g>';\n  }).join(\"\");"
  ],
  [
   "return '<svg viewBox=\"0 0 '+W+' '+H+'\" width=\"100%\" height=\"100%\" aria-hidden=\"true\" focusable=\"false\" style=\"display:block;font-family:system-ui,sans-serif\">'+",
