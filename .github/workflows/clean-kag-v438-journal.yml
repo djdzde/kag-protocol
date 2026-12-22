@@ -1,0 +1,53 @@
+name: Update KAG 4.38 journal
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/clean-kag-v438-journal.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v438
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Publish only the validated journal correction without version bump
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+          EXPECTED_NEW: 9a54889a67fa33b047bd1f15ae14754cee66760c71c6bc418bd7be0cd3411201
+          EXPECTED_OLD: 8233afa71763a9f0201ee58717bc4fb615584e40dceb6c448e8a49571c2ca9f6
+          OLD_TAG: dee9558a8ea9800c29623b9c7eaa1cce57ed6d19
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 3 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 384dd39300e4742422c01caceff63bd0f10c9d14
+          test "$(cat version.txt)" = "4.38"
+          printf '%s  %s\n' "$EXPECTED_OLD" KAG.html | sha256sum --check
+          git fetch origin tag v4.38 --depth 1
+          test "$(git rev-parse v4.38)" = "$OLD_TAG"
+          gh release download v4.38 -R "$GITHUB_REPOSITORY" -p KAG_v4.38.html -O "$RUNNER_TEMP/old.html"
+          printf '%s  %s\n' "$EXPECTED_OLD" "$RUNNER_TEMP/old.html" | sha256sum --check
+          python3 .github/kag-438/clean-journal-mirror.py preflight
+          printf '%s  %s\n' 'c7ebd17277a48cd03c2a93d63f50a347c0d7982b673e7f1516dc4efc6015d59c' src/changelog.txt | sha256sum --check
+          node build.js KAG.html
+          cp KAG.html "$RUNNER_TEMP/KAG_v4.38.html"
+          printf '%s  %s\n' "$EXPECTED_NEW" KAG.html | sha256sum --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KAG.html
+          test "$(git diff --cached --name-only)" = 'KAG.html'
+          git commit -m "КАГ 4.38: корректировка журнала"
+          gh release upload v4.38 "$RUNNER_TEMP/KAG_v4.38.html" -R "$GITHUB_REPOSITORY" --clobber
+          gh release edit v4.38 -R "$GITHUB_REPOSITORY" --notes "Исправлены отдельные недочёты интерфейса."
+          gh release download v4.38 -R "$GITHUB_REPOSITORY" -p KAG_v4.38.html -O "$RUNNER_TEMP/new.html"
+          cmp KAG.html "$RUNNER_TEMP/new.html"
+          python3 .github/kag-438/clean-journal-mirror.py "$RUNNER_TEMP/new.html"
+          git push --atomic --force-with-lease=refs/tags/v4.38:"$OLD_TAG" origin HEAD:refs/heads/main HEAD:refs/tags/v4.38
