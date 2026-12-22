@@ -4098,7 +4098,8 @@ const STENT_MINI=(()=>{
    const on=blueModel(m),key=id+"-"+i,d=layout.route(m.route);
    const p=m.members[0],label=on&&options?.labels.get(p),attrs=label?.role?' data-mesh="'+label.role+'"'+(label.number?' data-number="'+label.number+'"':""):"";
    const link=label?.card?' data-bfgo="'+label.card+'"':"";
-   const ink=on?(options?.second===p?"#007493":"#145a98"):"#7896ad";
+   const second=on&&options?.second===p;
+   const ink=on?(second?"#a64b00":"#145a98"):"#7896ad";
    if(label?.number){
     const end=m.route.at(-1),anchor=layout.axes.get(end.artery).point(end.to);
     badges.push({...label,ink,anchor,device:p.id});
@@ -4108,11 +4109,11 @@ const STENT_MINI=(()=>{
    const contours=on?[]:layout.zones.filter(z=>z.anchored&&m.route.some(r=>z.segments.includes(r)))
     .map(z=>path(layout.route([z]),'class="sm-context-contour" stroke="#7896ad" stroke-width="14" stroke-linejoin="round"'));
    const intentional=!on?[]:(scene.shared||[]).filter(z=>z.device===p)
-    .map(z=>path(layout.route([z]),'class="sm-shared-contour" stroke="#145a98" stroke-width="14" stroke-linejoin="round"'));
+    .map(z=>path(layout.route([z]),'class="sm-shared-contour" stroke="'+ink+'" stroke-width="14" stroke-linejoin="round"'));
    const drawing='<g class="'+(on?"sm-active":"sm-ghost")+'" data-devices="'+m.members.map(n=>n.id).join(",")+'"'+attrs+link+'>'+contours.join("")+intentional.join("")+
     path(d,'stroke="'+ink+'" stroke-width="10.2" stroke-linejoin="round"')+
-    path(d,'stroke="'+(on?"#d4e9fb":"#e6eff5")+'" stroke-width="8.5" stroke-linejoin="round"')+
-    '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+(on?(options?.second===p?"-blue-two":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
+    path(d,'stroke="'+(on?(second?"#ffe0a6":"#d4e9fb"):"#e6eff5")+'" stroke-width="8.5" stroke-linejoin="round"')+
+    '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+(on?(second?"-amber":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
     m.route.slice(0,1).concat(m.route.slice(-1)).map((r,j)=>{
      const a=layout.axes.get(r.artery),u=j?r.to:r.from,[x,y]=a.point(u);
      return path("M"+x.toFixed(2)+" "+(y-5).toFixed(2)+"v10",'stroke="'+ink+'" stroke-width="1"');
@@ -4160,7 +4161,7 @@ const STENT_MINI=(()=>{
   const pattern=(mode,color)=>'<pattern id="'+id+'-'+mode+'" width="7" height="7" patternUnits="userSpaceOnUse">'+
    '<path d="M0 0L7 7M7 0L0 7" stroke="'+color+'" stroke-width="1" fill="none"/></pattern>';
   return '<svg viewBox="0 0 '+W+' '+height+'" width="100%" height="100%" '+(options?'class="stage2-scene" data-technique="'+options.tech+'" role="group" aria-label="'+esc(options.caption)+'"':'aria-hidden="true" focusable="false"')+' style="display:block;font-family:system-ui,sans-serif">'+
-   '<defs>'+pattern("blue","#145a98")+(options?pattern("blue-two","#007493"):"")+pattern("pale","#8ba7ba")+defs.join("")+'</defs><g fill="none">'+
+   '<defs>'+pattern("blue","#145a98")+(options?pattern("amber","#a64b00"):"")+pattern("pale","#8ba7ba")+defs.join("")+'</defs><g fill="none">'+
    vessels.join("")+ticks.join("")+ghost.join("")+blue.join("")+markers.join("")+'</g>'+legend.join("")+badge+numbers+'</svg>';
  }
 
@@ -6463,7 +6464,7 @@ const BIF_SCENE=(()=>{
   }
   return {t,scene,participants,labels};
  }
- function decoration(t,scene,phases,layout){
+ function decoration(t,scene,phases,layout,second){
   const child=layout.axes.get(t.branch),parent=layout.axes.get(t.stem);
   if(!child||!parent)return "";
   const [x,y]=parent.point(child.at),coord=(x,y)=>x.toFixed(2)+" "+y.toFixed(2);
@@ -6471,10 +6472,11 @@ const BIF_SCENE=(()=>{
   const [bx,by]=exit.point(Math.min(exit.limit,.46));
   const tap=t.tech==="T"||t.tech==="rT",crush=t.tech==="crush"||t.tech==="dk";
   const side=scene.implants.find(i=>i.members.some(p=>p.role==="side"));
+  const markerInk=side?.members.includes(second)?"#a64b00":"#145a98";
   const atJunction=side?.route.some(r=>r.artery===exit.k&&r.from===0||
     r.artery===t.stem&&r.from<=child.at&&r.to>=child.at);
-  const marker=atJunction&&tap?'<path data-tech-mark="tap" d="M'+coord(x-2,y)+'L'+coord(bx,by)+'" stroke="#145a98" stroke-width="2.3" stroke-linecap="round"/>':
-   atJunction&&crush?'<path data-tech-mark="crush" d="M'+coord(x-5,y-3)+'l3 2 3 -2 3 2 3 -2" stroke="#145a98" stroke-width="2.6" fill="none"/>':"";
+  const marker=atJunction&&tap?'<path data-tech-mark="tap" d="M'+coord(x-2,y)+'L'+coord(bx,by)+'" stroke="'+markerInk+'" stroke-width="2.3" stroke-linecap="round"/>':
+   atJunction&&crush?'<path data-tech-mark="crush" d="M'+coord(x-5,y-3)+'l3 2 3 -2 3 2 3 -2" stroke="'+markerInk+'" stroke-width="2.6" fill="none"/>':"";
   if(!phases)return marker;
   const balloon=(phase,d)=>'<path data-phase="'+phase+'" d="'+d+'" stroke="#0fa7c9" stroke-width="5" stroke-linecap="round" opacity=".8"/>';
   const main=layout.axes.get(t.main),sideAxis=layout.axes.get(t.side);
@@ -6490,7 +6492,7 @@ const BIF_SCENE=(()=>{
   const second=[...participants].sort((a,b)=>(a.number??Infinity)-(b.number??Infinity))[1];
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
-    {participants:new Set(participants),labels,second,compactLeftMain:t.stem==="tr",tech,caption,decorate:l=>decoration(t,scene,opts.phases,l)}),
+    {participants:new Set(participants),labels,second,compactLeftMain:t.stem==="tr",tech,caption,decorate:l=>decoration(t,scene,opts.phases,l,second)}),
    key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech])};
  }
  return {render};

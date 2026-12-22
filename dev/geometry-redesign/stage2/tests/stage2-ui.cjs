@@ -265,9 +265,12 @@ test("LM chooser anchors each stent number to its own mesh in both directions",a
       const path=mesh.querySelector("path[stroke-width='10.2']");
       const end=path.getPointAtLength(path.getTotalLength());
       const leader=badge.querySelector(".sm-number-leader").getPointAtLength(0);
+      const meshPattern=mesh.querySelector('rect[mask]').getAttribute('fill').slice(5,-1);
       const circle=badge.querySelector("circle");
       return {number:+badge.textContent,meshNumber:+mesh.dataset.number,role:mesh.dataset.mesh,
        x:+circle.getAttribute("cx"),y:+circle.getAttribute("cy"),tip:end.y,anchor:Math.hypot(end.x-leader.x,end.y-leader.y),
+       ink:path.getAttribute('stroke'),fill:mesh.querySelector('path[stroke-width="8.5"]').getAttribute('stroke'),
+       patternInk:node.querySelector('[id="'+meshPattern+'"]').firstElementChild.getAttribute('stroke'),
        sameInk:circle.getAttribute("fill")===path.getAttribute("stroke"),textSize:badge.querySelector("text").getBoundingClientRect().height};
      });
      return {tech:node.dataset.technique,stem:stem.getTotalLength(),badges};
@@ -278,10 +281,12 @@ test("LM chooser anchors each stent number to its own mesh in both directions",a
      assert.deepEqual(badges.map(b=>b.number),tech==="prov"?[1]:[1,2],tech);
      assert.equal(badges[0].role,["rT","rtt","crush","dk"].includes(tech)?"side":"main",tech);
      assert.ok(badges.every(b=>b.number===b.meshNumber&&b.anchor<.02&&b.sameInk&&b.textSize>=8),JSON.stringify({tech,v,dir,badges}));
+     assert.deepEqual(badges.map(b=>[b.ink,b.patternInk,b.fill]),tech==="prov"?
+      [["#145a98","#145a98","#d4e9fb"]]:[["#145a98","#145a98","#d4e9fb"],["#a64b00","#a64b00","#ffe0a6"]],tech);
      if(badges.length===2)assert.ok(Math.hypot(badges[0].x-badges[1].x,badges[0].y-badges[1].y)>=15,tech);
     }
     mainHeights.push(figures.find(f=>f.tech==="T").badges.find(b=>b.role==="main").tip);
-    if(v===1)await capture("LM-numbered-"+(dir+1)+"-100",modal.locator(".card"));
+    if(v===1)await capture("LM-blue-amber-"+(dir+1)+"-100",modal.locator(".card"));
    }
    assert.notEqual(...mainHeights);
    await p.keyboard.press("Escape");
