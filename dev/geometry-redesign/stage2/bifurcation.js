@@ -84,6 +84,9 @@ const BIF_SCENE=(()=>{
     add(role,p,null,ids.get(String(p.id))||Number($(".enum",p.card)?.textContent)||null);
    }
   }
+  // Choose contextual overlap partners using the recorded routes, before adding shared culotte geometry.
+  const seen=new Set(participants.map(p=>p.id));
+  const graph=E.resolveOverlapGraph([...all.filter(p=>!seen.has(p.id)),...participants].sort((a,b)=>a.order-b.order));
   if(tech==="cul"){
    const main=participants.find(p=>p.role==="main"),side=participants.find(p=>p.role==="side");
    const shaft=main?.route.find(r=>r.artery===t.stem);
@@ -96,8 +99,6 @@ const BIF_SCENE=(()=>{
     side.coverage[t.stem]=[0,1,2].filter(i=>side.route[0].from<=2*(i+1)&&side.route[0].to>=2*i);
    }
   }
-  const seen=new Set(participants.map(p=>p.id));
-  const graph=E.resolveOverlapGraph([...all.filter(p=>!seen.has(p.id)),...participants].sort((a,b)=>a.order-b.order));
   const members=new Set(participants);
   if(!opts.template||opts.choices)for(const p of members)for(const next of graph.graph.get(p)||[])members.add(next);
   const local=[...members];

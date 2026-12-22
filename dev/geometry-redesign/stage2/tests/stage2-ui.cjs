@@ -320,16 +320,16 @@ test("Ordinary LAD overlap uses the same compact LM axis as its bifurcation card
 });
 
 async function auditWizard(page,artery,tech){
- await page.locator('#stadd [data-addbf="'+artery+'"]').click();
+ await page.locator('[data-addbf="'+artery+'"]:visible').first().click();
  const modal=page.locator("#bfch");
  await modal.locator('[data-bfch-t="'+tech+'"]').click();
  return modal;
 }
 const auditSubmit=modal=>modal.locator('.wform [type="submit"]').click();
 const auditMesh=(map,role)=>map.locator('.sm-active[data-mesh="'+role+'"]');
-const auditRoute=(map,role)=>auditMesh(map,role).locator('path[stroke-width="10.2"]').getAttribute("d");
+const auditRoute=(map,role)=>auditMesh(map,role).locator('path[stroke-width="10.2"]:not(.sm-hit)').getAttribute("d");
 async function auditMeshClick(page,mesh){
- const outline=mesh.locator('path[stroke-width="10.2"]');
+ const outline=mesh.locator('path[stroke-width="10.2"]:not(.sm-hit)');
  await outline.scrollIntoViewIfNeeded();
  const point=await outline.evaluate(path=>{
   const p=path.getPointAtLength(path.getTotalLength()*.88).matrixTransform(path.getScreenCTM());
@@ -385,6 +385,10 @@ test("Astra P1 confirmed TAP draft is ostial immediately and culotte still cross
     const confirmed=await auditRoute(map,"side");
     assert.notEqual(confirmed,unconfirmed);
     const ostium=await map.locator('[data-artery-axis="dv"]').evaluate(path=>path.getPointAtLength(0).x);
+    await modal.locator(".steps11 button").nth(1).click();
+    await modal.locator(".wiz-stent-line").first().click();
+    assert.equal(await modal.locator(".wiz-side-confirm").count(),0);
+    assert.equal(await auditRoute(map,"side"),confirmed);
     assert.ok(Math.abs(+confirmed.match(/^M([\d.]+)/)[1]-ostium)<.02);
    }else{
     const crossing=await auditRoute(map,"side");
@@ -436,11 +440,14 @@ test("Astra P1 culotte and adjacent ordinary LAD show the same short overlap mar
    const mid=path.getPointAtLength(path.getTotalLength()/4);
    return {span:path.getTotalLength()/2,x:mid.x};
   });
+  const shapes=svg=>svg.locator(".sm-active,.sm-ghost").evaluateAll(gs=>gs.map(g=>[g.dataset.mesh,g.dataset.devices,g.querySelector('path[stroke-width="10.2"]').getAttribute("d")]));
+  assert.ok(await bif.locator(".sm-overlap").count(),JSON.stringify(await shapes(bif)));
+  assert.ok(await ordinary.locator(".sm-overlap").count(),JSON.stringify(await shapes(ordinary)));
   const a=await marker(bif),b=await marker(ordinary);
   assert.ok(a.span>0&&a.span<=4.05&&Math.abs(a.span-b.span)<.05,JSON.stringify({a,b}));
   assert.ok(Math.abs(a.x-b.x)<.05,JSON.stringify({a,b}));
-  const mainEnd=await auditMesh(bif,"main").locator('path[stroke-width="10.2"]').evaluate(path=>path.getPointAtLength(path.getTotalLength()).x);
-  const externalStart=await bif.locator('.sm-ghost path[stroke-width="10.2"]').first().evaluate(path=>path.getPointAtLength(0).x);
+  const mainEnd=await auditMesh(bif,"main").locator('path[stroke-width="10.2"]:not(.sm-hit)').evaluate(path=>path.getPointAtLength(path.getTotalLength()).x);
+  const externalStart=await bif.locator('.sm-ghost path[stroke-width="10.2"]:not(.sm-hit)').first().evaluate(path=>path.getPointAtLength(0).x);
   assert.ok(mainEnd<a.x&&a.x<externalStart,"marker must not move either implant");
  }finally{await p.close();await ref.close()}
 });

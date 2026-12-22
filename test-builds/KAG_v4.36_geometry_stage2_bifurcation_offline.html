@@ -6432,6 +6432,9 @@ const BIF_SCENE=(()=>{
     add(role,p,null,ids.get(String(p.id))||Number($(".enum",p.card)?.textContent)||null);
    }
   }
+  // Choose contextual overlap partners using the recorded routes, before adding shared culotte geometry.
+  const seen=new Set(participants.map(p=>p.id));
+  const graph=E.resolveOverlapGraph([...all.filter(p=>!seen.has(p.id)),...participants].sort((a,b)=>a.order-b.order));
   if(tech==="cul"){
    const main=participants.find(p=>p.role==="main"),side=participants.find(p=>p.role==="side");
    const shaft=main?.route.find(r=>r.artery===t.stem);
@@ -6444,8 +6447,6 @@ const BIF_SCENE=(()=>{
     side.coverage[t.stem]=[0,1,2].filter(i=>side.route[0].from<=2*(i+1)&&side.route[0].to>=2*i);
    }
   }
-  const seen=new Set(participants.map(p=>p.id));
-  const graph=E.resolveOverlapGraph([...all.filter(p=>!seen.has(p.id)),...participants].sort((a,b)=>a.order-b.order));
   const members=new Set(participants);
   if(!opts.template||opts.choices)for(const p of members)for(const next of graph.graph.get(p)||[])members.add(next);
   const local=[...members];
@@ -6694,7 +6695,11 @@ function wizard(b,tech){
  function refreshMap(override={}){
   const map=$(".wmap",host);
   const old=$("svg",map);
-  const choices={...chosen,...override};
+  const choices={...chosen};
+  for(const [role,choice] of Object.entries(override)){
+   const prior=chosen[role];
+   choices[role]=prior?.el===choice.el?{...prior,...choice}:choice;
+  }
   const drawing=BIF_SCENE.render(b,tech,{template:true,choices,phases:index>=roles.length});
   old.insertAdjacentHTML("beforebegin",drawing.html);
   old.remove();
@@ -6732,6 +6737,7 @@ function wizard(b,tech){
   body.innerHTML=`<div class="l">Шаг ${index+1} из ${titles.length} · ${index?"Боковая":"Основная"} ветвь</div><h3>Стент · ${wizEscape(labels[role])}</h3><div class="woptions"></div>`;
   const options=$(".woptions",body);
   function accept(choice){
+   if(choice.el&&choice.el===chosen[role]?.el&&!choice.sideConfirmed)choice.sideConfirmed=chosen[role].sideConfirmed;
    const g=choice.el&&bfSideGeometry(b,choice.el,role);
    if(g?.tech==="T"&&choice.sideConfirmed!==g.signature&&!bfSideClin(b,choice.el)){
     const detail=`Стент будет описан от устья в ${SA[0][g.end]} треть ${sh(g.side)} с небольшой протрузией в стентированный участок ${sh(g.main)}. Исходная карточка сохранится.`;

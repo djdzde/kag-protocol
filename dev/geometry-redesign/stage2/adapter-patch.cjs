@@ -144,7 +144,11 @@ function updateStage2(html,adapter,css) {
  ],
  [
   " function show(){\n  const role=roles[index],other=roles[1-index];",
-  " function refreshMap(override={}){\n  const map=$(\".wmap\",host);\n  const old=$(\"svg\",map);\n  const choices={...chosen,...override};\n  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,phases:index>=roles.length});\n  old.insertAdjacentHTML(\"beforebegin\",drawing.html);\n  old.remove();\n  for(const shape of $$(\"[data-mesh]\",map))shape.onclick=()=>{\n   const step=roles.indexOf(shape.dataset.mesh);\n   if(step>=0&&step!==index&&(step===0||chosen.main)){index=step;show()}\n  };\n }\n function show(){\n  const role=roles[index],other=roles[1-index];"
+  " function refreshMap(override={}){\n  const map=$(\".wmap\",host);\n  const old=$(\"svg\",map);\n  const choices={...chosen};\n  for(const [role,choice] of Object.entries(override)){\n   const prior=chosen[role];\n   choices[role]=prior?.el===choice.el?{...prior,...choice}:choice;\n  }\n  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,phases:index>=roles.length});\n  old.insertAdjacentHTML(\"beforebegin\",drawing.html);\n  old.remove();\n  for(const shape of $$(\"[data-mesh]\",map))shape.onclick=()=>{\n   const step=roles.indexOf(shape.dataset.mesh);\n   if(step>=0&&step!==index&&(step===0||chosen.main)){index=step;show()}\n  };\n }\n function show(){\n  const role=roles[index],other=roles[1-index];"
+ ],
+ [
+  " function accept(choice){\n   const g=choice.el&&bfSideGeometry(b,choice.el,role);",
+  " function accept(choice){\n   if(choice.el&&choice.el===chosen[role]?.el&&!choice.sideConfirmed)choice.sideConfirmed=chosen[role].sideConfirmed;\n   const g=choice.el&&bfSideGeometry(b,choice.el,role);"
  ],
  [
   "f.oninput=f.onchange=()=>{f.elements.size.setCustomValidity(\"\");revealSecond();draft[source]=capture();preview()};\n   revealSecond();preview();",
