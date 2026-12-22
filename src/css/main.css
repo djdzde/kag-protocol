@@ -829,3 +829,8 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 .srow .dxloc{width:280px;max-width:100%;min-width:0;height:27px;font-size:13px;text-overflow:ellipsis}
 .srow .dxloc-warning{color:var(--err);font-weight:700;min-width:9px}
 .srow .dxloc-warning[hidden]{display:none}
+
+/* Personal route only on explicitly configured workstations. */
+#cfgdd #cntremember[hidden]{display:none}
+#cfgdd #cntremember{align-self:flex-start;box-sizing:border-box;min-height:27px;max-width:100%;height:auto;white-space:normal;text-align:left;font-size:12px}
+#cfgdd #cntadmin:disabled,#cfgdd #cntoff:disabled{opacity:1;cursor:default;color:var(--fg);background:var(--card)}
