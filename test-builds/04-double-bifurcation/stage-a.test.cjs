@@ -44,6 +44,20 @@ async function open(t, html = build) {
       bifurcations: BIFREC().map(({ seq, tech, st }) => [seq, tech, st.map(({ el, role }) => [el.dataset.seq, role])]),
       checks: BIFCHK(),
     });
+    window.fixtureTryApply = (sq, stages) => {
+      const main = document.querySelector("main");
+      const history = HIST.slice();
+      const seq = SEQ;
+      const markup = main.innerHTML;
+      const values = () => JSON.stringify(flds().map(field => field.type === "checkbox" ? field.checked : field.value));
+      const initialValues = values();
+      const applied = BIF_STAGE_A.apply(sq, stages);
+      return {
+        applied,
+        unchanged: main.innerHTML === markup && values() === initialValues && SEQ === seq,
+        historyUnchanged: HIST.length === history.length && history.every((entry, index) => entry === HIST[index]),
+      };
+    };
     if (typeof BIF_STAGE_A !== "undefined") window.fixtureDual = () => {
       const shared = fixtureImplant("tr", "o", "3,5x24");
       shared.querySelector(".tr1").checked = true;
@@ -215,4 +229,124 @@ test("ordinary single bifurcation matches stable v4.38 through native edit and U
   assert.ok(result.before.text.some((text, index) => text !== result.edited.text[index]));
   assert.deepEqual(result.restored, result.before);
   assert.deepEqual(result, baseline);
+});
+
+test("route validation rejects foreign junctions and wrong arms, and accepts a continuous inverted route", async t => {
+  const page = await open(t);
+  const state = await page.evaluate(() => {
+    const { sharedSq, otherSq, stages } = fixtureDual();
+    const wrongJunction = fixtureTryApply(sharedSq, [{
+      ...stages[0], src: "pka", bm: "pka-zmzhv", bs: "zbv",
+    }, stages[1]]);
+    const wrongRoles = fixtureTryApply(sharedSq, [stages[0], {
+      ...stages[1], members: [{ sq: sharedSq, role: "side" }, { sq: otherSq, role: "main" }],
+    }]);
+    const ladD1 = fixtureImplant("pm", "0", "2,5x18");
+    ladD1.querySelector(".etx").checked = true;
+    ladD1.querySelector(".exb").value = "dv";
+    upd();
+    const ladD1Sq = +ladD1.dataset.seq;
+    const inverted = [{
+      ...stages[0], bm: "pm-dv", bs: "pm", tech: "cul",
+      members: [{ sq: ladD1Sq, role: "main" }, { sq: sharedSq, role: "side" }],
+    }, stages[1]];
+    const siblingJunction = fixtureTryApply(sharedSq, [{ ...inverted[0], bs: "dv2" }, stages[1]]);
+    const routes = fixtureRead().routes;
+    const applied = BIF_STAGE_A.apply(sharedSq, inverted);
+    const roles = BIF_STAGE_A.records().map(stage => stage.st.find(member => member.sq === sharedSq)?.role);
+    const routesAfter = fixtureRead().routes;
+    ladD1.querySelector(".etx").checked = false;
+    upd();
+    const missingCrossing = fixtureTryApply(sharedSq, [{ ...inverted[0], id: "missing-crossing" }, inverted[1]]);
+    const side = fixtureImplant("ov", "1", "3x18");
+    upd();
+    const tap = [stages[0], { ...stages[1], tech: "T", members: [
+      { sq: sharedSq, role: "main" }, { sq: +side.dataset.seq, role: "side" },
+    ] }];
+    const nonOstialSide = fixtureTryApply(sharedSq, tap);
+    side.querySelector(".eo2").checked = true;
+    upd();
+    const ostialSide = BIF_STAGE_A.apply(sharedSq, tap);
+    return {
+      wrongJunction, wrongRoles, siblingJunction, missingCrossing, nonOstialSide, ostialSide,
+      applied, roles, routes, routesAfter,
+    };
+  });
+  const rejected = { applied: false, unchanged: true, historyUnchanged: true };
+  for (const result of [state.wrongJunction, state.wrongRoles, state.siblingJunction, state.missingCrossing, state.nonOstialSide]) {
+    assert.deepEqual(result, rejected);
+  }
+  assert.equal(state.applied, true);
+  assert.equal(state.ostialSide, true);
+  assert.deepEqual(state.roles, ["side", "main"]);
+  assert.deepEqual(state.routesAfter, state.routes);
+});
+
+test("groups own their shared and side implants exclusively, with atomic rejection", async t => {
+  const page = await open(t);
+  const state = await page.evaluate(() => {
+    const { sharedSq, otherSq, stages } = fixtureDual();
+    const first = BIF_STAGE_A.apply(sharedSq, stages);
+    const read = () => BIF_STAGE_A.records().map(({ id, sharedSq, st }) =>
+      [id, sharedSq, st.map(({ sq }) => sq)]
+    );
+    const original = read();
+    const lcxDistal = { ...stages[0], id: "lcx-distal", src: "ov", bm: "ov", bs: "vtk" };
+    const reusedOwner = fixtureTryApply(otherSq, [
+      { ...lcxDistal, members: [{ sq: otherSq, role: "main" }] }, stages[1],
+    ]);
+    const newLcx = fixtureImplant("tr", "o", "3x20");
+    newLcx.querySelector(".tr1").checked = true;
+    newLcx.querySelector(".trs").value = "ov";
+    const newLad = fixtureImplant("tr", "o", "3,5x20");
+    newLad.querySelector(".tr1").checked = true;
+    newLad.querySelector(".trs").value = "pm";
+    upd();
+    const newLcxSq = +newLcx.dataset.seq, newLadSq = +newLad.dataset.seq;
+    const nextDistal = { ...lcxDistal, members: [{ sq: newLcxSq, role: "main" }] };
+    const nextProximal = { ...stages[1], bm: "tr-ov", bs: "pm" };
+    const reusedMember = fixtureTryApply(newLcxSq, [nextDistal, {
+      ...nextProximal, members: [{ sq: newLcxSq, role: "main" }, { sq: sharedSq, role: "side" }],
+    }]);
+    const afterRejections = read();
+    const second = BIF_STAGE_A.apply(newLcxSq, [nextDistal, {
+      ...nextProximal, members: [{ sq: newLcxSq, role: "main" }, { sq: newLadSq, role: "side" }],
+    }]);
+    return { first, original, reusedOwner, reusedMember, afterRejections, second, groups: read(), newLcxSq, newLadSq };
+  });
+  const rejected = { applied: false, unchanged: true, historyUnchanged: true };
+  assert.equal(state.first, true);
+  assert.deepEqual(state.reusedOwner, rejected);
+  assert.deepEqual(state.reusedMember, rejected);
+  assert.deepEqual(state.afterRejections, state.original);
+  assert.equal(state.second, true);
+  assert.deepEqual(state.groups, [...state.original,
+    ["lcx-distal", state.newLcxSq, [state.newLcxSq]],
+    ["proximal", state.newLcxSq, [state.newLcxSq, state.newLadSq]],
+  ]);
+});
+
+test("PCI clear with Undo restores ownership, and full reset clears it", async t => {
+  const page = await open(t);
+  const state = await page.evaluate(() => {
+    const { sharedSq, otherSq, stages } = fixtureDual();
+    const initial = BIF_STAGE_A.apply(sharedSq, stages);
+    const clearPci = document.querySelector("#clear-pci");
+    clearPci.click();
+    clearPci.click();
+    const cleared = [BIF_STAGE_A.records().length, STCOUNT().length];
+    document.querySelector("#undo").click();
+    const restored = BIF_STAGE_A.records().map(stage => stage.st.map(member => member.sq));
+    document.querySelector("#rst").click();
+    document.querySelector("#rst").click();
+    const reset = [BIF_STAGE_A.records().length, STCOUNT().length];
+    const fresh = fixtureDual();
+    const reapplied = BIF_STAGE_A.apply(fresh.sharedSq, fresh.stages);
+    return { initial, cleared, restored, reset, reapplied, sharedSq, otherSq };
+  });
+  assert.equal(state.initial, true);
+  assert.deepEqual(state.cleared, [0, 0]);
+  assert.deepEqual(state.restored, [[state.sharedSq], [state.sharedSq, state.otherSq]]);
+  assert.deepEqual(state.reset, [0, 0]);
+  assert.equal(state.reapplied, true);
 });

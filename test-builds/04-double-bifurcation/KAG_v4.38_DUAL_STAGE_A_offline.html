@@ -4912,9 +4912,26 @@ const BIF_STAGE_A=(()=>{
   snap();
   return true;
  }
+ function matchesRoute(route,src,target,role){
+  if(route?.at(-1)?.artery!==target)return false;
+  // A through implant can arrive from above a straight arm. For a daughter,
+  // require the actual crossing or an ostial side implant at that junction.
+  if(target===src)return true;
+  if(route.at(-2)?.artery===src)return true;
+  return role==="side"&&route.length===1&&route[0].ostial;
+ }
  function apply(sharedSq,stages){
   const cards=implants(),shared=cards.get(sharedSq);
   if(!shared||!Array.isArray(stages)||stages.length!==2)return false;
+  const occupied=new Set();
+  for(const owner of owners()){
+   if(owner===shared||cards.get(+owner.dataset.seq)!==owner)continue;
+   for(const stage of stagesOf(owner))for(const {sq} of stage.members)occupied.add(sq);
+  }
+  if(occupied.has(sharedSq))return false;
+  const engine=STENT_MINI.sceneEngine;
+  const physical=engine.resolveImplantRoutes(sl(),[],new Set(cards.values()));
+  const routes=new Map(physical.map(({id,route})=>[id,route]));
   const ids=new Set(),junctions=new Set(),used=new Set();
   const next=[];
   for(const stage of stages){
@@ -4923,12 +4940,16 @@ const BIF_STAGE_A=(()=>{
    if(typeof id!=="string"||!id||ids.has(id)||!branches?.m?.includes(bm)||!branches.s.includes(bs)||!BTD.includes(tech))return false;
    const main=TRM(bm)?TRK(bm):bm;
    const junction=[src,...[main,bs].sort()].join("/");
+   const terminal=src==="tr"||src==="pka";
    if(main===bs||junctions.has(junction)||!Array.isArray(members))return false;
+   if(terminal?engine.parent(main)!==src||engine.parent(bs)!==src:
+    !((main===src&&engine.parent(bs)===src)||(bs===src&&engine.parent(main)===src)))return false;
    const seen=new Set(),roles=new Set(),refs=[];
    for(const member of members){
     if(!member)return false;
     const {sq,role}=member;
-    if(!cards.has(sq)||seen.has(sq)||used.has(sq)||!["main","side"].includes(role)||roles.has(role))return false;
+    if(occupied.has(sq)||seen.has(sq)||used.has(sq)||!["main","side"].includes(role)||roles.has(role))return false;
+    if(!matchesRoute(routes.get(sq),src,role==="main"?main:bs,role))return false;
     seen.add(sq);roles.add(role);refs.push({sq,role});
     if(sq!==sharedSq)used.add(sq);
    }
