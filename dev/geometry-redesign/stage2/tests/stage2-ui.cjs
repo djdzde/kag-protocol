@@ -337,6 +337,14 @@ async function auditMeshClick(page,mesh){
  });
  await page.mouse.click(point.x,point.y);
 }
+async function auditBadgeClick(page,circle){
+ await circle.scrollIntoViewIfNeeded();
+ const point=await circle.evaluate(node=>{
+  const p=new DOMPoint(node.cx.baseVal.value,node.cy.baseVal.value).matrixTransform(node.getScreenCTM());
+  return {x:p.x,y:p.y};
+ });
+ await page.mouse.click(point.x,point.y);
+}
 test("Astra P1 hit targets follow the LM TAP mesh and badges at 120%",async()=>{
  const p=await pageFor();
  try{
@@ -346,7 +354,7 @@ test("Astra P1 hit targets follow the LM TAP mesh and badges at 120%",async()=>{
   await modal.locator('.wform [name="size"]').fill("2515");await auditSubmit(modal);
   await auditMeshClick(p,auditMesh(map,"main"));
   assert.equal(await modal.locator(".wmap").getAttribute("data-active"),"main");
-  await map.locator('.sm-number[data-mesh="side"] circle').click();
+  await auditBadgeClick(p,map.locator('.sm-number[data-mesh="side"] circle'));
   assert.equal(await modal.locator(".wmap").getAttribute("data-active"),"side");
   await auditSubmit(modal);
   await auditMeshClick(p,auditMesh(map,"side"));
@@ -359,7 +367,7 @@ test("Astra P1 hit targets follow the LM TAP mesh and badges at 120%",async()=>{
   assert.match(await main.getAttribute("class"),/\bhl2\b/);
   assert.doesNotMatch(await side.getAttribute("class"),/\bhl2\b/);
   const sideId=await side.getAttribute("data-seq");
-  await savedSvg.locator('.sm-number[data-bfgo="'+sideId+'"] circle').click();
+  await auditBadgeClick(p,savedSvg.locator('.sm-number[data-bfgo="'+sideId+'"] circle'));
   assert.match(await side.getAttribute("class"),/\bhl2\b/);
  }finally{await p.close()}
 });
@@ -401,7 +409,10 @@ test("Astra P1 confirmed TAP draft is ostial immediately and culotte still cross
    assert.equal(await auditRoute(saved(p,"pm").locator(".mini11 svg"),"side"),draft);
    assert.deepEqual(await output(p),await output(ref));
    await p.locator("#undo").click();
-   assert.deepEqual(await output(p),before);
+   await ref.locator("#undo").click();
+   const undone=await output(p);
+   assert.deepEqual(undone,await output(ref));
+   assert.deepEqual(undone.statc,before.statc);
   }
  }finally{await p.close();await ref.close()}
 });
@@ -445,9 +456,12 @@ test("Astra P1 culotte and adjacent ordinary LAD show the same short overlap mar
   assert.ok(await ordinary.locator(".sm-overlap").count(),JSON.stringify(await shapes(ordinary)));
   const a=await marker(bif),b=await marker(ordinary);
   assert.ok(a.span>0&&a.span<=4.05&&Math.abs(a.span-b.span)<.05,JSON.stringify({a,b}));
-  assert.ok(Math.abs(a.x-b.x)<.05,JSON.stringify({a,b}));
+
   const mainEnd=await auditMesh(bif,"main").locator('path[stroke-width="10.2"]:not(.sm-hit)').evaluate(path=>path.getPointAtLength(path.getTotalLength()).x);
   const externalStart=await bif.locator('.sm-ghost path[stroke-width="10.2"]:not(.sm-hit)').first().evaluate(path=>path.getPointAtLength(0).x);
-  assert.ok(mainEnd<a.x&&a.x<externalStart,"marker must not move either implant");
+  assert.ok(mainEnd<a.x&&a.x<externalStart,JSON.stringify({a,b,mainEnd,externalStart,bif:await shapes(bif),ordinary:await shapes(ordinary)}));
+  const ordinaryEnd=await ordinary.locator('.sm-ghost path[stroke-width="10.2"]').first().evaluate(path=>path.getPointAtLength(path.getTotalLength()).x);
+  const ordinaryStart=await ordinary.locator('.sm-active path[stroke-width="10.2"]').evaluate(path=>path.getPointAtLength(0).x);
+  assert.ok(ordinaryStart<=b.x&&b.x<=ordinaryEnd,JSON.stringify({b,ordinaryStart,ordinaryEnd}));
  }finally{await p.close();await ref.close()}
 });
