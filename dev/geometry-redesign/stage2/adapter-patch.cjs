@@ -43,20 +43,24 @@ function updateStage2(html,adapter,css) {
  ],
  [
   "   const ink=on?\"#145a98\":\"#7896ad\";",
-  "   const ink=on?(options?.second===p?\"#007493\":\"#145a98\"):\"#7896ad\";"+ 
+  "   const second=on&&options?.second===p;\n   const ink=on?(second?\"#a64b00\":\"#145a98\"):\"#7896ad\";"+ 
    "\n   if(label?.number){\n    const end=m.route.at(-1),anchor=layout.axes.get(end.artery).point(end.to);\n    badges.push({...label,ink,anchor,device:p.id});\n   }"
  ],
  [
+  '(on?"#d4e9fb":"#e6eff5")',
+  '(on?(second?"#ffe0a6":"#d4e9fb"):"#e6eff5")'
+ ],
+ [
   '(on?"-blue":"-pale")',
-  '(on?(options?.second===p?"-blue-two":"-blue"):"-pale")'
+  '(on?(second?"-amber":"-blue"):"-pale")'
  ],
  [
   'pattern("blue","#145a98")+pattern("pale","#8ba7ba")',
-  'pattern("blue","#145a98")+(options?pattern("blue-two","#007493"):"")+pattern("pale","#8ba7ba")'
+  'pattern("blue","#145a98")+(options?pattern("amber","#a64b00"):"")+pattern("pale","#8ba7ba")'
  ],
  [
   "   const drawing='<g class=\"'+(on?\"sm-active\":\"sm-ghost\")+'\" data-devices=\"'+m.members.map(n=>n.id).join(\",\")+'\">'+contours.join(\"\")+",
-  "   const intentional=!on?[]:(scene.shared||[]).filter(z=>z.device===p)\n    .map(z=>path(layout.route([z]),'class=\"sm-shared-contour\" stroke=\"#145a98\" stroke-width=\"14\" stroke-linejoin=\"round\"'));\n   const drawing='<g class=\"'+(on?\"sm-active\":\"sm-ghost\")+'\" data-devices=\"'+m.members.map(n=>n.id).join(\",\")+'\"'+attrs+link+'>'+contours.join(\"\")+intentional.join(\"\")+"
+  "   const intentional=!on?[]:(scene.shared||[]).filter(z=>z.device===p)\n    .map(z=>path(layout.route([z]),'class=\"sm-shared-contour\" stroke=\"'+ink+'\" stroke-width=\"14\" stroke-linejoin=\"round\"'));\n   const drawing='<g class=\"'+(on?\"sm-active\":\"sm-ghost\")+'\" data-devices=\"'+m.members.map(n=>n.id).join(\",\")+'\"'+attrs+link+'>'+contours.join(\"\")+intentional.join(\"\")+"
  ],
  [
   "  const nodes=[...layout.axes.values()], labels=[];",

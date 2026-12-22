@@ -124,7 +124,7 @@ const BIF_SCENE=(()=>{
   }
   return {t,scene,participants,labels};
  }
- function decoration(t,scene,phases,layout){
+ function decoration(t,scene,phases,layout,second){
   const child=layout.axes.get(t.branch),parent=layout.axes.get(t.stem);
   if(!child||!parent)return "";
   const [x,y]=parent.point(child.at),coord=(x,y)=>x.toFixed(2)+" "+y.toFixed(2);
@@ -132,10 +132,11 @@ const BIF_SCENE=(()=>{
   const [bx,by]=exit.point(Math.min(exit.limit,.46));
   const tap=t.tech==="T"||t.tech==="rT",crush=t.tech==="crush"||t.tech==="dk";
   const side=scene.implants.find(i=>i.members.some(p=>p.role==="side"));
+  const markerInk=side?.members.includes(second)?"#a64b00":"#145a98";
   const atJunction=side?.route.some(r=>r.artery===exit.k&&r.from===0||
     r.artery===t.stem&&r.from<=child.at&&r.to>=child.at);
-  const marker=atJunction&&tap?'<path data-tech-mark="tap" d="M'+coord(x-2,y)+'L'+coord(bx,by)+'" stroke="#145a98" stroke-width="2.3" stroke-linecap="round"/>':
-   atJunction&&crush?'<path data-tech-mark="crush" d="M'+coord(x-5,y-3)+'l3 2 3 -2 3 2 3 -2" stroke="#145a98" stroke-width="2.6" fill="none"/>':"";
+  const marker=atJunction&&tap?'<path data-tech-mark="tap" d="M'+coord(x-2,y)+'L'+coord(bx,by)+'" stroke="'+markerInk+'" stroke-width="2.3" stroke-linecap="round"/>':
+   atJunction&&crush?'<path data-tech-mark="crush" d="M'+coord(x-5,y-3)+'l3 2 3 -2 3 2 3 -2" stroke="'+markerInk+'" stroke-width="2.6" fill="none"/>':"";
   if(!phases)return marker;
   const balloon=(phase,d)=>'<path data-phase="'+phase+'" d="'+d+'" stroke="#0fa7c9" stroke-width="5" stroke-linecap="round" opacity=".8"/>';
   const main=layout.axes.get(t.main),sideAxis=layout.axes.get(t.side);
@@ -151,7 +152,7 @@ const BIF_SCENE=(()=>{
   const second=[...participants].sort((a,b)=>(a.number??Infinity)-(b.number??Infinity))[1];
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
-    {participants:new Set(participants),labels,second,compactLeftMain:t.stem==="tr",tech,caption,decorate:l=>decoration(t,scene,opts.phases,l)}),
+    {participants:new Set(participants),labels,second,compactLeftMain:t.stem==="tr",tech,caption,decorate:l=>decoration(t,scene,opts.phases,l,second)}),
    key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech])};
  }
  return {render};
