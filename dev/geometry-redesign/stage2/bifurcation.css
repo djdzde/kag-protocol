@@ -4,3 +4,5 @@
 #bfch .bfStartLayout .bfc .bfv svg.stage2-scene{max-height:76px}
 .wmap .stage2-scene [data-mesh]{opacity:1;animation:none;filter:none}
 .wmap[data-active=main] .stage2-scene [data-mesh=main],.wmap[data-active=side] .stage2-scene [data-mesh=side]{filter:drop-shadow(0 0 2px #73b5e3)}
+.stage2-scene .sm-active > :not(.sm-hit),.stage2-scene .sm-ghost,.stage2-scene .sm-number-leader,.stage2-scene [data-tech-mark]{pointer-events:none}
+.stage2-scene .sm-hit{pointer-events:stroke;cursor:pointer}

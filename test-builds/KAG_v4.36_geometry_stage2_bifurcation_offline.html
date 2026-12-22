@@ -983,6 +983,8 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 #bfch .bfStartLayout .bfc .bfv svg.stage2-scene{max-height:76px}
 .wmap .stage2-scene [data-mesh]{opacity:1;animation:none;filter:none}
 .wmap[data-active=main] .stage2-scene [data-mesh=main],.wmap[data-active=side] .stage2-scene [data-mesh=side]{filter:drop-shadow(0 0 2px #73b5e3)}
+.stage2-scene .sm-active > :not(.sm-hit),.stage2-scene .sm-ghost,.stage2-scene .sm-number-leader,.stage2-scene [data-tech-mark]{pointer-events:none}
+.stage2-scene .sm-hit{pointer-events:stroke;cursor:pointer}
 .mini11{width:164px;display:inline-flex;flex:none}
 .mini11 [data-bfgo]{cursor:pointer;transition:filter .16s;pointer-events:all}
 .mini11 .lit12{filter:drop-shadow(0 0 7px #00a2ff)}
@@ -3071,7 +3073,7 @@ units.forEach(u=>{if(u.bi<0)u.L.sort((a,b)=>LK(a)-LK(b))});
 units.forEach(u=>{if(u.bi>=0){const bo=parseFloat($(".bord",B[u.bi].el).value),mo=u.L.map(e=>e.o).filter(x=>!isNaN(x));u.key=!isNaN(bo)?bo:mo.length?Math.floor(Math.min(...mo)):1000+(+B[u.bi].el.dataset.seq)}else u.key=Math.min(...u.L.map(LK))});
 const sysOf=u=>{const kk=u.bi>=0?(TRM(B[u.bi].bm)?TRK(B[u.bi].bm):B[u.bi].bm):u.L[0].k,g=RVG(kk);return g?"G"+g:ag(kk).sys};
 units.sort((a,b)=>a.key-b.key);{const so=uniq(units.map(sysOf));units.sort((a,b)=>so.indexOf(sysOf(a))-so.indexOf(sysOf(b))||a.key-b.key)}
-units.forEach((u,pi)=>{if(u.bi<0)return;const Bf=B[u.bi],n=u.key<1000?u.key:pi+1,sd=u.L.filter(e=>isSide(e,Bf)).sort((a,b)=>LK(a)-LK(b)),mn=u.L.filter(e=>!sd.includes(e)).sort((a,b)=>LK(a)-LK(b)),seq=["rT","rtt","crush","dk"].includes(Bf.tech)?sd.concat(mn):mn.concat(sd);
+units.forEach((u,pi)=>{if(u.bi<0)return;const Bf=B[u.bi],n=u.key<1000?u.key:pi+1,sd=u.L.filter(e=>isSide(e,Bf)).sort((a,b)=>LK(a)-LK(b)),mn=u.L.filter(e=>!sd.includes(e)).sort((a,b)=>LK(a)-LK(b)),seq=BF_SIDE_FIRST(Bf.tech)?sd.concat(mn):mn.concat(sd);
 seq.forEach((e,i)=>{e.auto=n+"."+(i+1)});u.L.forEach(e=>{e.sk=isNaN(e.o)?parseFloat(e.auto):e.o;const a_=e.auto;FX.push(()=>{$(".eord",RL(e.el)).placeholder=a_})});u.L.sort((a,b)=>a.sk-b.sk)});
 const defCat=s=>s=="R"?catR():s=="L"?catL():(gtype(s.slice(1))=="МКШ"?"IMA":"JR 4,0");
 const c1=$("#cat"),c2=$("#cat2"),s0=sysOf(units[0]),s1=units.map(sysOf).find(x=>x!=s0)||(s0=="L"?"R":"L");let s1_=s1;
@@ -3894,6 +3896,7 @@ const STENT_MINI=(()=>{
   };
  }
  const edge=(a,b)=>a.from<=b.to&&b.from<=a.to;
+ const sideOstialRoute=g=>[{artery:g.side,from:0,to:third(g.end)+.8,ostial:true}];
  const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const groups=new Map();
  let pending,frame=0,serial=0;
@@ -3912,7 +3915,7 @@ const STENT_MINI=(()=>{
    const target=proposed&&parent(proposed)===o.k&&row(proposed)&&(o.k!=="pka"||rcaDestinationEligible(proposed))?proposed:"";
    const end=Number(o.tr1?o.tt:o.bfSideRoute?.end??o.xtt)||0;
    const origin=o.ost?0:o.ean?4.6:from;
-   const route=[{artery:o.k,from:origin,to:o.ean?5.85:to,ostial:!!o.ost}];
+   const route=o.bfSideRoute?.tech==="T"?sideOstialRoute(o.bfSideRoute):[{artery:o.k,from:origin,to:o.ean?5.85:to,ostial:!!o.ost}];
    if(target){
     route[0].to=END;
     route.push({artery:target,from:0,to:third(end)+.7,ostial:true});
@@ -4066,6 +4069,11 @@ const STENT_MINI=(()=>{
    }
    const from=Math.max(a.from,b.from),to=Math.min(a.to,b.to);
    if(to>from&&(anchored||to-from<=cap+.01))zones.push({artery:a.artery,from,to,anchored,segments:[a,b]});
+   // A confirmed adjacent pair can be marked without shifting either endpoint.
+   else if(scene.preserve&&!a.junction&&!b.ostial&&to<=from){
+    const split=(a.to+b.from)/2;
+    if(split>a.from+cap&&split<b.to-cap)zones.push({artery:a.artery,from:split-cap/2,to:split+cap/2,anchored:false,segments:[a,b]});
+   }
   }
   const coord=p=>p.map(x=>+x.toFixed(2)).join(" ");
   const points=r=>{
@@ -4117,7 +4125,7 @@ const STENT_MINI=(()=>{
     m.route.slice(0,1).concat(m.route.slice(-1)).map((r,j)=>{
      const a=layout.axes.get(r.artery),u=j?r.to:r.from,[x,y]=a.point(u);
      return path("M"+x.toFixed(2)+" "+(y-5).toFixed(2)+"v10",'stroke="'+ink+'" stroke-width="1"');
-    }).join("")+'</g>';
+    }).join("")+(label?path(d,'class="sm-hit" stroke="transparent" stroke-width="10.2" fill="none"'): "")+'</g>';
    (on?blue:ghost).push(drawing);
   }
   for(const z of layout.zones){
@@ -4204,7 +4212,7 @@ const STENT_MINI=(()=>{
   pending={models:resolveImplantRoutes(SEM.st||[],bifs,new Set(cards)),cards,broken};
   if(!frame)frame=requestAnimationFrame(()=>{frame=0;repaint(pending)});
  };
- return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG}});
+ return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,sideOstialRoute,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG}});
 })();
 
 function bfEndField(e){
@@ -4644,7 +4652,7 @@ const stAnimOk=ln=>{try{return!UNDOING&&!ln.hidden&&!!ln.animate&&!matchMedia("(
 function stFlip(ln,first){const seen=new Set();$$(".mb",ln).forEach(e=>{const q=e.dataset.seq,f=first.get(q);seen.add(q);if(!f){e.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1.04)",opacity:1,offset:.7},{transform:"none",opacity:1}],{duration:240,easing:SEASE});return}const b=e.getBoundingClientRect(),Z_=window.ZM||1,dx=(f.r.left-b.left)/Z_,dy=(f.r.top-b.top)/Z_;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:200,easing:SEASE})});
 first.forEach((f,q)=>{if(seen.has(q)||!f.r.width)return;const g=f.el;g.removeAttribute("data-seq");g.style.cssText=`position:fixed;left:${f.r.left}px;top:${f.r.top}px;width:${f.r.width}px;height:${f.r.height}px;margin:0;pointer-events:none;z-index:4;transform:none`;document.body.append(g);g.animate([{transform:"none",opacity:1},{transform:"scale(.6)",opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"}).finished.then(()=>g.remove(),()=>g.remove())})}
 const bifName=b=>{const t=$(".bt",b),m=$(".bm",b).value,sd=$(".bs2",b).value;return`${t.options[t.selectedIndex].text} ${TRM(m)?TNM(m):ag(m).n} + ${ag(sd).n}`};
-const BTD=["prov","T","rT","tt","rtt","crush","dk","cul"],BTL={prov:"провизорное",tt:"T-стентирование",rtt:"обр. T-стентирование",T:"TAP-стентирование",rT:"обр. TAP-стентирование",crush:"crush",dk:"DK-crush",cul:"culotte"},BTO=()=>{const o=LS._bt;return Array.isArray(o)&&o.length==BTD.length&&BTD.every(v=>o.includes(v))?o:BTD};
+const BTD=["prov","T","rT","tt","rtt","crush","dk","cul"],BF_SIDE_FIRST=tech=>["rT","rtt","crush","dk"].includes(tech),BTL={prov:"провизорное",tt:"T-стентирование",rtt:"обр. T-стентирование",T:"TAP-стентирование",rT:"обр. TAP-стентирование",crush:"crush",dk:"DK-crush",cul:"culotte"},BTO=()=>{const o=LS._bt;return Array.isArray(o)&&o.length==BTD.length&&BTD.every(v=>o.includes(v))?o:BTD};
 window.BTSYNC=()=>$$(".bifb select.bt").forEach(q=>{const v=q.value,hd={};[...q.options].forEach(o=>hd[o.value]=o.hidden);q.innerHTML=BTO().map(x=>`<option value="${x}"${hd[x]?" hidden":""}>${BTL[x]}`).join("");q.value=v});
 function addBif(k,explicit=false){const sr=$(`.srow[data-k=${k}]`),d=document.createElement("div");d.className="bifb line";d.dataset.src=k;d.dataset.seq=++SEQ;if(explicit)d.dataset.bfPick="1";
 d.innerHTML=`<div class="bhd"><b class="l bt0">Бифуркация</b><button type="button" class="sm bf-edit">Изменить</button><button type="button" class="sm kt-help" data-kt-tour="bif" aria-label="Как заполнить бифуркацию" title="Как заполнить бифуркацию">?</button><b class="bnm"></b><select class="bt" tabindex="-1">${BTO().map(v=>`<option value="${v}">${BTL[v]}`).join("")}</select><span class="bfg"><span class="bf"><span class="l lbm">осн.</span><span class="br"><select class="bm" tabindex="-1">${bfOpt(BFO[k].m)}</select><button class="bw wm bwa" type="button" hidden data-bfadd="m" tabindex="-1">+ стент</button></span><label class="c swc bpv" hidden title="в основной ветви — ранее установленный стент: боковая ветвь отходит от стентированного участка, новый стент только в боковую"><input type="checkbox" class="bprv" tabindex="-1">ранее уст. стент</label></span><span class="bf"><span class="l lbs">бок.</span><span class="br"><select class="bs2" tabindex="-1">${bfOpt(BFO[k].s||BFO[k].m)}</select><button class="bw ws bwa" type="button" hidden data-bfadd="s" tabindex="-1">+ стент</button></span></span></span><span class="bsp"></span><input class="bord" placeholder="порядок" tabindex="-1" hidden><button class="sm bxd" data-delbf="1" tabindex="-1" title="убрать бифуркацию">✕</button></div>
@@ -6342,7 +6350,6 @@ const b=a.closest(".bifb");if(!b)return;const e=addIn(b,a.dataset.bfadd=="s"?$("
 const BIF_SCENE=(()=>{
  const E=STENT_MINI.sceneEngine;
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const sideFirst=tech=>["rT","rtt","crush","dk"].includes(tech);
  let serial=0;
  function topology(card,tech){
   const route=$(".bm",card).value,side=$(".bs2",card).value;
@@ -6356,7 +6363,8 @@ const BIF_SCENE=(()=>{
   return E.resolveImplantRoutes(window.SEM?.st||[],[],new Set($$(".srow .ent")));
  }
  const segment=(artery,from,to,ostial=false)=>({artery,from,to,ostial});
- function makeRoute(t,role,record,choice,schematic){
+ function makeRoute(t,role,record,choice,schematic,ostial){
+  if(ostial)return E.sideOstialRoute(ostial);
   const endKey=t[role],fromStem=role==="main"&&endKey!==t.stem;
   const needsOrigin=fromStem?t.stem:endKey;
   // A selected stent carries the existing route until an explicit draft changes it.
@@ -6387,12 +6395,12 @@ const BIF_SCENE=(()=>{
   return route;
  }
  function model(t,role,record,choice,opts,number){
-  const route=makeRoute(t,role,record,choice,opts.template);
+  const route=makeRoute(t,role,record,choice,opts.template,opts.ostial);
   if(!route.length)return null;
   const k=route[0].artery,target=route.length>1?route.at(-1).artery:"";
   const coverage=Object.fromEntries(route.map(r=>[r.artery,[0,1,2].filter(i=>r.to>=2*i&&r.from<=2*(i+1))]));
   return {...record,id:record?.id??"plan-"+role,order:record?.order??number??990,route,k,target,coverage,
-   overlap:!!record?.overlap,linked:true,member:[],role,number,card:record?.card};
+   overlap:!opts.ostial&&!!record?.overlap,linked:true,member:[],role,number,card:record?.card};
  }
  function assemble(card,tech,opts){
   const t=topology(card,tech),all=recorded();
@@ -6401,20 +6409,21 @@ const BIF_SCENE=(()=>{
   const own=opts.entries||rec?.st.map(x=>x.el)||[];
   const bySeq=new Map(all.map(p=>[String(p.id),p]));
   const participants=[],labels=new Map();
-  const numberOf=role=>t.tech==="prov"?1:role==="side"?(sideFirst(tech)?1:2):(sideFirst(tech)?2:1);
+  const order=t.oldMain?["side"]:tech==="prov"?["main"]:BF_SIDE_FIRST(tech)?["side","main"]:["main","side"];
   function add(role,record,choice,num){
-   const p=model(t,role,record,choice,opts,num);
+   const g=choice?.el&&bfSideGeometry(card,choice.el,role);
+   const ostial=g?.tech==="T"&&(choice.sideConfirmed===g.signature||bfSideClin(card,choice.el))?g:null;
+   const p=model(t,role,record,choice,{...opts,ostial},num);
    if(p){participants.push(p);labels.set(p,{role,number:num,card:opts.nums&&record?String(record.id):null})}
   }
   if(opts.template||opts.choices){
-   const hasRecorded=Object.values(opts.choices||{}).some(p=>p?.el);
    for(const role of tech==="prov"?["main"]:["main","side"]){
     if(role==="main"&&t.oldMain)continue;
     const choice=opts.choices?.[role];
     const record=choice?.el&&bySeq.get(choice.el.dataset.seq);
-    if(record||choice||opts.template)add(role,record,choice,record?Number($(".enum",record.card)?.textContent)||null:hasRecorded?null:numberOf(role));
+    if(record||choice||opts.template)add(role,record,choice,order.indexOf(role)+1);
    }
-  }else{
+ }else{
    const memberIds=new Set([...ids.keys(),...own.map(e=>e.dataset.seq)]);
    for(const p of all.filter(p=>memberIds.has(String(p.id)))){
     const last=p.route.at(-1).artery;
