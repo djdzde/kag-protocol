@@ -4028,7 +4028,7 @@ const STENT_MINI=(()=>{
 
  function layoutScene(scene){
   const axes=new Map(),dual=scene.junctions?.length===2;
-  const width=dual?320:W,height=dual?126:H,mid=dual?61:35;
+  const width=dual?385:W,height=dual?170:H,mid=dual?95:35;
   const lerp=(a,b,t)=>a+(b-a)*t;
   function axis(n,x,y,right,bottom){
    const terminalFork=terminal(n.k)&&n.children.length;
@@ -4047,14 +4047,15 @@ const STENT_MINI=(()=>{
     const [cx,cy]=point(c.at);
     const offset=terminalFork?(i===0?-1:1)*(n.children.length===1?10:12):
      (i===0?1:i%2?-1:1)*(n.children.length>2?15:16);
-    const spread=terminalFork?(i===0?-27:27):n.children.length>1?(i===0?28:-28):(cy<mid?-25:25);
-    const dest=dual?Math.max(26,Math.min(97,(terminalFork?terminalY:cy)+spread)):
+    const direction=terminalY>mid?1:-1;
+    const spread=terminalFork?(i===0?-30:30):direction*(n.children.length>1?49-i*24:35);
+    const dest=dual?Math.max(12,Math.min(height-10,terminalY+spread)):
      Math.max(20,Math.min(55,(terminalFork?terminalY:cy)+offset));
     axis(c,cx,cy,Math.max(cx+17,right),dest);
    }
   }
   for(const [i,root] of scene.anatomy.roots.entries())
-   axis(root,8,scene.anatomy.roots.length===1?mid:mid-10+23*i,width-8,mid);
+   axis(root,8,scene.anatomy.roots.length===1?mid:mid-10+23*i,width-(dual?80:8),mid);
 
   const zones=[];
   for(const {u,v,bifurcation} of scene.edges){
@@ -4108,9 +4109,9 @@ const STENT_MINI=(()=>{
   const blueModel=m=>participants?m.members.some(p=>participants.has(p)):m===selected;
   const badges=[];
   const path=(d,attrs)=>'<path d="'+d+'" '+attrs+'/>';
-  const defs=[],vessels=[],ticks=[],ghost=[],blue=[],markers=[];
+  const defs=[],vessels=[],ticks=[],ghost=[],blue=[],through=[],markers=[];
   for(const a of layout.axes.values()){
-   const d=layout.route([{artery:a.k,...range(0,a.limit)}]);
+   const d=layout.route([{artery:a.k,...range(0,a.limit)}])+(dual&&!a.children.some(c=>c.at===a.limit)?"h22":"");
    vessels.push(path(d,'stroke="#aabfce" stroke-width="12.5" stroke-linecap="round"'+(options?' data-artery-axis="'+a.k+'"':"")),
     path(d,'stroke="#e6eff5" stroke-width="10.8" stroke-linecap="round"'));
    for(const u of [2,4])if(u<a.limit){
@@ -4125,31 +4126,46 @@ const STENT_MINI=(()=>{
    const memberships=dual&&label?' data-memberships="'+esc(label.memberships)+'" data-route="'+m.route.map(r=>r.artery).join(" ")+'"':"";
    const selection=dual&&options.selected===p.id?" sm-selected":"";
    const second=on&&options?.second===p,third=on&&options?.third===p;
-   const ink=on?(second?"#a64b00":third?"#08766e":"#145a98"):"#7896ad";
+   const primary=dual&&options.shared===p;
+   const ink=on?(dual?(primary?"#145a98":"#3876a4"):second?"#a64b00":third?"#08766e":"#145a98"):"#7896ad";
+   const outer=primary?12.5:10.2;
+   const inner=primary?10.3:8.5;
    if(label?.number){
     const end=m.route.at(-1),anchor=layout.points(end,lanes?.get(end)).at(-1);
     badges.push({...label,ink,anchor,device:p.id});
    }
    defs.push('<mask id="'+key+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+width+'" height="'+meshHeight+'">'+
-    path(d,'stroke="white" fill="none" stroke-width="7.5" stroke-linejoin="round"')+'</mask>');
+    path(d,'stroke="white" fill="none" stroke-width="'+(primary?9.5:7.5)+'" stroke-linejoin="round"')+'</mask>');
    const contours=on?[]:layout.zones.filter(z=>z.anchored&&m.route.some(r=>z.segments.includes(r)))
     .map(z=>path(layout.route([z]),'class="sm-context-contour" stroke="#7896ad" stroke-width="14" stroke-linejoin="round"'));
-   const intentional=!on?[]:(scene.shared||[]).filter(z=>z.device===p)
+   const intentional=!on||dual?[]:(scene.shared||[]).filter(z=>z.device===p)
     .map(z=>path(layout.path(layout.points(z,z.lane)),'class="sm-shared-contour" stroke="'+ink+'" stroke-width="14" stroke-linejoin="round"'));
-   const drawing='<g class="'+(on?"sm-active":"sm-ghost")+selection+'" data-devices="'+m.members.map(n=>n.id).join(",")+'"'+attrs+link+memberships+'>'+contours.join("")+intentional.join("")+
-    path(d,'stroke="'+ink+'" stroke-width="10.2" stroke-linejoin="round"')+
-    path(d,'stroke="'+(on?(second?"#ffe0a6":third?"#c9efe7":"#d4e9fb"):"#e6eff5")+'" stroke-width="8.5" stroke-linejoin="round"')+
-    '<rect width="'+width+'" height="'+meshHeight+'" fill="url(#'+id+(on?(second?"-amber":third?"-teal":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
-    m.route.slice(0,1).concat(m.route.slice(-1)).map((r,j)=>{
-     const ends=layout.points(r,lanes?.get(r)),[x,y]=j?ends.at(-1):ends[0];
-     return path("M"+x.toFixed(2)+" "+(y-5).toFixed(2)+"v10",'stroke="'+ink+'" stroke-width="1"');
-    }).join("")+(label?path(d,'class="sm-hit" stroke="transparent" stroke-width="'+(dual?9.5:10.2)+'" fill="none"'): "")+'</g>';
-   (on?blue:ghost).push(drawing);
+   const caps=m.route.slice(0,1).concat(m.route.slice(-1)).map((r,j)=>{
+    const ends=layout.points(r,lanes?.get(r)),[x,y]=j?ends.at(-1):ends[0];
+    if(!dual||!on)return path("M"+x.toFixed(2)+" "+(y-5).toFixed(2)+"v10",'stroke="'+ink+'" stroke-width="1"');
+    const [nx,ny]=j?ends[ends.length-2]:ends[1],dx=nx-x,dy=ny-y;
+    const length=Math.hypot(dx,dy);
+    if(!length)return "";
+    const u=-dy/length*(outer-1)/2,v=dx/length*(outer-1)/2;
+    return path(layout.path([[x-u,y-v],[x+u,y+v]]),'stroke="'+ink+'" stroke-width="1.25"');
+   }).join("");
+   const drawing='<g class="'+(on?"sm-active":"sm-ghost")+selection+(primary?" sm-primary":"")+'" data-devices="'+m.members.map(n=>n.id).join(",")+'"'+attrs+link+memberships+'>'+contours.join("")+intentional.join("")+
+    path(d,(primary?'class="sm-through-contour" ':"")+'stroke="'+ink+'" stroke-width="'+outer+'" stroke-linejoin="round"')+
+    path(d,'stroke="'+(on?(dual?(primary?"#c3e3fb":"#e6f2fb"):second?"#ffe0a6":third?"#c9efe7":"#d4e9fb"):"#e6eff5")+'" stroke-width="'+inner+'" stroke-linejoin="round"')+
+    '<rect width="'+width+'" height="'+meshHeight+'" fill="url(#'+id+(on?(dual?"-blue":second?"-amber":third?"-teal":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
+    caps+(label?path(d,'class="sm-hit" stroke="transparent" stroke-width="'+(dual?primary?12.5:9.5:10.2)+'" fill="none"'): "")+'</g>';
+   (primary?through:on?blue:ghost).push(drawing);
   }
   for(const z of layout.zones){
    const offset=z.anchored?8:6.6,p=layout.points(z);
    const strokes=[-offset,offset].map(d=>layout.path(p.map(([x,y])=>[x,y+d]))).join("");
    markers.push(path(strokes,'class="sm-overlap" stroke="#32688f" stroke-width="1" stroke-dasharray="1.25 .9"'));
+  }
+  if(dual)for(const z of scene.shared){
+   const rails=[-4.1,4.1].map(offset=>layout.path(layout.points(z,offset))).join("");
+   markers.push(path(rails,'stroke="#eaf4fb" stroke-width="2.8" pointer-events="none"'),
+    path(rails,'class="sm-culotte-walls" data-device="'+z.device.id+'" data-stage="'+z.stage+
+    '" stroke="#3876a4" stroke-width="1.6" stroke-dasharray="3 2" pointer-events="none"'));
   }
   if(options)markers.push(options.decorate?.(layout)||"");
   const nodes=[...layout.axes.values()], labels=[];
@@ -4158,11 +4174,21 @@ const STENT_MINI=(()=>{
    const [ex]=a.point(a.limit);
    labels.push({a,band,sort:isRoot?0:ex,active:participants?[...participants].some(p=>p.route.some(r=>r.artery===a.k)):active.route.some(r=>r.artery===a.k)});
   }
-  const legend=["upper","lower"].flatMap(band=>{
+  const legend=dual?labels.map(({a,active})=>{
+   const terminalFork=a.children.some(c=>c.at===a.limit);
+   const [x,y]=a.point(terminalFork?a.limit*.4:a.limit);
+   const title=esc(a.name);
+   const leader=terminalFork?layout.path([[x,y-8],[x,y-17]]):layout.path([[x+25,y],[x+31,y]]);
+   const textX=terminalFork?x:x+34,textY=terminalFork?y-20:y+4;
+   return '<g data-artery-label="'+a.k+'" pointer-events="none">'+
+    path(leader,'stroke="#607d91" stroke-width="1" fill="none"')+
+    '<text x="'+textX+'" y="'+textY+'" text-anchor="'+(terminalFork?"middle":"start")+
+    '" fill="'+(active?"#132f49":"#4e697f")+'" font-size="11" font-weight="'+(active?700:600)+'">'+title+'</text></g>';
+  }):["upper","lower"].flatMap(band=>{
    const rowLabels=labels.filter(l=>l.band===band).sort((a,b)=>a.sort-b.sort);
    return rowLabels.map(({a,active},i)=>{
     const slot=(width-12)/rowLabels.length,x=a.k==="tr"&&a.children.length?37:6+slot*(i+.5);
-    const y=band==="upper"?12:dual?height-7:69,title=esc(a.name);
+    const y=band==="upper"?12:69,title=esc(a.name);
     const fit=a.name.length*7>slot-6?' textLength="'+(slot-6).toFixed(1)+'" lengthAdjust="spacingAndGlyphs"':"";
     return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+(active?"#132f49":"#4e697f")+
      '" font-size="12" font-weight="'+(active?700:600)+'"'+fit+'><title>'+title+'</title>'+title+'</text>';
@@ -4190,7 +4216,7 @@ const STENT_MINI=(()=>{
    '<path d="M0 0L7 7M7 0L0 7" stroke="'+color+'" stroke-width="1" fill="none"/></pattern>';
   return '<svg viewBox="0 0 '+width+' '+height+'" width="100%" height="100%" '+(options?'class="stage2-scene" data-technique="'+options.tech+'" role="group" aria-label="'+esc(options.caption)+'"':'aria-hidden="true" focusable="false"')+' style="display:block;font-family:system-ui,sans-serif">'+
    '<defs>'+pattern("blue","#145a98")+(options?pattern("amber","#a64b00"):"")+(dual?pattern("teal","#08766e"):"")+pattern("pale","#8ba7ba")+defs.join("")+'</defs><g fill="none">'+
-   vessels.join("")+ticks.join("")+ghost.join("")+blue.join("")+markers.join("")+'</g>'+legend.join("")+badge+numbers+'</svg>';
+   vessels.join("")+ticks.join("")+ghost.join("")+blue.join("")+through.join("")+markers.join("")+'</g>'+legend.join("")+badge+numbers+'</svg>';
  }
 
  function repaint({models,cards,broken}){
@@ -6649,7 +6675,7 @@ const BIF_SCENE=(()=>{
     {participants:new Set(participants),labels,second,tech,caption,decorate:l=>decoration(t,scene,opts.phases,l,second)}),
    key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.edges,scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech])};
  }
- function renderDual({stages,devices,numbers},{selected,activeStage}={}){
+ function renderDual({stages,devices,numbers,sharedSq},{selected,activeStage}={}){
   if(stages.length!==2)return "";
   const memberships=new Map(),labels=new Map();
   const junctions=stages.map(stage=>{
@@ -6681,50 +6707,50 @@ const BIF_SCENE=(()=>{
    branches.forEach((branch,i)=>{stations[branch]=2.4+1.2*i});
   }
   const anatomy=E.buildAnatomy([...context],junctions.flatMap(j=>j.arteries),stations);
-  for(const node of anatomy.nodes)if(node.k==="dv"||node.k==="vtk")node.name=AN(node.k,1);
+  const branchLabels={dv:"ДВ1",dv2:"ДВ2",vtk:"ВТК1"};
+  for(const node of anatomy.nodes)node.name=branchLabels[node.k]??node.name;
   const scene=E.buildScene([...context],edges,anatomy);
   scene.preserve=true;
   scene.junctions=junctions;
   const layout=E.layoutScene(scene);
-  scene.lanes=new Map();
+  const shared=all.find(p=>p.id===sharedSq);
+  const primaryRoute=scene.byModel.get(shared)?.route;
   scene.shared=[];
-  const shaftGroups=new Map();
   for(const stage of stages){
    if(stage.tech!=="cul")continue;
-   const participantsForStage=[...participants].filter(p=>stage.st.some(s=>s.sq===p.id));
-   const [first,second]=participantsForStage.map(device=>{
-    const route=scene.byModel.get(device).route;
-    return {device,route,shaft:route.find(segment=>segment.artery===stage.src)};
-   });
-   if(!first?.shaft||!second?.shaft)continue;
-   const from=Math.max(first.shaft.from,second.shaft.from),to=Math.min(first.shaft.to,second.shaft.to);
-   if(to<=from)continue;
-   if(!shaftGroups.has(stage.src))shaftGroups.set(stage.src,new Map());
-   const group=shaftGroups.get(stage.src);
-   for(const item of [first,second])group.set(item.shaft,item);
-   const side=stage.st.find(s=>s.role==="side");
-   const item=[first,second].find(p=>p.device.id===side?.sq);
-   if(item)scene.shared.push({device:item.device,shaft:item.shaft,artery:stage.src,from,to});
+   const member=stage.st.find(({sq})=>sq!==sharedSq);
+   const device=all.find(p=>p.id===member?.sq);
+   const shaft=scene.byModel.get(device)?.route.find(r=>r.artery===stage.src);
+   const primaryShaft=primaryRoute?.find(r=>r.artery===stage.src);
+   if(!shaft||!primaryShaft)continue;
+   const from=Math.max(primaryShaft.from,shaft.from),to=Math.min(primaryShaft.to,shaft.to);
+   if(to>from)scene.shared.push({device,stage:stage.id,artery:stage.src,from,to});
   }
-  for(const group of shaftGroups.values()){
-   const exitY=({route})=>layout.points(route.at(-1)).at(-1)[1];
-   const items=[...group.values()].sort((a,b)=>exitY(a)-exitY(b)||a.device.order-b.device.order);
-   items.forEach(({shaft},i)=>scene.lanes.set(shaft,(i-(items.length-1)/2)*10.4));
-  }
-  for(const zone of scene.shared)zone.lane=scene.lanes.get(zone.shaft);
-  const partners=[...participants].filter(p=>memberships.get(p.id).length===1);
-  const second=partners.find(p=>memberships.get(p.id)[0].junction.id==="proximal")||partners[0];
-  const third=partners.find(p=>p!==second);
+  const ostialMarks=stages.flatMap(stage=>{
+   if(!["T","rT","crush","dk"].includes(stage.tech))return [];
+   const device=all.find(p=>p.id===stage.st.find(({sq})=>sq!==sharedSq)?.sq);
+   const start=scene.byModel.get(device)?.route[0];
+   const daughter=layout.axes.get(start?.artery);
+   const parent=layout.axes.get(stage.src);
+   if(!daughter||!parent||daughter.at===null)return [];
+   const [x,y]=parent.point(daughter.at);
+   const direction=Math.sign(daughter.point(daughter.limit)[1]-y);
+   const crushed=stage.tech==="crush"||stage.tech==="dk";
+   const d=layout.path(crushed?[[x-9,y+direction*4],[x-3,y+direction*4],[x,y+direction*5]]:
+    [[x-3,y+direction*2],[x,y+direction*4.5]]);
+   return ['<path d="'+d+'" stroke="#eaf4fb" stroke-width="2.8" pointer-events="none"/>'+
+    '<path d="'+d+'" data-dual-ostium="'+stage.id+'" stroke="#164e76" stroke-width="1.7" stroke-dasharray="2 1" pointer-events="none"/>'];
+  }).join("");
   const decorate=()=>junctions.map(({id,stem,branch})=>{
    const [x,y]=layout.axes.get(stem).point(layout.axes.get(branch).at);
    const ink=id===activeStage?"#075f7b":"#647e90";
    const markerY=y-14;
-   return '<g data-junction="'+escape(id)+'" pointer-events="none"><path d="M'+x+' '+y+'V'+markerY+
+   return '<g data-junction="'+escape(id)+'" data-x="'+x+'" data-y="'+y+'" pointer-events="none"><path d="M'+x+' '+(y-8)+'V'+markerY+
     '" stroke="'+ink+'" stroke-width="1"/><circle cx="'+x+'" cy="'+markerY+'" r="3" fill="white" stroke="'+ink+
     '" stroke-width="1.5"/></g>';
-  }).join("");
+  }).join("")+ostialMarks;
   return E.renderSceneSVG(scene,layout,null,"kag-dual-"+(++serial),
-   {participants,labels,second,third,dual:true,selected,tech:"dual",caption:"Две бифуркации",decorate});
+   {participants,labels,shared,dual:true,selected,tech:"dual",caption:"Две бифуркации",decorate});
  }
  return {render,renderDual};
 })();
@@ -7206,11 +7232,18 @@ document.addEventListener("DOMContentLoaded",()=>{
  const anatomy=$("#stage-b-case"),invert=$("#stage-b-invert"),end=$("#stage-b-end"),step=$("#stage-b-step");
  const stageNames={distal:"Дистальная",proximal:"Проксимальная"};
  const branchNames={tr:"Ствол ЛКА",pm:"ПМЖВ",ov:"ОВ",dv:"ДВ1",dv2:"ДВ2",vtk:"ВТК1"};
- const techniques={prov:"Провизорная",cul:"Culotte"};
- const defaults={lad:{inverted:false,reach:2},lcx:{inverted:false,reach:2},diag:{inverted:false,reach:2}};
+ const proximalTech=$("#stage-b-proximal-tech"),distalTech=$("#stage-b-distal-tech");
+ const techniques={...BTL,prov:"Провизорная",cul:"Culotte"};
+ const defaults={lad:{proximal:"cul",distal:"prov"},lcx:{proximal:"cul",distal:"prov"},diag:{proximal:"prov",distal:"cul"}};
+ function setTechOptions(select,tech,allowReverse){
+  const values=BTD.filter(key=>allowReverse||!["rtt","rT"].includes(key));
+  const html=values.map(key=>'<option value="'+key+'">'+techniques[key]+'</option>').join("");
+  if(select.innerHTML!==html)select.innerHTML=html;
+  select.value=tech;
+ }
  const saved=new Map();
  let view="chooser",draft,selected,notice="",cachedDraft,cachedModel;
- function createModel({kind,inverted,reach}){
+ function createModel({kind,inverted,reach,proximal,distal}){
   const engine=STENT_MINI.sceneEngine;
   const {prepared,numbers}=detachedBifPlan(()=>{
    // This document contains the test fixtures only while the detached pass is active.
@@ -7236,23 +7269,30 @@ document.addEventListener("DOMContentLoaded",()=>{
     }
     return card;
    }
+   const distalTechnique=inverted?"cul":distal;
    const shared=line?implant(stem,"o","",0,2,true):implant("tr","o",stem,reach,2,true);
    if(line)$$(".es",shared)[reach].checked=true;
    const sharedSq=+shared.dataset.seq;
-   const other=line?implant(stem,"0",child,0,3):implant("tr","o",sibling,0,3);
-   const otherSq=+other.dataset.seq;
+   const makePartner=(parent,branch,technique)=>technique==="cul"?
+    implant(parent,parent==="tr"?"o":"0",branch,0,3):implant(branch,"o","",0,3);
+   // Allocate the same slots as the original fixtures, including when a technique uses only one implant.
+   const first=line?makePartner(stem,child,distalTechnique):makePartner("tr",sibling,proximal);
    implant(stem,"0","",0,1);
-   const distalSq=!line&&inverted?+implant(stem,"0",child,0,4).dataset.seq:null;
-   const member=(sq,role)=>({sq,role});
-   const stages=line?[
-    {id:"proximal",src:stem,bm:stem,bs:"dv",tech:"prov",members:[member(sharedSq,"main")]},
-    {id:"distal",src:stem,bm:inverted?stem+"-"+child:stem,bs:inverted?stem:child,tech:"cul",
-     members:inverted?[member(otherSq,"main"),member(sharedSq,"side")]:[member(sharedSq,"main"),member(otherSq,"side")]},
-   ]:[
-    {id:"distal",src:stem,bm:inverted?stem+"-"+child:stem,bs:inverted?stem:child,tech:inverted?"cul":"prov",
-     members:inverted?[member(distalSq,"main"),member(sharedSq,"side")]:[member(sharedSq,"main")]},
-    {id:"proximal",src:"tr",bm:"tr-"+stem,bs:sibling,tech:"cul",members:[member(sharedSq,"main"),member(otherSq,"side")]},
-   ];
+   const second=line?makePartner(stem,"dv",proximal):makePartner(stem,child,distalTechnique);
+   const [proximalCard,distalCard]=line?[second,first]:[first,second];
+   if(proximal==="prov")proximalCard.remove();
+   if(distalTechnique==="prov")distalCard.remove();
+   const before=[BF_SIDE_FIRST(proximal)?proximalCard:null,
+    inverted||BF_SIDE_FIRST(distalTechnique)?distalCard:null].filter(Boolean);
+   const ordered=[...before,shared,...[proximalCard,distalCard].filter(card=>!before.includes(card)&&card.isConnected)];
+   ordered.forEach((card,i)=>{$(".eord",card).value=String(i+2)});
+   const member=(card,role)=>({sq:+card.dataset.seq,role});
+   const stage=(id,src,bm,bs,tech,partner,inv=false)=>({id,src,bm,bs,tech,
+    members:tech==="prov"?[member(shared,"main")]:inv?[member(partner,"main"),member(shared,"side")]:
+     [member(shared,"main"),member(partner,"side")]});
+   const proximalStage=stage("proximal",line?stem:"tr",line?stem:"tr-"+stem,line?"dv":sibling,proximal,proximalCard);
+   const distalStage=stage("distal",stem,inverted?stem+"-"+child:stem,inverted?stem:child,distalTechnique,distalCard,inverted);
+   const stages=line?[proximalStage,distalStage]:[distalStage,proximalStage];
    const undoing=UNDOING;
    try{
     UNDOING=1;
@@ -7269,7 +7309,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  function loadCase(){
   const kind=anatomy.value;
-  draft={kind,...defaults[kind]};
+  draft={kind,inverted:false,reach:2,...defaults[kind]};
   if(!saved.has(kind))saved.set(kind,{config:{...draft},model:draftModel()});
   selected=saved.get(kind).model.sharedSq;
  }
@@ -7282,6 +7322,11 @@ document.addEventListener("DOMContentLoaded",()=>{
   end.value=String(draft.reach);
   $$("#stage-b-demo [data-preview]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.preview===view)));
   $("#stage-b-inversion-label").hidden=view==="saved";
+  const config=view==="saved"?entry.config:draft;
+  setTechOptions(proximalTech,config.proximal,config.kind!=="diag");
+  setTechOptions(distalTech,config.inverted?"cul":config.distal,false);
+  proximalTech.disabled=view==="saved";
+  distalTech.disabled=view==="saved"||config.inverted;
   $("#stage-b-length-label").hidden=view!=="editor";
   $("#stage-b-step-label").hidden=view!=="wizard"&&view!=="editor";
   $("#stage-b-save").hidden=view!=="wizard"&&view!=="editor";
@@ -7329,6 +7374,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  invert.addEventListener("change",()=>{draft.inverted=invert.checked;notice="";render()});
  end.addEventListener("change",()=>{draft.reach=Number(end.value);notice="";render()});
  step.addEventListener("change",render);
+ for(const [select,key] of [[proximalTech,"proximal"],[distalTech,"distal"]]){
+  select.addEventListener("change",()=>{draft[key]=select.value;notice="";render()});
+ }
  $("#stage-b-zoom").addEventListener("change",event=>dialog.style.setProperty("--demo-zoom",event.target.value));
  $("#stage-b-save").addEventListener("click",()=>{
   saved.set(draft.kind,{config:{...draft},model:draftModel()});
@@ -10831,7 +10879,7 @@ window.KMODEPAINT();
 .stage-b-grid{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:10px}
 .stage-b-panel{background:white;border:1px solid #d5e0e9;border-radius:11px;padding:8px 10px;min-width:0}
 .stage-b-panel h2{margin:0 0 4px;font-size:15px;color:#234965}
-.stage-b-diagram{aspect-ratio:320/126;width:100%;max-height:270px;min-height:110px}
+.stage-b-diagram{aspect-ratio:385/170;width:100%;max-height:300px;min-height:110px}
 .stage-b-diagram .sm-number{cursor:pointer}
 .stage-b-diagram .sm-number[aria-pressed=true] circle{stroke:#102f47;stroke-width:2}
 .stage-b-diagram .sm-number:focus-visible{outline:2px solid #006c93}
@@ -10867,6 +10915,8 @@ window.KMODEPAINT();
    <button type="button" data-preview="editor">Редактор</button>
   </nav>
   <div class="stage-b-toolbar">
+   <label>Проксимальная <select id="stage-b-proximal-tech"></select></label>
+   <label>Дистальная <select id="stage-b-distal-tech"></select></label>
    <label id="stage-b-inversion-label"><input id="stage-b-invert" type="checkbox"> Дистальная инверсия</label>
    <label id="stage-b-length-label">Конец общего стента <select id="stage-b-end"><option value="1">Средняя треть</option><option value="2">Дистальная треть</option></select></label>
    <label id="stage-b-step-label" hidden>Развилка <select id="stage-b-step"><option value="distal">Дистальная</option><option value="proximal">Проксимальная</option></select></label>

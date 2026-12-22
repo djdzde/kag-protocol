@@ -36,9 +36,22 @@ async function read(page) {
     const meshes = [...svg.querySelectorAll(".sm-active")].map(el => ({
       sq: el.dataset.devices, num: el.dataset.number, route: el.dataset.route,
       roles: el.dataset.memberships, d: el.querySelector(".sm-hit").getAttribute("d"),
-      color: el.querySelector('path[stroke="#145a98"],path[stroke="#a64b00"],path[stroke="#08766e"]')?.getAttribute("stroke"),
+      color: el.querySelector("path[stroke]").getAttribute("stroke"),
     }));
+    const contour = svg.querySelector(".sm-through-contour");
     return {
+      contour: {
+        d: contour.getAttribute("d"),
+        width: +contour.getAttribute("stroke-width"),
+        coversJunctions: [...svg.querySelectorAll("[data-junction]")].every(el =>
+          contour.isPointInStroke(new DOMPoint(+el.dataset.x, +el.dataset.y))),
+        onTop: svg.querySelectorAll(".sm-active")[meshes.length - 1].classList.contains("sm-primary"),
+      },
+      walls: [...svg.querySelectorAll(".sm-culotte-walls")].map(el => ({
+        stage: el.dataset.stage, device: el.dataset.device, d: el.getAttribute("d"),
+        dash: el.getAttribute("stroke-dasharray"),
+      })),
+      ostial: [...svg.querySelectorAll("[data-dual-ostium]")].map(el => el.dataset.dualOstium),
       shared: meshes.find(mesh => mesh.sq === dialog.dataset.shared),
       meshes,
       badges: [...svg.querySelectorAll(".sm-number")].map(el => [el.dataset.forDevice, el.dataset.number]),
@@ -46,6 +59,14 @@ async function read(page) {
         el.dataset.junction, Number(el.querySelector("circle").getAttribute("cx")),
       ]),
       axes: [...svg.querySelectorAll("[data-artery-axis]")].map(el => el.dataset.arteryAxis),
+      labels: Object.fromEntries([...svg.querySelectorAll("[data-artery-label]")].map(label => {
+        const text = label.querySelector("text");
+        const bounds = text.getBBox();
+        return [label.dataset.arteryLabel, {
+          text: text.textContent, y: bounds.y, right: bounds.x + bounds.width,
+        }];
+      })),
+      width: svg.viewBox.baseVal.width,
       ghost: svg.querySelectorAll(".sm-ghost").length,
       ghostHit: svg.querySelectorAll(".sm-ghost .sm-hit").length,
       overlap: svg.querySelectorAll(".sm-overlap").length,
@@ -62,11 +83,23 @@ function verify(state, route, roles, count, zoom, number = "2") {
   assert.deepEqual(state.badges, state.meshes.map(m => [m.sq, m.num]).sort((a, b) => Number(a[1]) - Number(b[1])));
   assert.deepEqual([state.shared.route, state.shared.roles, state.shared.num, state.shared.color], [route, roles, number, "#145a98"]);
   assert.ok(state.meshes.every(m => m.d.match(/M/g).length === 1 && m.d.includes("L")));
+  assert.equal(state.contour.d, state.shared.d);
+  assert.equal(state.contour.width, 12.5);
+  assert.ok(state.contour.coversJunctions && state.contour.onTop);
+  assert.ok(state.meshes.filter(m => m !== state.shared).every(m => m.color === "#3876a4"));
+  for (const wall of state.walls) {
+    assert.equal(wall.d.match(/M/g).length, 2);
+    assert.ok(wall.dash);
+    assert.notEqual(wall.device, state.shared.sq);
+    assert.ok(state.meshes.some(mesh => mesh.sq === wall.device));
+  }
   assert.equal(state.junctions.length, 2);
   assert.notEqual(state.junctions[0][1], state.junctions[1][1]);
   assert.equal(state.ghost, 1);
   assert.equal(state.ghostHit, 0);
   assert.ok(state.overlap > 0 && state.near > 0);
+  assert.deepEqual(Object.keys(state.labels).sort(), [...state.axes].sort());
+  assert.ok(Object.values(state.labels).every(label => label.y >= 0 && label.right <= state.width));
   assert.equal(state.zoom, zoom);
 }
 
@@ -103,7 +136,7 @@ test("all four surfaces use the same mesh, badge and click target across the two
       const state = await read(page);
       verify(state, route, "distal:main proximal:main", 2, Number(reachZoom));
       assert.ok(state.axes.includes(child));
-      assert.equal(state.meshes.find(m => m.sq !== state.shared.sq).color, "#a64b00");
+      assert.deepEqual(state.walls.map(wall => wall.stage), ["proximal"]);
       if (common) assert.deepEqual(state.meshes, common);
       common = state.meshes;
       if (preview === "wizard") {
@@ -111,8 +144,8 @@ test("all four surfaces use the same mesh, badge and click target across the two
         assert.equal(await page.locator("#stage-b-stages [data-current]").getAttribute("data-stage"), "proximal");
       }
       const other = state.meshes.find(m => m.sq !== state.shared.sq);
-      // The first points of both implants are in the same LM shaft.
-      await meshClick(page, other.sq, 0.1);
+      // The common shaft belongs to the through implant, the branch to the secondary.
+      await meshClick(page, other.sq, 0.85);
       await meshClick(page, state.shared.sq, 0.1);
       await page.locator(`#stage-b-diagram .sm-number[data-for-device="${other.sq}"]`).press("Enter");
       assert.equal((await read(page)).chosen, other.sq);
@@ -136,9 +169,9 @@ test("inversion preserves shared identity, while the editor updates and saves it
   verify(inverted, "tr ov", "distal:side proximal:main", 3, 1.2, "3");
   assert.equal(inverted.shared.sq, baseline.shared.sq);
   const distal = inverted.meshes.find(m => m.route === "ov vtk" && m.roles === "distal:main");
-  assert.equal(distal?.color, "#08766e");
-  assert.equal(inverted.meshes.find(m => m.roles === "proximal:side")?.color, "#a64b00");
-  await meshClick(page, distal.sq, 0.6);
+  assert.equal(distal?.color, "#3876a4");
+  assert.deepEqual(inverted.walls.map(wall => wall.stage).sort(), ["distal", "proximal"]);
+  await meshClick(page, distal.sq, 0.85);
   await meshClick(page, inverted.shared.sq, 0.1);
   await page.selectOption("#stage-b-end", "1");
   const adjusted = await read(page);
@@ -161,11 +194,41 @@ test("LAD–D1–D2 keeps two distinct junctions on one artery at 150%", async t
   const state = await read(page);
   verify(state, "pm", "proximal:main distal:main", 2, 1.5);
   assert.ok(state.axes.includes("dv") && state.axes.includes("dv2"));
+  assert.deepEqual([state.labels.dv.text, state.labels.dv2.text], ["ДВ1", "ДВ2"]);
+  assert.ok(Math.abs(state.labels.dv.y - state.labels.dv2.y) >= 20);
   assert.ok(state.meshes.some(m => m.route === "pm dv2"));
   const sharedEnd = page.locator(`#stage-b-diagram .sm-number[data-for-device="${state.shared.sq}"]`);
   await sharedEnd.click();
   assert.equal((await read(page)).chosen, state.shared.sq);
   await screenshot(page, "stage-b-150.png");
+});
+
+test("all eight techniques keep one through implant and TAP + TAP marks both ostia", async t => {
+  const page = await open(t);
+  await button(page, "wizard");
+  const proximal = page.locator("#stage-b-proximal-tech");
+  assert.deepEqual(await proximal.locator("option").evaluateAll(els => els.map(el => el.value)),
+    ["prov", "T", "rT", "tt", "rtt", "crush", "dk", "cul"]);
+  const baseline = await read(page);
+  for (const tech of ["prov", "T", "rT", "tt", "rtt", "crush", "dk", "cul"]) {
+    await proximal.selectOption(tech);
+    const state = await read(page);
+    const sideFirst = ["rT", "rtt", "crush", "dk"].includes(tech);
+    verify(state, "tr pm", "distal:main proximal:main", tech === "prov" ? 1 : 2, 1, sideFirst ? "3" : "2");
+    assert.equal(state.shared.sq, baseline.shared.sq);
+    assert.deepEqual(state.walls.map(wall => wall.stage), tech === "cul" ? ["proximal"] : []);
+    assert.deepEqual(state.ostial, ["T", "rT", "crush", "dk"].includes(tech) ? ["proximal"] : []);
+  }
+  await proximal.selectOption("T");
+  await page.selectOption("#stage-b-distal-tech", "T");
+  const tap = await read(page);
+  verify(tap, "tr pm", "distal:main proximal:main", 3, 1);
+  assert.deepEqual(tap.ostial.sort(), ["distal", "proximal"]);
+  assert.deepEqual(tap.walls, []);
+  for (const implant of tap.meshes) await meshClick(page, implant.sq, 0.85);
+  await page.locator("#stage-b-save").click();
+  assert.deepEqual((await read(page)).meshes, tap.meshes);
+  await screenshot(page, "stage-b-double-tap.png");
 });
 
 test("ordinary single-bifurcation wizard, saved card and protocol match Stage A", async t => {
