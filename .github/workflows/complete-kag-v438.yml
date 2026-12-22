@@ -1,0 +1,47 @@
+name: Complete KAG 4.38 mirror
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/complete-kag-v438.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v438
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Complete only the verified existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+          EXPECTED_NEW: 8233afa71763a9f0201ee58717bc4fb615584e40dceb6c448e8a49571c2ca9f6
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 3 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = a614f84ae4561ba4d5c4317166b965f4c2962c5e
+          test "$(cat version.txt)" = "4.37"
+          printf '%s  %s\n' '53ae430c84ac90204f01e0ee1c0dde09563a0e96f2b09bdd4f44b72782057b2d' KAG.html | sha256sum --check
+          git fetch --depth 2 origin tag v4.38
+          test "$(git rev-parse v4.38)" = dee9558a8ea9800c29623b9c7eaa1cce57ed6d19
+          test "$(git rev-parse v4.38^)" = a614f84ae4561ba4d5c4317166b965f4c2962c5e
+          export RELEASE_JSON="$RUNNER_TEMP/release.json" RELEASE_HTML="$RUNNER_TEMP/KAG_v4.38.html"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v4.38" > "$RELEASE_JSON"
+          gh release download v4.38 -R "$GITHUB_REPOSITORY" -p KAG_v4.38.html -O "$RELEASE_HTML"
+          printf '%s  %s\n' "$EXPECTED_NEW" "$RELEASE_HTML" | sha256sum --check
+          git show v4.38:KAG.html > "$RUNNER_TEMP/tag.html"
+          cmp "$RELEASE_HTML" "$RUNNER_TEMP/tag.html"
+          python3 .github/kag-438/mirror.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-ff --no-edit v4.38
+          test "$(cat version.txt)" = "4.38"
+          cmp KAG.html "$RELEASE_HTML"
+          git push origin HEAD:main

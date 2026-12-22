@@ -4,6 +4,7 @@ import os
 import re
 import time
 import sys
+from pathlib import Path
 NEW = os.environ["EXPECTED_NEW"]
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode, urlsplit
@@ -86,7 +87,8 @@ def preflight():
 
 def main():
     suffix = "tags/v4.38"
-    release = obj(RELEASES + suffix, "Read GitHub release")
+    release = (json.loads(Path(os.environ["RELEASE_JSON"]).read_text())
+               if os.environ.get("RELEASE_JSON") else obj(RELEASES + suffix, "Read GitHub release"))
     tag = release.get("tag_name", "")
     if release.get("draft") or release.get("prerelease") or not re.fullmatch(r"v\d+\.\d+", tag):
         stop("GitHub release is not a stable KAG version")
@@ -122,7 +124,8 @@ def main():
     if not same(linked, anchor_digest):
         stop("Authorized folder does not match the public destination; no upload.")
 
-    payload = request(expected_url, "Download stable GitHub HTML")
+    payload = (Path(os.environ["RELEASE_HTML"]).read_bytes()
+               if os.environ.get("RELEASE_HTML") else request(expected_url, "Download stable GitHub HTML"))
     if len(payload) != asset.get("size") or hashlib.sha256(payload).hexdigest() != digest:
         stop("Downloaded HTML does not match GitHub's release digest.")
     dest = FOLDER + "/" + filename
