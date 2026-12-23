@@ -139,7 +139,7 @@ function copyOutput(button){
 
 function clearPci(){
  snap();
- copiedTexts.delete("o5");
+ // Undo restores PCI. Only clipboard attempts still pending are invalidated.
  copyRequests.delete("o5");
  $("#evpop")?.remove();
  $$(".draft14,.srow .ent,.srow .bent,.srow .bifb,.srow .dxc,#dtray .dxc,#evts .evt").forEach(element=>element.remove());

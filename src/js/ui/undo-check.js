@@ -187,6 +187,10 @@ if(on("stent")){const h1=num($("#hep").value),h2=num($("#hep2").value);if(!isNaN
 $$(".srow:not(.hid) .dxc[data-dx-invalid]").forEach(c=>add($(".dxloc",c),"Диссекция: выбранная локализация больше не соответствует маршруту или порядку стентов — уточните её заново"));
 let newStale=false;
 for(const [id,copy] of copiedTexts){
+ if(id==="o5"&&!GEN.o5){
+  copy.stale=false;
+  continue;
+ }
  const field=$("#"+id);
  const stale=field.value!==copy.text||!!field.dataset.d&&GEN[id]!==copy.generated&&field.value!==GEN[id];
  if(stale){
