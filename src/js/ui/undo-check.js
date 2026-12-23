@@ -47,6 +47,22 @@ function blinkWarnings(button){
  button.classList.add("wblink");
 }
 
+function warningThirds(stent){
+ const thirds=stent.ix;
+ if(stent.tr1&&stent.k==="tr")return [0,1,2];
+ if($(".eo2",stent.el)?.checked&&thirds.length)return [0,1,2].filter(i=>i<=Math.max(...thirds));
+ return thirds;
+}
+
+function treatsOldStentEdge(stent,artery){
+ if(!artery.sop||stent.bf||stent.tr1||stent.xt)return false;
+ const old=artery.ss.flatMap((selected,i)=>selected?[i]:[]);
+ if(!old.length)return false;
+ const distal=artery.sop==="d",edge=distal?old.at(-1):old[0];
+ const thirds=warningThirds(stent),outward=i=>distal?i>edge:i<edge;
+ return artery.v[edge]>0&&thirds.includes(edge)&&thirds.some(outward)&&thirds.every(i=>i===edge||outward(i));
+}
+
 /* мягкие предупреждения: не мешают, только подсказывают */
 var WARN=[];function warnMark(){const w=[],add=(e,t)=>w.push({e,t:RNGF(t)}),nmOf=r=>{const a=ag(r.dataset.k);return a?BNm(r.dataset.k):r.dataset.k},tok=(tx,n)=>new RegExp("(^|[^А-ЯЁа-яё0-9-])"+n.replace(/[-]/g,"\\-")+"(?![А-ЯЁа-яё0-9-])").test(tx),
 o1=($("#o1").value.split("КОРОНАРОГРАФИЯ.")[1]||""),o2=on("stent")?(window.ST2T!=null&&!$("#o2").dataset.d?ST2T:$("#o2").value):"",o5=$("#o5").value,o5r=(o5.match(/ангиографии \((.*?)\), коллегиально/)||[])[1]||"";
@@ -119,7 +135,7 @@ if(k(".occ")&&on("oks")&&c(".ot")&&c(".ot").value=="c"&&k(".thr"))add(c(".ot"),`
 if(k(".nrm")&&(mx>0||k(".occ")||k(".stn")))add(c(".nrm"),`${n}: отмечено «норма», но есть данные о поражении`);
 if(!G&&r.dataset.k!="tr"&&!$("#o1").dataset.d&&(mx>0||k(".occ")||k(".stn"))&&o1&&!tok(o1,n)&&!(new RegExp("^("+[AN("dv"),AN("vtk"),AN("zbv")].join("|")+")-1$").test(n)&&o1.includes("("+n.split("-")[0]+")-1:")))add($(".v",r),`${n}: введённые данные не попадают в протокол КАГ (ветвь не описывается — например, из-за окклюзии проксимальнее)`);
 if(!G&&r.dataset.k!="tr"&&!$("#o5").dataset.d&&!$("#o2").dataset.d&&!(window.FFRL||[]).some(x=>x.k==r.dataset.k&&!x.st)&&mx>0&&o2&&o5r&&tok(o2,n)&&!tok(o5r,n)&&!(()=>{const L=sl().filter(e=>e.k==r.dataset.k);return L.length&&window.dxOf&&L.every(e=>dxOf(e.el))})())add($(".v",r),`${n}: стеноз до ${mx}% упоминается в протоколе стентирования, но не указан в эпикризе`)});
-if(on("stent"))try{const L3=a=>a.map(i=>"ПСД"[i]).join(", "),CS=[];sl().forEach(e=>{if(e.k.startsWith("g_")||dxOf(e.el))return;const r=row(e.k);if(!r||r.classList.contains("hid"))return;const les=LES(R(r)),i0=[...e.ix],eo=$(".eo2",e.el),ix=e.tr1&&e.k=="tr"?[0,1,2]:eo&&eo.checked&&i0.length?[0,1,2].filter(i=>i<=Math.max(...i0)):i0;if(les.length&&ix.length)CS.push({e,les,ix,ok:ix.some(i=>les.includes(i))})});{let ch=1;while(ch){ch=0;CS.forEach(c=>{if(c.ok||!c.e.ov)return;if(CS.some(d=>d!==c&&d.ok&&d.e.k==c.e.k&&d.ix.some(i=>c.ix.some(j=>Math.abs(i-j)<=1)))){c.ok=1;ch=1}})}}CS.forEach(c=>{if(!c.ok)add($(".es",c.e.el)||null,`${BNm(c.e.k)}: новый стент (${L3(c.ix)}) не перекрывает поражение (${L3(c.les)}) — проверьте трети в карточке стента: предилатация в тексте описывается по месту стента`)})}catch(_){ERR(_)}
+if(on("stent"))try{const L3=a=>a.map(i=>"ПСД"[i]).join(", "),CS=[];sl().forEach(e=>{if(e.k.startsWith("g_")||dxOf(e.el))return;const r=row(e.k);if(!r||r.classList.contains("hid"))return;const les=LES(R(r)),ix=warningThirds(e);if(les.length&&ix.length)CS.push({e,les,ix,ok:ix.some(i=>les.includes(i))})});{let ch=1;while(ch){ch=0;CS.forEach(c=>{if(c.ok||!c.e.ov)return;if(CS.some(d=>d!==c&&d.ok&&d.e.k==c.e.k&&d.ix.some(i=>c.ix.some(j=>Math.abs(i-j)<=1)))){c.ok=1;ch=1}})}}CS.forEach(c=>{if(!c.ok)add($(".es",c.e.el)||null,`${BNm(c.e.k)}: новый стент (${L3(c.ix)}) не перекрывает поражение (${L3(c.les)}) — проверьте трети в карточке стента: предилатация в тексте описывается по месту стента`)})}catch(_){ERR(_)}
 if(!LS._sc&&!$("#cl").dataset.t&&/коллегиально/.test(o5)){const dy=isDay();w.push({e:$("#cl"),t:`Консилиум в эпикризе подставляется по времени суток (${cnDESC()}; настраивается кнопкой ✎ у заголовка) и по ОКС. Сейчас ${dy?"дневная смена":"дежурная смена"}: ${$$(".cl1").filter(x=>x.checked).map(x=>x.parentNode.textContent.trim()).join(", ")||"—"}. Отметки можно изменить вручную. Эта подсказка показывается один раз`,once:"_sc"})}
 {const dp=($("#dep").value||"").trim();if(on("stent")&&on("oks")&&dp&&dp!==depO()&&!/ОРИТ|реаним|БИТ|интенсив/i.test(dp))add($("#dep"),`ОКС, а пациент переводится в «${dp}» — обычно после ОКС перевод в ${depO()}. Проверьте отделение`)}
 {const dp=($("#dep").value||"").trim(),ph=(o2.match(/Для динамического наблюдения и лечения[^.]*/)||[])[0];if(ph&&!on("oks"))add($("#dep"),`Плановый пациент переводится в ${dp} — в протокол стентирования добавлена фраза «${ph}»`)}
@@ -127,7 +143,7 @@ if(!LS._sc&&!$("#cl").dataset.t&&/коллегиально/.test(o5)){const dy=i
 if(on("stent"))try{const E_=sl(),KID_={tr:["pm","ov"],pm:XB.pm,ov:XB.ov,pka:XB.pka};Object.keys(KID_).forEach(M=>{const msr=$(`.srow[data-k=${M}]`);if(!msr||msr.classList.contains("hid")||$(`.bifb[data-src=${M}]`,msr)||!E_.some(e=>e.k==M))return;const no=(msr.dataset.nobf||"").split(",");KID_[M].forEach(C=>{if(no.includes(C))return;const ce=E_.find(e=>e.k==C&&e.ost&&!bfOfE(e.el));if(!ce)return;w.push({e:$(".es",ce.el)||ce.el,t:`Стент в ${BNm(M)} и стент от устья ${BNm(C)} — это бифуркационное стентирование?`,btn:[["да","bfy",M,C],["нет","bfn",M,C]]})})})}catch(_){ERR(_)}
 if(on("stent"))try{const E_=sl();["dv","dv2","dv3","vtk","vtk2","vtk3","zbvo","zmo"].forEach(C=>{const r=row(C),f=r&&$(".fst",r),sr=$(`.srow[data-k=${C}]`);if(!f||!f.checked||(f.closest(".fstw")||{}).hidden||!sr||sr.dataset.nobfp)return;const ce=E_.find(e=>e.k==C&&e.ost&&!bfOfE(e.el));if(!ce)return;const M=PAR[C];w.push({e:$(".es",ce.el)||ce.el,t:`${BNm(C)} отходит от стента ${BNm(M)}, стент от устья — оформить как бифуркацию с ранее установленным стентом (TAP)?`,btn:[["добавить","bpy",M,C],["не нужно","bpn",M,C]]})})}catch(_){ERR(_)}
 if(on("stent"))$$(".srow.hid").forEach(sr=>{const k=sr.dataset.k;if(!k.startsWith("g_")||!$(".ent",sr))return;const r=row(k);if(!r||r.classList.contains("hid"))return;add($(".v",r),`${ag(k).n}: стент в шунт, но в шунте не отмечено поражение (стеноз, окклюзия, тромбоз) — стент скрыт и в протокол не попадает`)});
-if(on("stent"))try{const cv={},L3=a=>a.map(i=>"ПСД"[i]).join(", ");sl().forEach(e=>{if(e.k.startsWith("g_")||dxOf(e.el))return;const eo=$(".eo2",e.el),i0=[...e.ix],ix=e.tr1&&e.k=="tr"?[0,1,2]:eo&&eo.checked&&i0.length?[0,1,2].filter(i=>i<=Math.max(...i0)):i0;(cv[e.k]=cv[e.k]||{s:new Set(),el:e.el});ix.forEach(i=>cv[e.k].s.add(i));if(e.tr1&&e.tb)(cv[e.tb]=cv[e.tb]||{s:new Set(),el:e.el}).s.add(0);if(e.xt&&e.xb)(cv[e.xb]=cv[e.xb]||{s:new Set(),el:e.el}).s.add(0)});
+if(on("stent"))try{const cv={},L3=a=>a.map(i=>"ПСД"[i]).join(", ");sl().forEach(e=>{if(e.k.startsWith("g_")||dxOf(e.el))return;const ix=warningThirds(e);(cv[e.k]=cv[e.k]||{s:new Set(),el:e.el});ix.forEach(i=>cv[e.k].s.add(i));if(e.tr1&&e.tb)(cv[e.tb]=cv[e.tb]||{s:new Set(),el:e.el}).s.add(0);if(e.xt&&e.xb)(cv[e.xb]=cv[e.xb]||{s:new Set(),el:e.el}).s.add(0)});
 Object.keys(cv).forEach(k=>{const r=row(k);if(!r||(r.classList.contains("hid")&&!ohid(k)))return;const o=R(r),les=LES(o),C=cv[k].s;if(!les.some(i=>C.has(i)))return;const un=[0,1,2].filter(i=>!C.has(i)&&((o.v[i]!=null&&o.v[i]>=70)||(o.occ&&o.oc[i])));if(un.length)add($(".es",cv[k].el)||null,`${BNm(k)}: стент в ${L3([...C].filter(i=>i<3).sort())}, а значимое поражение в ${un.map(i=>"ПСД"[i]+(o.occ&&o.oc[i]?" (окклюзия)":` (${o.v[i]}%)`)).join(", ")} не покрыто — проверьте трети в карточке стента или добавьте стент`)})}catch(_){ERR(_)}
 {const NM={o1:"Протокол КАГ",o3:"Заключение КАГ",o6:"Название операции",o2:"Протокол стентирования",o4:"Исход операции",o5:"Эпикриз"};Object.keys(NM).forEach(id=>{const t=$("#"+id);if(t&&t.dataset.d&&GEN[id]!=null&&t.value.trim()!==String(GEN[id]).trim())add(t,`Поле «${NM[id]}» исправлено вручную и больше не обновляется — изменения в бланке туда не попадают. Нажмите «↻ собрать заново» под полем`)})}
 (window.FFRW2||[]).forEach(k=>{const r=row(k);if(r)add($(".v",r),`${BNm(k)}: ${on("frk")?"ФРК":"МРК"} стоит после стента этой артерии — передвиньте таблетку перед стентом; контроль после стента — «+» → «контроль МРК / ФРК» в карточке стента`)});
@@ -141,7 +157,7 @@ if(!les.length&&!(o.stn&&o.rs)&&!dx&&!ohid(e.k)&&!((e.tr1&&LES(R(row(e.tb))).len
 if(dx&&!les.length&&!(o.stn&&o.rs)&&!ohid(e.k)&&!bfOfE(e.el)&&!st.some(x=>x!==e&&x.k==e.k&&!(window.dxOf&&dxOf(x.el))))add($(".dxo",dx),`${n}: стент по поводу диссекции, но в ${n} не отмечено исходное поражение (стеноз, окклюзия) — диссекция без вмешательства в этой артерии маловероятна, а в тексте окажется «предилатация стеноза». Отметьте поражение в ${n}`);
 if(dx&&e.bf){const bb=bfOfE(e.el),dest=e.tr1?e.tb:e.xt?e.xb:e.k,side=bb&&$(".bs2",bb).value,role=e.el.dataset.bfPickRole||(dest===side?"side":"main");
 if(bb&&role==="main")add($(".dxo",dx),`${n}: диссекция привязана к стенту основной ветви бифуркации — в тексте она будет описана перед имплантацией этого стента`)}
-if(o.stn&&e.ix.some(i=>o.ss[i])&&!o.rs&&!(o.occ&&(o.ocs||o.ocx))&&!(o.th&&o.ths))add(ez,`${n}: новый стент в ранее установленный стент без рестеноза, окклюзии или тромбоза`);
+if(o.stn&&e.ix.some(i=>o.ss[i])&&!o.rs&&!(o.occ&&(o.ocs||o.ocx))&&!(o.th&&o.ths)&&!treatsOldStentEdge(e,o))add(ez,`${n}: новый стент в ранее установленный стент без рестеноза, окклюзии или тромбоза`);
 {const bg=$(".brg",r);if(bg&&bg.checked&&e.ix.includes(+$(".brs",r).value))add(ez,`${n}: стент в зоне миокардиального мостика`)}
 {const dc=$(".dia",r);if(dc&&dc.checked&&$(".dsel",r).value=="менее 2 мм")add(ez,`${n}: стент в артерию диаметром менее 2 мм`)}
 const z=zp(e.z);if(z&&(z.d<2||z.d>5||z.L<8||z.L>48))add(ez,`${n}: размер стента ${zs(e.z)} мм — проверьте`);
