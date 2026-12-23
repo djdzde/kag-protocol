@@ -35,6 +35,18 @@ m($("#cat2"),on("c2on")&&em($("#cat2")))}
 m($("#dom"),vis("zmo")&&$("#dom").value=="п");
 $$("#dtray .dxc").forEach(x=>{x.classList.add("req");bad.push(x)});MISS=bad;const b=$("#miss");b.hidden=!bad.length;b.textContent="не заполнено: "+bad.length;warnMark()}
 
+const copiedTexts=new Map();
+const copyRequests=new Map();
+const copyWarnings={
+ o3:"Протокол коронарографии изменён. Заключение КАГ скопировано со старыми данными. Проверьте тексты",
+ o5:"Протокол операции изменён. Эпикриз скопирован со старыми данными. Проверьте тексты"
+};
+function blinkWarnings(button){
+ button.classList.remove("wblink");
+ void button.offsetWidth;
+ button.classList.add("wblink");
+}
+
 /* мягкие предупреждения: не мешают, только подсказывают */
 var WARN=[];function warnMark(){const w=[],add=(e,t)=>w.push({e,t:RNGF(t)}),nmOf=r=>{const a=ag(r.dataset.k);return a?BNm(r.dataset.k):r.dataset.k},tok=(tx,n)=>new RegExp("(^|[^А-ЯЁа-яё0-9-])"+n.replace(/[-]/g,"\\-")+"(?![А-ЯЁа-яё0-9-])").test(tx),
 o1=($("#o1").value.split("КОРОНАРОГРАФИЯ.")[1]||""),o2=on("stent")?(window.ST2T!=null&&!$("#o2").dataset.d?ST2T:$("#o2").value):"",o5=$("#o5").value,o5r=(o5.match(/ангиографии \((.*?)\), коллегиально/)||[])[1]||"";
@@ -157,7 +169,17 @@ if(on("stent"))$$(".srow:not(.hid) .ent .fcc").forEach(c=>{const f=$(".fcv",c),k
 {const r=row("pka");if(vis("pka")&&$(".stn",r).checked&&$(".str",r)&&$(".str",r).checked&&!$$(".ss",r)[2].checked)add($(".strb",r),`ПКА: ранее установленный стент с переходом в ${$(".strb",r).value} должен захватывать дистальную треть ПКА — отметьте Д`)}
 if(on("stent")){const h1=num($("#hep").value),h2=num($("#hep2").value);if(!isNaN(h1)&&!isNaN(h2)&&h2<h1)add($("#hep2"),`Суммарная гепаринизация (${$("#hep2").value} тыс. ЕД) меньше дозы, введённой при КАГ (${$("#hep").value} тыс. ЕД)`)}}catch(_){ERR(_)}
 $$(".srow:not(.hid) .dxc[data-dx-invalid]").forEach(c=>add($(".dxloc",c),"Диссекция: выбранная локализация больше не соответствует маршруту или порядку стентов — уточните её заново"));
-WARN=w;const b=$("#warn");if(b){b.hidden=!w.length;b.textContent="проверьте: "+w.length}const p=$("#wpop");if(p&&!p.hidden)wList()}
+let newStale=false;
+for(const [id,copy] of copiedTexts){
+ const field=$("#"+id);
+ const stale=field.value!==copy.text||!!field.dataset.d&&GEN[id]!==copy.generated&&field.value!==GEN[id];
+ if(stale){
+  if(!copy.stale)newStale=true;
+  w.push({e:field,t:copyWarnings[id],copied:true});
+ }
+ copy.stale=stale;
+}
+WARN=w;const b=$("#warn");if(b){b.hidden=!w.length;b.textContent="проверьте: "+w.length;if(newStale)blinkWarnings(b)}const p=$("#wpop");if(p&&!p.hidden)wList()}
 function wList(){if(window.WSEENS)WARN.forEach(x=>WSEENS.add(x.t));const p=$("#wpop");WARN.forEach(x=>{if(x.once&&!LS[x.once]){LS[x.once]=1;try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}}});p.innerHTML=`<div class="wph">Возможные неточности (текст не меняется)</div>`+WARN.map((x,i)=>`<div class="wpi" data-wi="${i}">${x.t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}${x.btn?`<span class="wpbs">${x.btn.map(q=>`<button type="button" class="wpb" data-wa="${q[1]}" data-bm="${q[2]}" data-bc="${q[3]}">${q[0]}</button>`).join("")}</span>`:""}${x.sut?`<span class="wpbs"><button type="button" class="wpb${$("#sut").value=="y"?" on":""}" data-sut="y">подшит</button><button type="button" class="wpb${$("#sut").value=="n"?" on":""}" data-sut="n">удалён</button></span>`:""}</div>`).join("");const r=$("#warn").getBoundingClientRect();p.style.top=(r.bottom+6)+"px";p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+"px"}
 document.addEventListener("click",e=>{const t=e.target,p=$("#wpop");if(!p)return;if(t.id=="warn"){if(p.hidden){p.hidden=false;wList()}else p.hidden=true;return}
 {const wa=t.closest&&t.closest("#wpop [data-wa]");if(wa){const M=wa.dataset.bm,C=wa.dataset.bc,msr=$(`.srow[data-k=${M}]`);if(wa.dataset.wa==="pby"||wa.dataset.wa==="pbn"){
@@ -187,4 +209,4 @@ const QMAP={x:"х",c:"с",o:"о",p:"р",d:"д",m:"м"},KMAP={q:"й",w:"ц",e:"у
 /* 4.28: «Копировать», а в «проверьте» есть замечание, которое ещё не видели (список не открывали, пока оно там было) — кнопка мигает три раза; за одно и то же — один раз; разовые подсказки не в счёт */
 (()=>{let bl=new Set();window.WSEENS=new Set();const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);bl=new Set();WSEENS=new Set();$("#warn")?.classList.remove("wblink");return x};
 document.addEventListener("animationend",e=>{if(e.animationName==="wblink"&&e.target.id==="warn")e.target.classList.remove("wblink")});
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b)return;const w=$("#warn");if(!w||w.hidden)return;const nu=(WARN||[]).filter(x=>!x.once&&!WSEENS.has(x.t)&&!bl.has(x.t));if(!nu.length)return;nu.forEach(x=>bl.add(x.t));w.classList.remove("wblink");void w.offsetWidth;w.classList.add("wblink")},true)})();
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b)return;const w=$("#warn");if(!w||w.hidden)return;const nu=(WARN||[]).filter(x=>!x.once&&!x.copied&&!WSEENS.has(x.t)&&!bl.has(x.t));if(!nu.length)return;nu.forEach(x=>bl.add(x.t));blinkWarnings(w)},true)})();

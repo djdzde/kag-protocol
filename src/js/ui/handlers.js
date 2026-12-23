@@ -101,8 +101,46 @@ function confirmGraftTargets(selected,rightKey="",leftMammary=true){
  $("#addpop").hidden=true;upd();$(`.grow[data-k=g_${first}] .v`)?.focus();
 }
 
+function copyOutput(button){
+ const id=button.dataset.c,field=$("#"+id),text=field.value,generated=GEN[id];
+ const request=copyRequests.get(id)||{started:0,confirmed:0};
+ copyRequests.set(id,request);
+ const attempt=++request.started;
+ const confirmed=()=>{
+  if(copyRequests.get(id)!==request||attempt<=request.confirmed)return;
+  request.confirmed=attempt;
+  if(Object.hasOwn(copyWarnings,id)){
+   const last=copiedTexts.get(id);
+   const unreconciled=last&&field.dataset.d&&text===last.text&&text!==generated&&generated!==last.generated;
+   if(!unreconciled)copiedTexts.set(id,{text,generated,stale:last?.stale});
+   warnMark();
+  }
+  if(button.isConnected&&field.value===text){
+   button.dataset.o=button.dataset.o||button.textContent;
+   button.textContent="Скопировано ✓";
+   button.classList.add("cpd");
+   button._cv=text;
+  }
+ };
+ const fallback=()=>{
+  if(copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==text)return;
+  const active=document.activeElement;
+  let copied=false;
+  try{
+   field.select();
+   copied=field.selectionStart===0&&field.selectionEnd===text.length&&document.execCommand("copy")===true;
+  }catch(e){ERR(e)}
+  finally{if(active&&active!==field)active.focus()}
+  if(copied)confirmed();
+ };
+ field.select();
+ try{navigator.clipboard.writeText(text).then(confirmed,fallback)}catch(_){fallback()}
+}
+
 function clearPci(){
  snap();
+ copiedTexts.delete("o5");
+ copyRequests.delete("o5");
  $("#evpop")?.remove();
  $$(".draft14,.srow .ent,.srow .bent,.srow .bifb,.srow .dxc,#dtray .dxc,#evts .evt").forEach(element=>element.remove());
  $$("#ivd .ivk").forEach(record=>record.remove());
@@ -189,6 +227,7 @@ function storeRecHours(changed){
 document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[id^=o]")){
   if(!t.dataset.d&&!rememberRecHours(t,GEN[t.id]))t.dataset.d=1;
   manualTextReview.edited(t);
+  warnMark();
   return;
 }if(t.id=="dep"||t.id=="cat"||t.id=="cat2"||t.id=="syn")t.dataset.t=1;if(t.dataset.sid)(SYNS[t.dataset.sid]=SYNS[t.dataset.sid]||{})[t.dataset.sk]=t.type=="checkbox"?t.checked:t.value;if(t.classList.contains("cl1"))$("#cl").dataset.t=1;
 if(t.matches(".eb,.eq,.edb,.edp")){const en=t.closest(".ent"),c=t.classList[0];t.dataset.u=1;balloonRecipients(en,c).forEach(x=>{$("."+c,x).value=t.value})}
@@ -335,8 +374,8 @@ if(t.id=="rst"){disarmPciClear();if(t.dataset.arm){$$(".draft14").forEach(box=>b
 if(t.id=="cfgm")$("#cfgdd").hidden=!$("#cfgdd").hidden;else if(!t.closest("#cfgdd"))$("#cfgdd").hidden=true;
 if(t.matches(".mo")){const r=t.closest(".row");t.setAttribute("aria-expanded",String(r.classList.toggle("open")))}
 if(t.id=="allnorm"){$$("#arts .row").forEach(r=>{if(!r.classList.contains("hid")&&!r.hidden&&!r.dataset.st)$(".nrm",r).checked=true});upd()}
-if(t.dataset.c){if(t.disabled||rcaCopyBlocked(t.dataset.c))return;const x=$("#"+t.dataset.c);x.select();const fb=()=>{const a=document.activeElement;try{x.select();document.execCommand("copy")}catch(_){ERR(_)}if(a&&a!==x&&a.focus)a.focus()};try{navigator.clipboard.writeText(x.value).catch(fb)}catch(_){fb()}
-t.dataset.o=t.dataset.o||t.textContent;t.textContent="Скопировано ✓";t.classList.add("cpd");t._cv=x.value;
+if(t.dataset.c){if(t.disabled||rcaCopyBlocked(t.dataset.c))return;copyOutput(t);
+const x=$("#"+t.dataset.c);
 const bs=$$(".out .btn[data-c]").filter(b=>getComputedStyle(b.closest(".card")).display!="none"),n=bs[bs.indexOf(t)+1];if(n){n.focus();try{n.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){ERR(_)}}else{try{x.setSelectionRange(0,0)}catch(_){ERR(_)}t.focus()}}});
 document.addEventListener("keydown",e=>{const t=e.target;if(!(t.matches&&t.matches(".sg .v"))||!(e.key==" "||e.key=="Enter"||e.key=="Tab")||e.shiftKey)return;const code=qnorm(t.value);
 if(isQ(code)){e.preventDefault();const f=quick(t,code),vs=$$(".v,.va",t.closest(".row")),el=f?f():vs[vs.indexOf(t)+1];if(el&&!el.hidden){KB=true;el.focus();if(el.select)el.select()}}
