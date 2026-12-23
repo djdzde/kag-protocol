@@ -35,7 +35,7 @@ else if(t_=="ac"){
  const oc=$$("#arts .row").filter(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ).map(r=>ag(r.dataset.k).sys).filter(x=>x==="L"||x==="R");
  const last=$$(".srow:not(.hid) .ent:not(.bap)").at(-1), sys=last?ag(last.closest(".srow").dataset.k).sys:"L";
  const goal=oc.length?"b":"s", basin=goal==="b"?(oc[0]==="L"?"R":"L"):sys;
- d.innerHTML=`<input class="evo"><input class="ada" value="${ia}"><input class="adf" value="${esc_(initial.size||"6")}"><input class="adm" value="${goal}"><input class="adc"><input class="ado" value="${basin}"><input class="adl" value="1"><input class="ads" value="${!kagExtraAccesses().length&&on("as")?"1":""}"><input class="adx" value=""><input class="ara" value="${initial.site}"><input class="arf" value="7"><input class="adgf" value="">`;
+ d.innerHTML=`<input class="evo"><input class="ada" value="${ia}"><input class="adf" value="${esc_(initial.size||"6")}"><input class="adm" value="${goal}"><input class="adc"><input class="ado" value="${basin}"><input class="adom"><input class="adl" value="1"><input class="ads" value="${!kagExtraAccesses().length&&on("as")?"1":""}"><input class="adx" value=""><input class="ara" value="${initial.site}"><input class="arf" value="7"><input class="adgf" value="">`;
 }
 else if(t_=="nr"){const le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),k0=k||(le?le.closest(".srow").dataset.k:"pm");d.innerHTML=`<input class="evo"><input class="evk"><input class="nrk" value="sf"><input class="nrm" value="1"><input class="nrr" value="3">`+NRD.map(x=>`<input class="d_${x[0]}"><input class="v_${x[0]}" value="${x[3]}">`).join("");$(".evk",d).value=k0}
 else if(t_=="de"){const le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),k0=k||(le?le.closest(".srow").dataset.k:"pm");d.innerHTML=`<input class="evo"><input class="evk"><input class="dei" value="b">`;$(".evk",d).value=k0}
@@ -51,15 +51,18 @@ else if(x.t=="ac"){
  const a=AC[+g("ada")]||AC[1],basin=g("ado")||"L";
  const graftBasins=grafts().map(q=>["G"+q.k,BNm("g_"+q.k)]);
  const collateral=$$("#arts .row").find(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ&&ag(r.dataset.k).sys!==basin);
- const options=cur=>[...$("#acc").options].map(q=>`<option value="${q.value}"${q.value==cur?" selected":""}>${q.textContent.replace(/ артерия/,"").replace("в области анатомической «табакерки»","(табакерка)")}</option>`).join("");
+ const installed=pciAccessPlan().before.get(d.dataset.seq)||[];
+ const options=(cur,sites=ACO())=>sites.map(site=>`<option value="${site}"${site==cur?" selected":""}>${AC[site][0].replace(/ артерия/,"").replace(" в области анатомической «табакерки»"," (табакерка)")}</option>`).join("");
  const mode=`<div class="e2s">${SG("adx",[["","дополнительный доступ"],["r","замена интродьюсера"]],"full acx")}</div>`;
  const target=SEC("Бассейн",SG("ado",[["L","ЛКА"],["R","ПКА"]].concat(graftBasins)));
  const guide=(f="")=>SEC("Проводниковый катетер",`<div class="e2r">
   <label class="e2f" style="width:150px"><input data-nf="adc" list="catl" autocomplete="off" aria-label="Проводниковый катетер" value="${esc_(g("adc")||defCat(basin))}" placeholder="${esc_(defCat(basin))}"></label>
   <button type="button" class="sm" data-ed="cat" title="Изменить список проводниковых катетеров" aria-label="Изменить список проводниковых катетеров">✎</button>${f}</div>`);
  if(g("adx")==="r"){
-  const rf=g("arf")||"7";
-  b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-nf="ara" style="width:200px">${options(g("ara")||kagAccesses().at(-1).site)}</select><span class="l" style="margin:0 6px;color:var(--mut)">новый интродьюсер</span>${IN("arf","F",64)}</div>`)
+  const rf=g("arf")||"7", current=g("ara")||kagAccesses().at(-1).site;
+  const valid=installed.includes(+current);
+  const placeholder=valid?"":'<option value="" selected disabled>Выберите установленный доступ</option>';
+  b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-nf="ara" style="width:200px">${placeholder}${options(current,[...new Set(installed)])}</select><span class="l" style="margin:0 6px;color:var(--mut)">новый интродьюсер</span>${IN("arf","F",64)}</div>`)
    +target+guide(`<label class="e2f" style="width:64px;margin-left:6px"><input data-nf="adgf" value="${g("adgf")}" placeholder="${rf}" inputmode="decimal" title="размер проводникового катетера; пусто — как у интродьюсера"><i>F</i></label>`);
  }else{
   b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-nf="ada" style="width:200px">${options(g("ada"))}</select>${IN("adf","F",64)}${a[2]==="f"?`<label class="e2sw" style="margin-left:6px"><input type="checkbox" data-nf="ads"${g("ads")==="1"?" checked":""}><span></span>AngioSeal</label>`:""}</div>`)
@@ -152,7 +155,18 @@ if(D.ivjoin){
 if(D.eam!=null)ch((x,sr)=>{if(x.prim){$(".thr2",sr).value=D.eam}else $(".eva",x.d).value=D.eam});if(D.ptat!=null)ch((x,sr)=>{if(sr)$(".ptat",sr).value=D.ptat});if(D.ptae!=null)ch((x,sr)=>{if(sr)$(".ptae",sr).value=D.ptae});
 if(D.eix!=null)ch(x=>{$(".evi",x.d).value=D.eix});
 if(D.nrk!=null)ch(x=>{$(".nrk",x.d).value=D.nrk});
-if(D.nk!=null)ch(x=>{let h_=$("."+D.nk,x.d);if(!h_){h_=document.createElement("input");h_.className=D.nk;x.d.append(h_)}h_.value=D.nv;if(D.nk=="adm"){const oc=$$("#arts .row").filter(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ).map(r=>ag(r.dataset.k).sys).filter(z=>z=="L"||z=="R"),le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),ls=le?ag(le.closest(".srow").dataset.k).sys:"L";$(".ado",x.d).value=D.nv=="b"?(oc.length?(oc[0]=="L"?"R":"L"):(ls=="L"?"R":"L")):ls}});
+if(D.nk==="adx"&&D.nv==="r")ch(x=>{
+ const sites=pciAccessPlan().before.get(x.d.dataset.seq)||[], field=$(".ara",x.d);
+ if(!field.value||!sites.includes(+field.value))field.value=String(sites.at(-1)??"");
+ $(".adx",x.d).value="r";
+});
+else if(D.nk!=null)ch(x=>{let h_=$("."+D.nk,x.d);if(!h_){h_=document.createElement("input");h_.className=D.nk;x.d.append(h_)}h_.value=D.nv;
+if(D.nk==="ado"){
+ let manual=$(".adom",x.d);
+ if(!manual){manual=document.createElement("input");manual.className="adom";x.d.append(manual)}
+ manual.value="1";
+}
+if(D.nk==="adm"&&!$(".adom",x.d)?.value){const oc=$$("#arts .row").filter(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ).map(r=>ag(r.dataset.k).sys).filter(z=>z=="L"||z=="R"),le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),ls=le?ag(le.closest(".srow").dataset.k).sys:"L";$(".ado",x.d).value=D.nv=="b"?(oc.length?(oc[0]=="L"?"R":"L"):(ls=="L"?"R":"L")):ls}});
 if(D.nm!=null)ch(x=>{const h_=$("."+D.nm,x.d);let a=(h_.value||"").split(",").filter(Boolean);a=a.includes(D.nv)?a.filter(v=>v!=D.nv):a.concat(D.nv);if(!a.length)a=[D.nv];h_.value=a.sort().join(",")});
 if(D.evtx!=null)ch(()=>{LS.evtx=LS.evtx==1?0:1;try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}});
 if(D.nrr!=null)ch(x=>{$(".nrr",x.d).value=D.nrr});

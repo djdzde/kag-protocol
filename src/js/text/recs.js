@@ -5,23 +5,28 @@ const canSutureAccess=({a,as})=>a[2]==="b"||a[2]==="f"&&!as;
 const sutOn=()=>!!gpA()&&accessIsSutured({a:AC[$("#acc").value],as:fem_as()});
 const accessIsSutured=({a,as})=>a[2]==="f"&&!as&&$("#sut").value!=="n"||a[2]==="b"&&$("#sut").value==="y";
 const pciAccessEventKey=(order,seq)=>isNaN(order)?-2+(+seq)*.001:order;
-function ACL(stent=on("stent")){
- const list=kagAccesses(), initial=list.at(-1), gp=stent&&gpA();
+function pciAccessPlan(kag=kagAccesses(), stent=on("stent")){
+ const list=kag.map(access=>({...access,owner:"kag-"+access.site})), initial=list.at(-1), before=new Map(), exchanges=new Map();
  if(stent){
   const events=$$("#evts .evt[data-t=ac]"), key=event=>pciAccessEventKey(parseFloat($(".evo",event).value),event.dataset.seq);
   events.sort((a,b)=>key(a)-key(b));
   for(const event of events){
-   const value=field=>$("."+field,event)?.value||"";
+   const value=field=>$("."+field,event)?.value||"", id=event.dataset.seq;
+   before.set(id,list.map(access=>access.site));
    if(value("adx")==="r"){
     const site=value("ara"), access=list.findLast(z=>z.site===(site===""?initial.site:+site));
-    if(access)access.size=value("arf")||"7";
+    if(access){exchanges.set(id,access.owner);access.size=value("arf")||"7"}
     continue;
    }
    const site=+value("ada"), a=AC[site];
-   if(a)list.push({site,a,size:value("adf")||initial.size,as:a[2]==="f"&&value("ads")==="1"});
+   if(a)list.push({site,a,size:value("adf")||initial.size,as:a[2]==="f"&&value("ads")==="1",owner:"pci-"+id});
   }
  }
- return list.map(access=>({...access,sut:!!gp&&accessIsSutured(access)}));
+ return {list,before,exchanges};
+}
+function ACL(stent=on("stent")){
+ const gp=stent&&gpA();
+ return pciAccessPlan(kagAccesses(),stent).list.map(access=>({...access,sut:!!gp&&accessIsSutured(access)}));
 }
 
 function ACFIN(list){

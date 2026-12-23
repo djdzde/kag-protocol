@@ -10,10 +10,34 @@ function kagExtraAccesses(){
  const value=$("#kag-accesses")?.value;
  return value?JSON.parse(value):[];
 }
-function kagAccesses(){
- const site=+$("#acc").value;
- return [{site,size:$("#sz").value,as:fem_as(),a:AC[site]},...kagExtraAccesses().map(record=>({...record,a:AC[record.site]}))];
+function kagAccesses(site=+$("#acc").value, records=kagExtraAccesses()){
+ const list=[{site,size:$("#sz").value,as:AC[site][2]==="f"&&on("as"),a:AC[site]}];
+ for(const record of records){
+  if(!list.some(access=>access.site===record.site))list.push({...record,a:AC[record.site]});
+ }
+ return list;
 }
+function confirmKagAccessChange(before,after){
+ const old=pciAccessPlan(before,true).exchanges, next=pciAccessPlan(after,true).exchanges;
+ const conflicts=$$("#evts .evt[data-t=ac]").filter(({dataset:{seq}})=>old.has(seq)&&old.get(seq)!==next.get(seq));
+ if(!conflicts.length)return true;
+ if(!window.confirm("Этот доступ связан с заменой интродьюсера в ЧКВ. Удалить связанные события замены вместе с изменением доступа?"))return false;
+ conflicts.forEach(event=>event.remove());
+ return true;
+}
+document.addEventListener("change",e=>{
+ const field=e.target;
+ if(field.id!=="acc")return;
+ const previous=+(field.dataset.accessSite??field.value), current=+field.value;
+ if(current===previous)return;
+ const records=kagExtraAccesses();
+ const duplicate=records.some(record=>record.site===current);
+ if(duplicate)window.alert("Этот участок уже указан как дополнительный доступ КАГ. Выберите другой основной доступ или сначала измените запись дополнительного доступа.");
+ if(duplicate||!confirmKagAccessChange(kagAccesses(previous),kagAccesses(current))){
+  field.value=String(previous);
+  e.stopImmediatePropagation();
+ }
+},true);
 function kagAccessText(accesses){
  return accesses.slice(1).map((current,i)=>{
   const previous=accessVessel(accesses[i].a);
@@ -52,6 +76,7 @@ function renderKagAccessEditor(index=-1){
  const form=$("form",KAG_ACCESS_EDITOR);
  form.elements.site.innerHTML=ACO().map(site=>`<option value="${site}">${AC[site][0]}</option>`).join("");
  form.elements.site.value=entry.site;
+ form.elements.site.setCustomValidity("");
  form.elements.size.value=entry.size;
  form.elements.size.setCustomValidity("");
  form.elements.reason.value=entry.reason;
@@ -78,6 +103,7 @@ KAG_ACCESS_EDITOR.addEventListener("click",e=>{
  if(button.dataset.kagAccessRemove!==undefined){
   const records=kagExtraAccesses();
   records.splice(+button.dataset.kagAccessRemove,1);
+  if(!confirmKagAccessChange(kagAccesses(),kagAccesses(+$("#acc").value,records)))return;
   $("#kag-accesses").value=JSON.stringify(records);
   upd();
   renderKagAccessEditor();
@@ -89,6 +115,7 @@ KAG_ACCESS_EDITOR.addEventListener("input",e=>{
  if(input.name==="site"){
   const femoral=AC[+input.value][2]==="f";
   form.elements.angio.closest("label").hidden=!femoral;
+  input.setCustomValidity("");
   if(!femoral)form.elements.angio.checked=false;
   placeKagAccessEditor();
  }
@@ -103,7 +130,14 @@ KAG_ACCESS_EDITOR.addEventListener("submit",e=>{
  }
  const site=+form.elements.site.value, records=kagExtraAccesses(), index=+KAG_ACCESS_EDITOR.dataset.index;
  const entry={site,size:size.replace(".",","),reason:form.elements.reason.value,as:AC[site][2]==="f"&&form.elements.angio.checked};
+ const primary=+$("#acc").value;
+ if(site===primary||records.some((record,i)=>i!==index&&record.site===site)){
+  form.elements.site.setCustomValidity("Этот участок уже указан как доступ КАГ");
+  form.elements.site.reportValidity();
+  return;
+ }
  records[index<0?records.length:index]=entry;
+ if(!confirmKagAccessChange(kagAccesses(),kagAccesses(primary,records)))return;
  $("#kag-accesses").value=JSON.stringify(records);
  upd();
  KAG_ACCESS_EDITOR.hidePopover();

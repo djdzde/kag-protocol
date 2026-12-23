@@ -33,7 +33,7 @@ for(const {a:ac} of accesses){
  if(ac[2]==="r"&&/лучевая/.test(ac[0]))P("доступ: лучевой ("+(/табакерки/.test(ac[0])?"табакерка":"обычный")+")");
 }
 if(accesses.length>1)P("доступов: "+accesses.length);
-for(const record of kagExtraAccesses())P("доп. доступ КАГ: "+KAG_ACCESS_REASONS[record.reason].toLowerCase());
+for(const record of kagAccesses().slice(1))P("доп. доступ КАГ: "+KAG_ACCESS_REASONS[record.reason].toLowerCase());
 const GR=grafts();if(GR.length){
  P("шунты");P("шунтов: "+GR.length);
  const targetName=k=>{const f=FAMK[k];return k==="pka"?"ПКА":f?ANV[f[0]][0][0]+(f[1]?"-"+f[1]:"")+(f[2]?" "+ANV[f[2]][0][0]:""):""};
@@ -76,7 +76,8 @@ const attempts=$$(".srow:not(.hid) .ent.recan").filter(e=>!e.hidden&&!e.closest(
 if(attempts.length)P("попытка реканализации");if(attempts.some(e=>$(".rc-sub",e)?.checked))P("попытка реканализации: субинтимальный ход");if($$(".srow:not(.hid) .fcc .fcv").some(x=>x.value.trim()))P("контроль ФРК/МРК после стента");
 $$(".srow:not(.hid) .acs").forEach(a=>{if(a.hidden)return;const bg=$(".bug",a),th=$(".thr2",a);if(bg&&bg.value)P("бужирование");if(th&&th.value)P("тромбаспирация");if($(".gp",a).checked)P("IIb/IIIa")});
 if((window.FFRL||[]).length)P("ФРК/МРК при стентировании");
-$$("#evts .evt").forEach(d=>{const t=d.dataset.t,g=c=>(($("."+c,d)||{}).value||"");if(t=="ta")P("тромбаспирация");else if(t=="gp")P("IIb/IIIa");else if(t=="de")P("дистальная эмболизация");else if(t=="nr"){P("no-reflow / slow-flow");P("no-reflow / slow-flow: "+({sf:"slow-flow",n1:"no-reflow TIMI I",n0:"no-reflow TIMI 0"}[g("nrk")]||"no-reflow"))}else if(t=="pf"){P("перфорация");P("перфорация: тип "+({"1":"I","2":"II","3":"III","3cs":"III-CS"}[g("pfe")]||"II")+" по Ellis");if(g("pfi")=="t")P("перфорация проводником");if(g("t_pap")=="1")P("перфорация: стент Papyrus");if(g("t_emb")=="1"||g("t_coil")=="1")P("перфорация: эмболизация")}else if(t=="ca"){P("остановка кровообращения");if(g("cam")=="vf")P("фибрилляция желудочков");if(g("calucas")=="1")P("LUCAS")}else if(t=="ra")P("ротационная атерэктомия");else if(t=="ac"&&g("adx")=="r")P("замена интродьюсера");else if(t=="ac")P("доп. доступ: "+(g("adm")=="b"?"билатеральное контрастирование":g("adm")=="sp"?"спазм":"поддержка"))})}return c};
+const exchanges=pciAccessPlan().exchanges;
+$$("#evts .evt").forEach(d=>{const t=d.dataset.t,g=c=>(($("."+c,d)||{}).value||"");if(t=="ta")P("тромбаспирация");else if(t=="gp")P("IIb/IIIa");else if(t=="de")P("дистальная эмболизация");else if(t=="nr"){P("no-reflow / slow-flow");P("no-reflow / slow-flow: "+({sf:"slow-flow",n1:"no-reflow TIMI I",n0:"no-reflow TIMI 0"}[g("nrk")]||"no-reflow"))}else if(t=="pf"){P("перфорация");P("перфорация: тип "+({"1":"I","2":"II","3":"III","3cs":"III-CS"}[g("pfe")]||"II")+" по Ellis");if(g("pfi")=="t")P("перфорация проводником");if(g("t_pap")=="1")P("перфорация: стент Papyrus");if(g("t_emb")=="1"||g("t_coil")=="1")P("перфорация: эмболизация")}else if(t=="ca"){P("остановка кровообращения");if(g("cam")=="vf")P("фибрилляция желудочков");if(g("calucas")=="1")P("LUCAS")}else if(t=="ra")P("ротационная атерэктомия");else if(t=="ac"&&g("adx")=="r"){if(exchanges.has(d.dataset.seq))P("замена интродьюсера")}else if(t=="ac")P("доп. доступ: "+(g("adm")=="b"?"билатеральное контрастирование":g("adm")=="sp"?"спазм":"поддержка"))})}return c};
 /* Только структурированные категории: текст заключения, размеры и другие поля не передаются. */
 // Accept the constructor's compact (3018) and explicit (3,0 × 18) size
 // syntax only; an empty/partial or nonpositive value is not an implant.
