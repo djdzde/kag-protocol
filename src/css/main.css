@@ -320,6 +320,12 @@ textarea{width:100%;min-height:120px;line-height:1.55;--lh:1.55;--lhpx:initial;l
 .e2tb{display:grid;grid-template-columns:1fr 70px 70px 70px;gap:4px 5px;align-items:center}.e2ck{display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;margin:0;padding:0;border:0;background:none}.e2ck input{width:15px;height:15px;margin:0;accent-color:var(--acc)}.e2ck input:not(:checked)+span{color:var(--mut)}
 .e2f{display:flex;align-items:center;border:1px solid var(--bd);border-radius:7px;padding:0 6px;background:var(--card);margin:0;box-sizing:border-box}.e2f input{border:0;padding:2px 0 4px;width:100%;min-width:0;background:none;font-size:12.5px;outline:none}.e2f i{font-style:normal;color:var(--mut);font-size:11px;margin-left:3px;white-space:nowrap}.e2f:focus-within{border-color:var(--acc)}
 .e2sw{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;margin:0;padding:0;border:0;background:none}.e2sw input{position:absolute;opacity:0;pointer-events:none}.e2sw span{width:30px;height:17px;border-radius:9px;background:#b8c0c8;position:relative;transition:background .15s}.e2sw span:after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .15s}.e2sw input:checked+span{background:var(--acc)}.e2sw input:checked+span:after{left:15px}
+.det .old-stent-single{position:relative;white-space:nowrap;gap:6px;border:1px solid var(--bd);border-radius:8px;padding:3px 7px;background:var(--card);color:var(--mut)}
+.det .old-stent-single:has(input:checked){border-color:var(--acc);color:var(--acc)}
+.det .old-stent-single:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.det .old-stent-single span{width:24px;height:13px}
+.det .old-stent-single span:after{width:9px;height:9px}
+.det .old-stent-single input:checked+span:after{left:13px}
 .e2pv{margin:0 12px 8px;background:var(--soft);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.5;--lh:1.5;--lhpx:initial;line-height:round(nearest,1.5em,1px)}.e2pv u{text-decoration:none;display:block;font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
 .e2ft{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-top:1px solid var(--bd)}.e2tg{border:0;background:none;color:var(--acc);font-weight:600;font-size:12px;padding:0;cursor:pointer}
 #stline .mfp.ac{border-color:#2e7d6b;background:#e3f2ee;color:#1d5a4c}.evb.ac{color:#2e7d6b!important;border-color:#8cc4b6!important}
