@@ -94,7 +94,14 @@ const STENT_MINI=(()=>{
    a.section===b.section&&a.location!==null&&a.location===b.location;
  }
 
- function buildAnatomy(models, required=[], junctions={}){
+ const branchFamily=k=>k==="tr"?["pm","ov"]:XB[k]||[];
+ const branchDirection=(stem,k)=>({
+  tr:{pm:-1,ov:1},pm:{dv:-1,dv2:-1,dv3:-1},
+  ov:{vtk:1,vtk2:1,vtk3:1,zbvo:-1,zmo:-1},
+  pka:{zbv:-1,zbv2:-1,zbv3:-1,zmzhv:1}
+ }[stem]?.[k]||1);
+
+ function buildAnatomy(models, required=[], fixedStem=""){
   const used=new Set([...required,...models.flatMap(m=>m.route.map(r=>r.artery))]);
   for(const m of models){
    if(m.ostial&&parent(m.k)&&available(parent(m.k)))used.add(parent(m.k));
@@ -105,6 +112,7 @@ const STENT_MINI=(()=>{
    if(p&&used.has(p)&&terminal(p))
     for(const s of (p==="tr"?["pm","ov"]:["zbv","zmzhv"]))if(available(s))used.add(s);
   }
+  if(fixedStem)for(const k of branchFamily(fixedStem))if(available(k))used.add(k);
   const nodes=[...used].sort().map(k=>({k,name:name(k),children:[],at:null,limit:END}));
   const byKey=new Map(nodes.map(n=>[n.k,n]));
   const roots=[];
@@ -112,19 +120,20 @@ const STENT_MINI=(()=>{
    const p=byKey.get(parent(n.k));
    if(!p){roots.push(n);continue}
    p.children.push(n);
-   const family=p.k==="tr"?["pm","ov"]:XB[p.k]||[];
+   const family=branchFamily(p.k);
    const ordinal=Math.max(0,family.indexOf(n.k));
    const arrivals=models.filter(m=>m.target===n.k);
-   n.at=terminal(p.k)?END:junctions[n.k]??Math.min(5.8,Math.max(2.6+ordinal*.53,
+   const station=2.6+ordinal*.53;
+   n.at=terminal(p.k)?END:fixedStem?station:Math.min(5.8,Math.max(station,
     ...arrivals.map(m=>m.route[0].from+.8)));
    const extent=Math.max(0,...models.flatMap(m=>m.route.filter(r=>r.artery===n.k).map(r=>r.to)));
    n.limit=Math.min(END,Math.max(2.55,extent+.42));
   }
   for(const n of nodes){
-   if(n.children.length)n.limit=Math.max(n.limit,...n.children.map(c=>Math.min(END,c.at+.35)));
+   if(fixedStem)n.limit=END;else if(n.children.length)n.limit=Math.max(n.limit,...n.children.map(c=>Math.min(END,c.at+.35)));
    n.children.sort((a,b)=>a.at-b.at||(a.k==="pm"||a.k==="zbv"?-1:b.k==="pm"||b.k==="zbv"?1:a.k.localeCompare(b.k)));
   }
-  return {nodes,roots};
+  return {nodes,roots,fixed:!!fixedStem};
  }
 
  function buildScene(models,overlaps,anatomy){
@@ -169,20 +178,27 @@ const STENT_MINI=(()=>{
     return Math.min(edge,x+(right-x-reserve)*n.limit/c.at);
    },right);
    const slope=n.at===null?0:bottom-y;
-   const curve=t=>t<.38?slope*t/.38:slope;
-   const point=u=>{const t=u/n.limit;return [lerp(x,end,t),y+curve(t)]};
-   axes.set(n.k,{...n,point,unit:(end-x)/n.limit});
-   const terminalY=point(END)[1];
-   for(const [i,c] of n.children.entries()){
+   const bend=scene.anatomy.fixed?Math.min(n.limit*.38,1.08):n.limit*.38;
+   const point=u=>[lerp(x,end,u/n.limit),y+slope*Math.min(1,u/bend)];
+   axes.set(n.k,{...n,point,bend,unit:(end-x)/n.limit});
+   for(const c of n.children){
     const [cx,cy]=point(c.at);
-    const offset=terminalFork?(i===0?-1:1)*(n.children.length===1?10:12):
-     (i===0?1:i%2?-1:1)*(n.children.length>2?15:16);
-    const dest=Math.max(20,Math.min(55,(terminalFork?terminalY:cy)+offset));
+    const ordinal=branchFamily(n.k).indexOf(c.k);
+    const direction=branchDirection(n.k,c.k);
+    const repeated=ordinal>=0&&ordinal<3&&n.children.some(sibling=>
+     sibling!==c&&branchDirection(n.k,sibling.k)===direction);
+    const offset=terminalFork?14:repeated?32-ordinal*11:18;
+    const dest=Math.max(18,Math.min(57,cy+direction*offset));
     axis(c,cx,cy,Math.max(cx+17,right),dest);
    }
   }
-  for(const [i,root] of scene.anatomy.roots.entries())
-   axis(root,8,scene.anatomy.roots.length===1?35:25+23*i,W-8,35);
+  for(const [i,root] of scene.anatomy.roots.entries()){
+   const repeated=root.children.filter(c=>branchFamily(root.k).indexOf(c.k)<3).length>1;
+   let y=scene.anatomy.roots.length===1?35:25+23*i;
+   if(scene.anatomy.roots.length===1&&repeated&&root.k==="pm")y=52;
+   if(scene.anatomy.roots.length===1&&repeated&&root.k==="ov")y=23;
+   axis(root,8,y,W-8,y);
+  }
 
   const zones=[];
   for(const {u,v,bifurcation} of scene.edges){
@@ -215,7 +231,7 @@ const STENT_MINI=(()=>{
   }
   const coord=p=>p.map(x=>+x.toFixed(2)).join(" ");
   const points=r=>{
-   const a=axes.get(r.artery),bend=a.limit*.38;
+   const a=axes.get(r.artery),bend=a.bend;
    return [r.from,...(r.from<bend&&bend<r.to?[bend]:[]),r.to].map(a.point);
   };
   const path=ps=>ps.length?"M"+ps.map(coord).join("L"):"";

@@ -174,16 +174,7 @@ const BIF_SCENE=(()=>{
   const edges=graph.overlaps.filter(([a,b])=>members.has(a)&&members.has(b)&&
     !(participants.includes(a)&&participants.includes(b)));
   const required=[...new Set([t.stem,t.main,t.side])].filter(Boolean);
-  const junctions={};
-  if(E.parent(t.branch)===t.stem&&!["tr","pka"].includes(t.stem)){
-   const stemSide=participants.find(p=>p.role==="side"&&p.k===t.stem&&p.route.length===1);
-   const main=participants.find(p=>p.role==="main"&&p.target===t.branch);
-   if(stemSide&&main){
-    const from=main.route[0].from,to=stemSide.route[0].to;
-    if(to>from)junctions[t.branch]=Math.max(.7,Math.min(5.8,(from+to)/2));
-   }
-  }
-  const anatomy=E.buildAnatomy(local,required,junctions);
+  const anatomy=E.buildAnatomy(local,required,t.stem);
   const scene=E.buildScene(local,edges,anatomy);
   scene.preserve=true;
   scene.shared=[];
