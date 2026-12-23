@@ -24,6 +24,7 @@
   "js/stent/add-format.js",
   "js/kag/read-text.js",
   "js/stent/list.js",
+  "js/kag/access.js",
   "js/text/recs.js",
   "js/kag/syntax.js",
   "js/text/model.js",

@@ -26,7 +26,17 @@ if(t_=="ta"){const ks=SRL().filter(x=>!x.classList.contains("hid")).map(x=>x.dat
 d.innerHTML=`<input class="evo"><input class="evk"><input class="evi"><input class="eva" value="умеренное"><input type="checkbox" class="evm"><input class="tat"><input class="tae">`;$(".evk",d).value=k0;let i0=ix!=null?ix:0;if(ix==null){const r_=row(k0);if(r_){const o=R(r_),a=[0,1,2].filter(i=>o.occ&&o.oc[i]);i0=a.length?Math.min(2,a[a.length-1]+1):0}}$(".evi",d).value=i0}
 else if(t_=="pf"||t_=="ra"){const le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),k0=k||(le?le.closest(".srow").dataset.k:"pm"),F=t_=="pf"?["pfi","pfe","pfr","t_inf","v_infb","v_infp","v_inft","t_prot","v_prot","t_pap","v_papz","v_papp","t_emb","v_emb","t_coil","v_coil"]:["rai","rab","ran","ras","raw","rwb"];d.innerHTML=`<input class="evo"><input class="evk">`+F.map(f=>`<input class="${f}">`).join("");$(".evk",d).value=k0;const st=(c,v)=>{$("."+c,d).value=v};if(t_=="pf"){st("pfi","2");st("pfe","2");st("pfr","ok")}else{let ix="1";if(le&&le.closest(".srow").dataset.k==k0){const a=$$(".es",le).map((x,i)=>x.checked?i:-1).filter(i=>i>=0);if(a.length)ix=a.join(",")}st("rai",ix);st("rab","1.5");st("raw","f")}}
 else if(t_=="ca"){d.innerHTML=`<input class="evo"><input class="cam" value="as"><input class="cas" value="1"><input class="calucas">`}
-else if(t_=="ac"){const a0=AC[+$("#acc").value]||AC[1],nm=a0[0].replace(" в области анатомической «табакерки»",""),sw=nm.startsWith("правая")?nm.replace(/^правая/,"левая"):nm.replace(/^левая/,"правая");let ia=AC.findIndex(z=>z[0]==sw);if(ia<0)ia=3;const oc=$$("#arts .row").filter(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ).map(r=>ag(r.dataset.k).sys).filter(x=>x=="L"||x=="R"),le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),ls=le?ag(le.closest(".srow").dataset.k).sys:"L",m=oc.length?"b":"s",o=m=="b"?(oc[0]=="L"?"R":"L"):ls;d.innerHTML=`<input class="evo"><input class="ada" value="${ia}"><input class="adf" value="${$("#sz").value||"6"}"><input class="adm" value="${m}"><input class="adc"><input class="ado" value="${o}"><input class="adl" value="1"><input class="ads" value="${on("as")?"1":""}"><input class="adx" value=""><input class="ara" value="${$("#acc").value}"><input class="arf" value="7"><input class="adgf" value="">`}
+else if(t_=="ac"){
+ const initial=kagAccesses().at(-1), vessel=accessVessel(initial.a);
+ const other=vessel.replace(/^(правой|левой)/,vessel.startsWith("прав")?"левой":"правой");
+ const preferred=AC.findIndex(a=>a[1]===other), used=ACL().map(a=>a.site);
+ const choices=[preferred<0?3:preferred,...ACO()];
+ const ia=kagExtraAccesses().length?choices.find(site=>!used.includes(site))??choices[0]:choices[0];
+ const oc=$$("#arts .row").filter(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ).map(r=>ag(r.dataset.k).sys).filter(x=>x==="L"||x==="R");
+ const last=$$(".srow:not(.hid) .ent:not(.bap)").at(-1), sys=last?ag(last.closest(".srow").dataset.k).sys:"L";
+ const goal=oc.length?"b":"s", basin=goal==="b"?(oc[0]==="L"?"R":"L"):sys;
+ d.innerHTML=`<input class="evo"><input class="ada" value="${ia}"><input class="adf" value="${esc_(initial.size||"6")}"><input class="adm" value="${goal}"><input class="adc"><input class="ado" value="${basin}"><input class="adl" value="1"><input class="ads" value="${!kagExtraAccesses().length&&on("as")?"1":""}"><input class="adx" value=""><input class="ara" value="${initial.site}"><input class="arf" value="7"><input class="adgf" value="">`;
+}
 else if(t_=="nr"){const le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),k0=k||(le?le.closest(".srow").dataset.k:"pm");d.innerHTML=`<input class="evo"><input class="evk"><input class="nrk" value="sf"><input class="nrm" value="1"><input class="nrr" value="3">`+NRD.map(x=>`<input class="d_${x[0]}"><input class="v_${x[0]}" value="${x[3]}">`).join("");$(".evk",d).value=k0}
 else if(t_=="de"){const le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),k0=k||(le?le.closest(".srow").dataset.k:"pm");d.innerHTML=`<input class="evo"><input class="evk"><input class="dei" value="b">`;$(".evk",d).value=k0}
 else d.innerHTML=`<input class="evo"><select class="gpd"><option value="Интегрилина">Интегрилин<option value="Эптифибатида">Эптифибатид</select>`;
@@ -49,11 +59,11 @@ else if(x.t=="ac"){
   <button type="button" class="sm" data-ed="cat" title="Изменить список проводниковых катетеров" aria-label="Изменить список проводниковых катетеров">✎</button>${f}</div>`);
  if(g("adx")==="r"){
   const rf=g("arf")||"7";
-  b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-nf="ara" style="width:200px">${options(g("ara")||$("#acc").value)}</select><span class="l" style="margin:0 6px;color:var(--mut)">новый интродьюсер</span>${IN("arf","F",64)}</div>`)
+  b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-nf="ara" style="width:200px">${options(g("ara")||kagAccesses().at(-1).site)}</select><span class="l" style="margin:0 6px;color:var(--mut)">новый интродьюсер</span>${IN("arf","F",64)}</div>`)
    +target+guide(`<label class="e2f" style="width:64px;margin-left:6px"><input data-nf="adgf" value="${g("adgf")}" placeholder="${rf}" inputmode="decimal" title="размер проводникового катетера; пусто — как у интродьюсера"><i>F</i></label>`);
  }else{
   b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-nf="ada" style="width:200px">${options(g("ada"))}</select>${IN("adf","F",64)}${a[2]==="f"?`<label class="e2sw" style="margin-left:6px"><input type="checkbox" data-nf="ads"${g("ads")==="1"?" checked":""}><span></span>AngioSeal</label>`:""}</div>`)
-   +SEC("Цель",SG("adm",[["s","поддержка"],["b","билатеральное контрастирование"]].concat((AC[$("#acc").value]||[])[2]==="r"?[["sp","спазм"]]:[]),"full"))
+   +SEC("Цель",SG("adm",[["s","поддержка"],["b","билатеральное контрастирование"]].concat(kagAccesses().at(-1).a[2]==="r"?[["sp","спазм"]]:[]),"full"))
    +target+guide();
   if(g("adm")==="b"&&collateral){
    const source=basin==="L"?"ЛКА":basin==="R"?"ПКА":BNm("g_"+basin.slice(1));

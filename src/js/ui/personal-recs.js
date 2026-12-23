@@ -3,7 +3,7 @@ const PZRECS=(()=>{
   const scenarios=[
     ["kr","КАГ · лучевой"],["kf","КАГ · бедренный"],["kb","КАГ · плечевой"],
     ["sr","ЧКВ · лучевой"],["sf","ЧКВ · бедренный"],["sb","ЧКВ · плечевой"],
-    ["multi","ЧКВ · несколько доступов"]
+    ["kmulti","КАГ · несколько доступов"],["multi","ЧКВ · несколько доступов"]
   ];
   const findType=type=>AC.find(a=>a[2]===(type==="a"?"f":type));
   const sampleAccess=type=>({a:findType(type),as:type==="a",sut:false});
@@ -12,12 +12,13 @@ const PZRECS=(()=>{
   const esc=value=>String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
   const eventId=()=>Object.hasOwn(REC_EVENTS,selected)?selected:"";
   const isStent=()=>selected==="multi"||selected.startsWith("s");
-  const accessTypes=()=>selected==="multi"?multiple:[selected.endsWith("f")&&angio?"a":selected[1]];
+  const isMulti=()=>selected==="multi"||selected==="kmulti";
+  const accessTypes=()=>isMulti()?multiple:[selected.endsWith("f")&&angio?"a":selected[1]];
   const accessNames=()=>accessTypes().map((type,i)=>REC_ACCESS[type]+" · "+(i===0?"основной":"дополнительный "+i));
 
   function context(){
     const stent=isStent(), sample=accessTypes().map(sampleAccess), key=recKey(stent,sample);
-    const actual=stent?ACL():[{a:AC[$("#acc").value],as:on("as"),sut:false}];
+    const actual=ACL(stent);
     const matches=recKey(stent,actual)===key;
     return {stent,key,accesses:matches?actual:sample,gp:matches&&stent?gpA():null};
   }
@@ -33,9 +34,9 @@ const PZRECS=(()=>{
     draft=value;
     selected=on("stent")?"s":"k";
     selected+=AC[$("#acc").value][2];
-    const accesses=on("stent")?ACL():[];
+    const accesses=ACL();
     multiple=accesses.length>1?accesses.map(recAccess):["r","a"];
-    if(accesses.length>1) selected="multi";
+    if(accesses.length>1) selected=on("stent")?"multi":"kmulti";
     angio=fem_as();
     preview=false;
     draw();
@@ -53,7 +54,7 @@ const PZRECS=(()=>{
 
   function drawAccess(){
     const area=$("#pzrecaccess");
-    if(selected==="multi"){
+    if(isMulti()){
       area.innerHTML=multiple.map((type,i)=>`<div class="pr-access"><label>${i===0?"Основной доступ":"Дополнительный доступ "+i}
         <select data-pr-access="${i}">${options(Object.entries(REC_ACCESS),type)}</select></label>
         ${i>1?`<button class="sm" type="button" data-pr-remove-access="${i}" aria-label="Убрать дополнительный доступ ${i}">×</button>`:""}</div>`).join("")+
@@ -64,7 +65,7 @@ const PZRECS=(()=>{
   }
 
   function drawRows(){
-    const {rows}=current(), names=selected==="multi"?accessNames():[];
+    const {rows}=current(), names=isMulti()?accessNames():[];
     $("#pzrecrows").innerHTML=rows.map((row,i)=>{
       const scope=row.custom&&names.length?`<select aria-label="К чему относится строка ${i+1}" data-pr-field="access">${options([[-1,"Вся процедура"],...names.map((n,k)=>[k,n])],row.access)}</select>`:"";
       const label=[row.label,row.k&&LS._bh?.[row.k]!=null?"Срок сохранён из протокола":"",row.suppressed?"Пропускается в текущем протоколе":""].filter(Boolean).join(" · ");

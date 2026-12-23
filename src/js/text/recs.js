@@ -1,9 +1,40 @@
 const GEN={},BH={};const put=(id,v)=>{v=RNGF(String(v)).replace(/(\s)по секвенциального /g,"$1по секвенциальному ").replace(/\s+$/,"");if(v&&!/[.!?]$/.test(v))v+=".";GEN[id]=v;const w=()=>{const t=$("#"+id);if(!t.dataset.d&&t.value!==v){const old=t.value;t.value=v;if(window.HLON&&!UNDOING&&old)hlMark(t,old,v)}};if(window.GFX)GFX.push(w);else w()};
 const fem_as=()=>AC[$("#acc").value][2]=="f"&&on("as");
-const gpA=()=>(on("stent")&&on("oks")?$$(".srow .acs").find(a=>!a.hidden&&$(".gp",a).checked):null)||(on("stent")?$("#evts .evt[data-t=gp]"):null),gpN=()=>{const g=gpA();return g?($(".gpd",g).value=="Интегрилина"?"Интегрилин":"эптифибатид"):""},sutOn=()=>{const t=AC[$("#acc").value][2];return !!gpA()&&((t=="f"&&!on("as")&&$("#sut").value!="n")||(t=="b"&&$("#sut").value=="y"))};
-const ACX=()=>on("stent")?$$("#evts .evt[data-t=ac]").filter(d=>(($(".adx",d)||{}).value||"")!="r").map(d=>{const a=AC[+$(".ada",d).value];return a?{a,as:a[2]=="f"&&$(".ads",d).value=="1"}:null}).filter(Boolean):[],
-ACL=()=>{const a0=AC[$("#acc").value];return[{a:a0,as:fem_as(),sut:sutOn()}].concat(ACX().map(z=>({a:z.a,as:z.as,sut:!!gpA()&&((z.a[2]=="f"&&!z.as&&$("#sut").value!="n")||(z.a[2]=="b"&&$("#sut").value=="y"))})))},
-ACFIN=()=>{const L=ACL(),nm=z=>z.a[1].replace(" в области анатомической «табакерки»","");if(L.every(z=>!z.sut&&!z.as))return"Интродьюсеры удалены. Гемостаз. Наложены асептические давящие повязки.";return L.map(z=>z.sut?`интродьюсер в ${nm(z)} подшит к коже, наложена асептическая повязка`:z.as?`интродьюсер из ${nm(z)} удален, гемостаз устройством AngioSeal, наложена асептическая повязка`:`интродьюсер из ${nm(z)} удален, гемостаз, наложена асептическая давящая повязка`).join("; ").replace(/^./,c=>c.toUpperCase())+"."};
+const gpA=()=>(on("stent")&&on("oks")?$$(".srow .acs").find(a=>!a.hidden&&$(".gp",a).checked):null)||(on("stent")?$("#evts .evt[data-t=gp]"):null),gpN=()=>{const g=gpA();return g?($(".gpd",g).value=="Интегрилина"?"Интегрилин":"эптифибатид"):""};
+const canSutureAccess=({a,as})=>a[2]==="b"||a[2]==="f"&&!as;
+const sutOn=()=>!!gpA()&&accessIsSutured({a:AC[$("#acc").value],as:fem_as()});
+const accessIsSutured=({a,as})=>a[2]==="f"&&!as&&$("#sut").value!=="n"||a[2]==="b"&&$("#sut").value==="y";
+const pciAccessEventKey=(order,seq)=>isNaN(order)?-2+(+seq)*.001:order;
+function ACL(stent=on("stent")){
+ const list=kagAccesses(), initial=list.at(-1), gp=stent&&gpA();
+ if(stent){
+  const events=$$("#evts .evt[data-t=ac]"), key=event=>pciAccessEventKey(parseFloat($(".evo",event).value),event.dataset.seq);
+  events.sort((a,b)=>key(a)-key(b));
+  for(const event of events){
+   const value=field=>$("."+field,event)?.value||"";
+   if(value("adx")==="r"){
+    const site=value("ara"), access=list.findLast(z=>z.site===(site===""?initial.site:+site));
+    if(access)access.size=value("arf")||"7";
+    continue;
+   }
+   const site=+value("ada"), a=AC[site];
+   if(a)list.push({site,a,size:value("adf")||initial.size,as:a[2]==="f"&&value("ads")==="1"});
+  }
+ }
+ return list.map(access=>({...access,sut:!!gp&&accessIsSutured(access)}));
+}
+
+function ACFIN(list){
+ const hasAdditionalKag=kagExtraAccesses().length>0;
+ const grouped=(!hasAdditionalKag||list.every(z=>z.a[2]===list[0].a[2]))&&list.every(z=>!z.sut&&!z.as);
+ if(grouped)return "Интродьюсеры удалены. Гемостаз. Наложены асептические давящие повязки.";
+ return cap(list.map(z=>{
+  const site=hasAdditionalKag?z.a[1]:accessVessel(z.a);
+  if(z.sut)return `интродьюсер в ${site} подшит к коже, наложена асептическая повязка`;
+  if(z.as)return `интродьюсер из ${site} удален, гемостаз устройством AngioSeal, наложена асептическая повязка`;
+  return `интродьюсер из ${site} удален, гемостаз, наложена асептическая давящая повязка`;
+ }).join("; "))+".";
+}
 // Идентификаторы строк сохраняются отдельно от формулировок и условий их вывода.
 const REC_ACCESS = {r:"Лучевой", f:"Бедренный", a:"Бедренный · AngioSeal", b:"Плечевой"};
 const REC_EVENTS = {
@@ -104,7 +135,7 @@ function recText(rows){
 }
 
 function recs(stent) {
-  const all=stent?ACL():[];
+  const all=ACL(stent);
   const accesses=all.length>1?all:[{a:AC[$("#acc").value],as:on("as"),sut:sutOn()}];
   const g=stent?gpA():null, settings=LS.pz?.recs||{};
   const scenario=recRows(recScenarioRows(stent,accesses,k=>BH[k]!==undefined?BH[k]:LS._bh?.[k],g),settings[recKey(stent,accesses)]);
