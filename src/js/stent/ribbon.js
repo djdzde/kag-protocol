@@ -14,7 +14,7 @@ function EAL(e,sr){const q_=c=>{const x=$(c,e);return x&&x.checked},v_=c=>{const
 /* Presentation-only geometry. All axial stations are schematic, never mm. */
 const STENT_MINI=(()=>{
  const W=190,H=74,END=6;
- const parent=k=>k==="pm"||k==="ov"?"tr":PAR[k]||"";
+ const parent=k=>k==="pm"||k==="ov"?arteryAvailable("tr")?"tr":"":PAR[k]||"";
  const terminal=k=>k==="tr"||k==="pka";
  const available=k=>XB.pka.includes(k)?rcaDestinationEligible(k):!!row(k)&&(vis(k)||OZ(k));
  const name=k=>k.startsWith("g_")?graftUiName(k.slice(2)):BNm(k);

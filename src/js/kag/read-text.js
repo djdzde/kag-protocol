@@ -6,7 +6,7 @@ const isOc=o=>o.occ&&(o.oost||o.oc.some(Boolean)||o.ocs),lkG=o=>{const gs=[[0]];
 const canSetSingleOldStent=ss=>ss[1]&&(ss[0]||ss[2]);
 const oldStentPlural=o=>o.ss.filter(Boolean).length>1&&!(o.singleStent&&canSetSingleOldStent(o.ss));
 const LES=o=>[0,1,2].filter(i=>o.v[i]!=null||(o.occ&&o.oc[i])||((o.ocs||(o.th&&o.ths))&&o.ss[i])||(o.th&&o.tv[i]!=null));
-const row=k=>k?$(`.row[data-k=${k}]`):null,vis=k=>!row(k).classList.contains("hid");
+const row=k=>k?$(`.row[data-k=${k}]`):null,vis=k=>arteryAvailable(k)&&!!row(k)&&!row(k).classList.contains("hid");
 // Неполная отметка не равнозначна ни норме, ни локализованной окклюзии.
 const occNeedsSite=o=>(o.occ||o.cf)&&!o.oost&&!o.oterm&&!o.ocs&&!o.ocx&&!o.oc.some(Boolean);
 const OCC_DRAFT="отмечена окклюзия, локализация не указана";

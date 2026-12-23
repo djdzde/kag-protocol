@@ -74,6 +74,7 @@ if(on("stent")){const C=[];if($$(".srow:not(.hid) .dxc").length)C.push("дисс
 if(on("stent")){
  const valid=pciAccessPlan().exchanges;
  for(const x of window.EVL||[]){
+  if(unresolvedAccessOstium(x.d))add($(`#stline .mb.ev[data-seq="v-${x.id}"]`),OSTIUM_NOTICE);
   if(x.t==="ac"&&x.g("adx")==="r"&&!valid.has(x.d.dataset.seq)){
    add($(`#stline .mb.ev[data-seq="v-${x.id}"]`),"Замена интродьюсера: выберите доступ, установленный до замены, или удалите событие");
   }

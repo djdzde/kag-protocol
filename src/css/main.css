@@ -860,3 +860,6 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 #cfgdd #cntremember[hidden]{display:none}
 #cfgdd #cntremember{align-self:flex-start;box-sizing:border-box;min-height:27px;max-width:100%;height:auto;white-space:normal;text-align:left;font-size:12px}
 #cfgdd #cntadmin:disabled,#cfgdd #cntoff:disabled{opacity:1;cursor:default;color:var(--fg);background:var(--card)}
+
+.lm-unavailable .h>[inert]{opacity:.48;pointer-events:none}
+.lm-unavailable .det>[inert]{display:none!important}

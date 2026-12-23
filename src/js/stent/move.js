@@ -45,8 +45,10 @@ const GR=grafts();if(GR.length){
   for(const key of targets){const target=targetName(key);if(!target)continue;P("шунт "+g.t+": "+target);if(side)P("шунт "+side+": "+target)}
  });P("анастомозов: "+anastomoses);
 }
+if(separateOstia())P("ПМЖВ и ОВ: отдельные устья");
+if($(".lm-short:checked"))P("короткий ствол ЛКА");
 $$("#arts .row").forEach(r=>{
- if(r.hidden||r.classList.contains("hid"))return;
+ if(r.hidden||!arteryAvailable(r.dataset.k)||r.classList.contains("hid"))return;
  const o=R(r),k=r.dataset.k,graft=k.startsWith("g_");
  if(isOc(o)){const acute=on("oks")&&o.ot=="a";P(acute?"окклюзия острая":"окклюзия хроническая");if(!acute)P("окклюзия хроническая: "+({pm:"ПМЖВ",pka:"ПКА",ov:"ОВ"}[k]||"другие"));if(!graft&&o.col==="g"&&o.gsrc&&GR.some(g=>g.k===o.gsrc)&&o.post!=="n"&&graftPerfusionRelation(o.gsrc,k)==="collateral")P("коллатерали из шунта")}
  if(o.stn)P(o.rs?"рестеноз в стенте":"ранее установленный стент");if(o.th)P("тромбоз (ОКС)");if(o.ane)P("аневризма");if(o.ect)P("эктазия");

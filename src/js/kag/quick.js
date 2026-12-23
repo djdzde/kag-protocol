@@ -8,7 +8,7 @@ document.addEventListener("beforeinput",e=>{
  else if(!/^(?:м|v|m|мн|vy|my)$/i.test(value))quickPreviousPercent.delete(t);
 });
 document.addEventListener("focusout",e=>quickPreviousPercent.delete(e.target));
-function quick(t,code){const r=t.closest(".row"),G=r.classList.contains("grow"),i=$$(".v",r).indexOf(t),c=q=>$(q,r);let foc=null;QK=1;
+function quick(t,code){const r=t.closest(".row");if(!arteryAvailable(r.dataset.k))return;const G=r.classList.contains("grow"),i=$$(".v",r).indexOf(t),c=q=>$(q,r);let foc=null;QK=1;
 try{const previous=quickPreviousPercent.get(t);quickPreviousPercent.delete(t);t.value="";const oksS=()=>{if(!on("oks"))$("#oks").dataset.auto=1;setC($("#oks"),true);setV($("#oksT"),"s")},occ=()=>{setC(c(".occ"),true);setC($$(".oc",r)[i],true)},stn=()=>{setC(c(".stn"),true);setC($$(".ss",r)[i],true)};
 const dm=code.match(/^д(м?)(\d{1,2})$/),mb=code.match(/^м(\d{0,2})$/),tm_=code.match(/^т(\d{0,2})$/),oksOn=()=>{if(!on("oks")){$("#oks").dataset.auto=1;setC($("#oks"),true);try{depDef();defCol()}catch(_){ERR(_)}}};
 if(tm_&&!G&&c(".thr")){oksOn();setC(c(".thr"),true);const tv_=$$(".tv",r)[i];if(tv_){if(tm_[1])tv_.value=tm_[1].length==1?tm_[1]+"0":tm_[1];else foc=()=>$$(".tv",r)[i]}}else if(code=="ст"&&c(".ths")&&!G){oksOn();stn();setC(c(".thr"),true);setC(c(".ths"),true)}else
