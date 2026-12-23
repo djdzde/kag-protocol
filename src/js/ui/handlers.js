@@ -101,6 +101,12 @@ function confirmGraftTargets(selected,rightKey="",leftMammary=true){
  $("#addpop").hidden=true;upd();$(`.grow[data-k=g_${first}] .v`)?.focus();
 }
 
+let accessGuideEditor=null;
+function restoreAccessGuideEditor(){
+ const id=accessGuideEditor;
+ accessGuideEditor=null;
+ if(id)EVPOP(id);
+}
 function copyOutput(button){
  const id=button.dataset.c,field=$("#"+id),text=field.value,generated=GEN[id];
  const request=copyRequests.get(id)||{started:0,confirmed:0};
@@ -294,8 +300,8 @@ upd();if(AFOC){const f=AFOC();AFOC=null;if(f){f.focus();f.select();return}}if(QK
 for(const q in FM)if(t.matches(q)&&t.checked&&t.closest(".row")){const f=$(FM[q],t.closest(".row"));if(f&&!f.hidden){f.focus();break}}
 if(t.matches(".cabg")&&t.checked){const g=$(`.grow[data-k=g_${t.closest(".row").dataset.k}] .v`);if(g&&!(t.closest(".row").dataset.k=="pm"))g.focus()}});
 let KB=false;document.addEventListener("keydown",()=>{KB=true},true);document.addEventListener("pointerdown",()=>{KB=false},true);
-document.addEventListener("focusin",e=>{const t=e.target;if(t.matches("input[list]")){t.dataset.v=t.value;t.value=""}else if(KB&&t.matches("input[inputmode=numeric]"))setTimeout(()=>{if(document.activeElement===t)t.select()},0)});
-document.addEventListener("focusout",e=>{const t=e.target;if(t.matches("input[list]")&&!t.value)t.value=t.dataset.v||""});
+document.addEventListener("focusin",e=>{const t=e.target;if(t.matches("input[list]:not([data-nf=adc])")){t.dataset.v=t.value;t.value=""}else if(KB&&t.matches("input[inputmode=numeric]"))setTimeout(()=>{if(document.activeElement===t)t.select()},0)});
+document.addEventListener("focusout",e=>{const t=e.target;if(t.matches("input[list]:not([data-nf=adc])")&&!t.value)t.value=t.dataset.v||""});
 document.addEventListener("mouseover",e=>{const t=e.target;if(t.matches("input.ez,input.eb,input.eb2,input.edb,input.k1,input.k2,input.pb,input.bpb,input.kb1,input.kb2")){t.focus();t.select()}
 const sl=t.closest&&t.closest(".sl[data-segs]"),pth=t.closest&&t.closest("#synp .sg_");$$("#synp .sg_.hl,.sl.hl").forEach(x=>x.classList.remove("hl"));
 if(sl){const g=sl.dataset.segs.split(",");$$("#synp .sg_").forEach(x=>x.classList.toggle("hl",g.includes(x.dataset.s)))}else if(pth){pth.classList.add("hl");$$(".sl[data-segs]").forEach(x=>x.classList.toggle("hl",x.dataset.segs.split(",").includes(pth.dataset.s)))}});
@@ -361,13 +367,13 @@ if(t.dataset.del){t.closest(".ent,.bent").remove();upd()}
 if(t.dataset.addbf){const pre_=$$(`.srow[data-k=${t.dataset.addbf}] .ebf`).map(x=>[x,x.checked]);addBif(t.dataset.addbf,true);const pending=$$(`.bifb[data-src=${t.dataset.addbf}]`).pop();pending.dataset.bfNoAutomain=pending.dataset.bfNoAutoside="1";upd();const b_=$$(`.bifb[data-src=${t.dataset.addbf}]`).pop();if(b_&&window.BFCH){b_._pre=pre_;BFCH(b_)}}
 if(t.dataset.addbfp){bfBlink(bifPrev(t.dataset.addbfp))}
 if(t.dataset.delbf){const b=t.closest(".bifb");$$(".srow .ent[data-bf-side-confirmed]").filter(e=>e.dataset.bfx===b.dataset.seq).forEach(bfPickClear);b.remove();upd()}
-if(t.dataset.ed){cur=t.dataset.ed;{const ip=$("#evpop.ivpop");window._IVED=ip&&ip.dataset.iv||null;if(ip)ip.remove()}$("#mtt").textContent=cur=="stent"?"Список стентов":cur=="dep"?"Отделения для перевода":cur=="ivm"?"Катетеры ВСУЗИ":cur=="ocm"?"Катетеры ОКТ":"Список гайдов";$("#mhint").innerHTML=cur=="dep"?'<i class="dd g on"></i> — по умолчанию при плановом вмешательстве, <i class="dd r on"></i> — при ОКС (реаниматолог этого отделения указывается в эпикризе). Перетащите строку за ⠿, чтобы поменять порядок.':cur=="ivm"||cur=="ocm"?"Модель выбирается в карточке «до» и пишется в протоколе: «… (катетер OptiCross HD) …». Перетащите строку за ⠿, чтобы поменять порядок.":"Первое название подставляется по умолчанию. Перетащите строку за ⠿, чтобы поменять порядок.";$("#mls").innerHTML="";lst(cur).forEach(x=>{const d=mlAdd(x);if(cur=="dep"){if(x==depP())$(".dd.g",d).classList.add("on");if(x==depO())$(".dd.r",d).classList.add("on")}});$("#mod").hidden=false}
+if(t.dataset.ed){cur=t.dataset.ed;const access=t.closest("#evpop");accessGuideEditor=cur==="cat"?access?.dataset.id:null;if(accessGuideEditor)access.remove();{const ip=$("#evpop.ivpop");window._IVED=ip&&ip.dataset.iv||null;if(ip)ip.remove()}$("#mtt").textContent=cur=="stent"?"Список стентов":cur=="dep"?"Отделения для перевода":cur=="ivm"?"Катетеры ВСУЗИ":cur=="ocm"?"Катетеры ОКТ":"Список гайдов";$("#mhint").innerHTML=cur=="dep"?'<i class="dd g on"></i> — по умолчанию при плановом вмешательстве, <i class="dd r on"></i> — при ОКС (реаниматолог этого отделения указывается в эпикризе). Перетащите строку за ⠿, чтобы поменять порядок.':cur=="ivm"||cur=="ocm"?"Модель выбирается в карточке «до» и пишется в протоколе: «… (катетер OptiCross HD) …». Перетащите строку за ⠿, чтобы поменять порядок.":"Первое название подставляется по умолчанию. Перетащите строку за ⠿, чтобы поменять порядок.";$("#mls").innerHTML="";lst(cur).forEach(x=>{const d=mlAdd(x);if(cur=="dep"){if(x==depP())$(".dd.g",d).classList.add("on");if(x==depO())$(".dd.r",d).classList.add("on")}});$("#mod").hidden=false}
 if(t.matches&&t.matches(".mi .dd")){const c=t.classList.contains("g")?"g":"r";$$("#mls .dd."+c).forEach(x=>x.classList.toggle("on",x===t))}
 if(t.id=="madd"){mlAdd("").querySelector("input").focus()}
 if(t.matches(".mi .mx")){t.closest(".mi").remove()}
-if(t.id=="mno"){$("#mod").hidden=true;if(window._IVED&&window.IVPOP){const [k_,ph_]=window._IVED.split("|");window._IVED=null;IVPOP(k_,ph_)}}
+if(t.id=="mno"){$("#mod").hidden=true;restoreAccessGuideEditor();if(window._IVED&&window.IVPOP){const [k_,ph_]=window._IVED.split("|");window._IVED=null;IVPOP(k_,ph_)}}
 if(t.id=="mok"){if(cur=="dep"){const gv=$$("#mls .mi").find(m=>$(".dd.g.on",m)),rv=$$("#mls .mi").find(m=>$(".dd.r.on",m));if(gv&&$("input",gv).value.trim())LS._depP=$("input",gv).value.trim();else delete LS._depP;if(rv&&$("input",rv).value.trim())LS._depO=$("input",rv).value.trim();else delete LS._depO}LS[cur]=[...new Set($$("#mls input").map(x=>x.value.trim()).filter(Boolean))];try{localStorage.setItem("kagL",JSON.stringify(LS))}catch(_){ERR(_)}if(DBL)DBL.set({L:JSON.stringify(LS)}).catch(()=>{});
-relist();$("#mod").hidden=true;if(cur=="dep")depDef();if(window._IVED&&window.IVPOP){const [k_,ph_]=window._IVED.split("|");window._IVED=null;IVPOP(k_,ph_)}upd()}
+relist();$("#mod").hidden=true;restoreAccessGuideEditor();if(cur=="dep")depDef();if(window._IVED&&window.IVPOP){const [k_,ph_]=window._IVED.split("|");window._IVED=null;IVPOP(k_,ph_)}upd()}
 if(t.dataset.rf){delete $("#"+t.dataset.rf).dataset.d;upd()}
 if(t.id=="rst"){disarmPciClear();if(t.dataset.arm){$$(".draft14").forEach(box=>box.remove());if(window.RESET)RESET();else location.reload();if(window.SXARM)SXARM();try{if(window.VERCHK)VERCHK(1)}catch(_){ERR(_)}}else{t.dataset.arm=1;t.textContent="Точно сбросить?";t.classList.add("dng");setTimeout(()=>{delete t.dataset.arm;t.textContent="Сброс";t.classList.remove("dng")},3500)}}
 

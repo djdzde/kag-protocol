@@ -185,7 +185,6 @@ const sysOf=u=>{const kk=u.bi>=0?(TRM(B[u.bi].bm)?TRK(B[u.bi].bm):B[u.bi].bm):u.
 units.sort((a,b)=>a.key-b.key);{const so=uniq(units.map(sysOf));units.sort((a,b)=>so.indexOf(sysOf(a))-so.indexOf(sysOf(b))||a.key-b.key)}
 units.forEach((u,pi)=>{if(u.bi<0)return;const Bf=B[u.bi],n=u.key<1000?u.key:pi+1,sd=u.L.filter(e=>isSide(e,Bf)).sort((a,b)=>LK(a)-LK(b)),mn=u.L.filter(e=>!sd.includes(e)).sort((a,b)=>LK(a)-LK(b)),seq=BF_SIDE_FIRST(Bf.tech)?sd.concat(mn):mn.concat(sd);
 seq.forEach((e,i)=>{e.auto=n+"."+(i+1)});u.L.forEach(e=>{e.sk=isNaN(e.o)?parseFloat(e.auto):e.o;const a_=e.auto;FX.push(()=>{$(".eord",RL(e.el)).placeholder=a_})});u.L.sort((a,b)=>a.sk-b.sk)});
-const defCat=s=>s=="R"?catR():s=="L"?catL():(gtype(s.slice(1))=="МКШ"?"IMA":"JR 4,0");
 const c1=$("#cat"),c2=$("#cat2"),s0=sysOf(units[0]),s1=units.map(sysOf).find(x=>x!=s0)||(s0=="L"?"R":"L");let s1_=s1;
 let c1v=c1.dataset.t?c1.value:defCat(s0),c2v=c2.dataset.t?c2.value:defCat(s1);FX.push(()=>{const C1=RL(c1),C2=RL(c2);if(!C1.dataset.t)C1.value=c1v;if(!C2.dataset.t)C2.value=c2v});
 let cat1=c1v;

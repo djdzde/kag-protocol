@@ -27,6 +27,7 @@ ivm:["OptiCross","OptiCross HD","Eagle Eye Platinum","Refinity","Revolution"],oc
 function depP(){const l=lst("dep");return l.includes(LS._depP)?LS._depP:(l[0]||"отделение")}function depO(){const l=lst("dep");return l.includes(LS._depO)?LS._depO:(l.find(x=>/ОРИТ|реаним/i.test(x))||l[0]||"ОРИТ-3")}
 const lst=k=>LS[k]&&LS[k].length?LS[k]:LD[k],lopts=k=>lst(k).map(x=>`<option>${x}`).join("");
 const catR=()=>lst("cat").find(x=>/^(JR|AR)/i.test(x))||"JR 4,0",catL=()=>lst("cat").find(x=>!/^(JR|AR|IMA)/i.test(x))||"EBU 4,0";
+const defCat=s=>s==="R"?catR():s==="L"?catL():gtype(s.slice(1))==="МКШ"?"IMA":"JR 4,0";
 function relist(){try{if(window.CNSOK)CONSR()}catch(_){ERR(_)}$$("select[data-ls]").forEach(s=>{const v=s.value;s.innerHTML=lopts(s.dataset.ls)+(s.classList.contains("en")?'<option value="__ed">✎ изменить список…':"");if(lst(s.dataset.ls).includes(v))s.value=v});$("#catl").innerHTML=lopts("cat");if(window.ACCSYNC)ACCSYNC();if(window.BTSYNC)BTSYNC()}
 const ACO=()=>{const o=LS._acc;return Array.isArray(o)&&o.length==AC.length&&AC.every((_,i)=>o.includes(i))?o:AC.map((_,i)=>i)};
 window.ACCSYNC=()=>{const e=$("#acc");if(!e)return;const v=e.value;e.innerHTML=ACO().map(i=>`<option value="${i}" title="${AC[i][0]}">${AC[i][0].replace(" в области анатомической «табакерки»"," («табакерка»)")}`).join("");if(v!=="")e.value=v;const so=e.selectedOptions[0];e.title=so?AC[+so.value][0]:""};
