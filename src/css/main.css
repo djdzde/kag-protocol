@@ -558,6 +558,8 @@ body.ordok #arts .row:not(.grow):not([data-k=dv2]):not([data-k=dv3]):not([data-k
 .bifb .bfrc .bfs_{display:inline;margin:0;font-size:12.5px}
 .bifb .kc1,.bifb .kc2{background:transparent!important;border:0!important}.bifb .u input{border-radius:7px!important}.bifb .bhd .bt{max-width:170px}.bifb .bhd .bm,.bifb .bhd .bs2{max-width:120px}.bifb .bhd{flex-wrap:wrap!important}.bifb .bnm,.bifb .lbm,.bifb .lbs,.bifb .bt0{white-space:nowrap}.bifb{position:relative}.bifb .bhd{padding-right:104px!important}.bifb .bhd .bord{position:absolute;right:48px;top:7px}.bifb .bhd .bxd{position:absolute;right:8px;top:7px}.bifb .lbm,.bifb .lbs{font-size:12px}.bifb .bhd .bt{max-width:220px!important}.bifb .bhd .bfg{flex:0 0 auto}.bifb .bhd .bm,.bifb .bhd .bs2{max-width:none!important;min-width:64px}.bifb .bhd .bt,.bifb .bhd .bm,.bifb .bhd .bs2{field-sizing:content}.bifb .bpv{margin-left:4px;font-size:12px;padding:3px 9px}.bifb .bpv[hidden]{display:none}.bifb .bhd .bfg{flex-wrap:wrap;max-width:100%}.bifb .bhd :is(.bm,.bs2){padding-inline-end:1.55em}
 /* Show complete branch names in the native selectors; allow the group to wrap instead of truncating. */
+#bfch .bfs :is(span:first-child,b:nth-child(2)){color:#145a98}
+#bfch .bfs :is(span:nth-child(3),b:last-child){color:#a64b00}
 .bifb .bhd .bm,.bifb .bhd .bs2{field-sizing:fixed;width:auto!important;max-width:100%!important;flex:0 0 auto;min-inline-size:126px}.bifb .bhd .bs2{min-inline-size:100px}.bifb[data-src=tr] .bhd .bm{min-inline-size:190px}#bfch .bfs{grid-template-columns:max-content minmax(0,1fr);max-width:100%}#bfch .bfs b{white-space:normal;overflow-wrap:anywhere}.bifb .bfrc .bfs_.s{color:var(--err,#c62828)}
 
 /* Персонализация (⚙ → «персонализация») — окно по образцу «Консилиума» */

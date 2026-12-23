@@ -246,7 +246,7 @@ const STENT_MINI=(()=>{
   const blueModel=m=>participants?m.members.some(p=>participants.has(p)):m===selected;
   const badges=[];
   const path=(d,attrs)=>'<path d="'+d+'" '+attrs+'/>';
-  const defs=[],vessels=[],ticks=[],ghost=[],blue=[],markers=[];
+  const defs=[],vessels=[],ticks=[],ghost=[],main=[],side=[],markers=[];
   for(const a of layout.axes.values()){
    const d=layout.route([{artery:a.k,...range(0,a.limit)}]);
    vessels.push(path(d,'stroke="#aabfce" stroke-width="12.5" stroke-linecap="round"'+(options?' data-artery-axis="'+a.k+'"':"")),
@@ -260,8 +260,8 @@ const STENT_MINI=(()=>{
    const on=blueModel(m),key=id+"-"+i,d=layout.route(m.route);
    const p=m.members[0],label=on&&options?.labels.get(p),attrs=label?.role?' data-mesh="'+label.role+'"'+(label.number?' data-number="'+label.number+'"':""):"";
    const link=label?.card?' data-bfgo="'+label.card+'"':"";
-   const second=on&&options?.second===p;
-   const ink=on?(second?"#a64b00":"#145a98"):"#7896ad";
+   const sideRole=on&&label?.role==="side";
+   const ink=on?(sideRole?"#a64b00":"#145a98"):"#7896ad";
    if(label?.number){
     const end=m.route.at(-1),anchor=layout.axes.get(end.artery).point(end.to);
     badges.push({...label,ink,anchor,device:p.id});
@@ -270,17 +270,24 @@ const STENT_MINI=(()=>{
     path(d,'stroke="white" fill="none" stroke-width="7.5" stroke-linejoin="round"')+'</mask>');
    const contours=on?[]:layout.zones.filter(z=>z.anchored&&m.route.some(r=>z.segments.includes(r)))
     .map(z=>path(layout.route([z]),'class="sm-context-contour" stroke="#7896ad" stroke-width="14" stroke-linejoin="round"'));
-   const intentional=!on?[]:(scene.shared||[]).filter(z=>z.device===p)
-    .map(z=>path(layout.route([z]),'class="sm-shared-contour" stroke="'+ink+'" stroke-width="14" stroke-linejoin="round"'));
-   const drawing='<g class="'+(on?"sm-active":"sm-ghost")+'" data-devices="'+m.members.map(n=>n.id).join(",")+'"'+attrs+link+'>'+contours.join("")+intentional.join("")+
+   if(sideRole)for(const z of (scene.shared||[]).filter(z=>z.device===p)){
+    const stations=layout.points(z);
+    const walls=[-5.8,5.8].map(offset=>layout.path(stations.map(([x,y])=>[x,y+offset]))).join("");
+    markers.push(path(walls,'class="sm-shared-contour" stroke="'+ink+'" stroke-width="1.25" stroke-dasharray="2 1.4" pointer-events="none"'));
+   }
+   const ends=m.route.slice(0,1).concat(m.route.slice(-1)).map((r,j)=>{
+    const points=layout.points(r),[x,y]=j?points.at(-1):points[0];
+    if(!label)return path("M"+x.toFixed(2)+" "+(y-5).toFixed(2)+"v10",'stroke="'+ink+'" stroke-width="1"');
+    const [adjX,adjY]=j?points.at(-2):points[1],length=Math.hypot(adjX-x,adjY-y)||1;
+    const dx=(y-adjY)*5.1/length,dy=(adjX-x)*5.1/length;
+    return path(layout.path([[x-dx,y-dy],[x+dx,y+dy]]),'stroke="'+ink+'" stroke-width="1"');
+   }).join("");
+   const drawing='<g class="'+(on?"sm-active":"sm-ghost")+'" data-devices="'+m.members.map(n=>n.id).join(",")+'"'+attrs+link+(label?' pointer-events="none"':"")+'>'+contours.join("")+
     path(d,'stroke="'+ink+'" stroke-width="10.2" stroke-linejoin="round"')+
-    path(d,'stroke="'+(on?(second?"#ffe0a6":"#d4e9fb"):"#e6eff5")+'" stroke-width="8.5" stroke-linejoin="round"')+
-    '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+(on?(second?"-amber":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
-    m.route.slice(0,1).concat(m.route.slice(-1)).map((r,j)=>{
-     const a=layout.axes.get(r.artery),u=j?r.to:r.from,[x,y]=a.point(u);
-     return path("M"+x.toFixed(2)+" "+(y-5).toFixed(2)+"v10",'stroke="'+ink+'" stroke-width="1"');
-    }).join("")+(label?path(d,'class="sm-hit" stroke="transparent" stroke-width="10.2" fill="none"'): "")+'</g>';
-   (on?blue:ghost).push(drawing);
+    path(d,'stroke="'+(on?(sideRole?"#ffe0a6":"#d4e9fb"):"#e6eff5")+'" stroke-width="8.5" stroke-linejoin="round"')+
+    '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+(on?(sideRole?"-amber":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
+    ends+(label?path(d,'class="sm-hit" stroke="transparent" stroke-width="10.2" fill="none" pointer-events="stroke"'): "")+'</g>';
+   (on?(sideRole?side:main):ghost).push(drawing);
   }
   for(const z of layout.zones){
    const offset=z.anchored?8:6.6,p=layout.points(z);
@@ -324,7 +331,7 @@ const STENT_MINI=(()=>{
    '<path d="M0 0L7 7M7 0L0 7" stroke="'+color+'" stroke-width="1" fill="none"/></pattern>';
   return '<svg viewBox="0 0 '+W+' '+height+'" width="100%" height="100%" '+(options?'class="stage2-scene" data-technique="'+options.tech+'" role="group" aria-label="'+esc(options.caption)+'"':'aria-hidden="true" focusable="false"')+' style="display:block;font-family:system-ui,sans-serif">'+
    '<defs>'+pattern("blue","#145a98")+(options?pattern("amber","#a64b00"):"")+pattern("pale","#8ba7ba")+defs.join("")+'</defs><g fill="none">'+
-   vessels.join("")+ticks.join("")+ghost.join("")+blue.join("")+markers.join("")+'</g>'+legend.join("")+badge+numbers+'</svg>';
+   vessels.join("")+ticks.join("")+ghost.join("")+side.join("")+main.join("")+markers.join("")+'</g>'+legend.join("")+badge+numbers+'</svg>';
  }
 
  function repaint({models,cards,broken}){
