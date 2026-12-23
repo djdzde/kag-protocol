@@ -30,3 +30,10 @@ Inverted:
 2. Review normal/inverted pairs for all four anatomical families; verify identical vessel axes, role colors, mesh/badge clicks, and readable labels at 100/120/150%. Include lone/hidden sibling, repeated ДВ/ВТК and prospective global numbering with preceding external stents. Check all 14 available ПМЖВ–ДВ choices, with inverse Crush/DK-crush remaining unavailable.
 3. Check selector/wizard/saved/edit scheme parity; preserve existing clinical text output, native Undo, ribbon, counts/statistics and external pale stent context. Targeted tests first; no redundant full suite until final integrated QA. Report exact pinned SHA and focused reproducible P0/P1 findings.
 4. Dual shared implant with mixed roles will need separate color/continuity agreement; explicitly out of scope here.
+
+## 03 — Expand ЛВГА/ПВГА only at first mention per document (approved)
+User confirmed that the KAG header, description and conclusion constitute one medical document in ЕМИАС, even though the generator builds separate fields.
+- With LVGA naming personalization, expand each of ЛВГА and ПВГА exactly once at its first actual mention in the combined document (normally the KAG header). After that use the abbreviated, grammatically correct form in the body and conclusion, including pathological findings. Do not remove the first expansion when a document starts with a different section (e.g. ЧКВ-only).
+- Example conclusion after both definitions: «Состояние после шунтирования ПМЖВ ЛВГА и ОВ ПВГА».
+- Existing v4.38: `gNm` expands single ЛВГА unconditionally, header calls `gNm(..., full)`, conclusion calls `graftOperationName` independently. Review those call sites and per-document first-mention tracking; no patient-data or clinical decision changes. Do not alter МКШ/АКШ naming, anatomy, targets, sequential graft logic, or personalization behavior outside this requirement.
+- Targeted text checks: only ЛВГА, bilateral ЛВГА/ПВГА (each defined exactly once), sequential graft, patent/stenosed/occluded graft, combined and ЧКВ-only modes. Preserve protocol content, grammar, existing graft naming preferences and statistics; do not rewrite manually edited fields.
