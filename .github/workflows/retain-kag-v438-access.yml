@@ -1,0 +1,66 @@
+name: Update KAG 4.38 interface
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/retain-kag-v438-access.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v438
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Publish only the validated same-version correction
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+          EXPECTED_NEW: aa830fe1eddc53a38e6993eab7e67a471671f589e79efb5d14a9a419b671591f
+          EXPECTED_OLD: a74f57be06f3f5e180ebcf50daf6500f420329e78ca7c962d3b67bf598580e82
+          OLD_TAG: 8099a506438b832a9a9553b240715b816e7817b9
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 30 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          git merge-base --is-ancestor "$GITHUB_SHA" HEAD
+          test "$(cat version.txt)" = "4.38"
+          printf '%s  %s\n' "$EXPECTED_OLD" KAG.html | sha256sum --check
+          git fetch origin tag v4.38
+          test "$(git rev-parse v4.38)" = "$OLD_TAG"
+          gh release download v4.38 -R "$GITHUB_REPOSITORY" -p KAG_v4.38.html -O "$RUNNER_TEMP/old.html"
+          printf '%s  %s\n' "$EXPECTED_OLD" "$RUNNER_TEMP/old.html" | sha256sum --check
+          python3 .github/kag-438/retain-access-mirror.py preflight
+          printf '%s  %s\n' 'c7ebd17277a48cd03c2a93d63f50a347c0d7982b673e7f1516dc4efc6015d59c' src/changelog.txt | sha256sum --check
+          python3 .github/kag-438/access-hotfix.py
+          node build.js KAG.html
+          cp KAG.html "$RUNNER_TEMP/KAG_v4.38.html"
+          printf '%s  %s\n' "$EXPECTED_NEW" KAG.html | sha256sum --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KAG.html src/js/stent/move.js
+          test "$(git diff --cached --name-only | wc -l)" = 2
+          git commit -m "КАГ 4.38: уточнение классификации доступа"
+          gh release upload v4.38 "$RUNNER_TEMP/KAG_v4.38.html" -R "$GITHUB_REPOSITORY" --clobber
+          gh release download v4.38 -R "$GITHUB_REPOSITORY" -p KAG_v4.38.html -O "$RUNNER_TEMP/new.html"
+          cmp KAG.html "$RUNNER_TEMP/new.html"
+          python3 .github/kag-438/retain-access-mirror.py "$RUNNER_TEMP/new.html"
+          # A concurrent commit containing isolated development artifacts is safe;
+          # never overwrite it or publish a different canonical build.
+          for attempt in 1 2 3; do
+            if git push --atomic --force-with-lease=refs/tags/v4.38:"$OLD_TAG" origin HEAD:refs/heads/main HEAD:refs/tags/v4.38; then exit 0; fi
+            test "$(git ls-remote origin refs/tags/v4.38 | cut -f1)" = "$OLD_TAG"
+            git fetch --depth 30 origin main
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+            git show origin/main:KAG.html | sha256sum | grep -q "^$EXPECTED_OLD "
+            git rebase origin/main
+            test "$(cat version.txt)" = "4.38"
+            node build.js "$RUNNER_TEMP/recheck.html"
+            cmp "$RUNNER_TEMP/recheck.html" "$RUNNER_TEMP/new.html"
+            cmp KAG.html "$RUNNER_TEMP/new.html"
+          done
+          exit 1

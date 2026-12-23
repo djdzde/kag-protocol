@@ -15,9 +15,10 @@ function doPost(event){
    const found=last>1?sheet.getRange(2,1,last-1,1).createTextFinder(record[0]).matchEntireCell(true).findNext():null;
    const row=found?found.getRow():last+1;
    if(found){
-    const previous=sheet.getRange(row,1,1,6).getValues()[0];
+    const previous=sheet.getRange(row,1,1,7).getValues()[0];
     if(Number(previous[5]||0)>=record[5])return result(true);
     record[1]=previous[1];
+    record[6]=previous[6]; // preserve original first-copy time; legacy rows stay blank
    }
    sheet.getRange(row,1,1,record.length).setValues([record]);
    SpreadsheetApp.flush();
@@ -30,8 +31,10 @@ function personalStatsRecord(x){
  if(!Number.isSafeInteger(x.rev)||x.rev<1)return null;
  if(!Array.isArray(x.c)||!x.c.length||x.c.length>160||x.c.some(y=>typeof y!=="string"||!y||y.length>180||/[\r\n]/.test(y)))return null;
  const categories=[...new Set(x.c)],total=categories.find(y=>/^стентов: \d+$/.test(y));
- const day=Utilities.formatDate(new Date(),"Europe/Moscow","yyyy-MM-dd");
- return [x.s,day,x.v,JSON.stringify(categories),total?Number(total.slice(9)):0,x.rev];
+ const now=new Date(),day=Utilities.formatDate(now,"Europe/Moscow","yyyy-MM-dd");
+ const [h,m,s]=Utilities.formatDate(now,"Europe/Moscow","HH:mm:ss").split(":").map(Number);
+ const time=(h*3600+m*60+s)/86400;
+ return [x.s,day,x.v,JSON.stringify(categories),total?Number(total.slice(9)):0,x.rev,time];
 }
 
 function testPersonalStats(){
