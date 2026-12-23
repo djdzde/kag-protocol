@@ -18,14 +18,18 @@ sqN=(k,dash)=>{const q=SQ(k);return q?(dash?q.ns.map(x=>BNm(x)).join("–"):j(q.
 sqPart=(k,x)=>{const q=SQ(k),m=/^([sa])(\d)$/.exec(x||"");if(!q||!m)return null;const i=+m[2],a=q.ns[i],b=q.ns[i+1];if(!b)return null;return{t:m[1],a:BNm(a),b:BNm(b)}},
 gNm=(k,gen,dash,full=false)=>{
  const t=gtype(k),right=!!gRightTarget(),Q=SQ(k),target=Q?sqN(k,dash):ag(k).n;
- // Keep the historical single-left display unless both sides are distinguished.
+ const lvga=t==="МКШ"&&LS.pz?.lvga&&(right||k==="pm");
+ if(lvga){
+  const seq=Q?(gen?"секвенциального ":"секвенциальный "):"";
+  const name=(gen?"шунта":"шунт")+" из ";
+  return seq+name+(full?fullMammaryName(graftAbbr(k)):graftAbbr(k))+" к "+target;
+ }
  if(t==="МКШ"&&right){
   const r=gRightTarget()===k,abbr=graftAbbr(k),seq=Q?(gen?"секвенциального ":"секвенциальный "):"";
-  if(!full)return seq+(LS.pz?.lvga?(gen?"шунта из ":"шунт из "):"")+abbr+" к "+target;
-  const name=LS.pz?.lvga?(gen?"шунта":"шунт")+" из "+(r?"правой":"левой")+" внутренней грудной артерии":(r?(gen?"правого":"правый"):(gen?"левого":"левый"))+" "+(gen?"маммарокоронарного шунта":"маммарокоронарный шунт");
+  if(!full)return seq+abbr+" к "+target;
+  const name=(r?(gen?"правого":"правый"):(gen?"левого":"левый"))+" "+(gen?"маммарокоронарного шунта":"маммарокоронарный шунт");
   return seq+name+" ("+abbr+") к "+target;
  }
- if(k==="pm"&&t==="МКШ"&&LS.pz?.lvga)return (Q?gen?"секвенциального ":"секвенциальный ":"")+(gen?"шунта":"шунт")+" из левой внутренней грудной артерии (ЛВГА) к "+target;
  return Q?(gen?"секвенциального ":"секвенциальный ")+t+" к "+target:t+" к "+ag(k).n
 },
 gtype=k=>{if(k&&gRightTarget()===k)return "МКШ";const r=$(`.grow[data-k=g_${k}]`),q=r&&$(".sqt",r);if(q&&$(".sqr",r))return q.value;return k=="pm"?($(".gtp",row("pm"))||{}).value||"МКШ":"АКШ"},
@@ -34,11 +38,25 @@ grafts=()=>A.filter(a=>a.k!="tr"&&$(".cabg",row(a.k))&&$(".cabg",row(a.k)).check
 // so normal model capture, undo and global RESET preserve/clear it together.
 function gRightTarget(){const k=$("#gRightTarget")?.value||"";return k&&k!=="tr"&&A.some(a=>a.k===k)&&$(".cabg",row(k))?.checked?k:""}
 function graftAbbr(k){const t=gtype(k);if(t!=="МКШ")return t;if(gRightTarget()){const r=gRightTarget()===k;return LS.pz?.lvga?(r?"ПВГА":"ЛВГА"):(r?"пМКШ":"лМКШ")}return LS.pz?.lvga&&k==="pm"?"ЛВГА":"МКШ"}
-function graftUiName(k){if(gtype(k)==="МКШ"&&gRightTarget())return (SQ(k)?"Секв. ":"")+graftAbbr(k)+" к "+sqN(k,true);return gtype(k)==="МКШ"&&k==="pm"&&LS.pz?.lvga?gNm(k,false,true):SQ(k)?"Секв. "+gtype(k)+" к "+sqN(k,1):gtype(k)+" к "+ag(k).n}
+function fullMammaryName(abbr){
+ return (abbr==="ПВГА"?"правой":"левой")+" внутренней грудной артерии ("+abbr+")";
+}
+function mammaryMentions(){
+ const seen=new Set();
+ return text=>text.replace(/(шунт(?:а|у|ом|е)? из )(?:(?:левой|правой) внутренней грудной артерии \(([ЛП]ВГА)\)|([ЛП]ВГА))(?![а-яё])/giu,
+  (_,lead,full,short)=>{
+   const abbr=(full||short).toUpperCase();
+   if(seen.has(abbr))return lead+abbr;
+   seen.add(abbr);
+   return lead+fullMammaryName(abbr);
+  });
+}
+function graftUiName(k){if(gtype(k)==="МКШ"&&gRightTarget())return (SQ(k)?"Секв. ":"")+graftAbbr(k)+" к "+sqN(k,true);return gtype(k)==="МКШ"&&k==="pm"&&LS.pz?.lvga?gNm(k,false,true,true):SQ(k)?"Секв. "+gtype(k)+" к "+sqN(k,1):gtype(k)+" к "+ag(k).n}
 function graftOperationName(k){
  const t=gtype(k),right=gRightTarget(),q=SQ(k),target=q?sqN(k,false):ag(k).n;
  if(t==="МКШ"&&(right||k==="pm"&&LS.pz?.lvga)){
   const r=right===k,abbr=graftAbbr(k);
+  if(LS.pz?.lvga)return (q?"секвенциального ":"")+"шунтирования "+target+" "+abbr;
   return (q?"секвенциального ":"")+"шунтирования "+target+" "+(r?"правой":"левой")+" внутренней грудной артерией ("+abbr+")";
  }
  return gNm(k,true,true);
