@@ -29,6 +29,7 @@ const sr=$(`.srow[data-k=g_${gk}]`);if(sr)$$(".esq",sr).forEach(q=>{const cur=q.
 window.STATC=(count=0)=>{const c=["КАГ"],P=x=>{if(!c.includes(x))c.push(x)},ac=AC[$("#acc").value]||[];
 if(on("oks")){P("ОКС");P("ОКС: "+({i:"ОИМ без подъёма ST",s:"ОКС с подъёмом ST",b:"ОКС без подъёма ST",n:"нестабильная стенокардия"})[$("#oksT").value])}else P("плановый");const combined=on("st2")&&on("stent");if(combined)P("2 этап");P("Режим: "+(combined?(on("nkg")?"Только ЧКВ":"Один протокол"):"Два протокола"));
 P("доступ: "+({r:/локтев/.test(ac[0]||"")?"локтевой":"лучевой",b:"плечевой",f:"бедренный"})[ac[2]]);
+if(ac[2]==="r"&&/лучевая/.test(ac[0]||""))P("доступ: лучевой ("+(/табакерки/.test(ac[0])?"табакерка":"обычный")+")");
 const GR=grafts();if(GR.length){
  P("шунты");P("шунтов: "+GR.length);
  const targetName=k=>{const f=FAMK[k];return k==="pka"?"ПКА":f?ANV[f[0]][0][0]+(f[1]?"-"+f[1]:"")+(f[2]?" "+ANV[f[2]][0][0]:""):""};
