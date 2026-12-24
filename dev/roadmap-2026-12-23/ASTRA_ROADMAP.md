@@ -1,6 +1,8 @@
 # KAG · ordinary refinements roadmap — Astra
 **Requirements 01–11 and reference sketches approved by Eldar on 2026-12-23; additional requirements from 2026-12-24 follow separately.** Do not execute, merge production code or publish until separately authorized. Double-bifurcation Stage B–E is a separate workstream; do not modify it here.
 
+Permanent project rules: follow root [AGENTS.md](../../AGENTS.md), especially the user-facing release notes/help/UI rule for statistics.
+
 Baseline: stable v4.38, `2290077e60b08303419014fd3b59e15e3f2d3e06` (recheck exact latest production before implementing). Reuse accepted Stage 1/2 scene engine and current typography/card style. Preserve all clinical texts, existing mechanics and numbering.
 
 ## 01 — fixed anatomical orientation (approved)
