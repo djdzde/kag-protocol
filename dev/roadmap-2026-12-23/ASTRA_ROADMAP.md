@@ -9,7 +9,7 @@ Baseline: stable v4.38, `2290077e60b08303419014fd3b59e15e3f2d3e06` (recheck exac
 Orientation is by named arterial identity relative to its parent, never by the main/side role or index in a sorted child list:
 - Ствол ЛКА: ПМЖВ ↑; ОВ ↓.
 - ПМЖВ: ДВ, ДВ1/ДВ2/ДВ3 ↑ from ПМЖВ.
-- ОВ: ВТК, ВТК1/ВТК2/ВТК3 ↓ from ОВ.
+- ОВ: ВТК, ВТК1/ВТК2/ВТК3 ↑ from ОВ. **Owner correction 2026-12-26:** use the same local orientation as ПМЖВ–ДВ (ОВ lower, ВТК above it), including normal/inverted and numbered variants. The earlier downward ВТК rule is superseded; ОВ still branches downward from Ствол ЛКА. Re-audit Batch 3 and adapt its implementation before GO.
 - ПКА: ЗБВ ↑; ЗМЖВ ↓.
 - Reversing the selected bifurcation changes the implant routes/roles, not arterial axes, junction locations or directions for the same anatomy. Keep existing dominance/availability/route guards. Reserve vertical space for repeated branches, lone/hidden sibling cases, and visible labels. Do not mirror the vessel anatomy to make the main branch straight.
 
@@ -17,7 +17,7 @@ Orientation is by named arterial identity relative to its parent, never by the m
 - Main implant blue (`#145a98`, mesh/fill as current); side implant amber (`#a64b00`). Apply consistently to mesh, contour, number badge/leader and TAP/crush marker. Pale external stents are unchanged.
 - Number remains actual prospective global implantation sequence. Reverse T/TAP, crush and DK-crush: the side implant can be №1 amber and the main implant №2 blue. Do not reorder protocol, ribbon, identity or change techniques to make the colors match the numbers.
 - Clearly closed, uninterrupted full-width primary contour. Culotte shared proximal segment: full-width blue primary contour; secondary amber dashed lines along the shared walls, amber continuous mesh on its own branch. No splitting the lumen into colored halves. Short TAP ostial protrusion; crushed segment marked as such. Keep existing technique geometry and route/length semantics.
-- Style matches the Sol Stage B approved sketch conventions (gray-blue arterial axes, mesh, number badges, shared-wall dashes). Not a literal physical scale. Do not change external overlap styling.
+- Owner clarification 2026-12-25: on a standalone stent card adjacent to a bifurcation, all out-of-focus implants belonging to that bifurcation use one identical pale neutral color (not separate pale blue/amber role colors). On the bifurcation card the focused implants retain blue/amber by role and the separate neighboring stent is pale. Preserve the same anatomical routes, real numbering and short overlap only when selected; no invented overlap or changed external geometry. Verify a separate distal ДВ implant beside a ПМЖВ–ДВ TAP group and analogous mirrored/anatomical cases.\n- Style matches the Sol Stage B approved sketch conventions (gray-blue arterial axes, mesh, number badges, shared-wall dashes). Not a literal physical scale. Do not change external overlap styling.
 - Standard ПМЖВ–ДВ has all 8 current techniques. Inverted ПМЖВ→ДВ / ПМЖВ has 6 available; Crush and DK-crush remain unavailable in the current logic. Do not enable them.
 
 ### Approved selection-card sketches (2026-12-23)
