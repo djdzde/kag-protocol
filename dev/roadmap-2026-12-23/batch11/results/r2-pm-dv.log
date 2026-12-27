@@ -1,0 +1,15 @@
+PASS R2 pm dv false prov
+PASS R2 pm dv false T
+PASS R2 pm dv false rT
+PASS R2 pm dv false tt
+PASS R2 pm dv false rtt
+PASS R2 pm dv false crush
+PASS R2 pm dv false dk
+PASS R2 pm dv false cul
+PASS R2 pm dv true prov
+PASS R2 pm dv true T
+PASS R2 pm dv true rT
+PASS R2 pm dv true tt
+PASS R2 pm dv true rtt
+PASS R2 pm dv true cul
+TOTAL pm 14 0 0

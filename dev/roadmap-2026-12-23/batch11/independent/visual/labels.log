@@ -1,0 +1,26 @@
+PASS actual labels selector tr ov False Ствол ЛКА, ПМЖВ, ОВ 8
+PASS actual labels selector tr ov True Ствол ЛКА, ПМЖВ, ОВ 8
+PASS actual labels selector pm dv False ПМЖВ, ДВ-1 8
+PASS actual labels selector pm dv True ПМЖВ, ДВ-1 6
+PASS actual labels selector pm dv2 False ПМЖВ, ДВ-2 8
+PASS actual labels selector pm dv2 True ПМЖВ, ДВ-2 6
+PASS actual labels selector pm dv3 False ПМЖВ, ДВ-3 8
+PASS actual labels selector pm dv3 True ПМЖВ, ДВ-3 6
+PASS actual labels selector ov vtk False ОВ, ВТК-1 8
+PASS actual labels selector ov vtk True ОВ, ВТК-1 6
+PASS actual labels selector ov vtk2 False ОВ, ВТК-2 8
+PASS actual labels selector ov vtk2 True ОВ, ВТК-2 6
+PASS actual labels selector ov vtk3 False ОВ, ВТК-3 8
+PASS actual labels selector ov vtk3 True ОВ, ВТК-3 6
+PASS actual labels selector pka zbv False ПКА, ЗБВ, ЗМЖВ 8
+PASS actual labels selector pka zbv True ПКА, ЗБВ, ЗМЖВ 8
+PASS actual labels saved tr ov False Ствол ЛКА, ПМЖВ, ОВ 1
+PASS actual labels saved tr ov True Ствол ЛКА, ПМЖВ, ОВ 1
+PASS actual labels saved pm dv False ПМЖВ, ДВ 1
+PASS actual labels saved pm dv2 True ПМЖВ, ДВ-2 1
+PASS actual labels saved pm dv3 False ПМЖВ, ДВ-3 1
+PASS actual labels saved ov vtk False ОВ, ВТК 1
+PASS actual labels saved ov vtk2 True ОВ, ВТК-2 1
+PASS actual labels saved ov vtk3 False ОВ, ВТК-3 1
+PASS actual labels saved pka zbv False ПКА, ЗБВ, ЗМЖВ 1
+PASS actual labels saved pka zbv True ПКА, ЗБВ, ЗМЖВ 1

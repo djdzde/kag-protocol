@@ -1,0 +1,14 @@
+lm-open { start: 40, end: 153, mid: 6, range: 113 }
+lm-close { start: 153, end: 40, mid: 10, range: 113 }
+old-on { start: 105, end: 154, mid: 0, range: 49 }
+AssertionError [ERR_ASSERTION]: old-on: no intermediate geometry
+    at trace (/workspace/scratch/b45165c55a9c/batch11/dev/roadmap-2026-12-23/batch8b/qa.cjs:13:35)
+    at async artery (/workspace/scratch/b45165c55a9c/batch11/dev/roadmap-2026-12-23/batch8b/qa.cjs:31:2)
+    at async /workspace/scratch/b45165c55a9c/batch11/dev/roadmap-2026-12-23/batch8b/qa.cjs:77:240 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

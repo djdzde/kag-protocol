@@ -1,0 +1,17 @@
+PASS tr ov false prov
+PASS tr ov false T
+PASS tr ov false rT
+PASS tr ov false tt
+PASS tr ov false rtt
+PASS tr ov false crush
+PASS tr ov false dk
+PASS tr ov false cul
+PASS tr ov true prov
+PASS tr ov true T
+PASS tr ov true rT
+PASS tr ov true tt
+PASS tr ov true rtt
+PASS tr ov true crush
+PASS tr ov true dk
+PASS tr ov true cul
+TOTAL tr 16 0 0

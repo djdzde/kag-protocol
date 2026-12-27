@@ -1,0 +1,20 @@
+PASS capacity: three mandatory distinct targets exclude fourth protection, 1→2→3→1
+PASS shared mandatory protection reuse
+PASS basin switch independent pairing
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    1,
+    2,
++   3
+  ]
+
+    at /workspace/scratch/b45165c55a9c/batch11/dev/roadmap-2026-12-23/batch5b/capacity.cjs:12:135 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [Array],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}

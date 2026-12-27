@@ -1,0 +1,13 @@
+batch10-offline-smoke 0
+batch10-help-tour 1
+batch9b-qa 0
+batch9b-rebuild 0
+own-text-p1-caret 0
+batch8a-catalog 0
+batch8a-access 0
+batch8b-qa 1
+batch5a-qa 0
+batch5b-capacity 1
+batch6-prefill-qa 0
+chain22-complex 1
+batch4b-qa 0

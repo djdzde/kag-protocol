@@ -1,0 +1,102 @@
+{
+  "results": [
+    {
+      "family": "pm",
+      "side": "dv",
+      "inv": false,
+      "tech": "T",
+      "create": [
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "1",
+          "end": null
+        },
+        {
+          "heading": "Стент · ДВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "1",
+          "end": null
+        },
+        {
+          "heading": "Стент · ДВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "ПМЖВ",
+          "1",
+          "main",
+          {
+            "source": "pm",
+            "es": [
+              false,
+              true,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "dv",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "2",
+          "ДВ",
+          "1",
+          "side",
+          {
+            "source": "dv",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "",
+            "end": "",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "2"
+        ]
+      ]
+    }
+  ],
+  "fails": [],
+  "errors": []
+}

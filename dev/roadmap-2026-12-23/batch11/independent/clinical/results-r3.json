@@ -1,0 +1,38 @@
+[
+  {
+    "name": "01 diagnostic KAG default",
+    "status": "PASS"
+  },
+  {
+    "name": "03 native stenosis and stale copy / Undo / RESET",
+    "status": "PASS"
+  },
+  {
+    "name": "07 acute occlusion primary thrombaspiration",
+    "status": "PASS"
+  },
+  {
+    "name": "09 IVUS provisional unaffected DV",
+    "status": "PASS"
+  },
+  {
+    "name": "12 secondary KAG access last introducer PCI",
+    "status": "PASS"
+  },
+  {
+    "name": "13 broken bif side repeated cell dilation + replacement Guidezilla",
+    "status": "PASS"
+  },
+  {
+    "name": "14 native FFR / MRK localized significance",
+    "status": "PASS"
+  },
+  {
+    "name": "15 three RCA overlapping stents and dual postdilation",
+    "status": "PASS"
+  },
+  {
+    "name": "16 dissection subsequent implant chronology",
+    "status": "PASS"
+  }
+]

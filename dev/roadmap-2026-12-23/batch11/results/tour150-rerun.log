@@ -1,0 +1,21 @@
+PASS tour 1.5 light 1 Быстрое провизорное стентирование
+PASS tour 1.5 light 2 Киссинг только по факту
+PASS tour 1.5 light 3 Добавьте киссинг, если выполнен
+PASS tour 1.5 light 4 Выберите именно нужную ветвь
+PASS tour 1.5 light 5 Заполните новый стент
+PASS tour 1.5 light 6 Второй баллон предилатации
+locator.click: Timeout 7500ms exceeded.
+Call log:
+[2m  - waiting for locator('#kt-host iframe').contentFrame().locator('#kt-next')[22m
+[2m    - locator resolved to <button id="kt-next" type="button">Далее</button>[22m
+[2m  - attempting click action[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - performing click action[22m
+
+    at tour (/workspace/scratch/b45165c55a9c/batch11/dev/roadmap-2026-12-23/batch10/help-tour.cjs:25:74)
+    at async /workspace/scratch/b45165c55a9c/batch11/dev/roadmap-2026-12-23/batch10/help-tour.cjs:39:843 {
+  name: 'TimeoutError'
+} []

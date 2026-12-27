@@ -1,0 +1,17 @@
+PASS R2 pka zbv false prov
+PASS R2 pka zbv false T
+PASS R2 pka zbv false rT
+PASS R2 pka zbv false tt
+PASS R2 pka zbv false rtt
+PASS R2 pka zbv false crush
+PASS R2 pka zbv false dk
+PASS R2 pka zbv false cul
+PASS R2 pka zbv true prov
+PASS R2 pka zbv true T
+PASS R2 pka zbv true rT
+PASS R2 pka zbv true tt
+PASS R2 pka zbv true rtt
+PASS R2 pka zbv true crush
+PASS R2 pka zbv true dk
+PASS R2 pka zbv true cul
+TOTAL pka 16 0 0

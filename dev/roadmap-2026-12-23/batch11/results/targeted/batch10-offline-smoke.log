@@ -1,0 +1,2 @@
+PASS launch CSP blocks=6 HTTP requests=0
+PASS reload CSP blocks=6 HTTP requests=0

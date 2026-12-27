@@ -218,6 +218,12 @@ function syncBalloonScope(){
   }
  });
 }
+function wizardStentSize(value){
+ const input=String(value??"").trim();
+ if(!/^\d{3,5}$|^\d+[.,]?\d*\s*[xхXХ*×]\s*\d+$/.test(input))return "";
+ const size=zs(input),parts=size.split(" × ");
+ return parts.length===2&&parts.every(x=>Number(x.replace(",","."))>0)?size:"";
+}
 const zs=s=>{s=String(s).trim();const m=s.match(/^(\d+[.,]?\d*)\s*[xхXХ*×]\s*(\d+)$/);if(m)return d1(m[1])+" × "+m[2];s=s.replace(/\D/g,"");return s.length==3?s[0]+",0 × "+s.slice(1):s.length==4?s[0]+","+s[1]+" × "+s.slice(2):s.length==5?s[0]+","+s.slice(1,3)+" × "+s.slice(3):d1(s)};
 const zo=s=>zs(s);
 const num=s=>{const m=/^\s*(\d{1,2})\s*[-–]\s*(\d{1,3})\s*$/.exec(String(s));if(m){const a=+m[1],b=+m[2];return a<b?+(b+".00001"+String(a).padStart(2,"0")+"1"):b}return parseFloat(String(s).replace(",","."))},RNGF=t=>String(t).replace(/(\d+)\.00001(\d\d)1(?!\d)/g,(m,h,l)=>`${+l}-${h}`),rngE=vs=>{let lo=Infinity,hi=-Infinity;vs.forEach(v=>{const m=/\.00001(\d\d)1$/.exec(String(v)),h=Math.floor(v),l=m?+m[1]:v;if(l<lo)lo=l;if(h>hi)hi=h});return lo<hi?+(hi+".00001"+String(lo).padStart(2,"0")+"1"):hi},cap=s=>s.charAt(0).toUpperCase()+s.slice(1);

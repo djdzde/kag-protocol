@@ -1,0 +1,61 @@
+{
+  "results": [
+    {
+      "family": "pka",
+      "side": "zbv",
+      "inv": false,
+      "tech": "prov",
+      "create": [
+        {
+          "heading": "Стент · ПКА-ЗМЖВ",
+          "label": "Конец в ЗМЖВ",
+          "start": "2",
+          "end": "0"
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ПКА-ЗМЖВ",
+          "label": "Конец в ЗМЖВ",
+          "start": "2",
+          "end": "0"
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "ПКА-ЗМЖВ",
+          "1",
+          "main",
+          {
+            "source": "pka",
+            "es": [
+              false,
+              false,
+              true
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": true,
+            "target": "zmzhv",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ]
+      ]
+    }
+  ],
+  "fails": [],
+  "errors": []
+}

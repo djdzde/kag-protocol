@@ -162,7 +162,7 @@ const set=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true})
 const showSt=()=>{if(!q('#stent').checked)q('#stent').click()};
 const put=(k='pm',pos='1',sz='3015')=>{addSt(strow(k),pos);const e=qa('.ent',strow(k)).at(-1);if(sz)set(q('.ez',e),sz);upd();return e};
 function seed(){
- q('#emenu')?.remove();q('#evpop')?.remove();window.INSAFT=null;
+ q('#emenu')?.remove();q('#evpop')?.remove();window.BFCHX?.();window.INSAFT=null;
  window.RESET();if(typeof setTab==='function')setTab('in');
  set(q('.sg input[placeholder="С"]',art()),'80');
 }
@@ -192,8 +192,9 @@ const start=[
  {n:2,title:'Добавьте стент в нужную треть',body:'Нажмите значок стента прямо под полем с «80» в строке ПМЖВ. Генератор сам включит режим ЧКВ и добавит стент в среднюю треть.',click:true,prep:stentIcon},
  {n:3,title:'Заполните карточку стента',body:'В карточке у артерии выберите модель и введите размер. Меню «+ ▾» на карточке открывает опции именно этого стента: например, диссекцию или гайд-экстензор.',ex:'3015 → 3,0 × 15 мм. Карточка у артерии и плитка в ленте — один стент.',prep:()=>{stentIcon().click();const field=q('.ez',stent());set(field,'3015');upd();return field}},
  {n:4,title:'Проверьте и скопируйте текст',body:'Каждая кнопка «Копировать» относится к своему блоку. Перед копированием сверьте настройки и находки: незаполненная артерия может выглядеть в тексте как «стенотического поражения не выявлено». В туре буфер не меняется.',ex:stExample,prep:()=>{showSt();put();return out('[data-c="o2"]')}},
- {n:5,title:'Персонализация и инструкция',body:'Откройте шестерёнку. В «Персонализации» можно настроить генератор под себя. В «Как это работает» — подробная инструкция с примерами.',prep:demoMenu},
- {n:6,title:'Контакты и обратная связь',body:'Нажмите на номер версии. В открывшемся окне можно найти контакты, сообщить об ошибке или предложить улучшение.',prep:()=>q('#ver')}
+ {n:5,title:'Свой текст',body:'Маленький плюс рядом с «Копировать» добавляет собственную вставку в нужное место. Синий курсор показывает допустимую границу между словами. Тонкая рамка не копируется; если исходный фрагмент исчезнет, вставку можно разместить заново.',prep:()=>{showSt();put();return out('[data-own-add="o2"]')}},
+ {n:6,title:'Персонализация и инструкция',body:'Откройте шестерёнку. В «Персонализации» можно настроить генератор под себя. В «Как это работает» — подробная инструкция с примерами.',prep:demoMenu},
+ {n:7,title:'Контакты и обратная связь',body:'Нажмите на номер версии. В открывшемся окне можно найти контакты, сообщить об ошибке или предложить улучшение.',prep:()=>q('#ver')}
 ];
 function seedQuick(){
  showSt();row("dv").classList.remove("hid");upd();const e=put();return q("label:has(>.ebf)",e);
@@ -207,11 +208,32 @@ function seedBif(withK=false){
  if(withK){if(!kk.checked)kk.click();set(q(".k1",card),"2,5");set(q(".k2",card),"2,0")}
  upd();return card;
 }
+function seedWizard(phase){
+ showSt();row("dv2").classList.remove("hid");upd();
+ q('.srow[data-k=pm] [data-addbf=pm]').click();
+ q('#bfch [data-bfch-s=dv2]')?.click();
+ q('#bfch [data-bfch-i="1"]').click();
+ if(phase==='technique')return q('#bfch [data-bfch-t=cul]');
+ q('#bfch [data-bfch-t=cul]').click();
+ if(phase==='stent')return q('#bfch .wform [name=end]')?.parentElement||q('#bfch .wform [name=loc]')?.parentElement;
+ for(const size of ['2520','3028']){
+  const form=q('#bfch .wform');set(q('[name=size]',form),size);form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+ }
+ const body=q('#bfch .dil13');
+ if(phase==='pre')return q('.bpre2-add',body);
+ const kk=q('[name=kk]',body);if(!kk.checked)kk.click();
+ return q('.kiss-add',body);
+}
 const bif=[
  {n:1,title:"Быстрое провизорное стентирование",body:"В заполненной карточке стента включите Provisional. Для единственной подходящей ветви сразу создаётся карточка бифуркации; если ветвей несколько, выберите нужную. Исходный стент и его локализация сохраняются.",ex:"Учебный пример: ПМЖВ — основная, ДВ — боковая.",click:true,prep:seedQuick},
  {n:2,title:"Киссинг только по факту",body:"Новая карточка Provisional создаётся с выключенным киссингом. Выключать «Киссинг» дополнительно не нужно. «Изменить» открывает мастер техники и направления; при переходе к двухстентовой технике переключатель Provisional исчезает.",ex:"Сейчас киссинг не выполнялся.",prep:()=>q(".kc",seedBif(false))},
  {n:3,title:"Добавьте киссинг, если выполнен",body:"Включите «Киссинг» и укажите БК по названиям ветвей. При двух киссингах «+» добавляет независимый промежуточный. Второй БК предилатации добавляется отдельным «+».",ex:"Пример: один стент в ПМЖВ и киссинг ПМЖВ и ДВ.",prep:()=>q(".kc",seedBif(true))},
- {n:4,title:"Сверьте описание",body:"Проверьте, какие сосуды и действия попали в протокол. Ниже учебный пример с явно включённым киссингом.",long:true,ex:bifExample,prep:()=>{seedBif(true);return out('[data-c="o2"]')}}
+ {n:4,title:"Выберите именно нужную ветвь",body:"В мастере выбрана ДВ-2 и инвертированное направление. На схеме остаются выбранные ветви; синий и янтарный обозначают роли стентов, а не анатомическое направление.",ex:"Учебный пример: инвертированный culotte ПМЖВ–ДВ-2.",prep:()=>seedWizard('technique')},
+ {n:5,title:"Заполните новый стент",body:"Названия относятся к реальной анатомической ветви. У нового стента уже указаны модель, давление имплантации и локализация; размер заполните вручную. Список моделей общий с обычными карточками. Guidezilla отмечают отдельно в карточке каждого установленного стента.",prep:()=>seedWizard('stent')},
+ {n:6,title:"Второй баллон предилатации",body:"В мастере на шаге дилатации нажмите плюс у предилатации, если использован второй БК. Укажите его диаметр и давление; крестик убирает второй БК.",prep:()=>seedWizard('pre')},
+ {n:7,title:"Отдельный промежуточный киссинг",body:"В технике с двумя киссингами плюс позволяет отдельно указать промежуточные БК. Подписи обозначают реальные ветви. Без отдельной пары оба этапа используют общие параметры.",prep:()=>seedWizard('kiss')},
+ {n:8,title:"Редактирование карточки",body:"Изменить открывает мастер. Успешное сохранение пересоздаёт только стенты этой бифуркации; параметры введите заново. Отмена сохраняет прежнюю группу, Ctrl+Z после сохранения возвращает её. Изменение полей киссинга и ПОТ в самой карточке не пересоздаёт стенты. При Provisional исходно непоражённая боковая ветвь не добавляется автоматически в ВСУЗИ / ОКТ до вмешательства (кроме ствола ЛКА).",prep:()=>q('.bf-edit',seedBif(true))},
+ {n:9,title:"Сверьте описание",body:"Проверьте, какие сосуды и действия попали в протокол. Ниже учебный пример с явно включённым киссингом.",long:true,ex:bifExample,prep:()=>{seedBif(true);return out('[data-c="o2"]')}}
 ];
 const ribbon=[
  {n:1,title:'Вставьте событие в нужный момент',body:'Маленький «+» на плитке вставляет событие после неё. Кнопка «+ стент / событие» в конце ленты добавляет его в конец. «Далее» покажет событие между двумя стентами.',ex:'Пример: стент ПМЖВ → тромбаспирация ОВ → стент ОВ.',prep:()=>{const a=sampleRibbon(false),p=q('#stline .mb[data-seq="'+a.dataset.seq+'"]');p?.classList.add('kt-demo-pill');return p?.querySelector('[data-ins]')||p}},
@@ -242,9 +264,16 @@ function position(){
  }else style(mark,x,y,x2,y2);
  hit.hidden=!now.click;
  if(now.click)style(hit,x,y,x2,y2);
+ // Wizard steps should leave the entire form visible where there is room.
+ const wizard=Array.isArray(target)?null:target?.closest('#bfch .card'),wr=wizard?.getBoundingClientRect();
+ const outside=wr?{left:wr.left-margin-18,right:w-margin-wr.right-18}:null;
+ const outsideSide=outside&&Math.max(outside.left,outside.right)>=220?(outside.right>=outside.left?'right':'left'):null;
+ panel.style.width=outsideSide?Math.min(345,Math.floor(outside[outsideSide]))+'px':'';
  const pw=panel.offsetWidth,ph=panel.offsetHeight,cx=(x+x2)/2,cy=(y+y2)/2;
  let bx=clamp(cx-pw/2,margin,w-pw-margin),by=0,ax,ay,tx,ty;
- if(x2+24+pw<=w-margin){bx=x2+24;by=clamp(cy-ph/2,38,h-ph-margin);ax=bx;ay=clamp(cy,by+12,by+ph-12);tx=x2+2;ty=cy}
+ if(outsideSide==='right'){bx=wr.right+18;by=clamp(cy-ph/2,38,h-ph-margin);ax=bx;ay=clamp(cy,by+12,by+ph-12);tx=x2+2;ty=cy}
+ else if(outsideSide==='left'){bx=wr.left-pw-18;by=clamp(cy-ph/2,38,h-ph-margin);ax=bx+pw;ay=clamp(cy,by+12,by+ph-12);tx=x-2;ty=cy}
+ else if(x2+24+pw<=w-margin){bx=x2+24;by=clamp(cy-ph/2,38,h-ph-margin);ax=bx;ay=clamp(cy,by+12,by+ph-12);tx=x2+2;ty=cy}
  else if(x-pw-24>=margin){bx=x-pw-24;by=clamp(cy-ph/2,38,h-ph-margin);ax=bx+pw;ay=clamp(cy,by+12,by+ph-12);tx=x-2;ty=cy}
  else if(y2+22+ph<=h-margin){by=y2+22;ax=clamp(cx,bx+12,bx+pw-12);ay=by;tx=cx;ty=y2+2}
  else {by=clamp(y-ph-22,38,h-ph-margin);ax=clamp(cx,bx+12,bx+pw-12);ay=by+ph;tx=cx;ty=y-2}

@@ -1,0 +1,75 @@
+PASS default six compact plus, exact six generated/raw parity, no derived UI
+PASS actual UI add/copy o1
+PASS actual UI add/copy o3
+PASS actual UI add/copy o6
+PASS actual UI add/copy o2
+PASS actual UI add/copy o4
+PASS actual UI add/copy o5
+PASS real full Ctrl+C and partial note selection excludes UI
+PASS edit/native copy/Undo stale warning
+DRAG TARGETS [
+  '<button class="own-icon own-move" type="button" title="Переместить свой текст" aria-label="Переместить свой текст" data-own-drag="own-1">⠿</button>',
+  '<span class="own-source" data-own-base="0">На правой руке проведен</span>'
+] { x: 1322, y: 182, width: 19, height: 20 } [ 1114.5, 214 ]
+TRACE [
+  [ 'pointermove', 'own-icon own-move', 1331.5, 192 ],
+  [ 'pointerdown', 'own-icon own-move', 1331.5, 192 ],
+  [
+    'pointermove',
+    'own-icon own-move',
+    1313.4166259765625,
+    193.8333282470703
+  ],
+  [
+    'pointermove',
+    'own-icon own-move',
+    1295.3333740234375,
+    195.6666717529297
+  ],
+  [ 'pointermove', 'own-icon own-move', 1277.25, 197.5 ],
+  [
+    'pointermove',
+    'own-icon own-move',
+    1259.1666259765625,
+    199.3333282470703
+  ],
+  [
+    'pointermove',
+    'own-icon own-move',
+    1241.0833740234375,
+    201.1666717529297
+  ],
+  [ 'pointermove', 'own-icon own-move', 1223, 203 ],
+  [
+    'pointermove',
+    'own-icon own-move',
+    1204.9166259765625,
+    204.8333282470703
+  ],
+  [
+    'pointermove',
+    'own-icon own-move',
+    1186.8333740234375,
+    206.6666717529297
+  ],
+  [ 'pointermove', 'own-icon own-move', 1168.75, 208.5 ],
+  [
+    'pointermove',
+    'own-icon own-move',
+    1150.6666259765625,
+    210.3333282470703
+  ],
+  [
+    'pointermove',
+    'own-icon own-move',
+    1132.5833740234375,
+    212.1666717529297
+  ],
+  [ 'pointermove', 'own-icon own-move', 1114.5, 214 ],
+  [ 'pointermove', 'own-icon own-move', 1115.5, 214 ],
+  [ 'pointerup', 'own-icon own-move', 1115.5, 214 ]
+]
+MOVE offsets 2 23 2
+PASS structured numeric override from composed view 2,0
+PASS true manual editing/rebuild and lossless unresolved note
+PASS mode hidden notes, Clear PCI, Undo, RESET, derived HTML excluded

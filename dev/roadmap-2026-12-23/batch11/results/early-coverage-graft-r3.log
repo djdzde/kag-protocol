@@ -1,0 +1,4 @@
+PASS actual stent boundary clicks 30 isolated lesion matches and false-warning exclusions
+PASS owner exact old P+S before stenosis and mirror, no incorrect warning; actual clipboard
+PASS genuinely unrelated significant lesion still warns, actual Undo
+PASS native bilateral LVGA/PVGA once per KAG document, actual conclusion clipboard

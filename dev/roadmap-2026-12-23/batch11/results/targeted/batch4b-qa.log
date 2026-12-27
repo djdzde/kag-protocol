@@ -1,0 +1,7 @@
+PASS cul pm false dual
+PASS cul ov true one
+PASS rT pm true pci
+PASS dk pm false dual
+PASS TAP conditional two K and off/on
+PASS independent groups and reset
+PASS previous implanted main override excludes split

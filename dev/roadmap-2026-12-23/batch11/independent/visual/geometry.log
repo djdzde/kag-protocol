@@ -1,0 +1,27 @@
+PASS selector tr ov false 1 light 8
+PASS selector tr ov true 1 light 8
+PASS selector pm dv false 1.1 dark 8
+PASS selector pm dv true 1.1 dark 6
+PASS selector pm dv2 false 1.2 light 8
+PASS selector pm dv2 true 1.2 light 6
+PASS selector pm dv3 false 1.25 dark 8
+PASS selector pm dv3 true 1.25 dark 6
+PASS selector ov vtk false 1.3 light 8
+PASS selector ov vtk true 1.3 light 6
+PASS selector ov vtk2 false 1.5 dark 8
+PASS selector ov vtk2 true 1.5 dark 6
+PASS selector ov vtk3 false 1 light 8
+PASS selector ov vtk3 true 1 light 6
+PASS selector pka zbv false 1.1 dark 8
+PASS selector pka zbv true 1.1 dark 8
+PASS saved/member/badges/copy tr ov false cul
+PASS saved/member/badges/copy tr ov true cul
+PASS saved/member/badges/copy pm dv false prov
+PASS saved/member/badges/copy pm dv2 true T
+PASS saved/member/badges/copy pm dv3 false cul
+PASS saved/member/badges/copy ov vtk false T
+PASS saved/member/badges/copy ov vtk2 true cul
+PASS saved/member/badges/copy ov vtk3 false cul
+PASS saved/member/badges/copy pka zbv false dk
+PASS saved/member/badges/copy pka zbv true cul
+PASS two groups distinct role palette and badges

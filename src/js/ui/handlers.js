@@ -107,17 +107,19 @@ function restoreAccessGuideEditor(){
  accessGuideEditor=null;
  if(id)EVPOP(id);
 }
-function copyOutput(button){
+function copyOutput(button,trusted){
  const id=button.dataset.c,field=$("#"+id);
  if(id==="o2")finishCellEdit();
+ if(quickKissCopyBlocked(id))return;
  const raw=field.value,text=OwnText.copyValue(id),generated=GEN[id],ownEvidence=OwnText.copyEvidence(id);if(text===null)return;
  const request=copyRequests.get(id)||{started:0,confirmed:0};
  copyRequests.set(id,request);
  const attempt=++request.started,session=window.CNT_CAPTURE_COPY?.(id,true);
+ const kissing=text.trim()?QuickKissing.capture(field,trusted):null;
  const confirmed=()=>{
   if(copyRequests.get(id)!==request||attempt<=request.confirmed)return;
   request.confirmed=attempt;
-  OwnText.rememberCopy(id,ownEvidence);confirmOutputCopy(id,field,text,generated);if(attempt===request.started)window.CNT_OWN_COPY?.(session);
+  OwnText.rememberCopy(id,ownEvidence);confirmOutputCopy(id,field,text,generated);if(attempt===request.started){QuickKissing.confirm(kissing);window.CNT_OWN_COPY?.(session)}
   if(button.isConnected&&OwnText.copyValue(id)===text){
    button.dataset.o=button.dataset.o||button.textContent;
    button.textContent="Скопировано ✓";
@@ -369,7 +371,7 @@ if(t.hasAttribute("data-addrecan")){pickRecanAttempt(t.closest(".srow"));return}
 if(t.dataset.addbap){const s_=$(`.srow[data-k=${t.dataset.addbap}]`);addSt(s_);const z=$$(".ent",s_).pop();if(z&&window.BAPT)BAPT(z,true);else upd();if(z&&window.INSAFT){stMove(z,window.INSAFT,true);window.INSAFT=null}const f=z&&$(".eb",z);if(f){f.focus();f.select()}return}
 if(t.dataset.addst||t.dataset.adds){const s_=t.dataset.adds?$(`.srow[data-k=${t.dataset.adds}]`):t.closest(".srow");addSt(s_);upd();const z=$$(".ent",s_).pop();if(z&&window.INSAFT&&t.dataset.adds){stMove(z,window.INSAFT,true);window.INSAFT=null}if(z)bfRevealMember(z,{highlight:false,nearest:true})}
 if(t.dataset.del){t.closest(".ent,.bent").remove();upd()}
-if(t.dataset.addbf&&arteryAvailable(t.dataset.addbf)){const pre_=$$(`.srow[data-k=${t.dataset.addbf}] .ebf`).map(x=>[x,x.checked]);addBif(t.dataset.addbf,true);const pending=$$(`.bifb[data-src=${t.dataset.addbf}]`).pop();pending.dataset.bfNoAutomain=pending.dataset.bfNoAutoside="1";upd();const b_=$$(`.bifb[data-src=${t.dataset.addbf}]`).pop();if(b_&&window.BFCH){b_._pre=pre_;BFCH(b_)}}
+if(t.dataset.addbf&&arteryAvailable(t.dataset.addbf)){const createState=window.BFCREATECAPTURE?.();const pre_=$$(`.srow[data-k=${t.dataset.addbf}] .ebf`).map(x=>[x,x.checked]);addBif(t.dataset.addbf,true);const pending=$$(`.bifb[data-src=${t.dataset.addbf}]`).pop();pending.dataset.bfNoAutomain=pending.dataset.bfNoAutoside="1";pending.dataset.bfCreateDraft="1";pending._createState=createState;upd();const b_=$$(`.bifb[data-src=${t.dataset.addbf}]`).pop();if(b_&&window.BFCH){b_._pre=pre_;BFCH(b_)}}
 if(t.dataset.addbfp){bfBlink(bifPrev(t.dataset.addbfp))}
 if(t.dataset.delbf){bfDissolve(t.closest(".bifb"))}
 if(t.dataset.ed){cur=t.dataset.ed;stentCatalogTrigger=cur==="stent"?(t.getClientRects().length?t:t.closest(".g-st,.wiz-model-line")?.querySelector("select[data-ls=stent]")):null;$("#mod").classList.toggle("stent-editor",cur==="stent");$("#merror").hidden=true;$("#merror").textContent="";const access=t.closest("#evpop");accessGuideEditor=cur==="cat"?access?.dataset.id:null;if(accessGuideEditor)access.remove();{const ip=$("#evpop.ivpop");window._IVED=ip&&ip.dataset.iv||null;if(ip)ip.remove()}$("#mtt").textContent=cur=="stent"?"Список стентов":cur=="dep"?"Отделения для перевода":cur=="ivm"?"Катетеры ВСУЗИ":cur=="ocm"?"Катетеры ОКТ":"Список гайдов";$("#mhint").innerHTML=cur=="dep"?'<i class="dd g on"></i> — по умолчанию при плановом вмешательстве, <i class="dd r on"></i> — при ОКС (реаниматолог этого отделения указывается в эпикризе). Перетащите строку за ⠿, чтобы поменять порядок.':cur=="ivm"||cur=="ocm"?"Модель выбирается в карточке «до» и пишется в протоколе: «… (катетер OptiCross HD) …». Перетащите строку за ⠿, чтобы поменять порядок.":"Первое название подставляется по умолчанию. Перетащите строку за ⠿, чтобы поменять порядок.";$("#mls").innerHTML="";(cur==="stent"&&stentCatalogTrigger?.closest("#bfch")?.stentCatalog?.list?.()||lst(cur)).forEach(x=>{const d=mlAdd(x);if(cur==="stent")d.dataset.original=x;if(cur=="dep"){if(x==depP())$(".dd.g",d).classList.add("on");if(x==depO())$(".dd.r",d).classList.add("on")}});$("#mod").hidden=false;if(cur==="stent")$("#mls input")?.focus({preventScroll:true})}
@@ -385,7 +387,7 @@ if(t.id=="rst"){disarmPciClear();if(t.dataset.arm){$$(".draft14").forEach(box=>b
 if(t.id=="cfgm")$("#cfgdd").hidden=!$("#cfgdd").hidden;else if(!t.closest("#cfgdd"))$("#cfgdd").hidden=true;
 if(t.matches(".mo")){const r=t.closest(".row");t.setAttribute("aria-expanded",String(r.classList.toggle("open")));if(r.dataset.k==="tr"&&!r.classList.contains("grow"))syncLeftMainMenu(r,true)}
 if(t.id=="allnorm"){$$("#arts .row").forEach(r=>{if(!r.classList.contains("hid")&&!r.hidden&&!r.dataset.st)$(".nrm",r).checked=true});upd()}
-if(t.dataset.c){if(t.disabled||rcaCopyBlocked(t.dataset.c)||OwnText.blocked(t.dataset.c))return;copyOutput(t);
+if(t.dataset.c){if(t.disabled||rcaCopyBlocked(t.dataset.c)||OwnText.blocked(t.dataset.c))return;copyOutput(t,e.isTrusted);
 const x=$("#"+t.dataset.c);
 const bs=$$(".out .btn[data-c]").filter(b=>getComputedStyle(b.closest(".card")).display!="none"),n=bs[bs.indexOf(t)+1];if(n){n.focus();try{n.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){ERR(_)}}else{try{x.setSelectionRange(0,0)}catch(_){ERR(_)}t.focus()}}});
 document.addEventListener("keydown",e=>{const t=e.target;if(!(t.matches&&t.matches(".sg .v"))||!(e.key==" "||e.key=="Enter"||e.key=="Tab")||e.shiftKey)return;const code=qnorm(t.value);

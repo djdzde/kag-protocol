@@ -1,0 +1,15 @@
+PASS pm dv3 false prov
+PASS pm dv3 false T
+PASS pm dv3 false rT
+PASS pm dv3 false tt
+PASS pm dv3 false rtt
+PASS pm dv3 false crush
+PASS pm dv3 false dk
+PASS pm dv3 false cul
+PASS pm dv3 true prov
+PASS pm dv3 true T
+PASS pm dv3 true rT
+PASS pm dv3 true tt
+PASS pm dv3 true rtt
+PASS pm dv3 true cul
+TOTAL pm 14 0 0

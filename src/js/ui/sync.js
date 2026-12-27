@@ -9,10 +9,11 @@ function syncOccCopy(names,pci,combined){
   const b=$(`[data-c=${id}]`),note=$(`#occ-copy-${id}`);
   const routeBlocked=rcaCopyBlocked(id,pending);
   const ostiumBlocked=missingOstium&&id==="o2";
-  const blocked=routeBlocked||ostiumBlocked||!!msg&&!pci&&(id==="o1"||id==="o3"||id==="o2"&&combined);
+  const kissBlocked=quickKissCopyBlocked(id);
+  const blocked=routeBlocked||ostiumBlocked||kissBlocked||!!msg&&!pci&&(id==="o1"||id==="o3"||id==="o2"&&combined);
   syncUiProp(b,"disabled",blocked);
   syncUiProp(note,"hidden",!blocked);
-  syncUiProp(note,"textContent",routeBlocked?RCA_TRANSITION_NOTICE:ostiumBlocked?OSTIUM_NOTICE:blocked?msg:"");
+  syncUiProp(note,"textContent",routeBlocked?RCA_TRANSITION_NOTICE:ostiumBlocked?OSTIUM_NOTICE:kissBlocked?QUICK_KISS_NOTICE:blocked?msg:"");
   if(blocked){
    if(b.getAttribute("aria-describedby")!==note.id)b.setAttribute("aria-describedby",note.id);
    if(b.classList.contains("cpd")){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}
@@ -44,7 +45,7 @@ $$(".ent").forEach(en=>{const x=$(".etx",en);if(!x)return;const sb=$(".exb",en),
  const state=!b?window.BFQUICKSTATE?.(en):null,active=!!b&&$(".bt",b).value==="prov";
  l.hidden=b?!active:!state?.show||en.matches(".bap,.recan,[data-dual-role]");
  c.disabled=!b&&!!state?.reason;
- l.title=b?active?"Provisional · выключить бифуркацию":bifName(b):state?.reason||"Создать провизорную бифуркацию с этим стентом, без киссинга";
+ l.title=b?active?"Provisional · выключить бифуркацию":bifName(b):state?.reason||"Создать провизорную бифуркацию с этим стентом";
  l.lastChild.textContent=" Provisional";
  const sl=$(".ebs",en);if(sl){
   // Canonical membership uses physical IDs and its saved-card selectors only.

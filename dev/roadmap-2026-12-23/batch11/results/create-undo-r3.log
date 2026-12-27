@@ -1,0 +1,7 @@
+{
+  a: { h: 3, seq: 0, cards: [], text: '', st: [] },
+  b: { h: 4, seq: 0, cards: [], text: '', st: [] },
+  after: { h: 4, seq: 0, cards: [], text: '', st: [] }
+}
+PASS canceled numbered branch reveal, no history
+PASS Create/Cancel/history/Undo and Create/Apply/Undo atomic

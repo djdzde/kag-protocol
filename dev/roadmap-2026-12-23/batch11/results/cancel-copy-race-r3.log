@@ -1,0 +1,1 @@
+PASS copy confirmation during transient Create remains stale-copy baseline after Cancel

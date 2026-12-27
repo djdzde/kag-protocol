@@ -1,0 +1,19 @@
+PASS templates pm dv2 false
+PASS templates pm dv2 true
+PASS saved pm dv2 false
+PASS saved pm dv2 true
+PASS templates pm dv3 false
+PASS templates pm dv3 true
+PASS saved pm dv3 false
+PASS saved pm dv3 true
+PASS templates ov vtk2 false
+PASS templates ov vtk2 true
+PASS saved ov vtk2 false
+PASS saved ov vtk2 true
+PASS templates ov vtk3 false
+PASS templates ov vtk3 true
+PASS saved ov vtk3 false
+PASS saved ov vtk3 true
+PASS independent pm  
+PASS independent ov  
+PASS two-groups-neighbor pm  

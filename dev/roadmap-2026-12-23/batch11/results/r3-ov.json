@@ -1,0 +1,102 @@
+{
+  "results": [
+    {
+      "family": "ov",
+      "side": "vtk3",
+      "inv": false,
+      "tech": "dk",
+      "create": [
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "1",
+          "end": null
+        },
+        {
+          "heading": "Стент · ВТК-3",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "1",
+          "end": null
+        },
+        {
+          "heading": "Стент · ВТК-3",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "2",
+          "ОВ",
+          "1",
+          "main",
+          {
+            "source": "ov",
+            "es": [
+              false,
+              true,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "vtk",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "1",
+          "ВТК-3",
+          "1",
+          "side",
+          {
+            "source": "vtk3",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "",
+            "end": "",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "3",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ]
+      ]
+    }
+  ],
+  "fails": [],
+  "errors": []
+}

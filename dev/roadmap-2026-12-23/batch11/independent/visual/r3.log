@@ -1,0 +1,4 @@
+actual delayed copy confirmed in draft dv2
+PASS R3 dv2 1.25 dark real delayed clipboard while hidden numbered wizard open, Cancel exact state and copy baseline, stale warning then Undo clears
+actual delayed copy confirmed in draft vtk2
+PASS R3 vtk2 1.1 light real delayed clipboard while hidden numbered wizard open, Cancel exact state and copy baseline, stale warning then Undo clears

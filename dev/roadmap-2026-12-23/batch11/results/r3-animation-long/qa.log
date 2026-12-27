@@ -1,0 +1,24 @@
+lm-open { start: 40, end: 153, mid: 11, range: 113 }
+lm-close { start: 153, end: 40, mid: 10, range: 113 }
+old-on { start: 105, end: 154, mid: 11, range: 49 }
+restenosis-on { start: 154, end: 160, mid: 5, range: 6 }
+restenosis-off { start: 160, end: 154, mid: 6, range: 6 }
+old-off { start: 154, end: 105, mid: 11, range: 49 }
+diameter-on { start: 105, end: 155, mid: 9, range: 50 }
+diameter-off { start: 155, end: 105, mid: 9, range: 50 }
+pullback-on { start: 160, end: 190, mid: 10, range: 30 }
+pullback-off { start: 190, end: 160, mid: 10, range: 30 }
+PASS artery, old stent, physiology, Undo/reset and text parity
+pre2-on { start: 113, end: 211, mid: 11, range: 98 }
+pre2-off { start: 211, end: 113, mid: 12, range: 98 }
+post2-on { start: 113, end: 211, mid: 11, range: 98 }
+post2-off { start: 211, end: 113, mid: 10, range: 98 }
+PASS ordinary BK, actual copy parity and reduced motion
+bif-open { start: 71.03125, end: 261.484375, mid: 10, range: 190.453125 }
+bif-close { start: 261.484375, end: 71.03125, mid: 10, range: 190.453125 }
+bif-reopen { start: 71.03125, end: 261.484375, mid: 10, range: 190.453125 }
+bif-pre2-on { start: 0, end: 30, mid: 10, range: 30 }
+bif-pre2-off { start: 30, end: 0, mid: 11, range: 30 }
+intermediate-on { start: 0, end: 112.828125, mid: 16, range: 112.03125 }
+intermediate-off { start: 112.875, end: 0, mid: 14, range: 112.875 }
+PASS bif fold and retained grid reveals

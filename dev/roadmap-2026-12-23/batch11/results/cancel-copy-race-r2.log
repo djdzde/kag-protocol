@@ -1,0 +1,9 @@
+AssertionError [ERR_ASSERTION]: actual confirmed copy lost by cancel
+    at /workspace/scratch/b45165c55a9c/batch11/dev/roadmap-2026-12-23/batch11/cancel-copy-race.cjs:7:42 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}

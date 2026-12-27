@@ -1,0 +1,4 @@
+PASS capacity: three mandatory distinct targets exclude fourth protection, 1→2→3→1
+PASS shared mandatory protection reuse
+PASS basin switch independent pairing
+PASS mandatory simultaneous 3 blocks 1 and 2

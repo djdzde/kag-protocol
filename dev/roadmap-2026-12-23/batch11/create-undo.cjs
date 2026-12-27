@@ -1,0 +1,20 @@
+const assert=require("node:assert/strict"),{chromium}=require("playwright"),{open,group,shown,realCopy}=require("../batch4a/qa.cjs");
+const file=process.env.KAG;
+const state=p=>p.evaluate(()=>({h:HIST.length,seq:SEQ,cards:$$(".bifb").map(b=>b.dataset.seq),text:GEN.o2,st:$$(".ent").map(e=>e.dataset.seq)}));
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM||"/tmp/chromium",args:["--no-sandbox"]});try{
+ const p=await open(browser,file);await p.evaluate(()=>{row("pm").classList.remove("hid");row("dv").classList.remove("hid");$$(".v",row("pm"))[0].value="75";upd()});
+ const a=await state(p);await p.evaluate(()=>{$$(".v",row("pm"))[0].value="80";upd()});
+ const b=await state(p);assert.ok(b.h>a.h);
+ await p.locator(".srow[data-k=pm] [data-addbf=pm]").evaluate(e=>e.click());await p.locator("#bfch [data-bfch-t=cul]").click();
+ await p.locator("#bfch [data-bfch=x]").first().click();const after=await state(p);
+ console.log({a,b,after});assert.deepEqual(after,b,"Cancel leaves no history or sequence draft");
+ await p.locator("#undo").click();assert.deepEqual(await state(p),a,"Undo restores previous real change, not canceled shell");
+ const hiddenBefore=await p.evaluate(()=>row("dv2").classList.contains("hid"));assert.equal(hiddenBefore,true);
+ const h0=await state(p);await p.locator(".srow[data-k=pm] [data-addbf=pm]").evaluate(x=>x.click());await p.locator("#bfch [data-bfch-add=dv2]").click();
+ assert.equal(await p.evaluate(()=>row("dv2").classList.contains("hid")),false);
+ await p.keyboard.press("Escape");assert.equal(await p.evaluate(()=>row("dv2").classList.contains("hid")),true);
+ assert.deepEqual(await state(p),h0);console.log("PASS canceled numbered branch reveal, no history");
+ const c=await group(p,{k:"pm",side:"dv",tech:"prov",first:"20"});await shown(p,c);assert.equal(await realCopy(p),await p.locator("#o2").inputValue());await p.locator("#undo").click();
+ assert.equal(await p.locator(".bifb").count(),0);assert.equal(await p.locator(".ent").count(),0);
+ console.log("PASS Create/Cancel/history/Undo and Create/Apply/Undo atomic");
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});

@@ -11,7 +11,7 @@ function sync(){if(window.TIPSYNC)TIPSYNC();$$(".btn.cpd[data-c]").forEach(b=>{c
 window.ORDSYNC=()=>{if(!locked()&&Array.isArray(LS._ord)){applyOrd(LS._ord);fresh()}sync()};
 if(Array.isArray(LS._ord)){applyOrd(LS._ord);fresh()}sync();
 const INIT={dom:$("main").cloneNode(true),vals:flds().map(e=>e.type=="checkbox"?e.checked:e.value)};setTimeout(()=>{window.HLON=1},800);
-window.RESET=()=>{Disclosure.settle();KAG_ACCESS_EDITOR.hidePopover();copiedTexts.clear();copyRequests.clear();OwnText.reset();$("#warn")?.classList.remove("wblink");$("#evpop.ivpop")?.remove();PRESSURES.finish();document.activeElement?.blur();window._hadSt=0;UNDOING=1;window.EVL=[];window.EVBY={};try{$("main").replaceChildren(...INIT.dom.cloneNode(true).childNodes);flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!INIT.vals[i];else e.value=INIT.vals[i]});SEQ=0;for(const k in SYNS)delete SYNS[k];SYNSIG="";for(const k in BH)delete BH[k];relist();ACCDEF();applyOrd(Array.isArray(LS._ord)?LS._ord:DEF);upd(1)}finally{UNDOING=0}fresh();sync();if(window.RENDERUPDATEBANNER)RENDERUPDATEBANNER();if(window.CNTPAINT)CNTPAINT();try{window.scrollTo(0,0)}catch(_){ERR(_)}};
+window.RESET=()=>{QuickKissing.reset();Disclosure.settle();KAG_ACCESS_EDITOR.hidePopover();copiedTexts.clear();copyRequests.clear();OwnText.reset();$("#warn")?.classList.remove("wblink");$("#evpop.ivpop")?.remove();PRESSURES.finish();document.activeElement?.blur();window._hadSt=0;UNDOING=1;window.EVL=[];window.EVBY={};try{$("main").replaceChildren(...INIT.dom.cloneNode(true).childNodes);flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!INIT.vals[i];else e.value=INIT.vals[i]});SEQ=0;for(const k in SYNS)delete SYNS[k];SYNSIG="";for(const k in BH)delete BH[k];relist();ACCDEF();applyOrd(Array.isArray(LS._ord)?LS._ord:DEF);upd(1)}finally{UNDOING=0}fresh();sync();if(window.RENDERUPDATEBANNER)RENDERUPDATEBANNER();if(window.CNTPAINT)CNTPAINT();try{window.scrollTo(0,0)}catch(_){ERR(_)}};
 ["click","input","change","keyup"].forEach(e=>document.addEventListener(e,()=>setTimeout(sync,0)));
 let D=null;
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#arts .row:not(.grow)>.h>b");if(!b||!document.body.classList.contains("ordok")||e.button>0||KID[b.closest(".row").dataset.k])return;e.preventDefault();D=b.closest(".row");D.classList.add("odrag");document.body.classList.add("odrg");try{b.setPointerCapture(e.pointerId)}catch(_){ERR(_)}});
@@ -248,11 +248,11 @@ window.bifMini=(b,nums)=>{
   missing.onclick=e=>{
    e.stopPropagation();
    b.classList.remove('fold14');fold.setAttribute('aria-expanded','true');
-   const field=[...($(".ksep",b).checked?KINTER:[]),...KFINAL].map(f=>$("."+f,b)).find(el=>el&&!el.value.trim());
+   const field=quickKissPending(b)?quickKissMissing(b)[0]:[...($(".ksep",b).checked?KINTER:[]),...KFINAL].map(f=>$("."+f,b)).find(el=>el&&!el.value.trim());
    field?.focus();
   };
  }
- const missingCount=$('.kk',b)?.checked?[...($(".ksep",b).checked?KINTER:[]),...KFINAL].filter(f=>!field('.'+f).trim()).length:0;
+ const missingCount=quickKissPending(b)?quickKissMissing(b).length:$('.kk',b)?.checked?[...($(".ksep",b).checked?KINTER:[]),...KFINAL].filter(f=>!field('.'+f).trim()).length:0;
  missing.hidden=!missingCount;
  missing.textContent=missingCount?'Киссинг: не заполнено '+missingCount+' '+(missingCount===1?'поле':'поля'):'';
  const drawing=BIF_SCENE.render(b,tech,{nums});
@@ -354,7 +354,11 @@ function bfEditMutation(target,b,edit,choices,roles,applyPlan,verifyDependencies
  }
  target.dataset.bfPick="1";
  for(const k of ["bfNoAutomain","bfNoAutoside","bfReplacemain","bfReplaceside","bfBranchState"])delete target.dataset[k];
- if(!exact)delete target.dataset.cellBalloon;
+ if(!exact){
+  delete target.dataset.cellBalloon;
+  delete target.dataset.quickProvisional;
+  delete target.dataset.quickKissingAuto;
+ }
  for(const k of kissRoute(b).filter(k=>edit.reveal.has(k))){
   const r=row(k),sr=$('.srow[data-k="'+k+'"]');r.classList.remove("hid");sr.classList.remove("hid");
  }
@@ -967,14 +971,26 @@ document.addEventListener('click',e=>{
  const b=Disclosure.foldTarget(e.target);if(!b)return;
  e.stopImmediatePropagation();b.classList.toggle('fold14');$('.foldButton14',b)?.setAttribute('aria-expanded',String(!b.classList.contains('fold14')));
 },true);
-function wizardStentSize(value){
- const input=String(value??"").trim();
- if(!/^\d{3,5}$|^\d+[.,]?\d*\s*[xхXХ*×]\s*\d+$/.test(input))return "";
- const size=zs(input),parts=size.split(" × ");
- return parts.length===2&&parts.every(x=>Number(x.replace(",","."))>0)?size:"";
-}
 function wizEscape(x){const el=document.createElement("span");el.textContent=x;return el.innerHTML}
-let CH=null,BFEDIT=null;const close=(keep)=>{const m=$("#bfch");if(m)m.remove();const b=CH,edit=BFEDIT;CH=null;BFEDIT=null;if(edit){window.closeCatalogPicker?.();if(edit.trigger?.isConnected)edit.trigger.focus({preventScroll:true});return}if(!b)return;if(!keep){b.remove();(b._pre||[]).forEach(([x,c])=>x.checked=c);upd();return}b.classList.add("fold14");const e=BFENS(b);upd();if(e){e.classList.remove("hl2");void e.offsetWidth;e.classList.add("hl2")}};
+window.BFCREATECAPTURE=()=>({
+ snapshot:bfEditCaseSnapshot(),seq:SEQ,hist:HIST.slice(),
+ copies:[...copiedTexts].map(([id,v])=>[id,{...v}]),
+ syn:JSON.parse(JSON.stringify(SYNS)),synsig:SYNSIG,own:OwnText.snapshot()
+});
+function discardCreateDraft(b){
+ if(!b?.dataset.bfCreateDraft)return false;
+ const saved=b._createState;
+ if(saved){
+  // Clipboard confirmation belongs to the actual case, not to the draft.
+  // A Copy begun before opening the wizard can succeed while it is open.
+  // Preserve confirmed exports; warnMark recomputes their validity on restoration.
+  const copies=[...copiedTexts].map(([id,v])=>[id,{...v}]);
+  OwnText.restore(saved.own);
+  bfEditRestore(saved.snapshot,saved.seq,saved.hist,{...saved,copies});
+ }else{b.remove();(b._pre||[]).forEach(([x,c])=>x.checked=c);upd(1)}
+ return true;
+}
+let CH=null,BFEDIT=null;const close=(keep)=>{const m=$("#bfch");if(m)m.remove();const b=CH,edit=BFEDIT;CH=null;BFEDIT=null;if(edit){window.closeCatalogPicker?.();if(edit.trigger?.isConnected)edit.trigger.focus({preventScroll:true});return}if(!b)return;if(!keep){if(discardCreateDraft(b))return;b.remove();(b._pre||[]).forEach(([x,c])=>x.checked=c);upd();return}delete b.dataset.bfCreateDraft;b.classList.add("fold14");const e=BFENS(b);upd();if(e){e.classList.remove("hl2");void e.offsetWidth;e.classList.add("hl2")}};
 const cfgOf=b=>{const k=b.dataset.src,bm=$(".bm",b).value,bs=$(".bs2",b).value;if(k=="tr")return{side:"",inv:bm=="tr-ov"};if(k=="pka")return{side:"",inv:bm=="pka-zbv"};return PTY(bm)?{side:TRK(bm),inv:true}:{side:bs,inv:false}};
 const setCfg=(b,side,inv)=>{const k=b.dataset.src,bm=$(".bm",b),bs=$(".bs2",b),has=(sel,v)=>[...sel.options].some(o=>o.value==v);
 if(k=="tr"){bm.value=inv?"tr-ov":"tr-pm";bs.value=inv?"pm":"ov"}else if(k=="pka"){bm.value=inv?"pka-zbv":"pka-zmzhv";bs.value=inv?"zmzhv":"zbv"}
@@ -1038,9 +1054,14 @@ function quickCommit(e,choice){
  // No card or history mutation occurs before explicit valid choice.
  const seq=SEQ,b=addBif(choice.source,true);if(!b)return false;
  $(".bm",b).value=choice.route;$(".bs2",b).value=choice.side;$(".bt",b).value="prov";
- const roles=["main"],keys={main:choice.source,side:choice.side},choices={main:{el:e}},params={kk:false,bpre2on:false,ksep:false};
+ const roles=["main"],keys={main:choice.source,side:choice.side},choices={main:{el:e}},params={kk:QuickKissing.preferred(),bpre2on:false,ksep:false};
  for(const f of ["bpb","bpq","bpb2","bpq2",...KFINAL,...KINTER,"pb","pp"])params[f]=$("."+f,b).value;
  if(!bifPlanValid(b,roles,choices,keys,true)){b.remove();SEQ=seq;closeQuick(true);return false}
+ b.dataset.quickProvisional="1";
+ if(params.kk){
+  b.dataset.quickKissingAuto="1";
+  for(const f of KFINAL)params[f]="";
+ }
  applyBifPlan(b,choices,true,{roles,keys,route:choice.route,params,edit:null,kissTouched:true,isTransition:()=>TRM(choice.route),setStart:()=>{},endInput:x=>$(choice.source==="tr"?".trt":".ext",x),endKeys:["0","1","2"],routeCard:b});
  b.classList.add("fold14");closeQuick();upd();
  // Keep the new saved card visible/recognizable without opening a second modal.
@@ -1069,7 +1090,7 @@ const quickReset=window.RESET;if(quickReset)window.RESET=(...args)=>{closeQuick(
 document.addEventListener("pointerdown",ev=>{if(quickPopup&&!quickPopup.contains(ev.target))closeQuick()},true);
 document.addEventListener("keydown",ev=>{if(quickPopup&&ev.key==="Escape"){ev.preventDefault();ev.stopImmediatePropagation();closeQuick(true)}},true);
 window.BFCH=b=>{BFEDIT=null;CH=b;FT="prov";render()};
-window.BFCHX=()=>{const m=$("#bfch");if(m){if(!$("#mod").hidden&&m.stentCatalog?.stage)closeListEditor();m.remove()}window.closeCatalogPicker?.();CH=null;BFEDIT=null};
+window.BFCHX=()=>{if(!BFEDIT)discardCreateDraft(CH);const m=$("#bfch");if(m){if(!$("#mod").hidden&&m.stentCatalog?.stage)closeListEditor();m.remove()}window.closeCatalogPicker?.();CH=null;BFEDIT=null};
 window.BFEDITOPEN=trigger=>{
  const live=trigger?.closest(".bifb");
  if(!live||$("#bfch"))return;

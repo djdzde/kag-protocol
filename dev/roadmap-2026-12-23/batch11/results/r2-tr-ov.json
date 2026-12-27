@@ -1,0 +1,1460 @@
+{
+  "results": [
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": false,
+      "tech": "prov",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "Ствол ЛКА-ПМЖВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "pm",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": false,
+      "tech": "T",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "Ствол ЛКА-ПМЖВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "pm",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "2",
+          "ОВ",
+          "1",
+          "side",
+          {
+            "source": "ov",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "vtk",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": false,
+      "tech": "rT",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "2",
+          "Ствол ЛКА-ПМЖВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "pm",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "1",
+          "ОВ",
+          "1",
+          "side",
+          {
+            "source": "ov",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "vtk",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "3",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": false,
+      "tech": "tt",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "Ствол ЛКА-ПМЖВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "pm",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "2",
+          "ОВ",
+          "1",
+          "side",
+          {
+            "source": "ov",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "vtk",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": false,
+      "tech": "rtt",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "2",
+          "Ствол ЛКА-ПМЖВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "pm",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "1",
+          "ОВ",
+          "1",
+          "side",
+          {
+            "source": "ov",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "vtk",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "3",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": false,
+      "tech": "crush",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "2",
+          "Ствол ЛКА-ПМЖВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "pm",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "1",
+          "ОВ",
+          "1",
+          "side",
+          {
+            "source": "ov",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "vtk",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "3",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": false,
+      "tech": "dk",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "2",
+          "Ствол ЛКА-ПМЖВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "pm",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "1",
+          "ОВ",
+          "1",
+          "side",
+          {
+            "source": "ov",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "vtk",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "3",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": false,
+      "tech": "cul",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Конец в ОВ",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ОВ",
+          "label": "Конец в ОВ",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "Ствол ЛКА-ПМЖВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "pm",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "2",
+          "ОВ",
+          "1",
+          "side",
+          {
+            "source": "ov",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "vtk",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": true,
+      "tech": "prov",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "Ствол ЛКА-ОВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "ov",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": true,
+      "tech": "T",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "Ствол ЛКА-ОВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "ov",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "2",
+          "ПМЖВ",
+          "1",
+          "side",
+          {
+            "source": "pm",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "dv",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": true,
+      "tech": "rT",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "2",
+          "Ствол ЛКА-ОВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "ov",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "1",
+          "ПМЖВ",
+          "1",
+          "side",
+          {
+            "source": "pm",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "dv",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "3",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": true,
+      "tech": "tt",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "Ствол ЛКА-ОВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "ov",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "2",
+          "ПМЖВ",
+          "1",
+          "side",
+          {
+            "source": "pm",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "dv",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": true,
+      "tech": "rtt",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "2",
+          "Ствол ЛКА-ОВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "ov",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "1",
+          "ПМЖВ",
+          "1",
+          "side",
+          {
+            "source": "pm",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "dv",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "3",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": true,
+      "tech": "crush",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "2",
+          "Ствол ЛКА-ОВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "ov",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "1",
+          "ПМЖВ",
+          "1",
+          "side",
+          {
+            "source": "pm",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "dv",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "3",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": true,
+      "tech": "dk",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Сегмент",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "2",
+          "Ствол ЛКА-ОВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "ov",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "1",
+          "ПМЖВ",
+          "1",
+          "side",
+          {
+            "source": "pm",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "dv",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "3",
+          "1"
+        ],
+        [
+          "2",
+          "2"
+        ]
+      ]
+    },
+    {
+      "family": "tr",
+      "side": "ov",
+      "inv": true,
+      "tech": "cul",
+      "create": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "edit": [
+        {
+          "heading": "Стент · ствол ЛКА-ОВ",
+          "label": "Конец в ОВ",
+          "start": "o",
+          "end": "0"
+        },
+        {
+          "heading": "Стент · ПМЖВ",
+          "label": "Конец в ПМЖВ",
+          "start": "0",
+          "end": null
+        }
+      ],
+      "initial": [
+        [
+          "2",
+          "1",
+          "Ствол ЛКА-ОВ",
+          "1",
+          "main",
+          {
+            "source": "tr",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": true,
+            "ean": false,
+            "transition": true,
+            "target": "ov",
+            "end": "0",
+            "confirmed": ""
+          }
+        ],
+        [
+          "3",
+          "2",
+          "ПМЖВ",
+          "1",
+          "side",
+          {
+            "source": "pm",
+            "es": [
+              true,
+              false,
+              false
+            ],
+            "egb": [
+              false,
+              false
+            ],
+            "ost": false,
+            "ean": false,
+            "transition": false,
+            "target": "dv",
+            "end": "0",
+            "confirmed": ""
+          }
+        ]
+      ],
+      "badges": [
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "2"
+        ]
+      ]
+    }
+  ],
+  "fails": [],
+  "errors": []
+}

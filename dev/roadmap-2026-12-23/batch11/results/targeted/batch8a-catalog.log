@@ -1,0 +1,3 @@
+PASS ordinary keyboard editor entry, local focus boundary and restore
+PASS ordinary catalog add/rename used/delete block/cancel, archived Undo, reset and byte parity baseline
+PASS actual wizard add/rename hidden chosen role/delete block/cancel/route/size/pressure/identity/copy

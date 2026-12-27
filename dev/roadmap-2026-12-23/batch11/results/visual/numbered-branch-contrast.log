@@ -1,0 +1,9 @@
+PASS dark thumbnail dv2 false [ [ 'ПМЖВ', 'rgb(19, 47, 73)' ], [ 'ДВ-2', 'rgb(19, 47, 73)' ] ]
+PASS dark thumbnail dv2 true [ [ 'ПМЖВ', 'rgb(19, 47, 73)' ], [ 'ДВ-2', 'rgb(19, 47, 73)' ] ]
+PASS dark thumbnail dv3 false [ [ 'ПМЖВ', 'rgb(19, 47, 73)' ], [ 'ДВ-3', 'rgb(19, 47, 73)' ] ]
+PASS dark thumbnail dv3 true [ [ 'ПМЖВ', 'rgb(19, 47, 73)' ], [ 'ДВ-3', 'rgb(19, 47, 73)' ] ]
+PASS dark thumbnail vtk2 false [ [ 'ОВ', 'rgb(19, 47, 73)' ], [ 'ВТК-2', 'rgb(19, 47, 73)' ] ]
+PASS dark thumbnail vtk2 true [ [ 'ОВ', 'rgb(19, 47, 73)' ], [ 'ВТК-2', 'rgb(19, 47, 73)' ] ]
+PASS dark thumbnail vtk3 false [ [ 'ОВ', 'rgb(19, 47, 73)' ], [ 'ВТК-3', 'rgb(19, 47, 73)' ] ]
+PASS dark thumbnail vtk3 true [ [ 'ОВ', 'rgb(19, 47, 73)' ], [ 'ВТК-3', 'rgb(19, 47, 73)' ] ]
+PASS native ordinary card parent proximal only (does not reach numbered branch), no false parent stent { axes: [ 'dv2', 'pm' ], ghost: 0, active: 1 }

@@ -1,0 +1,29 @@
+PASS centered square icon saved.bpre2-add 1.1 light 19.796875 19.796875
+PASS centered square icon saved.bpre2-remove 1.1 light 27.5 27.5
+PASS centered square icon saved.kiss-add 1.1 light 19.796875 19.796875
+PASS centered square icon saved.kiss-remove 1.1 light 27.5 27.5
+PASS centered square icon saved.bpre2-add 1.25 dark 22.5 22.5
+PASS centered square icon saved.bpre2-remove 1.25 dark 31.25 31.25
+PASS centered square icon saved.kiss-add 1.25 dark 22.5 22.5
+PASS centered square icon saved.kiss-remove 1.25 dark 31.25 31.25
+PASS dropdown in viewport and actual hit wizard-model125
+PASS centered square icon wizard.bpre2-add 1.1 dark 19.796875 19.796875
+PASS centered square icon wizard.bpre2-remove 1.1 dark 27.5 27.5
+PASS centered square icon wizard.kiss-add 1.1 dark 19.796875 19.796875
+PASS centered square icon wizard.kiss-remove 1.1 dark 27.5 27.5
+PASS centered square icon wizard.bpre2-add 1.25 light 22.5 22.5
+PASS centered square icon wizard.bpre2-remove 1.25 light 31.25 31.25
+PASS centered square icon wizard.kiss-add 1.25 light 22.5 22.5
+PASS centered square icon wizard.kiss-remove 1.25 light 31.25 31.25
+PASS dropdown in viewport and actual hit primary-1-light
+PASS dropdown in viewport and actual hit extra-1-light
+PASS dropdown in viewport and actual hit primary-1.1-dark
+PASS dropdown in viewport and actual hit extra-1.1-dark
+PASS dropdown in viewport and actual hit primary-1.2-light
+PASS dropdown in viewport and actual hit extra-1.2-light
+PASS dropdown in viewport and actual hit primary-1.25-dark
+PASS dropdown in viewport and actual hit extra-1.25-dark
+PASS dropdown in viewport and actual hit primary-1.3-light
+PASS dropdown in viewport and actual hit extra-1.3-light
+PASS dropdown in viewport and actual hit primary-1.5-dark
+PASS dropdown in viewport and actual hit extra-1.5-dark

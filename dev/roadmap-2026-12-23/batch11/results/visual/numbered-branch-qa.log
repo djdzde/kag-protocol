@@ -1,0 +1,2 @@
+ReferenceError: candidate is not defined
+    at /workspace/scratch/b45165c55a9c/batch11/dev/roadmap-2026-12-23/numbered-branch/qa.cjs:16:22 []

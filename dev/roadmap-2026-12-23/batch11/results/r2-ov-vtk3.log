@@ -1,0 +1,15 @@
+PASS R2 ov vtk3 false prov
+PASS R2 ov vtk3 false T
+PASS R2 ov vtk3 false rT
+PASS R2 ov vtk3 false tt
+PASS R2 ov vtk3 false rtt
+PASS R2 ov vtk3 false crush
+PASS R2 ov vtk3 false dk
+PASS R2 ov vtk3 false cul
+PASS R2 ov vtk3 true prov
+PASS R2 ov vtk3 true T
+PASS R2 ov vtk3 true rT
+PASS R2 ov vtk3 true tt
+PASS R2 ov vtk3 true rtt
+PASS R2 ov vtk3 true cul
+TOTAL ov 14 0 0

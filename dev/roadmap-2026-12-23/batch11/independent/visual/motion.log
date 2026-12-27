@@ -1,0 +1,6 @@
+PASS candidate-empty-close opacity overlap 0.239 frames 22 actual video frames 6
+PASS candidate-empty-open opacity overlap 0.000 frames 30 actual video frames 5
+PASS candidate-filled-close opacity overlap 0.151 frames 24 actual video frames 6
+PASS candidate-filled-open opacity overlap 0.127 frames 19 actual video frames 5
+PASS candidate-rapid-reverse opacity overlap 0.171 frames 21 actual video frames 14
+PASS intermediate unchanged, current warnings and 6 outputs parity, real clipboard, rapid/reduced/Undo/reset
