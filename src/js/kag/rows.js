@@ -132,5 +132,5 @@ const PRESSURES=(()=>{
  // pagehide also fires on bfcache entry; a resumed document is the same protocol.
  addEventListener("pagehide",e=>{if(!e.persisted)finish()});
  document.addEventListener("input",e=>edit(e.target,e),true);
- return {apply,edit,finish,get};
+ return {apply,edit,finish,get,normDia,normalize};
 })();

@@ -302,7 +302,7 @@ if(t.matches(".cabg")&&t.checked){const g=$(`.grow[data-k=g_${t.closest(".row").
 let KB=false;document.addEventListener("keydown",()=>{KB=true},true);document.addEventListener("pointerdown",()=>{KB=false},true);
 document.addEventListener("focusin",e=>{const t=e.target;if(t.matches("input[list]:not([data-nf=adc])")){t.dataset.v=t.value;t.value=""}else if(KB&&t.matches("input[inputmode=numeric]"))setTimeout(()=>{if(document.activeElement===t)t.select()},0)});
 document.addEventListener("focusout",e=>{const t=e.target;if(t.matches("input[list]:not([data-nf=adc])")&&!t.value)t.value=t.dataset.v||""});
-document.addEventListener("mouseover",e=>{const t=e.target;if(t.matches("input.ez,input.eb,input.eb2,input.edb,input.k1,input.k2,input.pb,input.bpb,input.kb1,input.kb2")){t.focus();t.select()}
+document.addEventListener("mouseover",e=>{const t=e.target;if(t.matches("input.ez,input.eb,input.eb2,input.edb,input.k1,input.k2,input.pb,input.bpb,input.bpb2,input.kb1,input.kb2")){t.focus();t.select()}
 const sl=t.closest&&t.closest(".sl[data-segs]"),pth=t.closest&&t.closest("#synp .sg_");$$("#synp .sg_.hl,.sl.hl").forEach(x=>x.classList.remove("hl"));
 if(sl){const g=sl.dataset.segs.split(",");$$("#synp .sg_").forEach(x=>x.classList.toggle("hl",g.includes(x.dataset.s)))}else if(pth){pth.classList.add("hl");$$(".sl[data-segs]").forEach(x=>x.classList.toggle("hl",x.dataset.segs.split(",").includes(pth.dataset.s)))}});
 document.addEventListener("click",e=>{const t=e.target;

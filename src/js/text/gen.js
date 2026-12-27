@@ -40,7 +40,7 @@ function genT(FX,M,plannedNumbers){
     });
    }
   }
- });AS=null;SEM=SEMB();const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&M.focus!=="syn"?SYT:sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hep=SEM.op.hep,EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
+ });AS=null;SEM=SEMB();const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&M.focus!=="syn"?SYT:sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hep=SEM.op.hep,EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
 const B=SEM.bif.map(x=>Object.assign({},x)),inB=e=>{if(!e.bf)return-1;const b=bfOfE(e.el);return b?B.findIndex(x=>x.el===b):-1},fem=!on("male"),oks=on("oks");
 const uniq=a=>[...new Set(a)];
 {const f=[...E].sort((a,b)=>(isNaN(a.o)?1000+a.sq:a.o)-(isNaN(b.o)?1000+b.sq:b.o))[0];SF=f?ag(f.k).sys:"L"}
@@ -240,7 +240,8 @@ for(const entry of E){
  if(label){const available=entry.ocHits.length>0;FX.push(()=>{const node=RL(label);node.hidden=!available;if(!available)node.querySelector("input").checked=false})}
 }
 const spg=(ix,k)=>j(ix.map(i=>(k=="tr"?N3:N1)[i]))+SEGW(k,ix,"р"),acu=k=>{const o=R(row(k));return oks&&o.occ&&o.ot=="a"};
-const RPD=[];FX.push(()=>{window.PDL=RLZ(RPD)});
+const RPD=[],bifPre2Used=new Set(),bifPre2ByGroup=new Map();
+FX.push(()=>{window.PDL=RLZ(RPD);window.bifPre2Count=bifPre2Used.size});
 const pbOf=e=>e.brk&&e.brk.length&&e.brk[0].b?e.brk[0]:e;
 const preT=(M,S)=>preT1(S?.length?M.concat(S):M);
 const pdNumber=value=>{
@@ -263,19 +264,29 @@ function preT1(entries){
 
 function describePrePhase(all,onlyRecanalized,afterRecanalization){
  // Лента хранит карточки этапа, а текст объединяет одинаковые БК внутри этапа.
- const primary=new Map();
+ const primary=new Map(),pre2=new Map();
+ for(const e of all){
+  if(e!==pbOf(e))continue;
+  const bi=inB(e);
+  if(bi<0||bifPre2Used.has(bi))continue;
+  if(!bifPre2ByGroup.has(bi))bifPre2ByGroup.set(bi,bfPre2Values(B[bi].el));
+  const pair=bifPre2ByGroup.get(bi);
+  if(pair&&(pair[0]!==pdSize(e.b)||pair[1]!==pdNumber(e.q)))pre2.set(bi,pair);
+ }
+ for(const bi of pre2.keys())bifPre2Used.add(bi);
+ const second=e=>{const f=pbOf(e);return f===e&&pre2.get(inB(e))||(String(f.b2||"").trim()?[pdSize(f.b2),pdNumber(f.q2)]:null)};
  const pending=all.map(e=>{
   const f=pbOf(e),b=pdSize(f.b);
   if(!primary.has(b))primary.set(b,[]);
   primary.get(b).push(e);
   if(e.brk?.length&&e.pB==null)e.pB=f.b;
   const steps=[[b,pdNumber(f.q)]];
-  if(String(f.b2||"").trim())steps.push([pdSize(f.b2),pdNumber(f.q2)]);
+  const extra=second(e);if(extra)steps.push(extra);
   return {e,steps:[...new Map(steps.map(([d,p])=>[JSON.stringify([d,p]),{d,p,key:JSON.stringify([d,p])}])).values()]};
  });
  const order=L=>Math.min(...L.map(LK));
  for(const L of [...primary.values()].sort((a,b)=>order(a)-order(b))){
-  const ds=uniq(L.flatMap(e=>{const f=pbOf(e);return [pdSize(f.b),...(String(f.b2||"").trim()?[pdSize(f.b2)]:[])]}));
+  const ds=uniq(L.flatMap(e=>{const f=pbOf(e),extra=second(e);return [pdSize(f.b),...(extra?[extra[0]]:[])]}));
   RPD.push({L:L.slice().sort((a,b)=>a.sq-b.sq),d:j(ds),multi:ds.length>1,so:nAll*10+5+(++FQ)*.01});
  }
  const sequence=[];

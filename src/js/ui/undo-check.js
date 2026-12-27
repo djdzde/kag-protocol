@@ -25,6 +25,11 @@ for(const [kind,toggle,check,cls] of PHYS){
 const od=c(".occd");if(od&&od.classList.contains("need"))bad.push($(".oc",od))});
 [["frk","ФРК"],["mrk","МРК"]].forEach(([id,kd])=>{const x=$("#"+id);if(x&&on(id)&&!MVAL(kd))m(x.closest("label")||x,true)});
 if(on("stent")){$$(".srow:not(.hid) .ent:not(.bap):not(.inbif) .pre2on:checked").forEach(c=>{const g=c.closest(".g-pre");for(const key of [".eb",".eb2",".eq",".eq2"]){const input=$(key,g);m(input,em(input))}});
+if(on("stent"))for(const flag of $$(".srow:not(.hid) .bpre2on:checked")){
+ const g=flag.closest(".bpre"),diam=$(".bpb2",g),pressure=$(".bpq2",g);
+ m(diam,!bfPre2Size(diam.value));m(pressure,!bfPre2Pressure(pressure.value));
+ const first=$(".bpb",g),p=$(".bpq",g);m(first,em(first));m(p,em(p));
+}
 $$(".srow:not(.hid) .ent:not(.bap)").forEach(e=>m($(".ez",e),$(".ez",e).value.replace(/\D/g,"").length<3));
 $$(".srow:not(.hid) .bifb").forEach(b=>{const kk=$(".kk",b).checked,t=$(".bt",b).value;m($(".k1",b),(kk||t=="crush"||t=="dk")&&em($(".k1",b)));m($(".k2",b),kk&&em($(".k2",b)))});
 $$(".srow:not(.hid) .bifb").forEach(b=>{const bmv=$(".bm",b).value,mtv=TRM(bmv)?TRK(bmv):bmv,bsv=$(".bs2",b).value,tech=$(".bt",b).value,mem=$$(".srow:not(.hid) .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b);

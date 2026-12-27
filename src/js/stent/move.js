@@ -70,6 +70,7 @@ $$("#arts .row").forEach(r=>{
 });
 if(on("ivus"))P("ВСУЗИ");if(on("oct"))P("ОКТ");
 if(count>0)P("стентирование");
+if(on("stent")&&window.bifPre2Count)P("бифуркаций с двумя БК предилатации: "+window.bifPre2Count);
 if(on("stent")){const E_=STCOUNT();if(E_.some(e=>e.k.startsWith("g_")))P("стент в шунт");if(E_.some(e=>e.k=="tr"))P("стент в ствол ЛКА");
 $$(".srow:not(.hid) .bifb").forEach(b=>{P("бифуркация");const t=$(".bt",b).value;P("бифуркация: "+(BTL[t]||t));if($(".kk",b)&&$(".kk",b).checked)P("киссинг");if($(".pb",b)&&$(".pb",b).value.trim())P("ПОТ");const fv=$(".bfv",b);if(fv&&fv.value.trim()&&!$(".bfrc",b).hidden)P("ФРК/МРК боковой ветви")});
 if($$(".srow:not(.hid) .dxc").length)P("диссекция");if($$(".srow:not(.hid) .bent").length)P("стент поломан");if($$(".srow:not(.hid) .gzc").length)P("гайд-экстензор");const ballots=$$(".srow:not(.hid) .ent.bap:not(.recan)").filter(e=>!e.hidden&&!e.closest(".hid"));

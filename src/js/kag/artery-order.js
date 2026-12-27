@@ -37,6 +37,15 @@ document.addEventListener("click",e=>{
  else{$(".eb2",g).value="";$(".pre2a",g).focus()}
  upd();
 });
+document.addEventListener("click",e=>{
+ const button=e.target.closest(".bifb .bpre2-add,.bifb .bpre2-remove");
+ if(!button)return;
+ const root=button.closest(".bpre"),show=button.classList.contains("bpre2-add");
+ $(".bpre2on",root).checked=show;
+ if(!show)$(".bpb2",root).value="";
+ (show?$(".bpb2",root):$(".bpre2-add",root)).focus();
+ upd();
+});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pb2a,.pb2x");if(!b)return;const g=b.closest(".g-post"),c=g&&g.querySelector(".pb2on");if(!c)return;e.preventDefault();c.checked=b.classList.contains("pb2a");if(c.checked){const i=g.querySelector(".edb2");if(i)setTimeout(()=>i.focus(),0)}upd()});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-dlbat]");if(!a)return;e.preventDefault();if(a.dataset.busy)return;a.dataset.busy=1;
 const GHR="https://raw.githubusercontent.com/djdzde/kag-protocol/main/",GHJ="https://cdn.jsdelivr.net/gh/djdzde/kag-protocol@main/",GHP="https://github.com/djdzde/kag-protocol/blob/main/";const GU="https://script.google.com/macros/s/AKfycbwFSkWdL2leEPQLkhmvBzV3FHJenHr20QwMn8E514GBBChEfTJrkJeBWjxWGGSNW32tSQ/exec",K=a.dataset.dlbat,F={bat:["open.bat","Открыть КАГ.bat"],lnk:["shortcut.bat","Создать ярлык КАГ.bat"],ico:["kag.ico","КАГ.ico"]}[K]||["open.bat","Открыть КАГ.bat"],st=a.closest("li").querySelector(".dlbs"),say=h=>{if(st)st.innerHTML=" "+h};say("— загрузка…");
@@ -276,15 +285,15 @@ function wizard(b,tech){
   e.dataset.m="1";
  }
  const titles=roles.map(r=>r==="main"?"Основная ветвь":"Боковая ветвь").concat("Дилатация");
- const params=edit?.params||{kk:$(".kk",b).checked};let kissTouched=!!edit?.kissTouched;
- if(!edit?.params)for(const field of ["bpb","bpq","k1","k2","k1p","k2p","pb","pp"])params[field]=$("."+field,b).value;
+ const params=edit?.params||{kk:$(".kk",b).checked,bpre2on:$(".bpre2on",b).checked};let kissTouched=!!edit?.kissTouched;
+ if(!edit?.params)for(const field of ["bpb","bpq","bpb2","bpq2","k1","k2","k1p","k2p","pb","pp"])params[field]=$("."+field,b).value;
  if(edit)edit.params=params;
  function balloons(map){
-  const line=(label,d,p)=>`<div class="ball11"><b>${wizEscape(label)}</b><input name="${d}" aria-label="${label}, мм" placeholder="мм"><input name="${p}" aria-label="${label}, атм"></div>`;
+  const line=(label,d,p,remove="")=>`<div class="ball11"><b>${wizEscape(label)}${remove}</b><input name="${d}" inputmode="decimal" aria-label="${label}, мм" placeholder="мм"><input name="${p}" inputmode="decimal" aria-label="${label}, атм"></div>`;
   const vessel=ag(b.dataset.src).n;
   const title=t=>`<div class="ball11 title13"><strong>${t}</strong><span>Ø, мм</span><span>атм</span></div>`;
   body.innerHTML=`<div class="dil13">
-   <section data-stage="pre">${title("Предилатация")}${line(vessel,"bpb","bpq")}</section>
+   <section data-stage="pre" class="bpre"><input class="bpre2on" name="bpre2on" type="checkbox" hidden ${params.bpre2on?"checked":""}>${title("Предилатация "+bfPre2Button(true,'aria-expanded="false"'))}${line(vessel,"bpb","bpq")}<div class="bpre2-reveal"><div>${line("Второй БК","bpb2","bpq2",bfPre2Button(false))}</div></div></section>
    <section data-stage="kiss">${title('<label><input type="checkbox" name="kk" role="switch">«Киссинг»-дилатация</label>')}${line(labels.main,"k1","k1p")}${line(labels.side,"k2","k2p")}</section>
    <section data-stage="pot">${title('ПОТ <small>NC</small>')}${line(vessel,"pb","pp")}</section>
    <button class="create11">${edit?"Сохранить бифуркацию":"Создать бифуркацию"}</button><p class="wiz-edit-message" role="status" hidden></p></div>`;
@@ -294,13 +303,24 @@ function wizard(b,tech){
   function sync(){
    for(const shape of $$("[data-phase]",svg))shape.style.opacity=shape.dataset.phase===stage&&(stage!=="kiss"||params.kk)?"1":"0";
    for(const panel of $$("section",body))panel.classList.toggle("active13",panel.dataset.stage===stage);
+   for(const name of ["bpb2","bpq2"]){
+    const input=$('[name="'+name+'"]',body);
+    input.classList.toggle("req",params.bpre2on&&!(name==="bpb2"?bfPre2Size:bfPre2Pressure)(input.value));
+   }
    for(const el of $$("input",body))if(el.name.startsWith("k")&&el.name!=="kk")el.disabled=!params.kk&&!(["crush","dk"].includes(tech)&&el.name.startsWith("k1"));
   }
   for(const el of $$("input",body)){
    const field=el.name;
-   if(field==="kk")el.checked=params.kk;else el.value=params[field];
-   el.oninput=()=>{if(field==="kk"){kissTouched=true;if(edit)edit.kissTouched=true}params[field]=field==="kk"?el.checked:el.value;sync()};
+   if(el.type==="checkbox")el.checked=!!params[field];else el.value=params[field];
+   el.oninput=()=>{if(field==="kk"){kissTouched=true;if(edit)edit.kissTouched=true}params[field]=el.type==="checkbox"?el.checked:el.value;sync()};
   }
+  for(const button of $$(".bpre2-add,.bpre2-remove",body))button.onclick=()=>{
+   const show=button.classList.contains("bpre2-add");
+   $("[name=bpre2on]",body).checked=params.bpre2on=show;
+   if(!show)$("[name=bpb2]",body).value=params.bpb2="";
+   (show?$("[name=bpb2]",body):$(".bpre2-add",body)).focus();
+   sync();
+  };
   sync();
   $(".create11",body).onclick=finish;
  }
@@ -393,7 +413,8 @@ function wizard(b,tech){
   for(const [field,value] of Object.entries(params)){
    const el=$("."+field,target);
    if(field==="kk"){if(kissTouched||edit&&el.checked!==value){el.dataset.m="1";delete el.dataset.autoPhys}el.checked=value}
-   else el.value=["bpb","k1","k2","pb"].includes(field)&&value?d1(value):value;
+   else if(field==="bpre2on")el.checked=value;
+   else el.value=["bpb","bpb2","k1","k2","pb"].includes(field)&&value?d1(value):value;
   }
   return ids;
  }
@@ -621,10 +642,10 @@ document.addEventListener('focusout',e=>{
  const t=e.target;if(!(t instanceof HTMLInputElement)||!t.value.trim())return;
  const n=t.name,value=t.value.trim(),single=t.closest('#bfch'),double=t.closest('dialog.dual14');
  const stent=single&&t.matches('.wform [name=size]')||double&&/^(sharedSize|distSize|proxSize|size)$/.test(n);
- const balloon=single&&t.matches('.dil13 input')&&/^(bpb|k1|k2|pb)$/.test(n)||double&&/^(pd|(?:dist|prox)(?:A|B|Pot))$/.test(n);
+ const balloon=single&&t.matches('.dil13 input')&&/^(bpb|bpb2|k1|k2|pb)$/.test(n)||double&&/^(pd|(?:dist|prox)(?:A|B|Pot))$/.test(n);
  const sizeOk=/^\d{3,5}$|^\d+[.,]?\d*\s*[xхXХ*×]\s*\d+$/.test(value);
  const diameterOk=/^\d{1,3}$|^\d+[.,]\d+$/.test(value);
- const next=stent&&sizeOk?zs(value):balloon&&diameterOk?d1(value):value;
+ const next=stent&&sizeOk?zs(value):balloon&&diameterOk?d1(value):single&&t.matches('.dil13 [name=bpq2]')?bfPre2Pressure(value)||value:value;
  if(next!==t.value){t.value=next;t.dispatchEvent(new Event('input',{bubbles:true}))}
 },true);
 document.addEventListener('click',e=>{
