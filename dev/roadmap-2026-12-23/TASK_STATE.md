@@ -121,3 +121,7 @@ Astra independent GO on `e8acc1a0b9d9b4f039e4d9355d5b94540902d883`, reply dbb5cd
 - Owner 18:55 MSK: also make appearance of a newly added stent card smooth (shared ordinary and bifurcation replacement/add paths), 200–250 ms height + modest opacity, coordinate existing eased scroll/focus, no jumping or artificial extra slots; test in-body new card, +stent from bif and keyboard, rapid add/Undo, reduced motion; instantaneous Undo/RESET/restore, no serialization or clinical change. Prefer minimal isolated UI patch, no change to unrelated deletion/clinical state.
 
 - Owner 18:57 MSK: ordinary saved TAP card (ствол ЛКА→ПМЖВ / ОВ), main Kissing toggle ON/OFF feels jerky (photo with missing K inputs warning and POT). Reproduce on actual exact 8B, inspect .kk card scope and nested conditional/warning geometry. Main K fields, warning and subsequent card should move together smoothly, stable anchor/POT. Test empty and filled K, rapid toggle, both directions, 125% + reduced-motion/Undo, exact valid text/warnings. Fix only if reproducible; do not change warning semantics or wizard.
+
+
+### 2026-12-27 19:44 MSK — 8B ACCEPTED, independent Astra GO
+Astra reviewed exact `cbd15e47` vs `b6e41aa6` and confirmed Chromium disclosures, rapid reversal/nesting, no residual spacers or scroll jump, Undo/RESET/reduced motion, wizard sizing and tour, copy parity, access menu anchoring and strict CSP; no reproducible P0/P1. Four queued owner points remain. Sol now executes those four only, then Astra targeted review. No release.
