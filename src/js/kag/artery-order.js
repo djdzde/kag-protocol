@@ -268,6 +268,61 @@ window.bifMini=(b,nums)=>{
   part.onmouseleave=part.onblur=()=>peer.forEach(x=>x.classList.remove("lit12"));
  }
 };
+function applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTouched,isTransition,setStart,endInput,endKeys,routeCard}){
+  $("#stent").checked=true;
+  const ids={};
+  for(const role of roles){
+   const choice=choices[role];
+   let e=choice.el;
+   if(!e){
+    const rowEl=$('.srow[data-k="'+keys[role]+'"]');
+    addSt(rowEl,choice.loc);
+    e=$$(".ent",rowEl).at(-1);
+    $(".ez",e).value=choice.size?zs(choice.size):"";
+    $(".en",e).value=choice.model;
+    $(".epp",e).value=choice.pressure;
+    if(isTransition(role)&&keys.main==="tr"){
+     const toggle=$(".tr1",e),target=$(".trs",e),dest=TRK(route);
+     if(toggle.checked&&target.value!==dest){
+      e.dataset.bfPickTransition=JSON.stringify([toggle.checked,target.value,dest]);
+      target.value=dest;
+     }
+    }
+   }
+   if(choice.el&&choice.size!=null&&choice.size!==$(".ez",e).value)$(".ez",e).value=choice.size;
+   if(edit&&choice.el){
+    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"]]){
+     if(choice[name]!=null)$(selector,e).value=choice[name];
+    }
+    if(choice.support!=null)$(".wireSupport",e).checked=choice.support==="1";
+   }
+   ids[role]=e.dataset.seq;
+   const linked=edit&&!relink&&!bfSideGeometry(target,e,role)||bfPickLink(target,role,e,choice.sideConfirmed);
+   if(linked&&isTransition(role)){
+    if(choice.el&&choice.loc)setStart(e,choice.loc);
+    const end=endInput(e);
+    if(end&&endKeys.includes(choice.end))end.value=choice.end;
+   }
+  }
+  for(const [field,value] of Object.entries(params)){
+   const el=$("."+field,target);
+   if(field==="kk"){if(kissTouched||edit&&el.checked!==value){el.dataset.m="1";delete el.dataset.autoPhys}el.checked=value}
+   else if(field==="bpre2on"||field==="ksep")el.checked=value;
+   else el.value=["bpb","bpb2","k1","k2","ki1","ki2","pb"].includes(field)&&value?d1(value):value;
+  }
+  target.dataset.kissRoute=JSON.stringify(kissRoute(routeCard));
+  return ids;
+ }
+function bifPlanValid(card,roles,choices,keys,exactOnly=false){
+ const chosen=roles.map(role=>choices[role]?.el).filter(Boolean);
+ return new Set(chosen).size===chosen.length&&roles.every(role=>{
+  const c=choices[role];if(!c)return false;
+  if(!c.el)return !exactOnly&&!!$('.srow[data-k="'+keys[role]+'"]')&&!!wizardStentSize(c.size);
+  if(!c.el.isConnected||!wizardStentSize(c.size??$(".ez",c.el).value))return false;
+  const info=bfPickInfo(card,role,c.el);
+  return info.exact||!exactOnly&&info.canSet;
+ });
+}
 function wizard(b,tech){
  FT=tech;
  $(".bt",b).value=tech;
@@ -379,14 +434,7 @@ function wizard(b,tech){
    const say=text=>{message.textContent=text;message.hidden=false};
    if(!target.isConnected){say("Карточка больше недоступна");return}
    const chosenEntries=roles.map(role=>chosen[role]?.el).filter(Boolean);
-   if(new Set(chosenEntries).size!==chosenEntries.length||!roles.every(role=>{
-    const c=chosen[role];
-    if(!c)return false;
-    if(!c.el)return !!$('.srow[data-k="'+keys[role]+'"]')&&!!wizardStentSize(c.size);
-    if(!c.el.isConnected||!wizardStentSize(c.size??$(".ez",c.el).value))return false;
-    const info=bfPickInfo(b,role,c.el);
-    return info.exact||info.canSet;
-   })){say("Проверьте выбранные стенты и заполните размеры");return}
+   if(!bifPlanValid(b,roles,chosen,keys)){say("Проверьте выбранные стенты и заполните размеры");return}
    const detached=edit.entries.filter(e=>!chosenEntries.includes(e));
    const changed=["bm","bs2","bt"].some(name=>$("."+name,target).value!==$("."+name,b).value)||detached.length||roles.some(role=>!edit.entries.includes(chosen[role].el));
    const signature=JSON.stringify([tech,route,keys.side,roles.map(role=>chosen[role].el?.dataset.seq)]);
@@ -414,50 +462,9 @@ function wizard(b,tech){
   if(edit){close(false);upd()}else close(true);
  }
  function applyPlan(target,choices,relink){
-  $("#stent").checked=true;
-  const ids={};
-  for(const role of roles){
-   const choice=choices[role];
-   let e=choice.el;
-   if(!e){
-    const rowEl=$('.srow[data-k="'+keys[role]+'"]');
-    addSt(rowEl,choice.loc);
-    e=$$(".ent",rowEl).at(-1);
-    $(".ez",e).value=choice.size?zs(choice.size):"";
-    $(".en",e).value=choice.model;
-    $(".epp",e).value=choice.pressure;
-    if(isTransition(role)&&keys.main==="tr"){
-     const toggle=$(".tr1",e),target=$(".trs",e),dest=TRK(route);
-     if(toggle.checked&&target.value!==dest){
-      e.dataset.bfPickTransition=JSON.stringify([toggle.checked,target.value,dest]);
-      target.value=dest;
-     }
-    }
-   }
-   if(choice.el&&choice.size!=null&&choice.size!==$(".ez",e).value)$(".ez",e).value=choice.size;
-   if(edit&&choice.el){
-    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"]]){
-     if(choice[name]!=null)$(selector,e).value=choice[name];
-    }
-    if(choice.support!=null)$(".wireSupport",e).checked=choice.support==="1";
-   }
-   ids[role]=e.dataset.seq;
-   const linked=edit&&!relink&&!bfSideGeometry(target,e,role)||bfPickLink(target,role,e,choice.sideConfirmed);
-   if(linked&&isTransition(role)){
-    if(choice.el&&choice.loc)setStart(e,choice.loc);
-    const end=endInput(e);
-    if(end&&endKeys.includes(choice.end))end.value=choice.end;
-   }
-  }
-  for(const [field,value] of Object.entries(params)){
-   const el=$("."+field,target);
-   if(field==="kk"){if(kissTouched||edit&&el.checked!==value){el.dataset.m="1";delete el.dataset.autoPhys}el.checked=value}
-   else if(field==="bpre2on"||field==="ksep")el.checked=value;
-   else el.value=["bpb","bpb2","k1","k2","ki1","ki2","pb"].includes(field)&&value?d1(value):value;
-  }
-  target.dataset.kissRoute=JSON.stringify(kissRoute(b));
-  return ids;
+  return applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTouched,isTransition,setStart,endInput,endKeys,routeCard:b});
  }
+
  let lastPlanKey,lastPlanNumbers;
  function plannedNumbers(choices){
   const key=JSON.stringify(roles.map(role=>{
@@ -737,6 +744,65 @@ m.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="
  <div class="bfch-f"><span class="l">Стрелки — выбор · Enter или пробел — открыть · Esc — отмена</span></div>
 </div></div>`;
 const f=$(".bfc.on",m);if(f)f.focus({preventScroll:true})};
+/* Quick Provisional commits the exact current physical implant via canonical Apply. */
+const quickName=k=>k==="tr"?"ствол ЛКА":BNm(k);
+const quickJunction=(src,route,side)=>src==="tr"||src==="pka"?src:src+":"+(TRM(route)?TRK(route):side);
+function quickOptions(e){
+ if(!e?.isConnected||!e.matches(".ent:not(.bap):not(.recan):not([data-dual-role])")||e.closest(".srow")?.classList.contains("hid"))return [];
+ const source=e.closest(".srow").dataset.k,base=BFO[source];
+ if(!base||!arteryAvailable(source)||$(".ebf",e)?.checked||e.dataset.bfx||unresolvedRcaTransition(e))return [];
+ const loc=bfFailureLocation(e),route=loc.transition?source+"-"+loc.target:source;
+ if(!base.m.includes(route)||!arteryAvailable(loc.transition?loc.target:source)||loc.transition&&!vis(loc.target))return [];
+ const sides=source==="tr"||source==="pka"?[sideFor(source,route)]:TRM(route)?[source]:(base.s||[]).filter(k=>k!==source);
+ const used=new Set($$(".bifb").map(b=>quickJunction(b.dataset.src,$(".bm",b).value,$(".bs2",b).value)));
+ return sides.filter(side=>side&&vis(side)&&arteryAvailable(side)&&!used.has(quickJunction(source,route,side))).map(side=>({source,route,side}));
+}
+window.BFQUICKSTATE=e=>{
+ const source=e?.closest(".srow")?.dataset.k,choices=quickOptions(e);
+ return {show:!!BFO[source],choices,reason:!choices.length?"Нет доступной бифуркации для выбранной локализации стента":!wizardStentSize($(".ez",e)?.value)?"Сначала укажите размер стента":""};
+};
+let quickPopup=null,quickEntry=null;
+function closeQuick(focus=false){
+ const entry=quickEntry;quickPopup?.remove();quickPopup=null;quickEntry=null;
+ if(focus&&entry?.isConnected)$(".ebf",entry)?.focus({preventScroll:true});
+}
+function quickCommit(e,choice){
+ const state=window.BFQUICKSTATE(e),same=x=>x.source===choice.source&&x.route===choice.route&&x.side===choice.side;
+ if(state.reason||!state.choices.some(same)){closeQuick(true);return false}
+ // No card or history mutation occurs before explicit valid choice.
+ const seq=SEQ,b=addBif(choice.source,true);if(!b)return false;
+ $(".bm",b).value=choice.route;$(".bs2",b).value=choice.side;$(".bt",b).value="prov";
+ const roles=["main"],keys={main:choice.source,side:choice.side},choices={main:{el:e}},params={kk:false,bpre2on:false,ksep:false};
+ for(const f of ["bpb","bpq","bpb2","bpq2",...KFINAL,...KINTER,"pb","pp"])params[f]=$("."+f,b).value;
+ if(!bifPlanValid(b,roles,choices,keys,true)){b.remove();SEQ=seq;closeQuick(true);return false}
+ applyBifPlan(b,choices,true,{roles,keys,route:choice.route,params,edit:null,kissTouched:true,isTransition:()=>TRM(choice.route),setStart:()=>{},endInput:x=>$(choice.source==="tr"?".trt":".ext",x),endKeys:["0","1","2"],routeCard:b});
+ b.classList.add("fold14");closeQuick();upd();
+ // Keep the new saved card visible/recognizable without opening a second modal.
+ b.classList.remove("bfblink");void b.offsetWidth;b.classList.add("bfblink");
+ setTimeout(()=>b.classList.remove("bfblink"),1800);
+ return true;
+}
+window.BFQUICKSTART=e=>{
+ closeQuick();
+ const s=window.BFQUICKSTATE(e);
+ if(s.reason)return false;
+ if(s.choices.length===1)return quickCommit(e,s.choices[0]);
+ quickEntry=e;
+ const pop=document.createElement("div");pop.id="bfQuickChoice";pop.className="card bf-quick-choice";pop.setAttribute("role","dialog");pop.setAttribute("aria-label","Выберите ветвь бифуркации");
+ const head=document.createElement("b");head.textContent="Provisional · боковая ветвь";pop.append(head);
+ for(const ch of s.choices){const button=document.createElement("button");button.type="button";button.className="sm";button.textContent=quickName(ch.side);button.title="Основная: "+(TRM(ch.route)?TNM(ch.route):quickName(ch.route));button.onclick=()=>quickCommit(e,ch);pop.append(button)}
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="sm";cancel.textContent="Отмена";cancel.onclick=()=>closeQuick(true);pop.append(cancel);
+ document.body.append(pop);quickPopup=pop;
+ const r=$(".ebf",e).closest("label").getBoundingClientRect(),box=pop.getBoundingClientRect();
+ const scale=typeof pop.currentCSSZoom==="number"?pop.currentCSSZoom:box.width/(pop.offsetWidth||1);
+ pop.style.left=(Math.max(8,Math.min(innerWidth-box.width-8,r.left))/(scale||1))+"px";
+ pop.style.top=(Math.max(8,Math.min(innerHeight-box.height-8,r.bottom+6))/(scale||1))+"px";
+ pop.querySelector("button")?.focus({preventScroll:true});return true;
+};
+window.BFQUICKCLOSE=closeQuick;
+const quickReset=window.RESET;if(quickReset)window.RESET=(...args)=>{closeQuick();return quickReset(...args)};
+document.addEventListener("pointerdown",ev=>{if(quickPopup&&!quickPopup.contains(ev.target))closeQuick()},true);
+document.addEventListener("keydown",ev=>{if(quickPopup&&ev.key==="Escape"){ev.preventDefault();ev.stopImmediatePropagation();closeQuick(true)}},true);
 window.BFCH=b=>{BFEDIT=null;CH=b;FT="prov";render()};
 window.BFCHX=()=>{const m=$("#bfch");if(m)m.remove();CH=null;BFEDIT=null};
 window.BFEDITOPEN=trigger=>{

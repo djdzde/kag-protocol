@@ -620,3 +620,11 @@ dialog.dualA[open]{height:fit-content}
 .bifb[data-bf-pick] .br .bf-pick button.bwa{animation:none}
 .bifb .br:has(.bf-legacy-replace){flex-direction:column;gap:3px}
 .bifb .br .bf-legacy-replace{max-width:220px}
+
+.bf-quick-choice{position:fixed;z-index:52;padding:10px;display:grid;gap:6px;max-width:min(310px,calc(100vw - 16px));background:var(--card);border:1px solid var(--bd);box-shadow:0 6px 24px #0003}
+.bf-quick-choice>b{font-size:12px;color:var(--fg)}.bf-quick-choice>.sm{height:auto;min-height:26px;text-align:left;white-space:normal}
+.bf-quick-choice>.sm:is(:hover,:focus-visible){outline:2px solid var(--acc);outline-offset:1px}
+.ent .eh .dc:has(.ebf:disabled){opacity:.55;cursor:not-allowed}
+.ent .eh .dc:has(.ebf):not([hidden]){white-space:nowrap}
+/* Only the active ordinary provisional shortcut survives the inbif affordance hide. */
+.ent.inbif:not([data-dual-role]) .g-loc label:has(>.ebf):not([hidden]){display:inline-flex!important}

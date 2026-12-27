@@ -38,7 +38,23 @@ $$("[data-branch-add]").forEach(b=>{
 $$("#adda [data-add]").forEach(b=>{const h=row(b.dataset.add).classList.contains("hid");b.classList.toggle("onb",!h);b.title=h?"показать артерию":"спрятать артерию"});
 $("#cat2").hidden=!on("c2on");$("#strw").hidden=on("oks");
 $("#syn").hidden=!on("synon");$("#synp").hidden=!on("synon");
-$$(".ent").forEach(en=>{const x=$(".etx",en);if(!x)return;const sb=$(".exb",en),st=$(".ext",en),ib=$(".ebf",en).checked&&!!bfOfE(en),pb=(()=>{const kk=en.closest(".srow").dataset.k,bb=ib&&bfOfE(en);if(!bb)return false;const v=$(".bm",bb).value;return TRM(v)&&TB(v)==kk&&x.checked})();x.closest("label").hidden=false;x.closest("label").classList.toggle("bfoff",ib);sb.hidden=false;sb.classList.toggle("vh",!x.checked);sb.classList.toggle("bfoff",ib);st.hidden=false;st.classList.toggle("vh",!x.checked&&!pb);st.classList.toggle("bfoff",ib&&!pb);if(en.closest(".srow").dataset.k==="pka"){syncRcaTransition(en,x,sb,st);for(const o of sb.options)syncUiProp(o,"textContent",BNm(o.value))}else{[...sb.options].forEach(o=>{syncUiProp(o,"hidden",!vis(o.value));syncUiProp(o,"textContent",BNm(o.value))});if(sb.selectedOptions[0]&&sb.selectedOptions[0].hidden){const f=[...sb.options].find(o=>!o.hidden);if(f)sb.value=f.value}}});$$(".ent").forEach(en=>{const cs=bfCands(en.closest(".srow").dataset.k),b=bfOfE(en),l=$(".ebf",en).closest("label"),mk_=en.closest(".srow").dataset.k;l.hidden=!b&&!(mk_=="tr"||!!XB[mk_])&&!cs.length&&!$$(".bifb").some(q=>q.dataset.src==mk_||$(".bs2",q).value==mk_||(TRM($(".bm",q).value)&&TRK($(".bm",q).value)==mk_));if(!b)l.title="создать бифуркацию (провизорное стентирование) с этим стентом в основной ветви";{const sl_=$(".ebs",en);if(sl_){const sh_=cs.length>1;sl_.hidden=!sh_;sl_.classList.toggle("bfoff",!$(".ebf",en).checked);if(sh_){const h=cs.map(x=>`<option value="${x.dataset.seq}">${bfShort(x)}</option>`).join("");if(sl_.dataset.h!==h){sl_.innerHTML=h;sl_.dataset.h=h}if(b)sl_.value=b.dataset.seq}}}if(b){l.lastChild.textContent=" бифуркация";l.title=bifName(b)}});
+$$(".ent").forEach(en=>{const x=$(".etx",en);if(!x)return;const sb=$(".exb",en),st=$(".ext",en),ib=$(".ebf",en).checked&&!!bfOfE(en),pb=(()=>{const kk=en.closest(".srow").dataset.k,bb=ib&&bfOfE(en);if(!bb)return false;const v=$(".bm",bb).value;return TRM(v)&&TB(v)==kk&&x.checked})();x.closest("label").hidden=false;x.closest("label").classList.toggle("bfoff",ib);sb.hidden=false;sb.classList.toggle("vh",!x.checked);sb.classList.toggle("bfoff",ib);st.hidden=false;st.classList.toggle("vh",!x.checked&&!pb);st.classList.toggle("bfoff",ib&&!pb);if(en.closest(".srow").dataset.k==="pka"){syncRcaTransition(en,x,sb,st);for(const o of sb.options)syncUiProp(o,"textContent",BNm(o.value))}else{[...sb.options].forEach(o=>{syncUiProp(o,"hidden",!vis(o.value));syncUiProp(o,"textContent",BNm(o.value))});if(sb.selectedOptions[0]&&sb.selectedOptions[0].hidden){const f=[...sb.options].find(o=>!o.hidden);if(f)sb.value=f.value}}});$$(".ent").forEach(en=>{
+ const c=$(".ebf",en),l=c?.closest("label");if(!l)return;
+ const cs=bfCands(en.closest(".srow").dataset.k),b=c.checked?bfOfE(en):null;
+ const state=!b?window.BFQUICKSTATE?.(en):null,active=!!b&&$(".bt",b).value==="prov";
+ l.hidden=b?!active:!state?.show||en.matches(".bap,.recan,[data-dual-role]");
+ c.disabled=!b&&!!state?.reason;
+ l.title=b?active?"Provisional · выключить бифуркацию":bifName(b):state?.reason||"Создать провизорную бифуркацию с этим стентом, без киссинга";
+ l.lastChild.textContent=" Provisional";
+ const sl=$(".ebs",en);if(sl){
+  // Canonical membership uses physical IDs and its saved-card selectors only.
+  const sh=!!b&&!b.dataset.bfPick&&cs.length>1&&active;
+  sl.hidden=!sh;sl.classList.toggle("bfoff",!c.checked);
+  if(sh){const h=cs.map(x=>`<option value="${x.dataset.seq}">${bfShort(x)}</option>`).join("");
+   if(sl.dataset.h!==h){sl.innerHTML=h;sl.dataset.h=h}sl.value=b.dataset.seq;
+  }
+ }
+});
 $$(".srow").forEach(s=>{const r=row(s.dataset.k),a=$(".acs",s),q=c=>r.querySelector(c),OK=on("oks"),oA=OK&&q(".occ").checked&&q(".ot").value=="a",tS=OK&&q(".thr").checked;a.hidden=!(oA||tS);syncUiProp(a.dataset,"mode",oA?"occ":"th");$(".bgw",a).hidden=!oA;
 const g=$(".bug",s).value;$(".bpw",s).hidden=g!="+";$(".gpw",s).hidden=!(oA||tS);$(".gpd",s).hidden=$(".gpw",s).hidden||!$(".gp",s).checked});$("#asw").hidden=AC[$("#acc").value][2]!="f";{const g_=!!gpA(),accesses=kagExtraAccesses().length?ACL():kagAccesses().slice(0,1);
 $("#sutw").hidden=!(g_&&accesses.some(canSutureAccess));
