@@ -27,8 +27,9 @@ function WIRECMP(){const r=WIREDRY();if(!r){WIREAPPLY(null);return null}return W
 function WIREAPPLY(T,cur,ns){const w=$("#wrw"),tri=$("#wireTriple"),sp=w?$$(".wrg>span",w):[],bt=tri?$$("button",tri):[];
  const clr=()=>{sp.concat(bt).forEach(x=>{x.classList.remove("wpale");if(x.dataset.wt){x.title=x.dataset.wt;delete x.dataset.wt}});if(w)delete w.dataset.pale};
  if(!T){clr();return null}
- const eq=ns.filter(n=>T[n]===T[cur]);let show=cur,pale=[];
- if(eq.length>1){const real=/третий проводник/.test(T[cur])?3:/второй проводник/.test(T[cur])?2:1;show=eq.includes(real)?real:Math.max(...eq);pale=eq.filter(n=>n!==show)}
+ const minimum=Number(w?.dataset.minimum)||1;
+ const eq=ns.filter(n=>T[n]===T[cur]&&n>=minimum);let show=Math.max(cur,minimum),pale=ns.filter(n=>n<minimum);
+ if(eq.length>1){const real=/третий проводник/.test(T[cur])?3:/второй проводник/.test(T[cur])?2:1;show=minimum>1?Math.min(...eq):eq.includes(real)?real:Math.max(...eq);pale=pale.concat(eq.filter(n=>n!==show))}
  clr();
  if(show!==cur){$("#w2").checked=show>=2;$("#w3").checked=show===3;
   const n=show;if(tri&&!tri.hidden)bt.forEach(b=>{const p=String(+b.dataset.wire===n);if(b.getAttribute("aria-pressed")!==p)b.setAttribute("aria-pressed",p)})}

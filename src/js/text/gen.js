@@ -5,6 +5,23 @@ function ostialWireParent(entry,artery){
  const lesion=Number(artery.v[0])>0||artery.occ&&artery.oost||artery.rs&&artery.ss[0];
  return lesion?parent:"";
 }
+// Optional protection is a route of the ordinary implant, never a procedure target.
+function transitionProtection(e,system){
+ if(!e||e.bap||e.fail||e.recan||e.ocHits?.length||!e.tr1&&!e.xt||system?.startsWith("G"))return "";
+ const source=e.k,target=e.tr1?e.tb:e.xb;
+ let protect="";
+ if(source==="tr"&&(target==="pm"||target==="ov")&&!separateOstia())protect=target==="pm"?"ov":"pm";
+ else if(source==="pm"&&/^dv[23]?$/.test(target))protect="pm";
+ else if(source==="ov"&&/^vtk[23]?$/.test(target))protect="ov";
+ else if(source==="pka"){
+  if(/^zbv[23]?$/.test(target))protect="zmzhv";
+  else if(target==="zmzhv"){
+   const eligible=["zbv","zbv2","zbv3"].filter(k=>vis(k));
+   if(eligible.length===1)protect=eligible[0];
+  }
+ }
+ return protect&&vis(source)&&vis(target)&&vis(protect)&&procedureSystem(target)===system&&procedureSystem(protect)===system?protect:"";
+}
 function ffrItems(){
  if(!(on("frk")||on("mrk"))||!on("stent"))return [];
  return A.concat(grafts().map(g=>ag("g_"+g.k))).flatMap(a=>{
@@ -36,17 +53,22 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses){
    paintSavedKiss(card,kissPlans.get(card.dataset.seq));
   }
  });
- let wireChoice=false,wireLimit=2;
+ let wireChoice=false,wireLimit=2,wireMinimum=1;
  const wireControl=$("#wrw");
  if(wireControl)FX.push(()=>{
   const control=RL(wireControl);
   syncUiProp(control,"hidden",!wireChoice);
+  control.dataset.minimum=String(wireMinimum);
+  if(wireMinimum>1&&!on("w2"))$("#w2").checked=true;
+  if(wireMinimum>2&&!on("w3"))$("#w3").checked=true;
+  else if(wireLimit<3&&on("w3"))$("#w3").checked=false;
   const triple=control.querySelector("#wireTriple");
   if(triple){
    syncUiProp(triple,"hidden",wireLimit!==3);
    if(wireLimit===3){
     const n=on("w3")?3:on("w2")?2:1;
     triple.querySelectorAll("button").forEach(b=>{
+     b.disabled=Number(b.dataset.wire)<wireMinimum;
      const pressed=String(Number(b.dataset.wire)===n);
      if(b.getAttribute("aria-pressed")!==pressed)b.setAttribute("aria-pressed",pressed);
     });
@@ -437,7 +459,7 @@ const guideAt=basin=>{
  return sz+"F "+guide;
 };
 
-const t=[],TSR=[],TKR=[];let CURS=null;{const _p=t.push.bind(t);t.push=(...a)=>{a.forEach(x=>{_p(x);TSR.push(CURS);TKR.push(null)});return t.length}}let prevSys="",catSys="",started=0,stSys=new Set(),pwK=null,nAll=0,wired=new Set(),WV=new Set(),EMB={};let PPD=null,GP0=0;const CTLX=s=>{const p=[DXB[s]?"":"диссекции",EMB[s]=="y"?"":"дистальной эмболизации"].filter(Boolean);return p.length?`, признаков ${p.join(", ")} нет.`:"."};const W2=on("w2"),RW_=k=>started&&WV.has(k),WS=k=>{wired.add(k);WV.add(k)};
+const t=[],TSR=[],TKR=[];let CURS=null;{const _p=t.push.bind(t);t.push=(...a)=>{a.forEach(x=>{_p(x);TSR.push(CURS);TKR.push(null)});return t.length}}let prevSys="",catSys="",started=0,stSys=new Set(),pwK=null,nAll=0,wired=new Set(),WV=new Set(),EMB={};let PPD=null,GP0=0;const CTLX=s=>{const p=[DXB[s]?"":"диссекции",EMB[s]=="y"?"":"дистальной эмболизации"].filter(Boolean);return p.length?`, признаков ${p.join(", ")} нет.`:"."};const RW_=k=>started&&WV.has(k),WS=k=>{wired.add(k);WV.add(k)};
 const done=[],usedRecanRetries=new Set(),adj=(a,b)=>Object.keys(a).some(k=>b[k]&&a[k].some(x=>b[k].some(y=>Math.abs(x-y)<=1))),PSL=e=>{const g=[];$$(".es",e.el).forEach((x,i)=>{if(x.checked)g.push(i)});$$(".egb",e.el).forEach((x,i)=>{if(x.checked)g.push(i+.5)});return g.length?g:e.ix},ovFor=(e,strict)=>{if(!e.ovc)return null;if(e.ivp){const P=e.ivp,isM=e===P.M,c=done.filter(p=>p.ivp!==P&&((p.k==P.bs&&(()=>{const q=PSL(p),mn=Math.min(...q),mx=Math.max(...q);return isM?(mn<=P.Pp&&Math.abs(mx-P.Pp)<=1):(mn>P.Pp&&Math.abs(mn-P.Pd)<=1)})())||(isM&&p.k==P.bm)));return c.pop()||null}if(!e.ivp){const pp=done.filter(p=>p.ivp);if(pp.length){const P=pp[pp.length-1].ivp;if(e.k==P.bm&&P.M)return P.M;if(e.k==P.bs){const g=[];$$(".es",e.el).forEach((x,i)=>{if(x.checked)g.push(i)});$$(".egb",e.el).forEach((x,i)=>{if(x.checked)g.push(i+.5)});const mn=Math.min(...(g.length?g:e.ix));const r=mn<=P.Pp?P.M:P.S;if(r)return r}}}const c=cvr(e),cand=done.filter(p=>adj(c,cvr(p))),same=cand.filter(p=>tgt(p)==tgt(e)&&adj({[tgt(e)]:c[tgt(e)]||[]},{[tgt(e)]:cvr(p)[tgt(e)]||[]}));return(same.length||strict?same:cand).pop()||null},OI=["первым","вторым","третьим","четвертым","пятым","шестым","седьмым","восьмым","девятым","десятым","одиннадцатым","двенадцатым"],ovTxt=p=>p===done[done.length-1]?"с предыдущим стентом":OI[p.on]?(p.on==1?"со ":"с ")+OI[p.on]+" стентом":"с ранее имплантированным стентом";
 const brkT=e=>{if(!e.brk||!e.brk.length||e.brkD)return"";e.brkD=1;const o=R(row(e.k)),oc=!e.k.startsWith("g_")&&o.occ&&(o.ocs||o.ocx||o.oost||e.ix.some(i=>o.oc[i]));
 const r=e.brk.map(b=>{const first=!AS.has("СЛП");if(first)AS.add("СЛП");const w=b.ean?`в область ${gtype(b.k.slice(2))=="МКШ"?"":"дистального "}анастомоза ${sh(b.k)}`:`в ${oc?"зону окклюзии":"область стеноза"} ${b.ost?"устья и ":""}${spg(b.ix,b.k)} ${sh(b.k)}`;return`${first?"Стент с лекарственным покрытием (СЛП)":"СЛП"} ${b.n} ${zs(b.z)} мм провести ${w} не удалось. При визуальном осмотре отмечается деформация ячеек стента, в связи с чем его повторное использование невозможно.`});
@@ -543,6 +565,8 @@ const needOf=u=>{if(u.L[0]?.recan)return [];if(u.bi>=0){const Bf=B[u.bi];return[
 ivKeys=u=>u.bi>=0?(TRM(B[u.bi].bm)?[TB(B[u.bi].bm),TRK(B[u.bi].bm)]:[B[u.bi].bm]).concat(B[u.bi].bs):u.L.flatMap(e=>e.tr1?[e.k,e.tb]:e.xt?[e.k,e.xb]:[e.k]),
 preIVKeys=u=>{const keys=ivKeys(u);if(u.bi<0)return keys;const bf=B[u.bi],side=bf.bs;if(bf.tech!=="prov"||bf.prv||TB(bf.bm)==="tr")return keys;const o=R(row(side));if(!o||o.occ||o.th||o.rs||o.v.some(v=>v!=null&&Number(v)>0))return keys;const independent=units.some(other=>other!==u&&!other.bap&&other.bi!==u.bi&&ivKeys(other).includes(side));return independent?keys:keys.filter(k=>k!==side)},
 preDone={},trunkSys={},PDs=new Set(EXPD.flatMap(g=>g.pd)),ancOf=w=>{const o=[w];let x=w;while(PAR[x]){x=PAR[x];o.push(x)}const a=ag(w);if(a&&!w.startsWith("g_")){if(!separate&&a.sys=="L"&&w!="tr")o.push("tr");if(a.sys=="R"&&w!="pka")o.push("pka")}return o},reach=k=>[...wired].some(w=>ancOf(w).includes(k)),aOrd=a=>a.slice().sort((x,y)=>{const f=k=>{const i=A.findIndex(q=>q.k==(k.startsWith("g_")?k.slice(2):k));return(k.startsWith("g_")?100:0)+i};return f(x)-f(y)});
+wireMinimum=Math.max(1,...units.map(u=>u.bi>=0&&B[u.bi].tech==="prov"?1:Math.min(3,needOf(u).length)));
+const W2=on("w2")||wireMinimum>=2;
 units.forEach(u=>{if(u.bi>=0?TB(B[u.bi].bm)=="tr"&&TRM(B[u.bi].bm):u.L.some(e=>e.k=="tr"))trunkSys[sysOf(u)]=1});
 const JS={};uniq(units.map(sysOf)).forEach(sy=>{const U=units.filter(x=>sysOf(x)==sy);JS[sy]=!!trunkSys[sy]||(U.some(x=>x.bi>=0)&&uniq(U.flatMap(needOf)).length<=2)});
 // Compare guidewire movements in both modes while traversing the existing timeline once.
@@ -570,9 +594,9 @@ const orderedTargets=(u,ui,stentsOnly=false)=>{
  }
  return result;
 };
-wireLimit=C2.some((u,i)=>u.L&&orderedTargets(u,i,true).length>=3)?3:2;
+wireLimit=wireMinimum===3||C2.some((u,i)=>u.L&&orderedTargets(u,i,true).length>=3)?3:2;
 if(wireLimit===3)wireChoice=true;
-const wireCount=W2?(wireLimit===3&&on("w3")?3:2):1;
+const wireCount=W2?(wireLimit===3&&(wireMinimum===3||on("w3"))?3:2):1;
 const PDQ={},flushPD=s_=>{const q=PDQ[s_];if(!q||!q.length)return;PDQ[s_]=[];q.forEach(g=>writePlacedPD(g,s_))};const body=(u,ui)=>{
 const attempt=u.L[0];
 if(attempt.recan){
@@ -605,10 +629,18 @@ const targets=cch||reset?orderedTargets(u,ui):[];
 const ready=wireCount>1&&targets.length>required.length?targets.slice(0,wireCount):[];
 const planned=isKiss?required:ready.length?uniq(required.concat(ready)):reset&&JS[sys]&&allN.length<=2?allN:required;
 const plannedWithParent=ostialParent?uniq([mk_,ostialParent,...required.slice(1)]).slice(0,wireCount===3?3:2):planned;
-const need=ostialParent&&W2?plannedWithParent:planned;
-const comparison=ostialParent&&!W2?plannedWithParent:planned;
+// Reserve every existing mandatory vessel (not just the next one) before adding
+// an optional route. Never use protection to change the third-wire eligibility.
+const protectionCandidates=u.bi<0&&!u.bap&&!stagedWire(u)?uniq(u.L.map(e=>transitionProtection(e,sys)).filter(Boolean)):[];
+const protect=protectionCandidates.length===1?protectionCandidates[0]:"";
+const withProtection=(base,kept,capacity)=>{
+ if(!protect||base.includes(protect)||new Set([...allN,...base,...kept,protect]).size>capacity)return base;
+ return [...base,protect];
+};
+const need=W2?withProtection(plannedWithParent,wired,wireCount):planned;
+const comparison=!W2?withProtection(plannedWithParent,alternateWires,2):planned;
 const step=wireStep(wired,W2||isKiss,need,reset,cch,wireCount===3?3:2),other=wireStep(alternateWires,!W2,comparison,reset,cch);
-if(ostialParent)wireChoice=true;
+if(ostialParent||protect&&!planned.includes(protect)&&new Set([...allN,...planned,protect]).size<=Math.max(2,wireCount))wireChoice=true;
 if(!isKiss&&targets.length>required.length&&targets.length>=2)wireChoice=true;
 wired=step.kept;alternateWires=other.kept;
 const miss=step.missing,W2n=step.second;
