@@ -878,3 +878,45 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 @media (prefers-reduced-motion:reduce){.bpre .bpre2-reveal{transition:none}}
 
 .bifb .balloon-shared>input:not(.req),.dil13 input.balloon-shared:not(.req){background-color:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 25%,var(--bd))}
+
+/* Independent intermediate kiss: vertical reveal; every row retains the same route/balloon columns. */
+.kiss-reveal{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 200ms ease-out,visibility 0s 200ms;width:100%}
+.kiss-split>.kiss-reveal{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows 200ms ease-out,visibility 0s}
+.kiss-reveal>div{min-height:0;overflow:hidden}
+.kiss-stage{color:var(--mut);font-size:12px;font-weight:600;white-space:nowrap;line-height:24px}
+.kiss-remove{border:0;background:transparent;color:var(--mut);font:inherit;line-height:1;cursor:pointer;width:25px;height:24px;vertical-align:baseline;padding:0;display:inline-grid;place-items:center}
+.kiss-remove:hover,.kiss-remove:focus-visible{color:var(--acc)}
+.kiss-add{display:inline-grid;place-items:center;vertical-align:middle;box-sizing:border-box;width:18px;height:18px;margin:-3px 0 -3px 4px;padding:0 0 1px;border-radius:50%;border:1px solid var(--acc);background:var(--card);color:var(--acc);font:600 13px/1 system-ui;cursor:pointer}
+.kiss-add[hidden]{display:none!important}
+.bifb .kc{gap:4px!important;min-width:0}
+.bifb .kc .kiss-row{gap:6px;max-width:100%}
+.bifb .kiss-row .bk{width:93px;line-height:1.15;overflow-wrap:anywhere;font-weight:600;flex:none}
+.bifb .kiss-row .kiss-role-0,.dil13 .kiss-role-0{color:#145a98}
+.bifb .kiss-row .kiss-role-1,.dil13 .kiss-role-1{color:#a64b00}
+.bifb .kiss-row .u input:is(.ki1,.ki2){width:70px!important}
+.bifb .kiss-reveal .kiss-row{margin-bottom:4px}
+.bifb .kc:not(.kiss-split)>.kiss-reveal{margin-bottom:-4px}
+.dil13 .kiss-stage{margin-top:3px}
+@media (prefers-reduced-motion:reduce){.kiss-reveal,.kiss-split>.kiss-reveal{transition:none}}
+/* Explicit rows override the legacy two-row kissing grid, without moving the neighboring columns. */
+.bifb .kc>.kiss-reveal{grid-row:2;grid-column:1}
+.bifb .kc>.kc1{grid-row:3;grid-column:1}
+.bifb .kc>.kc2{grid-row:4;grid-column:1}
+/* Fit all three columns before vertical expansion, including the narrow app-zoom card. */
+.bifb .bpre:not(:has(.bpre2on:checked)) .bpre2-remove{display:none!important}
+.bifb .bb4{container-type:inline-size}
+@container (max-width:620px){
+ .bifb .bb4 .bc{padding:0 6px!important}
+ .bifb .bb4 .brw{gap:4px}
+ .bifb .bb4 .u input:is(.bpb,.bpb2,.k1,.k2,.ki1,.ki2,.pb){width:57px!important}
+ .bifb .bb4 .u input.atm{width:53px!important}
+ .bifb .bb4 .kiss-row .bk{width:78px}
+ .bifb .bb4 .bnc{padding:4px}
+}
+:root[data-theme="dark"] :is(.bifb,.dil13) .kiss-role-0{color:#7db2e3}
+:root[data-theme="dark"] :is(.bifb,.dil13) .kiss-role-1{color:#efb574}
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme="light"]) :is(.bifb,.dil13) .kiss-role-0{color:#7db2e3}
+ :root:not([data-theme="light"]) :is(.bifb,.dil13) .kiss-role-1{color:#efb574}
+}
+.bifb.line>.bb4{display:grid;grid-template-columns:repeat(3,max-content);grid-auto-rows:max-content;justify-content:start;align-content:start;align-items:start}

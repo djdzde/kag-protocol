@@ -21,7 +21,7 @@ async function seed(p,k,side){
 }
 function card(p,k){return p.locator('.bifb[data-src='+k+']').last()}
 const F=(p,k)=>p.locator('#bfch [name='+k+']');
-async function group(p,{k='pm',side='dv',tech='T',inv=false,second=null,first='20',p1='12',shot=null}={}){
+async function group(p,{k='pm',side='dv',tech='T',inv=false,second=null,first='20',p1='12',shot=null,kiss=null}={}){
  await seed(p,k,side);
  await p.locator('.srow[data-k='+k+'] [data-addbf='+k+']').evaluate(e=>e.click());
  await p.locator('#bfch').waitFor();
@@ -32,7 +32,7 @@ async function group(p,{k='pm',side='dv',tech='T',inv=false,second=null,first='2
   const b=p.locator('#bfch .woptions button').filter({hasText:'+ Новый стент'});
   if(await b.count())await b.click();
   const loc=F(p,'loc');
-  if(await loc.count())await loc.selectOption(role==='side'&&!inv?'o':'1');
+  if(await loc.count())await loc.selectOption(k==='tr'||role==='side'&&!inv?'o':'1');
   if(await F(p,'end').count())await F(p,'end').selectOption('0');
   await F(p,'size').fill(role==='main'?'3028':'2519');
   await p.locator('#bfch .wform button[type=submit]').click();
@@ -45,6 +45,7 @@ async function group(p,{k='pm',side='dv',tech='T',inv=false,second=null,first='2
   if(second[1]!=null)await F(p,'bpq2').fill(second[1]);
   if(shot)await p.locator('#bfch .wgrid').screenshot({path:out+'/'+shot+'-wizard.png',animations:'disabled'});
  }
+ if(kiss)await kiss(p);
  await p.locator('#bfch .create11').click();
  await p.locator('#bfch').waitFor({state:'detached'});
  return card(p,k);

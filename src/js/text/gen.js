@@ -23,8 +23,8 @@ function ffrItems(){
 }
 /* этап 3: gen() = сборка текста genT() + применение записей в страницу (FX) после неё */
 function gen(){const FX=[];window.GFX=FX;try{window.MDLON=1;prepareModelRows();MEL=modelElementMap;const M=MODEL(),els=MEL;MEL=null;window.MDLON=0;GM=M;GMV=MVIEW(M,els);try{genT(FX,M)}catch(e){/* запасной путь: если модели чего-то не хватило — собрать текст по странице, как до этапа 3 */ERR(e);FX.length=0;GM=null;GMV=null;window.GENFB=(window.GENFB||0)+1;genT(FX,M)}}finally{if(SEM)SEM.byRow=null;window.SEM=SEM;GM=null;GMV=null;MEL=null;window.MDLON=0;window.GFX=null;window.GFXAPPLY=1;try{FX.forEach(f=>f())}finally{window.GFXAPPLY=0}}}
-function genT(FX,M,plannedNumbers,plannedCells){
- const cellPlans=new Map(),cellRanges=[];
+function genT(FX,M,plannedNumbers,plannedCells,plannedKisses){
+ const cellPlans=new Map(),cellRanges=[],kissPlans=new Map();
  FX.push(()=>{
   window.pciCellTokens={text:GEN.o2||"",ranges:cellRanges};
   for(const card of $$(".bifb")){
@@ -33,6 +33,7 @@ function genT(FX,M,plannedNumbers,plannedCells){
    const d=$(".bpb",card),p=$(".bpq",card);
    markCellReuse(d,state?.d&&d.value.trim());
    markCellReuse(p,state?.p&&d.value.trim()&&p.value.trim());
+   paintSavedKiss(card,kissPlans.get(card.dataset.seq));
   }
  });
  let wireChoice=false,wireLimit=2;
@@ -725,7 +726,7 @@ cell:()=>{
 rcK:()=>{if(Bf.kk)t.push(rc)},
 comp:()=>{if(!TRM(bm))t.push(`На ангиограмме отмечается компрометация устья ${sd_()}.`)},
 crush:()=>{if(S.length)t.push(BF_CRUSH_TEXT(bk(),d1(G(".k1")),TRM(bm)?NOM():ml(),sd_()))},
-K:()=>{if(Bf.kk&&(sM||sS)){const x=`${bk()} ${d1(G(".k1"))} мм (${kl1()}, давлением ${G(".k1p")} атм) и ${bk()} ${d1(G(".k2"))} мм (${kl2()}, давлением ${G(".k2p")} атм) выполнена «киссинг»-дилатация.`;if(FRP){t.push(FRP+lc2(x));FRP=null}else t.push(x)}},
+K:inter=>{if(Bf.kk&&(sM||sS)){const fields=inter?KINTER:KFINAL;const [d1_,p1_,d2_,p2_]=fields.map(f=>G("."+f));const x=`${bk()} ${d1(d1_)} мм (${kl1()}, давлением ${p1_} атм) и ${bk()} ${d1(d2_)} мм (${kl2()}, давлением ${p2_} атм) выполнена «киссинг»-дилатация.`;if(FRP){t.push(FRP+lc2(x));FRP=null}else t.push(x)}},
 FR:()=>{const sig=FSIG(Bf.bfk,Bf.bfr),MSb=Bf.bfk=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),base=`Проводник для измерения давления проведен через ячейку стента в дистальный отдел ${sd_()}, выполнено измерение ${MSb} в устье ${sd_()} – ${Bf.bfr}${sig==null?"":` (гемодинамически ${sig?"значимое":"незначимое"} поражение)`}`;if(sig&&Bf.kk&&(sM||sS))FRP=base+", в связи с чем ";else if(sig===false&&!Bf.kk)t.push(base+`, в связи с чем дальнейшее вмешательство на ${sd_()} не выполнялось.`);else t.push(base+".")},
 pot:()=>{if(PREPOT){const x_=PREPOT();PREPOT=null;if(x_)t.push(x_)}if(G(".pb"))t.push(`${bk()} NC ${d1(G(".pb"))} мм выполнена ${ab("ПОТ","проксимальная оптимизация")} ${IV&&M[0]&&M[0].on!=null&&E.length>1&&ORDP[M[0].on]?(M[0].on==1?"во ":"в ")+ORDP[M[0].on]+" стенте":"в СЛП "+(TRM(bm)?sh(tb_):ml())} давлением ${G(".pp")} атм.`)}};if(IV){const P={bm,bs,Pp,Pd,M:M[0],S:S[0]};M.concat(S).forEach(e=>e.ivp=P);if(S[0]){const g=$(".es",S[0].el);const w=g&&g.closest(".in");if(w){const tt_=`Отметьте сегменты ${sh(bs)} для обоих стентов: самый проксимальный – стент ${sh(bs)} с переходом в ${sh(bm)}, самый дистальный – стент ${sh(bs)} после отхождения ${sh(bm)}`;FX.push(()=>{const W_=RL(w);W_.classList.add("bfz");W_.title=tt_})}}}
 const PLAN={prov:["M","comp","rcK","K","pot"],tt:["M","rc","cell","S","K","pot"],rtt:["S","M","rc","K","pot"],T:["M","rc","cell","S","K","pot"],rT:["S","K","M","rcK","K","pot"],crush:["S","crush","M","rcK","K","pot"],dk:["S","crush","rc","K","M","rcK","K","pot"],cul:["M","rc","K","S","rcK","K","pot"]};
@@ -737,7 +738,21 @@ const writeExtra=e=>{
  const src=CURS;CURS="dx";t.push(lead.trimEnd());CURS=src;t.push(lcF(implant));
 };
 XB.forEach(writeExtra);
-(Bf.prv?({T:["S","K","pot"],tt:["S","K","pot"],cul:["S","rc","K","pot"]}[tech]||["S","K","pot"]):S.some(e=>dxR(e))&&(tech=="tt"||tech=="T")?["M","rc","K","S","K","pot"]:tech=="prov"&&Bf.bfr?["M","comp","FR","K","pot"]:PLAN[tech]).forEach(x=>{if(x=="pot"&&XA.length)return;STEP[x]()});
+const actualPlan=Bf.prv?({T:["S","K","pot"],tt:["S","K","pot"],cul:["S","rc","K","pot"]}[tech]||["S","K","pot"]):S.some(e=>dxR(e))&&(tech=="tt"||tech=="T")?["M","rc","K","S","K","pot"]:tech=="prov"&&Bf.bfr?["M","comp","FR","K","pot"]:PLAN[tech];
+let mainReady=!!sM,sideReady=!!sS,countK=0;
+for(const step of actualPlan){
+ if(step==="M")mainReady=true;else if(step==="S"&&S.length)sideReady=true;
+ else if(step==="K"&&(mainReady||sideReady))countK++;
+}
+const kissPlan={count:countK,crush:actualPlan.includes("crush")&&S.length>0};
+kissPlans.set(Bf.el.dataset.seq,kissPlan);plannedKisses?.set(Bf.el.dataset.seq,kissPlan);
+const separateK=Bf.kk&&countK===2&&$(".ksep",Bf.el).checked;
+let actualK=0;
+actualPlan.forEach(x=>{
+ if(x==="pot"&&XA.length)return;
+ if(x==="K"){if(Bf.kk&&(sM||sS))STEP.K(separateK&&actualK++===0);return}
+ STEP[x]();
+});
 if(XA.length){XA.forEach(writeExtra);if(G(".pb"))STEP.pot();else t.push(post((Bf.prv?S:M).concat(X)))}else if(XB.length&&!G(".pb"))t.push(post((Bf.prv?S:M).concat(X)));
 };
 const ivDone=new Set();
