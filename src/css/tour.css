@@ -493,13 +493,13 @@ dialog.dualA[open]{height:fit-content}
  container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;
 }
 .ent:has(>.stent-mini)>*{grid-column:1/-1}
-.ent:has(>.stent-mini)>.eh{
+.ent:not(.bif-focus):has(>.stent-mini)>.eh{
  grid-row:1;align-content:center;min-height:116px;box-sizing:border-box;
  padding-right:calc(16px + var(--stent-schema, 164px));
 }
-.ent:has(>.stent-mini) .g-loc{flex-basis:100%;min-width:0}
-.ent:has(>.stent-mini) .g-loc>.in{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-.ent:has(>.stent-mini) .g-loc>.in>.seg3{flex-shrink:0}
+.ent:not(.bif-focus):has(>.stent-mini) .g-loc{flex-basis:100%;min-width:0}
+.ent:not(.bif-focus):has(>.stent-mini) .g-loc>.in{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.ent:not(.bif-focus):has(>.stent-mini) .g-loc>.in>.seg3{flex-shrink:0}
 .ent>.stent-mini{
  grid-row:1;grid-column:2;align-self:center;justify-self:end;
  margin:42px 8px 0 0;width:var(--stent-schema,164px);aspect-ratio:190/74;pointer-events:none;
@@ -511,12 +511,12 @@ dialog.dualA[open]{height:fit-content}
  .ent>.eh,.ent>.stent-mini{--stent-schema:132px}
 }
 @container (max-width:369px){
- .ent:has(>.stent-mini)>.eh{padding-right:8px;padding-top:34px;padding-bottom:61px}
+ .ent:not(.bif-focus):has(>.stent-mini)>.eh{padding-right:8px;padding-top:34px;padding-bottom:61px}
  .ent>.stent-mini{align-self:end;margin:0 8px 4px 0}
 }
 .rca-route-notice{margin:0 10px 8px;padding:5px 8px;border-left:3px solid #b45309;color:#78350f;font-size:12px}
 .rca-route-notice[hidden]{display:none}
-.ent:is(.bap,.recan,.inbif,[data-dual-role])>.stent-mini,.bent>.stent-mini{display:none!important}
+.ent:is(.bap,.recan,[data-dual-role])>.stent-mini,.bent>.stent-mini{display:none!important}
 
 
 /* Existing stent editor: same two-column rhythm as the card, progressive disclosure. */
@@ -582,3 +582,17 @@ dialog.dualA[open]{height:fit-content}
 @media(prefers-reduced-motion:reduce){
  #bfch:has(.dil13),#bfch .card:has(.dil13){transition:none}
 }
+
+/* Physical focus miniatures use the existing header's free space. */
+.ent.bif-focus>.stent-mini{position:absolute;margin:0;aspect-ratio:auto;pointer-events:none;z-index:1}
+.ent.inbif:not(.bif-focus)>.stent-mini{display:none!important}
+#bfch [data-focus-role=main]{--focus-ink:#145a98}
+#bfch [data-focus-role=side]{--focus-ink:#a64b00}
+#bfch [data-focus-role] .woptions .wiz-stent-line.selected11,
+#bfch [data-focus-role] .woptions .wiz-existing,
+#bfch .wroles [data-focus-role].on{color:var(--focus-ink)!important;border-color:var(--focus-ink)!important;background:color-mix(in srgb,var(--focus-ink) 12%,var(--card))!important}
+#bfch [data-focus-role=main] .wbody h3,#bfch [data-focus-role=side] .wbody h3{color:var(--focus-ink)}
+#bfch .wroles [data-focus-role]:not(.on){opacity:.7}
+
+#bfch [data-focus-palette="1"][data-focus-role=main]{--focus-ink:#3979ad}
+#bfch [data-focus-palette="1"][data-focus-role=side]{--focus-ink:#854000}

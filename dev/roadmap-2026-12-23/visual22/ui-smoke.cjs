@@ -1,0 +1,7 @@
+const assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('path');
+const {open,group,state,realCopy,errors}=require('../batch4a/qa.cjs');
+(async()=>{let b=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',args:['--no-sandbox']});try{
+ let p=await open(b,path.resolve(__dirname,'../../../test-builds/KAG_v4.38_visual22_offline.html'));await p.setViewportSize({width:1093,height:614});
+ await group(p,{tech:'rT',inv:true,second:['25','14'],kiss:async()=>{const w=p.locator('#bfch .dil13');const plus=w.locator('.kiss-add');const box=await plus.boundingBox();assert.ok(Math.abs(box.width-box.height)<.1);await plus.click();for(const [k,v] of [['ki1','2,25'],['ki1p','10'],['ki2','3,75'],['ki2p','11']])await w.locator('[name='+k+']').fill(v);await p.waitForTimeout(300);const g=await p.evaluate(()=>{let b=$('#bfch .card').getBoundingClientRect(),w=$('#bfch .wbody');return [b.bottom,innerHeight,w.clientHeight,w.scrollHeight]});assert.ok(g[0]<=g[1]+1);assert.ok(g[3]-g[2]<3)}});
+ let s=await state(p);assert.match(s.text,/2,25 мм[^.]+давлением 10 атм/);assert.match(s.text,/3,75 мм[^.]+давлением 11 атм/);if(!await p.locator('[data-c=o2]').isVisible())await p.locator('#tabs [data-tab=out]').click();assert.equal(s.text,await realCopy(p));assert.deepEqual(errors,[]);console.log('PASS prior UI second predilation / independent K and real copy')
+ }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

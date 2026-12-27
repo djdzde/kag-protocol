@@ -1,0 +1,24 @@
+PASS offline launch: 5 CSP-blocked connect requests; zero network routes
+PASS offline reload: 5 CSP-blocked connect requests; zero network routes
+PASS pm-dv-cul-normal-1-chain
+PASS pm-dv-cul-inv-1.25-both
+PASS ov-vtk-cul-inv-1.25-both
+PASS pm-dv-cul-normal-1-chain
+PASS pm-dv-T-normal-1.5-chain
+PASS ov-vtk2-T-normal-1.1
+PASS ov-vtk3-cul-inv-1.2
+PASS tr-ov-cul-normal-1.25
+PASS tr-ov-rT-inv-1.5
+RCA actual standalone baseline/focus [{"a":[133.50999450683594,21],"b":[153.92999267578125,21]},{"id":"4","on":true,"ink":"rgba(76,175,80,.85)","a":[133.50999450683594,21],"b":[153.92999267578125,21]}]
+PASS pka-zbv-rT-normal-1.2
+PASS pka-zmzhv-crush-normal-1.5
+PASS pka-zbv-dk-normal-1
+{"ids":["4","5","6"],"r":[{"id":"2","on":false,"ink":"#8ca9ba","a":[25.540000915527344,35],"b":[148,49]},{"id":"3","on":false,"ink":"#8ca9ba","a":[25.540000915527344,35],"b":[144,21]},{"id":"6","on":true,"ink":"rgba(214,170,40,.85)","a":[3.190000057220459,35],"b":[29.18000030517578,35]}]}
+PASS RCA parent proximal left, no daughter neighbour leakage, copy parity
+PASS pm-dv-cul-inv-1.25-both
+PASS ov-vtk-cul-inv-1.25-both
+PASS two independent groups, group role palette, selected edit, ordinary update/Undo, clipboard
+PASS equal thirds: separate physical IDs with selected overlap, no invented adjacency when off, Undo/copy
+PASS prior UI second predilation / independent K and real copy
+KAG_v4.38_UI_integrated_offline.html {"w":867.484375,"h":130.546875,"coords":[["sm bf-edit",16,26.890625,97.5,33.25],["sm bxd",818.984375,12.25,37.5,33.25],["foldButton14",16,88.546875,599.5,37.5]]}
+KAG_v4.38_visual22_offline.html {"w":867.484375,"h":130.546875,"coords":[["sm bf-edit",16,26.890625,97.5,33.25],["sm bxd",818.984375,12.25,37.5,33.25],["foldButton14",16,88.546875,599.5,37.5]]}

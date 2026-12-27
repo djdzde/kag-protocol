@@ -959,3 +959,14 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 /* Same title-row allocation in narrow saved cards when + becomes ×. */
 .bifb .bpre2-add{margin-right:7px}
 .bifb .kiss-remove{margin-block:-.5px}
+
+/* Individual bifurcation implant identity (does not change physical palette/state). */
+.ent.bif-focus[data-focus-role=main]{--focus-ink:#145a98}
+.ent.bif-focus[data-focus-role=side]{--focus-ink:#a64b00}
+.ent.inbif.bif-focus{border-color:color-mix(in srgb,var(--focus-ink) 45%,var(--bd))!important;border-left-color:var(--focus-ink)!important}
+.ent.bif-focus .eh .enum{background:var(--focus-ink)}
+.ent.bif-focus .eh .ea{color:var(--focus-ink)}
+.ent.bif-focus .eh .ea::before{color:var(--focus-ink)}
+
+.ent.bif-focus[data-focus-palette="1"][data-focus-role=main]{--focus-ink:#3979ad}
+.ent.bif-focus[data-focus-palette="1"][data-focus-role=side]{--focus-ink:#854000}

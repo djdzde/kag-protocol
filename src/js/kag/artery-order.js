@@ -87,10 +87,10 @@ const BIF_SCENE=(()=>{
   const stem=TRM(route)?TB(route):E.parent(main)===side?side:main;
   const branch=main===stem?side:main;
   const oldMain=!!$(".bprv",card)?.checked&&!$(".bpv",card)?.hidden;
-  return {tech,main,side,stem,branch,oldMain};
+  return {tech,main,side,stem,branch,oldMain,palette:E.paletteIndex(card)};
  }
  function recorded(){
-  return E.resolveImplantRoutes(window.SEM?.st||[],[],new Set($$(".srow .ent")));
+  return window.SEM?E.dataModels():[];
  }
  const segment=(artery,from,to,ostial=false)=>({artery,from,to,ostial});
  function makeRoute(t,role,record,choice,schematic,ostial){
@@ -133,7 +133,7 @@ const BIF_SCENE=(()=>{
    overlap:!opts.ostial&&!!record?.overlap,linked:true,member:[],role,number,card:record?.card};
  }
  function assemble(card,tech,opts){
-  const t=topology(card,tech),all=recorded();
+  const t=topology(card,tech),all=opts.models||recorded();
   const ids=new Map((opts.nums||[]).map(([number,id])=>[String(id),number]));
   const rec=card.isConnected?BIFREC().find(b=>b.el===card):null;
   const own=opts.entries||rec?.st.map(x=>x.el)||[];
@@ -144,7 +144,7 @@ const BIF_SCENE=(()=>{
    const g=choice?.el&&bfSideGeometry(card,choice.el,role);
    const ostial=g?.tech==="T"&&(choice.sideConfirmed===g.signature||bfSideClin(card,choice.el))?g:null;
    const p=model(t,role,record,choice,{...opts,ostial},num);
-   if(p){participants.push(p);labels.set(p,{role,number:num,card:opts.nums&&record?String(record.id):null})}
+   if(p){participants.push(p);labels.set(p,{role,ink:E.roleInk(role,t.palette),number:num,card:opts.nums&&record&&!opts.individual?String(record.id):null})}
   }
   if(opts.template||opts.choices){
    for(const role of tech==="prov"?["main"]:["main","side"]){
@@ -162,32 +162,46 @@ const BIF_SCENE=(()=>{
     add(role,p,null,ids.get(String(p.id))||Number($(".enum",p.card)?.textContent)||null);
    }
   }
-  // Choose contextual overlap partners using the recorded routes, before adding shared culotte geometry.
-  const seen=new Set(participants.map(p=>p.id));
-  const graph=E.resolveOverlapGraph([...all.filter(p=>!seen.has(p.id)),...participants].sort((a,b)=>a.order-b.order));
-  const members=new Set(participants);
-  if(!opts.template||opts.choices)for(const p of members)for(const next of graph.graph.get(p)||[])members.add(next);
-  if(!opts.template||opts.choices)for(const p of all)
-   if(!seen.has(p.id)&&E.isContext(p,t.stem,t.branch))members.add(p);
-  const local=[...members];
-  const edges=graph.overlaps.filter(([a,b])=>members.has(a)&&members.has(b)&&
-    !(participants.includes(a)&&participants.includes(b)));
+  // Direct physical neighbours only; expand a directly linked group once,
+  // never recurse via its other members or more distant branches.
+  const seen=new Set(participants.map(p=>String(p.id)));
+  const graph=E.resolveOverlapGraph(all);
+  const actualOwn=all.filter(p=>seen.has(String(p.id))),extra=new Set();
+  if(opts.contextIds){for(const p of all)if(opts.contextIds.includes(String(p.id))&&!seen.has(String(p.id)))extra.add(p);}
+  else if(!opts.template||opts.choices){
+   for(const p of actualOwn)for(const n of E.nearest(p,all,graph.overlaps,new Set(actualOwn)))extra.add(n);
+   const adjacentGroups=new Set([...extra].flatMap(p=>p.member));
+   for(const p of all)if(!seen.has(String(p.id))&&p.member.some(b=>adjacentGroups.has(b)))extra.add(p);
+  }
+  for(const p of extra)labels.set(p,{...E.labelOf(p),card:null});
+  const local=[...participants,...extra],byId=new Map(local.map(p=>[String(p.id),p]));
+  const edges=graph.overlaps.map(([a,b])=>[byId.get(String(a.id)),byId.get(String(b.id))])
+   .filter(([a,b])=>a&&b&&!(participants.includes(a)&&participants.includes(b)));
   const required=[...new Set([t.stem,t.main,t.side])].filter(Boolean);
   const anatomy=E.buildAnatomy(local,required,t.stem);
-  const scene=E.buildScene(local,edges,anatomy);
-  scene.preserve=true;
-  scene.shared=[];
-  E.bifProjection(scene,t,participants.map(model=>({model,role:model.role})));
+  const scene=E.buildScene(local,edges,anatomy,true);
+  scene.preserve=true;scene.localFocus=true;scene.shared=[];scene.adjacent=[];
+  // Unchecked overlap can still be adjacent, but must never acquire a shared mesh.
+  for(const a of all.filter(p=>byId.has(String(p.id))))for(const b of E.nearest(a,all,graph.overlaps)){
+   const A=byId.get(String(a.id)),B=byId.get(String(b.id));if(!B||participants.includes(A)&&participants.includes(B)||graph.overlaps.some(([x,y])=>x===a&&y===b||x===b&&y===a))continue;
+   const ia=scene.byModel.get(A),ib=scene.byModel.get(B);
+   if(!ia||!ib)continue;
+   const pair=ia.route.flatMap(u=>ib.route.filter(v=>v.artery===u.artery).map(v=>({u,v,adjacent:true})))[0];
+   if(pair&&!scene.adjacent.some(e=>e.u===pair.u&&e.v===pair.v||e.u===pair.v&&e.v===pair.u))scene.adjacent.push(pair);
+  }
+  const outsideRca=t.stem==="pka"&&opts.individual&&opts.focusId!=null&&!participants.some(p=>String(p.id)===String(opts.focusId));
+  if(outsideRca)scene.preserve=false;
+  E.bifProjection(scene,t,participants.map(model=>({model,role:model.role})),!outsideRca);
   return {t,scene,participants,labels};
  }
- function decoration(t,scene,phases,layout){
+ function decoration(t,scene,phases,layout,opts){
   const child=layout.axes.get(t.branch),parent=layout.axes.get(t.stem);
   if(!child||!parent)return "";
   const [x,y]=parent.point(child.at),coord=(x,y)=>x.toFixed(2)+" "+y.toFixed(2);
   const exit=t.side===t.stem?parent:layout.axes.get(t.side);
   const tap=t.tech==="T"||t.tech==="rT",crush=t.tech==="crush"||t.tech==="dk";
   const side=scene.implants.find(i=>i.members.some(p=>p.role==="side"));
-  const markerInk="#a64b00";
+  const markerInk=opts.focusRole&&opts.focusRole!=="side"||opts.focusId!=null&&!side?.members.some(p=>String(p.id)===String(opts.focusId))?"#8ca9ba":E.roleInk("side",t.palette);
   const sideLeg=side?.route.find(r=>r.artery===t.side);
   const atJunction=sideLeg&&(t.side===t.stem?sideLeg.from<=child.at&&sideLeg.to>child.at:sideLeg.from===0);
   const markerStart=t.side===t.stem?parent.point(sideLeg?.from??child.at):
@@ -210,11 +224,12 @@ const BIF_SCENE=(()=>{
   const {t,scene,participants,labels}=assemble(card,tech,opts),layout=E.layoutScene(scene);
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
-    {participants:new Set(participants),labels,tech,caption,decorate:l=>decoration(t,scene,opts.phases,l)}),
-   key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.edges,scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech,scene.projection?.topology])};
+    {participants:new Set(participants),labels,tech,caption,focusId:opts.focusId,focusRole:opts.focusRole,decorate:l=>decoration(t,scene,opts.phases,l,opts)}),
+   key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.edges,scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech,scene.projection?.topology,opts.focusId,opts.focusRole,participants.map(p=>p.card?.style.getPropertyValue("--sc")),[...labels.keys()].map(p=>p.card?.style.getPropertyValue("--sc"))])};
  }
  return {render};
 })();
+STENT_MINI.sceneEngine.renderBif=BIF_SCENE.render;
 function diagram(b,tech){return BIF_SCENE.render(b,tech,{template:true}).html}
 function bfChoiceDiagram(b,tech){return diagram(b,tech)}
 window.bifArt=diagram;
@@ -504,7 +519,7 @@ function wizard(b,tech){
    const prior=chosen[role];
    choices[role]=prior?.el===choice.el?{...prior,...choice}:choice;
   }
-  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,planned:plannedNumbers(choices),phases:index>=roles.length});
+  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,planned:plannedNumbers(choices),focusRole:roles[index],phases:index>=roles.length});
   old.insertAdjacentHTML("beforebegin",drawing.html);
   old.remove();
   for(const shape of $$("[data-mesh]",map))shape.onclick=()=>{
@@ -518,6 +533,7 @@ function wizard(b,tech){
   refreshMap();
   $(".wiz-edit-route-preview",map)?.remove();
   map.dataset.active=role||"both";
+  host.dataset.focusRole=role||"both";host.dataset.focusPalette=String(STENT_MINI.sceneEngine.paletteIndex(b));
   const steps=$(".steps11",host);steps.replaceChildren();
   titles.forEach((title,i)=>{
    const btn=document.createElement("button");
@@ -531,7 +547,7 @@ function wizard(b,tech){
    const go=()=>{if(i!==index&&(i===0||chosen.main)){index=i;show()}};
    const btn=document.createElement("button");
    btn.textContent=(chosen[r]?"✓ ":"")+labels[r]+(chosen[r]?" · "+chosen[r].name:"");
-   btn.className="sm"+(i===index?" on":"");
+   btn.className="sm"+(i===index?" on":"");btn.dataset.focusRole=r;btn.dataset.focusPalette=String(STENT_MINI.sceneEngine.paletteIndex(b));
    btn.disabled=i>0&&!chosen.main;
    btn.onclick=go;
    list.append(btn);
