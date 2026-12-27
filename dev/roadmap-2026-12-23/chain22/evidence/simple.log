@@ -1,0 +1,1 @@
+PASS simple terminal no fade/no unnecessary row at 100, both expanded balloon fields and common slot at narrow 150, no overlap {"initial":{"body":68,"visible":"visible","fade":0,"collision":false,"height":113},"prior":{"body":68,"visible":"visible","fade":0,"collision":false,"height":186}}

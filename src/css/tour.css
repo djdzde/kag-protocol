@@ -488,32 +488,16 @@ dialog.dualA[open]{height:fit-content}
 #clh .h-example th{text-align:left;color:var(--mut);font-weight:600;border-bottom:1px solid var(--bd);padding:3px 8px}
 #clh .h-example td:first-child{width:37%;white-space:normal}
 
-/* The miniature has a reserved column in the stent header. */
-.ent:has(>.stent-mini):not(.bap,.recan,.inbif,[data-dual-role]){
- container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;
+/* Individual miniatures share a right-side expanded-body slot. */
+.ent:has(>.stent-mini):not(.bap,.recan,[data-dual-role]){position:relative;container-type:inline-size}
+.ent:has(>.stent-mini):not(.bap,.recan,[data-dual-role])>.er2>.g-post{margin-right:176px}
+@container(max-width:560px){
+ .ent:has(>.stent-mini):not(.bap,.recan,[data-dual-role])>.er2>.g-post{margin-right:160px}
 }
-.ent:has(>.stent-mini)>*{grid-column:1/-1}
-.ent:not(.bif-focus):has(>.stent-mini)>.eh{
- grid-row:1;align-content:center;min-height:116px;box-sizing:border-box;
- padding-right:calc(16px + var(--stent-schema, 164px));
+@container(max-width:480px){
+ .ent:has(>.stent-mini):not(.bap,.recan,[data-dual-role])>.er2>.g-post{margin-right:144px}
 }
-.ent:not(.bif-focus):has(>.stent-mini) .g-loc{flex-basis:100%;min-width:0}
-.ent:not(.bif-focus):has(>.stent-mini) .g-loc>.in{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-.ent:not(.bif-focus):has(>.stent-mini) .g-loc>.in>.seg3{flex-shrink:0}
-.ent>.stent-mini{
- grid-row:1;grid-column:2;align-self:center;justify-self:end;
- margin:42px 8px 0 0;width:var(--stent-schema,164px);aspect-ratio:190/74;pointer-events:none;
-}
-@container (max-width:560px){
- .ent>.eh,.ent>.stent-mini{--stent-schema:148px}
-}
-@container (max-width:480px){
- .ent>.eh,.ent>.stent-mini{--stent-schema:132px}
-}
-@container (max-width:369px){
- .ent:not(.bif-focus):has(>.stent-mini)>.eh{padding-right:8px;padding-top:34px;padding-bottom:61px}
- .ent>.stent-mini{align-self:end;margin:0 8px 4px 0}
-}
+.ent>.stent-mini{position:absolute;margin:0;pointer-events:none;z-index:1}
 .rca-route-notice{margin:0 10px 8px;padding:5px 8px;border-left:3px solid #b45309;color:#78350f;font-size:12px}
 .rca-route-notice[hidden]{display:none}
 .ent:is(.bap,.recan,[data-dual-role])>.stent-mini,.bent>.stent-mini{display:none!important}

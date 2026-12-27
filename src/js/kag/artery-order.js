@@ -192,6 +192,7 @@ const BIF_SCENE=(()=>{
   const outsideRca=t.stem==="pka"&&opts.individual&&opts.focusId!=null&&!participants.some(p=>String(p.id)===String(opts.focusId));
   if(outsideRca)scene.preserve=false;
   E.bifProjection(scene,t,participants.map(model=>({model,role:model.role})),!outsideRca);
+  if(opts.individual||opts.nums)E.markCutoffs(scene,all,graph.overlaps,opts.individual?opts.focusId:participants.map(m=>m.id));
   return {t,scene,participants,labels};
  }
  function decoration(t,scene,phases,layout,opts){
@@ -225,7 +226,7 @@ const BIF_SCENE=(()=>{
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
     {participants:new Set(participants),labels,tech,caption,focusId:opts.focusId,focusRole:opts.focusRole,decorate:l=>decoration(t,scene,opts.phases,l,opts)}),
-   key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.edges,scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech,scene.projection?.topology,opts.focusId,opts.focusRole,participants.map(p=>p.card?.style.getPropertyValue("--sc")),[...labels.keys()].map(p=>p.card?.style.getPropertyValue("--sc"))])};
+   key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.edges,scene.cutoffs?.map(c=>[c.r.artery,c.dir,c.implant.members[0].id,c.mesh]),scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech,scene.projection?.topology,opts.focusId,opts.focusRole,participants.map(p=>p.card?.style.getPropertyValue("--sc")),[...labels.keys()].map(p=>p.card?.style.getPropertyValue("--sc"))])};
  }
  return {render};
 })();
