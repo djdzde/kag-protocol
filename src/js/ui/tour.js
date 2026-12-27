@@ -199,7 +199,9 @@ function seedQuick(){
  showSt();row("dv").classList.remove("hid");upd();const e=put();return q("label:has(>.ebf)",e);
 }
 function seedBif(withK=false){
- seedQuick().click();const card=bib();
+ // Direct checkbox activation is synthetic; a label may create a trusted
+ // follow-up click that the teaching sandbox correctly blocks (Chromium 131).
+ q(".ebf",seedQuick()).click();const card=bib();
  if(card.classList.contains("fold14"))q(".foldButton14",card).click();
  const kk=q(".kk",card);
  if(withK){if(!kk.checked)kk.click();set(q(".k1",card),"2,5");set(q(".k2",card),"2,0")}

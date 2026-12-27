@@ -375,7 +375,39 @@ function wizard(b,tech){
   const svg=$("svg",map);
   const cell=lastPlanNumbers?.cell,kissPlan=lastPlanNumbers?.kiss;
   let stage="pre";
-  $(".dil13",body).addEventListener("focusin",e=>{const panel=e.target.closest("section");if(panel){stage=panel.dataset.stage;sync()}});
+  const dil=$(".dil13",body),diameterNames=new Set(["bpb","bpb2","ki1","ki2","k1","k2","pb"]),isDiameter=e=>e.matches("input")&&diameterNames.has(e.name);
+  // Diameter-first Tab path stays local to step 3. Other controls remain
+  // reachable by Tab after Create, and keep their original mouse/focus behavior.
+  let otherPass=false;
+  const available=e=>!e.disabled&&e.tabIndex>=0&&!e.closest("[hidden]")&&
+   (!e.closest(".bpre2-reveal")||params.bpre2on)&&(!e.closest(".kiss-reveal")||params.ksep&&params.kk)&&
+   e.getClientRects().length&&getComputedStyle(e).visibility==="visible";
+  const visibleControls=()=>$$("input,button,select,[tabindex]",dil).filter(available);
+  const focusNext=e=>{if(!e)return; e.focus({preventScroll:true});e.scrollIntoView({block:"nearest",inline:"nearest",behavior:"auto"})};
+  dil.addEventListener("pointerdown",()=>{otherPass=false});
+  dil.addEventListener("keydown",e=>{
+   if(e.key!=="Tab"||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+   const from=e.target,all=visibleControls(),ds=all.filter(isDiameter),apply=$(".create11",dil),others=all.filter(x=>x!==apply&&!isDiameter(x));let to;
+   if(isDiameter(from)){
+    otherPass=false;const i=ds.indexOf(from);if(i<0)return;
+    to=e.shiftKey?ds[i-1]:ds[i+1]||apply;
+   }else if(from===apply){
+    if(e.shiftKey){otherPass=false;to=ds.at(-1)}else if(others.length){otherPass=true;to=others[0]}
+   }else if(otherPass&&others.includes(from)){
+    const i=others.indexOf(from);
+    to=e.shiftKey?others[i-1]||apply:others[i+1]||$(".wfoot button",host);
+    if(to===apply||!dil.contains(to))otherPass=false;
+   }
+   if(to&&available(to)){e.preventDefault();focusNext(to)}
+  });
+  // Keep the focus boundary inside step 3 without changing other wizard steps.
+  host.onkeydown=e=>{
+   if(!dil.isConnected||e.key!=="Tab"||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
+   const controls=$$("input,button,select,[tabindex]",host).filter(available),first=controls[0],last=controls.at(-1);
+   if(e.shiftKey&&e.target===first||!e.shiftKey&&e.target===last){e.preventDefault();focusNext(e.shiftKey?last:first)}
+  };
+  $(".create11",dil).setAttribute("aria-description","Tab — остальные поля и переключатели, Shift+Tab — предыдущий диаметр БК");
+  dil.addEventListener("focusin",e=>{if(isDiameter(e.target))otherPass=false;const panel=e.target.closest("section");if(panel){stage=panel.dataset.stage;sync()}});
   function sync(){
    for(const shape of $$("[data-phase]",svg))shape.style.opacity=shape.dataset.phase===stage&&(stage!=="kiss"||params.kk)?"1":"0";
    for(const panel of $$("section",body))panel.classList.toggle("active13",panel.dataset.stage===stage);
