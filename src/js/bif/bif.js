@@ -362,15 +362,19 @@ function bfPickSync(b){
   addButton.hidden=true;
   if(!valid(role))continue;
   let selected=linked.find(e=>e.dataset.bfPickRole===role&&$(".ebf",e).checked);
-  // A compatible earlier implant is not the replacement of a later failed delivery.
-  // Leave it available for explicit user selection, but never silently adopt it.
+  // Every physical implant present when this role failed is explicit-only,
+  // independent of creation/ribbon order. Union snapshots of repeated failures.
   const failed=!selected?bfReplacementChoices(b,role):[];
-  const lastFailure=Math.max(0,...$$(".bent[data-bf-break]").filter(e=>{
+  const failures=$$(".bent[data-bf-break]").flatMap(e=>{
    const f=JSON.parse(e.dataset.bfBreak);
-   return f.group===b.dataset.seq&&f.role===role&&f.bm===$(".bm",b).value&&f.bs===$(".bs2",b).value&&f.tech===$(".bt",b).value;
-  }).map(e=>Number(e.dataset.seq)));
+   return f.group===b.dataset.seq&&f.role===role&&f.bm===$(".bm",b).value&&f.bs===$(".bs2",b).value&&f.tech===$(".bt",b).value?[{e,f}]:[];
+  });
+  const preexisting=new Set(failures.flatMap(({f})=>f.preexisting||[]));
+  const lastFailure=Math.max(0,...failures.map(({e})=>Number(e.dataset.seq)));
   const available=entries.filter(e=>{
-   if($(".ebf",e).checked||lastFailure&&Number(e.dataset.seq)<=lastFailure)return false;
+   // Retain original sequence guard for older snapshots; failure-time IDs
+   // cover implants created later than the failed one but before failure.
+   if($(".ebf",e).checked||preexisting.has(e.dataset.seq)||lastFailure&&Number(e.dataset.seq)<=lastFailure)return false;
    const {exact,canSet}=bfPickInfo(b,role,e);
    return (exact||canSet&&!b.dataset["bfReplace"+role])&&!bfSideGeometry(b,e,role);
   });

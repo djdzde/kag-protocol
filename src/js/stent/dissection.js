@@ -119,7 +119,11 @@ function rememberBifFailure(e){
  const d1_=PRESSURES.normDia(pre),d2_=PRESSURES.normDia(pre2);
  const useSecond=second&&d2_&&(!d1_||Number(d2_.replace(",","."))>=Number(d1_.replace(",",".")));
  const repeatSource=cell&&active&&(saved.d||saved.p)?[saved.d||pre,saved.p||pressure]:useSecond?[pre2,pressure2]:[pre,pressure];
- e.dataset.bfBreak=JSON.stringify({group:b.dataset.seq,role,bm,bs,tech,pre,pressure,pre2,pressure2,repeatSource,location:bfFailureLocation(e)});
+ // Creation order is not failure-time order. Every device card already present
+ // at this moment is ineligible for automatic replacement, even if its ID
+ // is greater than the failed implant's ID or its ribbon order changes.
+ const preexisting=$$(".srow .ent[data-seq],.srow .bent[data-seq]").map(x=>x.dataset.seq);
+ e.dataset.bfBreak=JSON.stringify({group:b.dataset.seq,role,bm,bs,tech,pre,pressure,pre2,pressure2,repeatSource,location:bfFailureLocation(e),preexisting});
  const post=$(".g-post",e);if(!$(".repeat-zone",post))post.insertAdjacentHTML("beforeend",`<div class="repeat-zone"><label class="cap repeat-toggle" title="Повторная дилатация после поломки стента. Нативное русло или ячейка стента определяются автоматически">Повторная дилатация <input class="repeat-on" type="checkbox" aria-label="Повторная дилатация после поломки стента" title="Повторная дилатация после поломки стента. Нативное русло или ячейка стента определяются автоматически"><span aria-hidden="true"></span></label><div class="repeat-fields"><span class="u"><input class="rdb" inputmode="decimal" title="Диаметр БК повторной дилатации" placeholder="–"><i>мм</i></span><span class="u"><input class="rdp atm" inputmode="decimal" title="Давление повторной дилатации" placeholder="–"><i>атм</i></span></div></div>`);
 }
 // Initialize once, on deliberate activation; subsequent toggle/edit/Undo is case-local.
