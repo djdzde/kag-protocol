@@ -149,6 +149,8 @@ const STENT_MINI=(()=>{
 
  const branchFamily=k=>k==="tr"?["pm","ov"]:XB[k]||[];
  const isOm=k=>["vtk","vtk2","vtk3"].includes(k);
+ const localNumbered=k=>["dv","dv2","dv3","vtk","vtk2","vtk3"].includes(k);
+ const branchStation=(stem,k)=>2.6+Math.max(0,branchFamily(stem).indexOf(k))*.53;
  const branchDirection=(stem,k)=>({
   tr:{pm:-1,ov:1},pm:{dv:-1,dv2:-1,dv3:-1},
   ov:{vtk:-1,vtk2:-1,vtk3:-1,zbvo:-1,zmo:-1},
@@ -176,12 +178,10 @@ const STENT_MINI=(()=>{
    if(p&&used.has(p)&&terminal(p))
     for(const s of (p==="tr"?["pm","ov"]:["zbv","zmzhv"]))if(available(s))used.add(s);
   }
-  if(fixedStem)for(const k of branchFamily(fixedStem))if(available(k))used.add(k);
-  // A true LM context only expands numbered descendants when a depicted route
-  // actually enters that local family. Do not invent a nested fork in every LM card.
-  if(used.has("tr"))for(const stem of ["pm","ov"])if(used.has(stem)&&
-   branchFamily(stem).slice(0,3).some(k=>used.has(k)))
-    for(const k of branchFamily(stem).slice(0,3))if(available(k))used.add(k);
+  // Ordinary local forks depict only actual required branches and route context.
+  // LM/RCA terminal forks keep their established anatomy; visible diagnostic
+  // siblings alone are never evidence of another local implant or junction.
+  if(fixedStem&&!["pm","ov"].includes(fixedStem))for(const k of branchFamily(fixedStem))if(available(k))used.add(k);
   const nodes=[...used].sort().map(k=>({k,name:name(k),children:[],at:null,limit:END}));
   const byKey=new Map(nodes.map(n=>[n.k,n]));
   const roots=[];
@@ -189,13 +189,11 @@ const STENT_MINI=(()=>{
    const p=byKey.get(parent(n.k));
    if(!p){roots.push(n);continue}
    p.children.push(n);
-   const family=branchFamily(p.k);
-   const ordinal=Math.max(0,family.indexOf(n.k));
    const arrivals=models.filter(m=>m.target===n.k);
    // Stations are representative, not measurements. For the selected proximal
    // LAD scenario, depict the first diagonal inside the diagnosed proximal span
    // without lengthening the implant or changing any recorded coordinates.
-   const station=proximalFork&&p.k==="pm"&&n.k==="dv"?1.5:2.6+ordinal*.53;
+   const station=proximalFork&&p.k==="pm"&&n.k==="dv"?1.5:branchStation(p.k,n.k);
    n.at=terminal(p.k)?END:fixedStem?station:Math.min(5.8,Math.max(station,
     ...arrivals.map(m=>m.route[0].from+.8)));
    const extent=Math.max(0,...models.flatMap(m=>m.route.filter(r=>r.artery===n.k).map(r=>r.to)));
@@ -206,6 +204,22 @@ const STENT_MINI=(()=>{
    n.children.sort((a,b)=>a.at-b.at||(a.k==="pm"||a.k==="zbv"?-1:b.k==="pm"||b.k==="zbv"?1:a.k.localeCompare(b.k)));
   }
   return {nodes,roots,fixed:!!fixedStem};
+ }
+
+ // An independent ostial numbered daughter may show the actual parent mesh
+ // passing its ostium, but not the unrelated sibling leg/group. This is a
+ // presentation-only projection of an existing parent segment, not overlap.
+ function ostialParentContext(active,models){
+  if(active.linked||active.route.length!==1||!active.ostial||!localNumbered(active.k))return [];
+  const stem=parent(active.k),at=branchStation(stem,active.k);
+  return models.filter(m=>m!==active&&m.complete).flatMap(m=>{
+   const r=m.route.find(r=>r.artery===stem);if(!r)return [];
+   // Crossing routes extend to END provisionally. Respect their actual
+   // daughter origin instead of treating all parent thirds as covered.
+   const end=m.target&&m.k===stem?branchStation(stem,m.target):r.to;
+   if(r.from>at||end<at||end<=r.from)return [];
+   return [{...m,k:stem,target:"",route:[{...r,to:end}],member:[],linked:false,overlap:false,ostial:false}];
+  }).sort((a,b)=>Math.abs((a.route[0].from+a.route[0].to)/2-at)-Math.abs((b.route[0].from+b.route[0].to)/2-at)||compare(a,b)).slice(0,1);
  }
 
  function buildScene(models,overlaps,anatomy,separate=false){
@@ -346,7 +360,7 @@ const STENT_MINI=(()=>{
     const repeated=ordinal>=0&&ordinal<3&&n.children.some(sibling=>
      sibling!==c&&branchDirection(n.k,sibling.k)===direction);
     const multiOm=n.k==="ov"&&isOm(c.k)&&
-     (ordinal>0||n.children.some(sibling=>sibling!==c&&isOm(sibling.k)));
+     n.children.some(sibling=>sibling!==c&&isOm(sibling.k));
     const offset=terminalFork?(nested&&n.k==="tr"&&c.k==="ov"?33:14):
      multiOm?30-ordinal*10:repeated?32-ordinal*11:18;
     const dest=Math.max(18,Math.min(axisBottom,cy+direction*offset));
@@ -806,7 +820,8 @@ const STENT_MINI=(()=>{
     const d=STENT_MINI.sceneEngine.renderBif(context.el,context.tech,{nums,focusId:p.id,contextIds:ids,models,individual:true});
     html=d.html;key=d.key;
    }else{
-    const list=[...local].sort(compare),anatomy=buildAnatomy(list),edges=overlaps.filter(([a,b])=>local.has(a)&&local.has(b));
+    const parentContext=ostialParentContext(p,models).filter(m=>![...local].some(x=>x.id===m.id));
+    const list=[...local,...parentContext].sort(compare),anatomy=buildAnatomy(list),edges=overlaps.filter(([a,b])=>local.has(a)&&local.has(b));
     const scene=buildScene(list,edges,anatomy,true);scene.localFocus=true;markCutoffs(scene,models,overlaps,p.id);
     const labels=new Map(list.map(m=>[m,labelOf(m)]));
     key=JSON.stringify([p.id,anatomy,list.map(m=>[m.id,m.route,m.complete,m.section,labelOf(m),m.card.style.getPropertyValue("--sc")]),edges.map(e=>e.map(m=>m.id)),scene.cutoffs?.map(c=>[c.r.artery,c.dir,c.implant.members[0].id,c.mesh])]);
