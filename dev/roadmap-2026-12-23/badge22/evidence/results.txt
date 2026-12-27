@@ -1,0 +1,23 @@
+PASS offline launch: 5 CSP-blocked connect requests; zero network routes
+PASS offline reload: 5 CSP-blocked connect requests; zero network routes
+PASS pm-dv-cul-normal-1-chain
+PASS pm-dv-cul-inv-1.25-both
+PASS ov-vtk-cul-inv-1.25-both
+PASS ov-vtk2-T-normal-1.1
+PASS ov-vtk3-cul-inv-1.2
+PASS tr-ov-cul-normal-1.25
+PASS tr-ov-rT-inv-1.5
+RCA actual standalone baseline/focus [{"a":[133.50999450683594,21],"b":[153.92999267578125,21]},{"id":"4","on":true,"ink":"rgba(76,175,80,.85)","a":[133.50999450683594,21],"b":[153.92999267578125,21]}]
+PASS pka-zbv-rT-normal-1.2
+PASS pka-zmzhv-crush-normal-1.5
+PASS pka-zbv-dk-normal-1
+PASS pm-dv-cul-normal-1-chain
+PASS pm-dv-cul-inv-1.25-both
+PASS tr-ov-cul-normal-1.25
+nested OM label {"v":[182,76],"o":[216.77000427246094,94],"label":[198,65]}
+PASS exact five-number group, physical route and header baseline parity, dark narrow 150, actual copy
+{"ids":["4","5","6"],"r":[{"id":"2","on":false,"ink":"#8ca9ba","a":[25.540000915527344,35],"b":[148,49]},{"id":"3","on":false,"ink":"#8ca9ba","a":[25.540000915527344,35],"b":[144,21]},{"id":"6","on":true,"ink":"rgba(214,170,40,.85)","a":[3.190000057220459,35],"b":[29.18000030517578,35]}]}
+PASS RCA parent proximal left, no daughter neighbour leakage, copy parity
+PASS equal thirds: separate physical IDs with selected overlap, no invented adjacency when off, Undo/copy
+PASS two independent groups, group role palette, selected edit, ordinary update/Undo, clipboard
+PASS pm-dv-cul-normal-1-chain

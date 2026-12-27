@@ -442,6 +442,8 @@ const STENT_MINI=(()=>{
   return {axes,route,points,path,zones,drawH,drawW,drawX,localFrame:!!frame};
  }
 
+ const numberLayoutCache=new Map();
+ let numberLabelMeasure=null;
  function renderSceneSVG(scene,layout,active,id,options=null){
   const selected=scene.byModel.get(active);
   const drawW=layout.drawW||W,drawX=layout.drawX||0;
@@ -452,11 +454,17 @@ const STENT_MINI=(()=>{
   const focused=options?.focusId!=null||!!options?.focusRole;
   const modelInk=model=>{const label=options?.labels.get(model),role=label?.role;return label?.ink||(role==="side"?"#a64b00":role==="main"?"#145a98":model.card?.style.getPropertyValue("--sc")||"#145a98")};
   const roleColor=r=>[...options?.labels.values()||[]].find(l=>l.role===r)?.ink||(r==="side"?"#a64b00":"#145a98");
-  const badges=[];
+  const badges=[],meshObstacles=[],axisObstacles=[],labelBoxes=[];
+  const addObstacles=(points,r,list=meshObstacles)=>{for(let i=1;i<points.length;i++)list.push({a:points[i-1],b:points[i],r})};
+  const segmentDistance=(x,y,{a,b})=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)};
+  const boxDistance=(x,y,b)=>Math.hypot(Math.max(b.left-x,0,x-b.right),Math.max(b.top-y,0,y-b.bottom));
+  const clearance=(x,y,list)=>{let min=Infinity;for(const o of list)min=Math.min(min,segmentDistance(x,y,o)-o.r);return min};
+
   const path=(d,attrs)=>'<path d="'+d+'" '+attrs+'/>';
   const defs=[],vessels=[],ticks=[],ghost=[],main=[],side=[],markers=[];
   for(const a of layout.axes.values()){
-   const d=layout.route([{artery:a.k,...range(a.start||0,a.limit)}]);
+   const axisRange={artery:a.k,...range(a.start||0,a.limit)};
+   const d=layout.route([axisRange]);addObstacles(layout.points(axisRange),6.25,axisObstacles);
    vessels.push(path(d,'stroke="#aabfce" stroke-width="12.5" stroke-linecap="round"'+(options?' data-artery-axis="'+a.k+'"':"")),
     path(d,'stroke="#e6eff5" stroke-width="10.8" stroke-linecap="round"'));
    for(const u of [2,4])if(u<a.limit){
@@ -468,7 +476,8 @@ const STENT_MINI=(()=>{
    const on=blueModel(m),key=id+"-"+i;
    const sharedSide=focused&&on&&m.members.some(p=>(scene.shared||[]).some(z=>z.device===p));
    const meshRoute=sharedSide?m.route.filter(r=>!(scene.shared||[]).some(z=>z.artery===r.artery&&r.from>=z.from-.01&&r.to<=z.to+.01)):m.route;
-   const d=layout.route(meshRoute.length?meshRoute:m.route);
+   const visibleRoute=meshRoute.length?meshRoute:m.route;
+   const d=layout.route(visibleRoute);addObstacles(visibleRoute.flatMap(layout.points),6.0);
    const p=m.members[0],label=options?.labels.get(p),interactive=!!label?.role&&!!participants?.has(p)&&options?.focusId==null,attrs=interactive?' data-mesh="'+label.role+'"'+(label.number?' data-number="'+label.number+'"':""):"";
    const link=label?.card?' data-bfgo="'+label.card+'"':"";
    const sideRole=on&&label?.role==="side";
@@ -481,10 +490,10 @@ const STENT_MINI=(()=>{
    defs.push('<mask id="'+key+'" maskUnits="userSpaceOnUse" x="'+drawX+'" y="0" width="'+drawW+'" height="'+drawH+'">'+
     path(d,'stroke="white" fill="none" stroke-width="7.5" stroke-linejoin="round"')+'</mask>');
    const contours=on?[]:layout.zones.filter(z=>z.anchored&&m.route.some(r=>z.segments.includes(r)))
-    .map(z=>path(layout.route([z]),'class="sm-context-contour" stroke="#8ca9ba" stroke-width="14" stroke-linejoin="round"'));
+    .map(z=>{addObstacles(layout.points(z),7);return path(layout.route([z]),'class="sm-context-contour" stroke="#8ca9ba" stroke-width="14" stroke-linejoin="round"')});
    if(label?.role==="side")for(const z of (scene.shared||[]).filter(z=>z.device===p)){
     const stations=layout.points(z);
-    const walls=[-5.8,5.8].map(offset=>layout.path(stations.map(([x,y])=>[x,y+offset]))).join("");
+    const walls=[-5.8,5.8].map(offset=>{const pts=stations.map(([x,y])=>[x,y+offset]);addObstacles(pts,1.125);return layout.path(pts)}).join("");
     markers.push(path(walls,'class="sm-shared-contour" stroke="'+ink+'" stroke-width="2.25" stroke-dasharray="3 2" pointer-events="none"'));
    }
    const endRoute=meshRoute.length?meshRoute:m.route;
@@ -504,7 +513,7 @@ const STENT_MINI=(()=>{
   }
   for(const z of layout.zones){
    const offset=z.anchored?8:6.6,p=layout.points(z);
-   const strokes=[-offset,offset].map(d=>layout.path(p.map(([x,y])=>[x,y+d]))).join("");
+   const strokes=[-offset,offset].map(d=>{const pts=p.map(([x,y])=>[x,y+d]);addObstacles(pts,.5);return layout.path(pts)}).join("");
    markers.push(path(strokes,'class="sm-overlap" stroke="#8ca9ba" stroke-width="1" stroke-dasharray="1.25 .9"'));
   }
   if(options)markers.push(options.decorate?.(layout)||"");
@@ -519,28 +528,99 @@ const STENT_MINI=(()=>{
   const legend=["upper","lower"].flatMap(band=>{
    const rowLabels=labels.filter(l=>l.band===band).sort((a,b)=>a.sort-b.sort);
    return rowLabels.map(({a,active},i)=>{
-    const slot=(drawW-12)/rowLabels.length,x=a.k==="tr"&&a.children.length&&!extra?37:drawX+6+slot*(i+.5),y=band==="upper"?12:69+extra,title=esc(a.name);
+    const slot=(drawW-12)/rowLabels.length,title=esc(a.name);
+    let x=a.k==="tr"&&a.children.length&&!extra?37:drawX+6+slot*(i+.5),y=band==="upper"?12:69+extra;
+    numberLabelMeasure ||= document.createElement("canvas").getContext("2d");
+    if(numberLabelMeasure)numberLabelMeasure.font=(active?700:600)+" 12px system-ui, sans-serif";
+    const measured=numberLabelMeasure?.measureText(a.name).width||a.name.length*9.5;
+    const labelWidth=a.name.length*7>slot-6?slot-6:Math.max(8,a.name.length*8.2,measured+1);
+    const boxAt=(cx,cy)=>({left:cx-labelWidth/2-1,right:cx+labelWidth/2+1,top:cy-12,bottom:cy+3});
+    // A nested LM→LCx view has an upward local OM fork even though the
+    // LCx itself branches downward from LM. Keep the OM name beside that
+    // short upward limb, not in the lower upstream label band.
+    if(isOm(a.k)&&!layout.localFrame&&extra&&a.at!==null){
+     const [ex,ey]=a.point(a.limit),choices=[];
+     for(let dx=-48;dx<=28;dx+=2)for(const dy of [-11,-12,-13,-14,-15,-16,-17,18,19,20,21,22]){
+      const cx=ex+dx,cy=ey+dy,b=boxAt(cx,cy);
+      if(b.left<drawX+1||b.right>drawX+drawW-1||b.top<0||b.bottom>height||
+        labelBoxes.some(q=>q.left<b.right&&q.right>b.left&&q.top<b.bottom&&q.bottom>b.top))continue;
+      let clear=true;for(let px=b.left;clear&&px<=b.right;px+=2)for(let py=b.top;py<=b.bottom;py+=2)if(clearance(px,py,meshObstacles)<.8||clearance(px,py,axisObstacles)<.25){clear=false;break}
+      if(clear)choices.push({cx,cy,cost:Math.abs(dx)+Math.abs(dy)+(dy>0?12:0)});
+     }
+     choices.sort((a,b)=>a.cost-b.cost);if(choices.length){x=choices[0].cx;y=choices[0].cy}
+    }
+    labelBoxes.push(boxAt(x,y));
     const fit=a.name.length*7>slot-6?' textLength="'+(slot-6).toFixed(1)+'" lengthAdjust="spacingAndGlyphs"':"";
-    return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+(active?(options?.focusRole?(roleColor(options.focusRole)):"#132f49"):"#4e697f")+
+    return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+(active?(options?.focusRole?(roleColor(options.focusRole)):"var(--badge-anatomy-active,#132f49)"):"var(--badge-anatomy-muted,#4e697f)")+
      '" font-size="12" font-weight="'+(active?700:600)+'"'+fit+'><title>'+title+'</title>'+title+'</text>';
    });
   });
   const count=selected?.members.length||0;
-  const placed=[];
-  const numbers=badges.sort((a,b)=>a.number-b.number).map(({number,card,role,ink,anchor,device,interactive})=>{
-   const [ax,ay]=anchor;
-   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-   const candidates=[[ax+13,ay],[ax+9,ay+(ay<35+extra/2?-11:11)],[ax,ay+(ay<35+extra/2?15:-15)],[ax-13,ay]];
-   const positions=candidates.concat([[ax+14,ay+14],[ax-14,ay+14],[ax+14,ay-14],[ax-14,ay-14],[ax+28,ay],[ax-28,ay]]).map(([x,y])=>[clamp(x,drawX+10,drawX+drawW-10),clamp(y,21,54+extra)]);
-   const grid=[];for(let x=drawX+10;x<drawX+drawW-9;x+=8)for(let y=21;y<=54+extra;y+=8)grid.push([x,y]);
-   grid.sort((a,b)=>Math.hypot(a[0]-ax,a[1]-ay)-Math.hypot(b[0]-ax,b[1]-ay));positions.push(...grid);
-   const [x,y]=positions.find(([x,y])=>placed.every(([px,py])=>Math.hypot(x-px,y-py)>=17))||positions.at(-1);
-   placed.push([x,y]);
-   return '<g class="sm-number" data-for-device="'+device+'" data-number="'+number+'"'+
+  // Number callouts occupy existing whitespace, never the projected implant
+  // meshes. Coordinates and viewBox remain exactly as before.
+  const placed=[],clearanceGrid=new Map();
+  function candidatesFor(r){
+   if(clearanceGrid.has(r))return clearanceGrid.get(r);
+   const list=[];
+   for(let x=drawX+r+1;x<=drawX+drawW-r-1;x+=2)for(let y=r+1;y<=height-r-1;y+=2){
+    if(clearance(x,y,meshObstacles)<r+.7||labelBoxes.some(b=>boxDistance(x,y,b)<r+.7))continue;
+    list.push({x,y,r,axisPenalty:Math.max(0,r-clearance(x,y,axisObstacles))*3});
+   }
+   clearanceGrid.set(r,list);return list;
+  }
+  function chooseCallout(anchor,number){
+   const [ax,ay]=anchor,large=String(number).length>1;
+   const radii=large?[7,6.5,6,5.5]:[6.5,6,5.5,5];
+   function leader(x,y,r){
+    const dx=x-ax,dy=y-ay,len=Math.hypot(dx,dy),end=len-r-.7;
+    if(end<=0)return null;
+    let start=0,free=false;
+    for(let t=0;t<=end;t+=.65){
+     const u=ax+dx*t/len,v=ay+dy*t/len;
+     if(clearance(u,v,meshObstacles)<.8){if(free)return null;start=t+.8}
+     else if(t>start)free=true;
+     if(t>start&&(labelBoxes.some(b=>boxDistance(u,v,b)<.8)||placed.some(p=>Math.hypot(u-p.x,v-p.y)<p.r+.8)))return null;
+    }
+    const from=Math.min(end,start);
+    return [[ax+dx*from/len,ay+dy*from/len],[ax+dx*end/len,ay+dy*end/len]];
+   }
+   for(const r of radii){
+    const candidates=[];
+    for(const {x,y,axisPenalty} of candidatesFor(r)){
+     if(placed.some(p=>Math.hypot(x-p.x,y-p.y)<r+p.r+1.4||p.leader&&segmentDistance(x,y,{a:p.leader[0],b:p.leader[1]})<r+1))continue;
+     // Prefer empty background outside even the unstented part of a vessel;
+     // the actual implanted meshes are hard obstacles, not a preference.
+     const cost=Math.hypot(x-ax,y-ay)+axisPenalty;
+     candidates.push({x,y,r,cost});
+    }
+    candidates.sort((a,b)=>a.cost-b.cost||a.y-b.y||a.x-b.x);
+    for(const c of candidates){const l=leader(c.x,c.y,c.r);if(l)return {...c,leader:l}}
+   }
+   // Explicit diagnostic marker if an exceptionally crowded schematic needs
+   // acceptance attention; never silently omit a physical number.
+   const r=radii.at(-1),positions=[];
+   for(let x=drawX+r+1;x<=drawX+drawW-r-1;x+=2)for(let y=r+1;y<=height-r-1;y+=2){
+    const score=Math.min(clearance(x,y,meshObstacles)-r,...labelBoxes.map(b=>boxDistance(x,y,b)-r),...placed.map(p=>Math.hypot(x-p.x,y-p.y)-r-p.r));
+    positions.push({x,y,r,score,cost:Math.hypot(x-ax,y-ay)});
+   }
+   positions.sort((a,b)=>b.score-a.score||a.cost-b.cost);return {...positions[0],conflict:true};
+  }
+  badges.sort((a,b)=>a.number-b.number);
+  const numberKey=JSON.stringify([drawX,drawW,height,meshObstacles,axisObstacles,labelBoxes,badges.map(b=>[b.number,b.anchor])]);
+  let numberLayout=numberLayoutCache.get(numberKey);
+  if(!numberLayout){
+   numberLayout=badges.map(b=>{const c=chooseCallout(b.anchor,b.number);placed.push(c);return c});
+   numberLayoutCache.set(numberKey,numberLayout);
+   if(numberLayoutCache.size>96)numberLayoutCache.delete(numberLayoutCache.keys().next().value);
+  }
+  const numbers=badges.map(({number,card,role,ink,anchor,device,interactive},i)=>{
+   const {x,y,r,leader,conflict}=numberLayout[i];
+   const font=String(number).length>1?r*1.35:r*1.57;
+   return '<g class="sm-number" data-for-device="'+device+'" data-number="'+number+'"'+(conflict?' data-placement-conflict="true"':'')+
     (card?' data-bfgo="'+card+'" tabindex="0" role="link" aria-label="Перейти к стенту № '+number+'"':(interactive?' data-mesh="'+role+'"':'')+' aria-label="Стент № '+number+'"')+'>'+
-    '<path class="sm-number-leader" d="'+layout.path([anchor,[x,y]])+'" stroke="'+ink+'" stroke-width="1.45" fill="none"/>'+
-    '<circle cx="'+x+'" cy="'+y+'" r="7.5" fill="'+ink+'" stroke="white" stroke-width="1"/>'+
-    '<text x="'+x+'" y="'+(y+3.9)+'" text-anchor="middle" fill="white" font-size="11.5" font-weight="700">'+number+'</text></g>';
+    (leader?'<path class="sm-number-leader" d="'+layout.path(leader)+'" stroke="'+ink+'" stroke-width="1" fill="none" pointer-events="none"/>':"")+
+    '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+ink+'" stroke="white" stroke-width=".65"/>'+
+    '<text x="'+x+'" y="'+(y+font*.335)+'" text-anchor="middle" fill="white" font-size="'+font+'" font-weight="700">'+number+'</text></g>';
   }).join("");
   const badge=count>1?'<rect x="162" y="'+(57+extra)+'" width="23" height="15" rx="5" fill="#145a98"/>'+
    '<text x="173.5" y="'+(68+extra)+'" text-anchor="middle" fill="white" font-size="11" font-weight="700">×'+count+'</text>':"";

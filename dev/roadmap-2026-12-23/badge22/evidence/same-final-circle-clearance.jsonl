@@ -1,0 +1,2 @@
+{"tag":"same-third-overlap","result":[{"type":"ordinary","count":2,"minMesh":0.59080849369722,"minLabel":0.37481213289972626,"minCircle":21.95898762952971,"issues":[]},{"type":"ordinary","count":2,"minMesh":0.59080849369722,"minLabel":0.37481213289972626,"minCircle":21.95898762952971,"issues":[]}]}
+{"tag":"same-third-off","result":[{"type":"ordinary","count":1,"minMesh":1.6374484491031192,"minLabel":0.37481213289972626,"minCircle":999,"issues":[]},{"type":"ordinary","count":1,"minMesh":1.6374484491031192,"minLabel":0.37481213289972626,"minCircle":999,"issues":[]}]}

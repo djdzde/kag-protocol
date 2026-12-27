@@ -970,3 +970,6 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 
 .ent.bif-focus[data-focus-palette="1"][data-focus-role=main]{--focus-ink:#3979ad}
 .ent.bif-focus[data-focus-palette="1"][data-focus-role=side]{--focus-ink:#854000}
+
+/* Neutral anatomical text only; CSS variables also inherit into stent miniature shadow SVGs. */
+:root[data-theme=dark]{--badge-anatomy-active:#d8eaf7;--badge-anatomy-muted:#b8cbd8}
