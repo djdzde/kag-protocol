@@ -170,11 +170,13 @@ const BIF_SCENE=(()=>{
   }
   const members=new Set(participants);
   if(!opts.template||opts.choices)for(const p of members)for(const next of graph.graph.get(p)||[])members.add(next);
+  if(!opts.template||opts.choices)for(const p of all)
+   if(!seen.has(p.id)&&E.isContext(p,t.stem,t.branch))members.add(p);
   const local=[...members];
   const edges=graph.overlaps.filter(([a,b])=>members.has(a)&&members.has(b)&&
     !(participants.includes(a)&&participants.includes(b)));
   const required=[...new Set([t.stem,t.main,t.side])].filter(Boolean);
-  const anatomy=E.buildAnatomy(local,required,t.stem);
+  const anatomy=E.buildAnatomy(local,required,t.stem,E.proximalLadFork(participants,t.stem,t.branch,t.tech));
   const scene=E.buildScene(local,edges,anatomy);
   scene.preserve=true;
   scene.shared=[];

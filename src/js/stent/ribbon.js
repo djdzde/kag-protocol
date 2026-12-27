@@ -95,16 +95,27 @@ const STENT_MINI=(()=>{
  }
 
  const branchFamily=k=>k==="tr"?["pm","ov"]:XB[k]||[];
+ const isOm=k=>["vtk","vtk2","vtk3"].includes(k);
  const branchDirection=(stem,k)=>({
   tr:{pm:-1,ov:1},pm:{dv:-1,dv2:-1,dv3:-1},
-  ov:{vtk:1,vtk2:1,vtk3:1,zbvo:-1,zmo:-1},
+  ov:{vtk:-1,vtk2:-1,vtk3:-1,zbvo:-1,zmo:-1},
   pka:{zbv:-1,zbv2:-1,zbv3:-1,zmzhv:1}
  }[stem]?.[k]||1);
 
- function buildAnatomy(models, required=[], fixedStem=""){
+ // Nearby separate implants are context, not additional bifurcation members or evidence of overlap.
+ const isContext=(model,stem,branch)=>!model.linked&&branch&&parent(branch)===stem&&
+  model.route[0].artery===branch&&model.route.length===1;
+ const proximalLadFork=(models,stem,branch,tech)=>stem==="pm"&&branch==="dv"&&
+  ["prov","T","tt","rT","rtt"].includes(tech)&&models.some(m=>m.route.length===1&&
+   m.route[0].artery==="pm"&&m.route[0].ostial&&m.route[0].to<=1.8);
+ function buildAnatomy(models, required=[], fixedStem="", proximalFork=false){
   const used=new Set([...required,...models.flatMap(m=>m.route.map(r=>r.artery))]);
   for(const m of models){
-   if(m.ostial&&parent(m.k)&&available(parent(m.k)))used.add(parent(m.k));
+   const upstream=parent(m.k);
+   // An ostial device in the local LAD/LCx card starts at that root.
+   // Do not turn it into an LM fork unless a rendered route actually uses LM.
+   if(m.ostial&&upstream&&available(upstream)&&
+     !(upstream==="tr"&&fixedStem===m.k))used.add(upstream);
    for(const b of m.member)for(const k of b.arteries)if(available(k))used.add(k);
   }
   for(const k of used){
@@ -113,6 +124,11 @@ const STENT_MINI=(()=>{
     for(const s of (p==="tr"?["pm","ov"]:["zbv","zmzhv"]))if(available(s))used.add(s);
   }
   if(fixedStem)for(const k of branchFamily(fixedStem))if(available(k))used.add(k);
+  // A true LM context only expands numbered descendants when a depicted route
+  // actually enters that local family. Do not invent a nested fork in every LM card.
+  if(used.has("tr"))for(const stem of ["pm","ov"])if(used.has(stem)&&
+   branchFamily(stem).slice(0,3).some(k=>used.has(k)))
+    for(const k of branchFamily(stem).slice(0,3))if(available(k))used.add(k);
   const nodes=[...used].sort().map(k=>({k,name:name(k),children:[],at:null,limit:END}));
   const byKey=new Map(nodes.map(n=>[n.k,n]));
   const roots=[];
@@ -123,7 +139,10 @@ const STENT_MINI=(()=>{
    const family=branchFamily(p.k);
    const ordinal=Math.max(0,family.indexOf(n.k));
    const arrivals=models.filter(m=>m.target===n.k);
-   const station=2.6+ordinal*.53;
+   // Stations are representative, not measurements. For the selected proximal
+   // LAD scenario, depict the first diagonal inside the diagnosed proximal span
+   // without lengthening the implant or changing any recorded coordinates.
+   const station=proximalFork&&p.k==="pm"&&n.k==="dv"?1.5:2.6+ordinal*.53;
    n.at=terminal(p.k)?END:fixedStem?station:Math.min(5.8,Math.max(station,
     ...arrivals.map(m=>m.route[0].from+.8)));
    const extent=Math.max(0,...models.flatMap(m=>m.route.filter(r=>r.artery===n.k).map(r=>r.to)));
@@ -168,6 +187,10 @@ const STENT_MINI=(()=>{
 
  function layoutScene(scene){
   const axes=new Map();
+  // More vertical stations are needed for a real nested LM fork. Keep the
+  // ordinary 190x74 coordinate system unchanged when only one fork is visible.
+  const nested=scene.anatomy.roots.some(r=>r.k==="tr"&&r.children.some(c=>c.children.length));
+  const extra=nested?44:0,drawH=H+extra,axisBottom=57+extra;
   const lerp=(a,b,t)=>a+(b-a)*t;
   function axis(n,x,y,right,bottom){
    const terminalFork=terminal(n.k)&&n.children.length;
@@ -187,16 +210,21 @@ const STENT_MINI=(()=>{
     const direction=branchDirection(n.k,c.k);
     const repeated=ordinal>=0&&ordinal<3&&n.children.some(sibling=>
      sibling!==c&&branchDirection(n.k,sibling.k)===direction);
-    const offset=terminalFork?14:repeated?32-ordinal*11:18;
-    const dest=Math.max(18,Math.min(57,cy+direction*offset));
+    const multiOm=n.k==="ov"&&isOm(c.k)&&
+     (ordinal>0||n.children.some(sibling=>sibling!==c&&isOm(sibling.k)));
+    const offset=terminalFork?(nested&&n.k==="tr"&&c.k==="ov"?33:14):
+     multiOm?30-ordinal*10:repeated?32-ordinal*11:18;
+    const dest=Math.max(18,Math.min(axisBottom,cy+direction*offset));
     axis(c,cx,cy,Math.max(cx+17,right),dest);
    }
   }
   for(const [i,root] of scene.anatomy.roots.entries()){
    const repeated=root.children.filter(c=>branchFamily(root.k).indexOf(c.k)<3).length>1;
    let y=scene.anatomy.roots.length===1?35:25+23*i;
+   if(nested&&root.k==="tr")y=61;
    if(scene.anatomy.roots.length===1&&repeated&&root.k==="pm")y=52;
-   if(scene.anatomy.roots.length===1&&repeated&&root.k==="ov")y=23;
+   if(scene.anatomy.roots.length===1&&root.k==="ov"&&
+     root.children.some(c=>isOm(c.k)))y=52;
    axis(root,8,y,W-8,y);
   }
 
@@ -236,12 +264,12 @@ const STENT_MINI=(()=>{
   };
   const path=ps=>ps.length?"M"+ps.map(coord).join("L"):"";
   const route=rs=>path(rs.flatMap(points));
-  return {axes,route,points,path,zones};
+  return {axes,route,points,path,zones,drawH};
  }
 
  function renderSceneSVG(scene,layout,active,id,options=null){
   const selected=scene.byModel.get(active);
-  const height=options?78:H;
+  const drawH=layout.drawH||H,extra=drawH-H,height=options?drawH+4:drawH;
   const participants=options?.participants;
   const blueModel=m=>participants?m.members.some(p=>participants.has(p)):m===selected;
   const badges=[];
@@ -266,14 +294,14 @@ const STENT_MINI=(()=>{
     const end=m.route.at(-1),anchor=layout.axes.get(end.artery).point(end.to);
     badges.push({...label,ink,anchor,device:p.id});
    }
-   defs.push('<mask id="'+key+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'">'+
+   defs.push('<mask id="'+key+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+drawH+'">'+
     path(d,'stroke="white" fill="none" stroke-width="7.5" stroke-linejoin="round"')+'</mask>');
    const contours=on?[]:layout.zones.filter(z=>z.anchored&&m.route.some(r=>z.segments.includes(r)))
     .map(z=>path(layout.route([z]),'class="sm-context-contour" stroke="#7896ad" stroke-width="14" stroke-linejoin="round"'));
    if(sideRole)for(const z of (scene.shared||[]).filter(z=>z.device===p)){
     const stations=layout.points(z);
     const walls=[-5.8,5.8].map(offset=>layout.path(stations.map(([x,y])=>[x,y+offset]))).join("");
-    markers.push(path(walls,'class="sm-shared-contour" stroke="'+ink+'" stroke-width="1.25" stroke-dasharray="2 1.4" pointer-events="none"'));
+    markers.push(path(walls,'class="sm-shared-contour" stroke="'+ink+'" stroke-width="2.25" stroke-dasharray="3 2" pointer-events="none"'));
    }
    const ends=m.route.slice(0,1).concat(m.route.slice(-1)).map((r,j)=>{
     const points=layout.points(r),[x,y]=j?points.at(-1):points[0];
@@ -285,7 +313,7 @@ const STENT_MINI=(()=>{
    const drawing='<g class="'+(on?"sm-active":"sm-ghost")+'" data-devices="'+m.members.map(n=>n.id).join(",")+'"'+attrs+link+(label?' pointer-events="none"':"")+'>'+contours.join("")+
     path(d,'stroke="'+ink+'" stroke-width="10.2" stroke-linejoin="round"')+
     path(d,'stroke="'+(on?(sideRole?"#ffe0a6":"#d4e9fb"):"#e6eff5")+'" stroke-width="8.5" stroke-linejoin="round"')+
-    '<rect width="'+W+'" height="'+H+'" fill="url(#'+id+(on?(sideRole?"-amber":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
+    '<rect width="'+W+'" height="'+drawH+'" fill="url(#'+id+(on?(sideRole?"-amber":"-blue"):"-pale")+')" mask="url(#'+key+')" />'+
     ends+(label?path(d,'class="sm-hit" stroke="transparent" stroke-width="10.2" fill="none" pointer-events="stroke"'): "")+'</g>';
    (on?(sideRole?side:main):ghost).push(drawing);
   }
@@ -297,14 +325,16 @@ const STENT_MINI=(()=>{
   if(options)markers.push(options.decorate?.(layout)||"");
   const nodes=[...layout.axes.values()], labels=[];
   for(const a of nodes){
-   const isRoot=a.at===null,band=isRoot?"upper":a.point(a.limit)[1]<=35?"upper":"lower";
+   const isRoot=a.at===null,band=isOm(a.k)?extra?"lower":"upper":
+    a.k==="ov"&&a.children.some(c=>isOm(c.k))?"lower":
+    isRoot||a.point(a.limit)[1]<=35+extra/2?"upper":"lower";
    const [ex]=a.point(a.limit);
    labels.push({a,band,sort:isRoot?0:ex,active:participants?[...participants].some(p=>p.route.some(r=>r.artery===a.k)):active.route.some(r=>r.artery===a.k)});
   }
   const legend=["upper","lower"].flatMap(band=>{
    const rowLabels=labels.filter(l=>l.band===band).sort((a,b)=>a.sort-b.sort);
    return rowLabels.map(({a,active},i)=>{
-    const slot=(W-12)/rowLabels.length,x=a.k==="tr"&&a.children.length?37:6+slot*(i+.5),y=band==="upper"?12:69,title=esc(a.name);
+    const slot=(W-12)/rowLabels.length,x=a.k==="tr"&&a.children.length&&!extra?37:6+slot*(i+.5),y=band==="upper"?12:69+extra,title=esc(a.name);
     const fit=a.name.length*7>slot-6?' textLength="'+(slot-6).toFixed(1)+'" lengthAdjust="spacingAndGlyphs"':"";
     return '<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+(active?"#132f49":"#4e697f")+
      '" font-size="12" font-weight="'+(active?700:600)+'"'+fit+'><title>'+title+'</title>'+title+'</text>';
@@ -315,8 +345,8 @@ const STENT_MINI=(()=>{
   const numbers=badges.sort((a,b)=>a.number-b.number).map(({number,card,role,ink,anchor,device})=>{
    const [ax,ay]=anchor;
    const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-   const candidates=[[ax+13,ay],[ax+9,ay+(ay<35?-11:11)],[ax,ay+(ay<35?15:-15)],[ax-13,ay]];
-   const positions=candidates.map(([x,y])=>[clamp(x,10,W-10),clamp(y,21,54)]);
+   const candidates=[[ax+13,ay],[ax+9,ay+(ay<35+extra/2?-11:11)],[ax,ay+(ay<35+extra/2?15:-15)],[ax-13,ay]];
+   const positions=candidates.map(([x,y])=>[clamp(x,10,W-10),clamp(y,21,54+extra)]);
    const [x,y]=positions.find(([x,y])=>placed.every(([px,py])=>Math.hypot(x-px,y-py)>=17))||positions.at(-1);
    placed.push([x,y]);
    return '<g class="sm-number" data-for-device="'+device+'" data-number="'+number+'"'+
@@ -325,8 +355,8 @@ const STENT_MINI=(()=>{
     '<circle cx="'+x+'" cy="'+y+'" r="7.5" fill="'+ink+'" stroke="white" stroke-width="1"/>'+
     '<text x="'+x+'" y="'+(y+3.9)+'" text-anchor="middle" fill="white" font-size="11.5" font-weight="700">'+number+'</text></g>';
   }).join("");
-  const badge=count>1?'<rect x="162" y="57" width="23" height="15" rx="5" fill="#145a98"/>'+
-   '<text x="173.5" y="68" text-anchor="middle" fill="white" font-size="11" font-weight="700">×'+count+'</text>':"";
+  const badge=count>1?'<rect x="162" y="'+(57+extra)+'" width="23" height="15" rx="5" fill="#145a98"/>'+
+   '<text x="173.5" y="'+(68+extra)+'" text-anchor="middle" fill="white" font-size="11" font-weight="700">×'+count+'</text>':"";
   const pattern=(mode,color)=>'<pattern id="'+id+'-'+mode+'" width="7" height="7" patternUnits="userSpaceOnUse">'+
    '<path d="M0 0L7 7M7 0L0 7" stroke="'+color+'" stroke-width="1" fill="none"/></pattern>';
   return '<svg viewBox="0 0 '+W+' '+height+'" width="100%" height="100%" '+(options?'class="stage2-scene" data-technique="'+options.tech+'" role="group" aria-label="'+esc(options.caption)+'"':'aria-hidden="true" focusable="false"')+' style="display:block;font-family:system-ui,sans-serif">'+
@@ -336,6 +366,11 @@ const STENT_MINI=(()=>{
 
  function repaint({models,cards,broken}){
   const {graph,overlaps}=resolveOverlapGraph(models);
+  const contextual=new Map();
+  for(const external of models.filter(m=>!m.linked))for(const b of new Set(models.flatMap(m=>m.member))){
+   if(!isContext(external,b.stem,b.branch))continue;
+   (contextual.get(external)||contextual.set(external,[]).get(external)).push(b);
+  }
   const eligible=new Set(models.filter(m=>!m.linked).map(m=>m.card));
   for(const card of groups.keys())if(!eligible.has(card)){groups.get(card).el.remove();groups.delete(card)}
   for(const card of cards.concat(broken))if(!eligible.has(card))card.querySelector(":scope>.stent-mini")?.remove();
@@ -343,11 +378,17 @@ const STENT_MINI=(()=>{
   for(const m of models)if(!visited.has(m)){
    const chain=component(m,graph,visited).sort(compare);
    if(chain.every(p=>p.linked))continue;
-   const anatomy=buildAnatomy(chain),ids=new Set(chain);
-   const edges=overlaps.filter(([a,b])=>ids.has(a)&&ids.has(b));
-   const signature=JSON.stringify([anatomy,chain.map(p=>[p.id,p.route,p.complete,p.section,p.linked]),edges.map(e=>e.map(p=>p.id))]);
-   let layout,scene;
+   const drawings=new Map();
    for(const p of chain)if(!p.linked){
+    const groupsInContext=new Set([...chain.flatMap(m=>m.member),...(contextual.get(p)||[])]);
+    const local=[...new Set([...chain,...models.filter(m=>m.member.some(b=>groupsInContext.has(b)))])].sort(compare);
+    const [context]=groupsInContext;
+    const one=groupsInContext.size===1&&context.branch&&parent(context.branch)===context.stem;
+    const matched=one?local.filter(m=>m.member.includes(context)):[];
+    const anatomy=buildAnatomy(local,one?context.arteries:[],one?context.stem:"",
+     one&&proximalLadFork(matched,context.stem,context.branch,context.tech));
+    const ids=new Set(local),edges=overlaps.filter(([a,b])=>ids.has(a)&&ids.has(b));
+    const signature=JSON.stringify([anatomy,local.map(p=>[p.id,p.route,p.complete,p.section,p.linked]),edges.map(e=>e.map(p=>p.id))]);
     let st=groups.get(p.card);
     if(!st){
      let el=p.card.querySelector(":scope>.stent-mini");
@@ -356,7 +397,8 @@ const STENT_MINI=(()=>{
      groups.set(p.card,st);
     }
     if(st.key===signature)continue;
-    if(!scene){scene=buildScene(chain,edges,anatomy);layout=layoutScene(scene)}
+    if(!drawings.has(signature)){const scene=buildScene(local,edges,anatomy);drawings.set(signature,{scene,layout:layoutScene(scene)})}
+    const {scene,layout}=drawings.get(signature);
     st.host.innerHTML=renderSceneSVG(scene,layout,p,"kag-st-mini-"+(++serial));
     st.key=signature;
    }
@@ -367,13 +409,16 @@ const STENT_MINI=(()=>{
   if(!window.SEM)return;
   const bifs=(SEM.bif||[]).map(b=>{
    const el=RL(b.el);
-   return {id:el?.dataset.seq,members:(el?.dataset.mem||"").split(","),
-    arteries:[TRM(b.bm)?TB(b.bm):b.bm,TRM(b.bm)?TRK(b.bm):b.bm,b.bs].filter(Boolean)};
+   const main=TRM(b.bm)?TRK(b.bm):b.bm;
+   const stem=TRM(b.bm)?TB(b.bm):parent(main)===b.bs?b.bs:main;
+   const branch=main===stem?b.bs:main;
+   return {id:el?.dataset.seq,members:(el?.dataset.mem||"").split(","),stem,branch,tech:$(".bt",el)?.value,
+    arteries:[...new Set([stem,main,b.bs])].filter(Boolean)};
   });
   pending={models:resolveImplantRoutes(SEM.st||[],bifs,new Set(cards)),cards,broken};
   if(!frame)frame=requestAnimationFrame(()=>{frame=0;repaint(pending)});
  };
- return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,sideOstialRoute,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG}});
+ return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,sideOstialRoute,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG,isContext,proximalLadFork}});
 })();
 
 function bfEndField(e){
