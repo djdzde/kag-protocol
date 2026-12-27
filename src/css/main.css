@@ -973,3 +973,20 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 
 /* Neutral anatomical text only; CSS variables also inherit into stent miniature shadow SVGs. */
 :root[data-theme=dark]{--badge-anatomy-active:#d8eaf7;--badge-anatomy-muted:#b8cbd8}
+
+/* Failed bifurcation implant: use its existing postdilatation slot, not a new card row. */
+.bent[data-bf-break] .g-post{opacity:1;pointer-events:auto}
+.bent[data-bf-break] .g-post::after{content:none!important}
+.bent[data-bf-break] .g-post> :not(.repeat-zone){display:none!important}
+.repeat-zone{display:flex;flex-direction:column;gap:3px;white-space:nowrap;min-width:0}
+.repeat-toggle{display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap}
+.repeat-toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.repeat-toggle span{position:relative;width:24px;height:14px;border:1px solid var(--bd);background:var(--soft);border-radius:999px;flex:none}
+.repeat-toggle span::after{content:"";position:absolute;inset:2px auto 2px 2px;width:8px;background:var(--mut);border-radius:50%}
+.repeat-toggle:has(input:checked){color:var(--acc)!important}
+.repeat-toggle input:checked+span{background:var(--acc);border-color:var(--acc)}
+.repeat-toggle input:checked+span::after{left:12px;background:white}
+.repeat-toggle input:focus-visible+span{outline:2px solid var(--acc)}
+.repeat-fields{display:flex;gap:5px;align-items:center;min-height:28px}
+.repeat-zone:not(:has(.repeat-on:checked)) .repeat-fields{visibility:hidden;pointer-events:none}
+.bent .repeat-fields .u input{width:70px!important}

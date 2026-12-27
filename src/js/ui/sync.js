@@ -71,6 +71,9 @@ try{const nb={};let n=0;stBlocks().forEach(x=>{if(x.f||x.ev||x.pd||x.iv)return;x
 {const T={i:"ОИМбпST",s:"ОКСспST",b:"ОКСбпST",n:"нестабильная стенокардия"},pr=["КАГ"];if(on("stent"))pr.push("стентирование");if(on("frk"))pr.push("ФРК");if(on("mrk"))pr.push("МРК");if(on("ivus"))pr.push("ВСУЗИ");if(on("oct"))pr.push("ОКТ");
 syncUiProp($("#mode"),"textContent",(on("st2")?(($("#nkg")||{}).checked&&on("stent")?"Только ЧКВ · ":"Один протокол · "):"")+(on("oks")?T[$("#oksT").value]:on("str")?"плановая, стресс-тест +":"плановая")+" · "+(on("st2")&&($("#nkg")||{}).checked&&on("stent")?pr.filter(x=>x!="КАГ"):pr).join(" + "));window.KMODEPAINT?.();const css=document.documentElement.style,h=Math.round($(".topc").getBoundingClientRect().height||0)+"px";if(css.getPropertyValue("--hh")!==h)css.setProperty("--hh",h)}
 stRows();
+// Implant numbering is finalized by stRows; synchronize the selector label only,
+// without assigning membership after the text model has already been generated.
+$$(".bifb [data-bf-pick]").forEach(select=>{if(!select.value)return;const e=$(`.ent:not(.bap)[data-seq="${select.value}"]`),o=select.selectedOptions[0],n=e&&$(".enum",e)?.textContent.trim();if(o&&n&&o.label!=="№ "+n)o.label="№ "+n;});
 if(!on('stent')||!$('.draft14'))window.clearDualRibbon?.();
 for(const sel of $$("select[data-bf-pick]")){
  for(const opt of sel.options){

@@ -227,6 +227,16 @@ function bfPickSync(b){
  const entries=$$(".srow:not(.hid) .ent:not(.bap)");
  const linked=entries.filter(e=>e.dataset.bfx===b.dataset.seq&&e.dataset.bfPickRole&&$(".ebf",e).checked);
  const valid=(role,e)=>role==="main"?!previous:two;
+ // A checked implant may have been linked by the ordinary card/sync path,
+ // without the wizard's role metadata. Reconcile only an exact, unique live role.
+ const inferred=entries.filter(e=>$(".ebf",e).checked&&bfOfE(e)===b&&!e.dataset.bfPickRole);
+ for(const role of ["main","side"]){
+  if(!valid(role)||linked.some(e=>e.dataset.bfPickRole===role&&bfPickInfo(b,role,e).exact))continue;
+  const other=role==="main"?"side":"main",c=inferred.filter(e=>$(".ebf",e).checked&&bfPickInfo(b,role,e).exact&&(!valid(other)||!bfPickInfo(b,other,e).exact)&&!bfSideGeometry(b,e,role));
+  if(c.length===1&&b.dataset["bfNoAuto"+role]!=="1"&&bfPickLink(b,role,c[0]))linked.push(c[0]);
+ }
+ for(const e of inferred)if(!e.dataset.bfPickRole){$(".ebf",e).checked=false;delete e.dataset.bfx;}
+
  linked.forEach(e=>{const role=e.dataset.bfPickRole;if(!valid(role,e)||!bfPickInfo(b,role,e).exact)bfPickClear(e)});
  for(const select of $$("[data-bf-pick]",group)){
   const role=select.dataset.bfPick;
@@ -240,7 +250,7 @@ function bfPickSync(b){
   const available=entries.filter(e=>{
    if($(".ebf",e).checked)return false;
    const {exact,canSet}=bfPickInfo(b,role,e);
-   return (exact||canSet)&&!bfSideGeometry(b,e,role);
+   return (exact||canSet&&!b.dataset["bfReplace"+role])&&!bfSideGeometry(b,e,role);
   });
   const other=role==="main"?"side":"main";
   const roleConflict=available.length===1&&valid(other)&&
