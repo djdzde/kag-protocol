@@ -1,0 +1,4 @@
+PASS actual fresh physical rebuild keeps unplaced text, warning focuses tray, manual re-place on new physical ID, two Undo restore original
+PASS structured dressing-hour click/type 3→4 without lock, physical note preserved
+PASS cross-field selection involving own-text preview safely blocked
+PASS real delete and Undo, no phantom lock

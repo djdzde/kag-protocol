@@ -164,10 +164,15 @@ setTimeout(()=>{if(personalSelected()||ls.g(K_OFF)==="1"||rcaExportPending())ret
 const NK=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const newCase=()=>({key:NK(),common:{last:"",rev:0,pending:Promise.resolve()},personal:{last:"",rev:0,pending:Promise.resolve()}});let current=newCase();
 const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);current=newCase();return x};
-document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||b.disabled||OwnText.blocked(b.dataset.c)||rcaExportPending()||(!personalSelected()&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
- const target=on("st2")&&on("stent")?"o2":"o3";
- if(b.dataset.c!==target||b.closest("[hidden]")||!b.getClientRects().length||!G_(target).value?.trim())return;
+// Only a confirmed complete export is eligible. The existing selected Copy
+// button starts the case; other confirmed exports may revise its own-text flag
+// but never start a new session or transmit user-authored material.
+window.CNT_OWN_COPY=(fieldId,buttonCopy)=>{
+ const b=document.querySelector('.btn[data-c="'+fieldId+'"]');if(!b||b.disabled||OwnText.blocked(fieldId)||rcaExportPending()||(!personalSelected()&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
+ const target=on("st2")&&on("stent")?"o2":"o3",primary=buttonCopy&&fieldId===target;
+ if(b.closest("[hidden]")||!b.getClientRects().length||!G_(target).value?.trim())return;
+ const track=personalActive()?current.personal:current.common,ownText=OwnText.used();
+ if(!primary&&(!track.rev||track.ownText===ownText))return;
  if(personalSelected()&&!personalActive()){toast(restoring?"Личная статистика: восстановление…":"Личная статистика: введите код");return}
  let c;try{
   const detail=STATF(),total=detail.find(x=>x.startsWith("стентов: ")),count=Number(total?.slice(9)||0);
@@ -182,10 +187,10 @@ document.addEventListener("click",e=>{
  const score=Number(syntaxText.replace(",","."));
  const syntaxScore=G_("synon").checked&&/^\d+(?:[.,]\d+)?$/.test(syntaxText)&&Number.isFinite(score)?score:null;
  const aksh=!!G_("aksh").checked;
- const j=JSON.stringify([c,syntaxScore,aksh]),entry=personal?current.personal:current.common;
+ const j=JSON.stringify([c,syntaxScore,aksh,ownText]),entry=personal?current.personal:current.common;
  const retry=entry.last===j;
  if(retry&&!entry.needsMetrics)return;
- entry.last=j;entry.needsMetrics=false;
+ entry.last=j;entry.needsMetrics=false;entry.ownText=ownText;
  const metrics={syntaxScore,aksh},caseKey=current.key,password=personalPassword;
  const routeIsCurrent=()=>!rcaExportPending()&&(personal?personalActive()&&personalPassword===password:!personalSelected()&&ls.g(K_OFF)!=="1");
  const drop=()=>{if(entry.rev===rev&&entry.last===j){entry.last="";entry.needsMetrics=false}};
@@ -198,14 +203,16 @@ document.addEventListener("click",e=>{
    const cap=await personalCapabilities();
    if(!routeIsCurrent()){drop();return}
    if(retry&&cap?.caseMetrics!==1){markLegacy();return}
-   const payload=JSON.stringify({v:ver,s:caseKey,rev,c,...(cap?.caseMetrics===1?metrics:{}),password});
+   const categories=ownText&&cap?.caseMetrics===1?[...c,"Свой текст"]:c;
+   const payload=JSON.stringify({v:ver,s:caseKey,rev,c:categories,...(cap?.caseMetrics===1?metrics:{}),password});
    return fetch(PERSONAL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:payload}).then(r=>r.json()).then(result=>{if(!result.ok)throw Error("personal statistics");if(cap?.caseMetrics!==1)markLegacy();toast("Личная статистика: записано")});
   }
   if(ls.g(K_OFF)=="1"||personalSelected()){if(entry.last===j)entry.last="";return}
   const cap=await commonCapabilities();
   if(!routeIsCurrent()){drop();return}
   if(retry&&cap?.caseMetrics!==1){markLegacy();return}
-  const payload=JSON.stringify({t:"s",v:ver,id,s:caseKey,snapshot:1,rev,...(cap?.caseMetrics===1?metrics:{}),c});
+  const categories=ownText&&cap?.caseMetrics===1?[...c,"Свой текст"]:c;
+  const payload=JSON.stringify({t:"s",v:ver,id,s:caseKey,snapshot:1,rev,...(cap?.caseMetrics===1?metrics:{}),c:categories});
   return fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:payload}).then(()=>{if(cap?.caseMetrics!==1)markLegacy()});
  }).catch(()=>{drop();if(personal)toast("Личная статистика: запись не подтверждена")});
-},true)})();
+};})();

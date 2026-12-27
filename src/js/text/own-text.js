@@ -1,7 +1,7 @@
 // Batch 9A. Case-local semantic insertions: no editor, storage or telemetry.
 // GEN and the editable textareas remain independent; only the copy value is composed.
 const OwnText=(()=>{
- const fields=["o1","o2","o3","o4","o5","o6"],records=new Map(),catalog=new Map();let sequence=0,sourceSeq=0;
+ const fields=["o1","o2","o3","o4","o5","o6"],records=new Map(),catalog=new Map(),copied=new Map();let sequence=0,sourceSeq=0;
  const clone=x=>JSON.parse(JSON.stringify(x));
  const valid=id=>fields.includes(id);
  const tokenize=s=>[...s.matchAll(/\d+(?:[.,]\d+)?|[\p{L}\p{M}]+|[^\s]/gu)].map(m=>({v:/^\d/.test(m[0])?"#":m[0].toLocaleLowerCase("ru"),start:m.index,end:m.index+m[0].length}));
@@ -56,23 +56,35 @@ const OwnText=(()=>{
  function place(uid,offset){const r=records.get(uid);if(!r)return false;const a=anchorAt(r.field,offset);if(!a)return false;return transaction(()=>{r.anchor=a;return true})}
  function remove(uid){if(!records.has(uid))return false;return transaction(()=>records.delete(uid))}
  function blocked(id){return list(id).some(x=>x.status!=="placed")}
- function copyValue(id){
-  const field=document.getElementById(id),raw=field?.value||"",items=list(id);
-  if(items.some(x=>x.status!=="placed"))return null;
-  if(!items.length)return raw;
-  let result="",last=0;
+ // One composition function supplies both plain clipboard and the visual spans.
+ function parts(id){
+  const field=document.getElementById(id),raw=field?.value||"",items=list(id).filter(x=>x.status==="placed");
+  const result=[];let last=0,end="";
+  const push=(text,base=null,note=null)=>{if(text){result.push({text,base,note});end=text.at(-1)}};
   for(const r of items.sort((a,b)=>a.offset-b.offset)){
-   const part=raw.slice(last,r.offset);result+=part;
-   if(result&&!/\s$/.test(result)&&!/^\s/.test(r.text))result+=" ";
-   result+=r.text;
-   if(!/\s$/.test(result)&&raw[r.offset]&&!/\s/.test(raw[r.offset]))result+=" ";
+   push(raw.slice(last,r.offset),last);
+   if(end&&!/\s/.test(end)&&!/^\s/.test(r.text))push(" ");
+   push(r.text,null,r.id);
+   if(end&&!/\s/.test(end)&&raw[r.offset]&&!/\s/.test(raw[r.offset]))push(" ");
    last=r.offset;
-  }return result+raw.slice(last);
+  }
+  push(raw.slice(last),last);return result;
+ }
+ function copyValue(id){return blocked(id)?null:parts(id).map(p=>p.text).join("")}
+ // Only actual successful full exports count, and only the currently valid
+ // version of an insertion. This stays in memory; no text is sent or stored.
+ const version=r=>JSON.stringify([r.anchor,r.text]);
+ function copyEvidence(id){return list(id).filter(r=>r.status==="placed").map(r=>[r.id,version(r)])}
+ function rememberCopy(id,evidence){copied.set(id,new Map(evidence))}
+ function used(){return list().some(r=>{const c=document.getElementById(r.field)?.closest(".card");return r.status==="placed"&&c&&!c.hidden&&getComputedStyle(c).display!=="none"&&copied.get(r.field)?.get(r.id)===version(r)})}
+ function nativeConfirmed(id,field,text){
+  const request=copyRequests.get(id)||{started:0,confirmed:0};copyRequests.set(id,request);request.confirmed=++request.started;
+  rememberCopy(id,copyEvidence(id));confirmOutputCopy(id,field,text,GEN[id]);window.CNT_OWN_COPY?.(id,false);
  }
  const newSource=()=>"source-"+(++sourceSeq);
  const snapshot=()=>({sequence,sourceSeq,records:clone([...records.values()])});
- function restore(state){records.clear();sequence=state?.sequence||0;sourceSeq=state?.sourceSeq||0;for(const r of state?.records||[])if(valid(r.field))records.set(r.id,clone(r))}
- function reset(){restore(null);catalog.clear()}
+ function restore(state){window.OwnTextUI?.clear();records.clear();sequence=state?.sequence||0;sourceSeq=state?.sourceSeq||0;for(const r of state?.records||[])if(valid(r.field))records.set(r.id,clone(r))}
+ function reset(){restore(null);catalog.clear();copied.clear()}
  function fragments(id){return clone(catalog.get(id)||[])}
  // Native full-field copy uses the same successful export baseline as the
  // button. Partial selection remains native, never a false whole-field copy.
@@ -93,9 +105,7 @@ const OwnText=(()=>{
   if(!event.isTrusted)return;
   // Invalidate earlier asynchronous button confirmations; the actual native
   // event supplied the complete clipboard value after them.
-  const request=copyRequests.get(id)||{started:0,confirmed:0};
-  copyRequests.set(id,request);request.confirmed=++request.started;
-  confirmOutputCopy(id,field,composed,GEN[id]);
+  nativeConfirmed(id,field,composed);
  });
- return {publish,add,edit,place,remove,list,blocked,copyValue,snapshot,restore,reset,fragments,newSource};
+ return {publish,add,edit,place,remove,list,blocked,copyValue,parts,snapshot,restore,reset,fragments,newSource,canPlace:(id,at)=>!!anchorAt(id,at),copyEvidence,rememberCopy,used,nativeConfirmed};
 })();

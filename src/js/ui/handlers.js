@@ -110,14 +110,14 @@ function restoreAccessGuideEditor(){
 function copyOutput(button){
  const id=button.dataset.c,field=$("#"+id);
  if(id==="o2")finishCellEdit();
- const raw=field.value,text=OwnText.copyValue(id),generated=GEN[id];if(text===null)return;
+ const raw=field.value,text=OwnText.copyValue(id),generated=GEN[id],ownEvidence=OwnText.copyEvidence(id);if(text===null)return;
  const request=copyRequests.get(id)||{started:0,confirmed:0};
  copyRequests.set(id,request);
  const attempt=++request.started;
  const confirmed=()=>{
   if(copyRequests.get(id)!==request||attempt<=request.confirmed)return;
   request.confirmed=attempt;
-  confirmOutputCopy(id,field,text,generated);
+  OwnText.rememberCopy(id,ownEvidence);confirmOutputCopy(id,field,text,generated);window.CNT_OWN_COPY?.(id,true);
   if(button.isConnected&&OwnText.copyValue(id)===text){
    button.dataset.o=button.dataset.o||button.textContent;
    button.textContent="Скопировано ✓";
