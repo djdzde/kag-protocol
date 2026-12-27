@@ -13,3 +13,6 @@ Astra audit of `167ea7d`: NO-GO, one P1 (identical explicit first/second predila
 
 ## 27 Dec · 09:20 MSK
 Astra independent P1 recheck: **GO for Batch 4b (10 → 12)** on `0dcb52c07ad5d3e16408711676c49d3bd5196438`. P1 closed, approved phrases, abbreviations, group count, different pressures, copy, deletion and Undo verified. No P0/P1. Next `IMPLEMENT` 4b only, Sol 6.2 medium per addendum. Preserve all earlier batches and production; separate geometry-neighbour issue excluded. No release.
+
+## 27 Dec · 09:34 MSK
+Batch 4b (10→12) implementation complete at `120a3f7ba40c70d1a3c28c762327cb93c53e05c3`. Offline HTML `test-builds/KAG_v4.38_batch4b_offline.html`, SHA256 `c53157b94889f1d5e16d7c5bae1a9df9faefd6b3dbed3c6235a26b5efe3301c0`. Twelve targeted Chromium groups PASS; [report](batch4b/KAG_batch4b_report.md). Owner requested manual test; candidate HTML sent to approved destination, provider accepted. Status `AWAITING_ASTRA_GO`; next 5a (13→20→21) only after independent GO. No production changes/release, separate external neighbour geometry not touched.
