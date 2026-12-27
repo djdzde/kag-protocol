@@ -755,7 +755,11 @@ const STENT_MINI=(()=>{
   });
   return resolveImplantRoutes(SEM.st||[],bifs,new Set(cards));
  }
- function labelOf(m){const b=m.member[0],role=b?roleOf(m,b):null;return {role,ink:role?roleInk(role,b.palette):null,number:Number($(".enum",m.card)?.textContent)||null}}
+ function labelOf(m){const b=m.member[0],role=b?roleOf(m,b):null;
+  // genT has already published the actual protocol order (dataset.on).
+  // The card's visible enum is painted by stRows *after* the group scene.
+  const order=m.card?.dataset.on==null||!on_("stent")?900:+m.card.dataset.on;
+  return {role,ink:role?roleInk(role,b.palette):null,number:order<900?order+1:null}}
  function bodySlot(card){
   const body=$(".er2",card),c=card.getBoundingClientRect(),r=body?.getBoundingClientRect(),scale=c.width/card.offsetWidth;
   if(!r?.height||!scale)return null;

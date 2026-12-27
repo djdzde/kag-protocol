@@ -1,0 +1,39 @@
+AVAILABLE tr false [
+  'prov', 'T',
+  'rT',   'tt',
+  'rtt',  'crush',
+  'dk',   'cul'
+]
+AVAILABLE tr true [
+  'prov', 'T',
+  'rT',   'tt',
+  'rtt',  'crush',
+  'dk',   'cul'
+]
+AVAILABLE pm false [
+  'prov', 'T',
+  'rT',   'tt',
+  'rtt',  'crush',
+  'dk',   'cul'
+]
+AVAILABLE pm true [ 'prov', 'T', 'rT', 'tt', 'rtt', 'cul' ]
+AVAILABLE ov false [
+  'prov', 'T',
+  'rT',   'tt',
+  'rtt',  'crush',
+  'dk',   'cul'
+]
+AVAILABLE ov true [ 'prov', 'T', 'rT', 'tt', 'rtt', 'cul' ]
+AVAILABLE pka false [
+  'prov', 'T',
+  'rT',   'tt',
+  'rtt',  'crush',
+  'dk',   'cul'
+]
+AVAILABLE pka true [
+  'prov', 'T',
+  'rT',   'tt',
+  'rtt',  'crush',
+  'dk',   'cul'
+]
+TOTAL 0 0 []

@@ -173,7 +173,7 @@ const BIF_SCENE=(()=>{
    const adjacentGroups=new Set([...extra].flatMap(p=>p.member));
    for(const p of all)if(!seen.has(String(p.id))&&p.member.some(b=>adjacentGroups.has(b)))extra.add(p);
   }
-  for(const p of extra)labels.set(p,{...E.labelOf(p),card:null});
+  for(const p of extra){const current=E.labelOf(p),future=opts.planned?.all?.[String(p.id)];labels.set(p,{...current,number:opts.planned?.all?future??null:current.number,card:null})}
   const local=[...participants,...extra],byId=new Map(local.map(p=>[String(p.id),p]));
   const edges=graph.overlaps.map(([a,b])=>[byId.get(String(a.id)),byId.get(String(b.id))])
    .filter(([a,b])=>a&&b&&!(participants.includes(a)&&participants.includes(b)));
@@ -550,6 +550,7 @@ function wizard(b,tech){
    const ids=applyPlan(target,plan,true);
    genT(fx,{focus:""},numbers,cells,kisses);
    lastPlanNumbers.cell=cells.get(target.dataset.seq);lastPlanNumbers.kiss=kisses.get(target.dataset.seq);
+   lastPlanNumbers.all=Object.fromEntries(numbers);
    for(const role of roles)lastPlanNumbers[role]=numbers.get(ids[role]);
   }catch(error){console.warn("Bifurcation numbering preview",error)}
   finally{
@@ -567,7 +568,13 @@ function wizard(b,tech){
    const prior=chosen[role];
    choices[role]=prior?.el===choice.el?{...prior,...choice}:choice;
   }
-  const drawing=BIF_SCENE.render(b,tech,{template:true,choices,planned:plannedNumbers(choices),focusRole:roles[index],phases:index>=roles.length});
+  const planned=plannedNumbers(choices),drawing=BIF_SCENE.render(b,tech,{template:true,choices,planned,focusRole:roles[index],phases:index>=roles.length});
+  const number=$(".wiz-prospective",host),role=roles[index];
+  if(number&&role){
+   const current=Number(number.dataset.current),future=planned[role];
+   number.hidden=!future||!current||future===current;
+   number.textContent=number.hidden?"":" → после изменения № "+future;
+  }
   old.insertAdjacentHTML("beforebegin",drawing.html);
   old.remove();
   for(const shape of $$("[data-mesh]",map))shape.onclick=()=>{
@@ -594,7 +601,7 @@ function wizard(b,tech){
   roles.forEach((r,i)=>{
    const go=()=>{if(i!==index&&(i===0||chosen.main)){index=i;show()}};
    const btn=document.createElement("button");
-   btn.textContent=(chosen[r]?"✓ ":"")+labels[r]+(chosen[r]?" · "+chosen[r].name:"");
+   btn.textContent=(chosen[r]?"✓ ":"")+labels[r]+(chosen[r]?" · "+(edit&&chosen[r].el?"тек. ":"")+chosen[r].name:"");
    btn.className="sm"+(i===index?" on":"");btn.dataset.focusRole=r;btn.dataset.focusPalette=String(STENT_MINI.sceneEngine.paletteIndex(b));
    btn.disabled=i>0&&!chosen.main;
    btn.onclick=go;
@@ -629,7 +636,7 @@ function wizard(b,tech){
    const key=role+":"+e.dataset.seq;
    const size=draft[key]?.size??(chosen[role]?.el===e?chosen[role].size:undefined)??$(".ez",e).value;
    const physical=bfPhysicalRouteName(e);
-   btn.dataset.summary=[$(".enum",e).textContent.trim()?name:"",physical,wizardStentSize(size)?size:"Указать размер",$(".en",e).selectedOptions[0]?.textContent,$(".epp",e).value?$(".epp",e).value+" атм":"",info.canSet?"с переходом в "+ag(info.target).n:""].filter(Boolean).join(" · ");
+   btn.dataset.summary=[$(".enum",e).textContent.trim()?(edit?"Текущий "+name:name):"",physical,wizardStentSize(size)?size:"Указать размер",$(".en",e).selectedOptions[0]?.textContent,$(".epp",e).value?$(".epp",e).value+" атм":"",info.canSet?"с переходом в "+ag(info.target).n:""].filter(Boolean).join(" · ");
    btn.textContent=btn.dataset.summary;
    btn.dataset.seq=e.dataset.seq;
    btn.onclick=()=>{
@@ -661,16 +668,15 @@ function wizard(b,tech){
    const loc=title=>`<label>${wizEscape(title)}<select name="loc">${keep}${locOptions(locKeys)}</select></label>`;
    const routeFields=`<div class="wiz-route">${loc("Начало в "+firstBranch)}<span aria-hidden="true">→</span><label>${wizEscape("Конец в "+lastBranch)}<select name="end">${locOptions(endKeys)}</select></label></div>`;
    const editExisting=!!(existing&&edit);
+   const groupOwned=editExisting&&edit.entries.includes(existing);
    const fields=(labels,inputs)=>`<div class="wiz-fields">${labels.map((label,i)=>`<label>${label}<input name="${inputs[i]}" inputmode="decimal"></label>`).join("")}</div>`;
-   const implant=existing?`<div class="wiz-existing">${wizEscape(number)} · ${wizEscape($(".en",existing).selectedOptions[0]?.textContent||"")}</div>`:"";
+   const implant=existing?`<div class="wiz-existing">${editExisting?"Текущий ":""}${wizEscape(number)} · ${wizEscape($(".en",existing).selectedOptions[0]?.textContent||"")}${editExisting?`<span class="wiz-prospective" data-current="${wizEscape($(".enum",existing).textContent)}" hidden></span>`:""}</div>`:"";
    const supportVisible=editExisting&&(!$(".preSupport",existing)?.hidden||$(".wireSupport",existing)?.checked);
    const editFields=editExisting?`${implant}
     <div class="wiz-fields"><label>Размер стента, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label><label>Давление имплантации, атм<input name="pressure" inputmode="decimal"></label></div>
-    <div class="wiz-pre">
-     <div class="wiz-pre-head"><span class="wiz-section">Предилатация</span></div>
-     ${fields(["Размер БК, мм","Давление БК, атм"],["preSize","prePressure"])}
+    ${groupOwned?"":'<div class="wiz-pre"><div class="wiz-pre-head"><span class="wiz-section">Предилатация</span></div>'+fields(["Размер БК, мм","Давление БК, атм"],["preSize","prePressure"]) }
      <label class="c wiz-support"${supportVisible?"":" hidden"}><input type="checkbox" name="support"><span>При поддержке БК</span></label>
-    </div>`:"";
+    ${groupOwned?"":"</div>"}`:"";
    options.innerHTML=`<form class="wform${editExisting?" wiz-edit-form":""}">${isRoute?routeFields:sizeOnly?"":loc("Сегмент")}
    ${editExisting?editFields:existing?`${implant}<label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<span class="wiz-model-line">${stentSelector(true)}</span></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
    ${isRoute&&!editExisting?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
@@ -681,7 +687,7 @@ function wizard(b,tech){
    if(f.elements.loc)f.elements.loc.value=existing?"":keys[role]==="tr"?"o":"0";
    if(existing)f.elements.size.value=$(".ez",existing).value;
    if(existing&&edit){
-    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"]])f.elements[name].value=$(selector,existing).value;
+    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"]])if(f.elements[name])f.elements[name].value=$(selector,existing).value;
     f.elements.support.checked=$(".wireSupport",existing).checked;
    }
    if(isRoute)f.elements.end.value=(existing&&bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||"0";
