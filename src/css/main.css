@@ -66,23 +66,24 @@ main>:not(.topc){zoom:var(--zm,1)}main>.topc{zoom:var(--za,1);margin-left:calc((
 .c:has(.cabg:checked),.c:has(.dia:checked),.c:has(.tor:checked),.c:has(.ane:checked),.c:has(.ect:checked),.c:has(.thr:checked),.c:has(.fr:checked),.c:has(.mr:checked),.c:has(.unev:checked),.c:has(.timi:checked),.c:has(.bt:checked){background:var(--acc2);border-color:var(--acc);color:var(--acc)}
 .line{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.line.acl{align-items:flex-end;gap:8px 18px}.line.acl .cap2{display:flex;flex-direction:column;gap:3px}.line.acl .cap2>.l{font-size:11.5px;line-height:1.2;--lh:1.2;--lhpx:initial;line-height:round(nearest,1.2em,1px);margin:0}.line.acl .lg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.line.acl .ase:not(:has(label:not([hidden]))){display:none}.line.acl>.cap2:first-child{flex:1 1 250px;max-width:360px;min-width:200px}.line.acl>.cap2:first-child>select{width:100%;max-width:none!important}.line.acl .chp{flex-basis:100%;gap:8px;flex-wrap:wrap;white-space:normal}.line.acl #dom{width:auto!important;min-width:0!important}.line.acl #sz,.line.acl #hep{height:30px}#sz{width:40px!important;padding:0 4px!important;text-align:center}#hep{width:48px!important;padding:0 4px!important;text-align:center}
 .kag-access-label{display:flex;align-items:center;gap:4px}
-#kag-access-toggle{display:inline-grid;place-items:center;position:relative;width:1em;height:1em;padding:0;border:0;border-radius:3px;background:none;color:inherit;cursor:pointer}
+#kag-access-toggle{display:inline-grid;place-items:center;position:relative;width:1em;height:1em;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;flex:none}
 #kag-access-toggle::after{content:"";position:absolute;inset:-4px}
-#kag-access-toggle span{position:relative;width:.75em;height:.75em}
-#kag-access-toggle span::before,#kag-access-toggle span::after{content:"";position:absolute;inset:calc(50% - .7px) 0;background:currentColor;border-radius:1px}
-#kag-access-toggle span::after{transform:rotate(90deg)}
-#kag-access-toggle[data-active],#kag-access-toggle[aria-expanded=true]{background:var(--acc2);color:var(--acc)}
+#kag-access-toggle svg{width:1em;height:1em;display:block}
+#kag-access-toggle[data-active],#kag-access-toggle[aria-expanded=true]{background:var(--acc);color:var(--card)}
 #kag-access-toggle:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-#kag-access-editor{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(385px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);box-shadow:0 8px 26px #0003;font:inherit}
-.kag-access-head,.kag-access-record,.kag-access-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.kag-access-records:not(:empty){display:grid;gap:4px;margin:9px 0}
+/* Native top-layer dialog uses viewport coordinates. Its two selects use
+   the browser picker instead of the document-level reorder popup. */
+#kag-access-editor{zoom:1;position:fixed;inset:auto;margin:0;box-sizing:border-box;font:inherit;font-size:calc(14px * var(--zm,1));width:min(27.5em,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:.86em;border:1px solid var(--bd);border-radius:.72em;background:var(--card);color:var(--fg);box-shadow:0 8px 26px #0003}
+.kag-access-head,.kag-access-record,.kag-access-actions{display:flex;align-items:center;justify-content:space-between;gap:.57em}
+.kag-access-records:not(:empty){display:grid;gap:.29em;margin:.64em 0}
 .kag-access-record>button:first-child{flex:1;text-align:left}
-.kag-access-fields{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:7px 10px;padding:8px 0}
-.kag-access-fields>label:not(.e2sw){display:grid;gap:3px;font-size:12px;color:var(--mut)}
-.kag-access-fields select{width:100%;min-width:0}
-.kag-access-fields input[name=size]{width:46px}
+.kag-access-fields{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:.5em .71em;padding:.57em 0}
+.kag-access-fields>label:not(.e2sw){display:grid;gap:.25em;font-size:.86em;color:var(--mut)}
+.kag-access-fields select{width:100%;min-width:0;font:inherit;padding:.42em .58em}
+.kag-access-fields input[name=size]{width:3.85em;font:inherit;padding:.42em .58em}
 .kag-access-size{white-space:nowrap}
 .kag-access-actions{justify-content:flex-end}
+#kag-access-editor .sm{font-size:.9em;padding:.24em .72em}
 .l{color:var(--mut);font-size:12.5px}
 .sm{background:transparent;border:1px solid var(--bd);border-radius:7px;padding:3px 9px;font-size:12.5px;cursor:pointer;color:var(--fg)}
 .sm:hover{border-color:var(--mut)}
@@ -1001,4 +1002,18 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 @container (max-width:820px){
  .bent[data-bf-break] .er2:has(.broken-mesh)>.g-post{flex-basis:calc(100% - 135px)}
  .broken-mesh{margin-right:3px;max-width:110px}
+}
+
+/* Keep the selected guidewire count legible even when no alternative is valid. */
+#wrw[data-fixed] .wrg,#wrw[data-fixed] .wire-three{cursor:default;border-color:var(--bd)}
+#wrw[data-fixed] .wrg>input:not(:checked)+span,#wrw[data-fixed] .wrg>input:checked~span:last-child,#wrw[data-fixed] .wire-three button[aria-pressed=true]{color:var(--fg);background:var(--soft);opacity:1;font-weight:600}
+#wrw .wire-three button:disabled,#wrw .wrg:has(input:disabled){cursor:default}
+
+@supports (appearance:base-select){
+ #kag-access-editor select,#kag-access-editor select::picker(select){appearance:base-select}
+ #kag-access-editor select::picker(select){border:1px solid var(--bd);border-radius:.5em;background:var(--card);color:var(--fg);box-shadow:0 6px 20px #0003;max-height:min(20em,calc(100vh - 16px));width:anchor-size(width);max-width:calc(100vw - 16px);overflow:auto}
+ #kag-access-editor select option{padding:.37em .55em;white-space:normal;overflow-wrap:anywhere;min-height:1.75em}
+ #kag-access-editor select option:checked{background:var(--acc2);color:var(--fg)}
+ #kag-access-editor select option:hover,#kag-access-editor select option:focus-visible{background:var(--soft)}
+ #kag-access-editor select::picker-icon{color:var(--mut)}
 }

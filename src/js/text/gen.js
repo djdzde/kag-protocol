@@ -59,22 +59,28 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses){
  const wireControl=$("#wrw");
  if(wireControl)FX.push(()=>{
   const control=RL(wireControl);
-  syncUiProp(control,"hidden",!wireChoice);
+  syncUiProp(control,"hidden",!on("stent"));
+  const uiChoice=wireChoice&&wireMinimum<wireLimit;
+  const oldChoice=control.dataset.choice;
+  control.dataset.choice=uiChoice?"1":"0";
+  if(uiChoice&&oldChoice!=="1"){delete control.dataset.fixed;delete control.dataset.pale}
   control.dataset.minimum=String(wireMinimum);
   $("#w2").checked=wireEffective>=2;
   $("#w3").checked=wireEffective===3;
+  $("#w2").disabled=wireMinimum>=2||!uiChoice;
   const triple=control.querySelector("#wireTriple");
   if(triple){
    syncUiProp(triple,"hidden",wireLimit!==3);
    if(wireLimit===3){
     const n=on("w3")?3:on("w2")?2:1;
     triple.querySelectorAll("button").forEach(b=>{
-     b.disabled=Number(b.dataset.wire)<wireMinimum;
+     b.disabled=Number(b.dataset.wire)<wireMinimum||!uiChoice;
      const pressed=String(Number(b.dataset.wire)===n);
      if(b.getAttribute("aria-pressed")!==pressed)b.setAttribute("aria-pressed",pressed);
     });
    }
   }
+  if(!uiChoice&&!control.hidden)WIRECMP();
  });AS=null;SEM=SEMB();const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&M.focus!=="syn"?SYT:sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hep=SEM.op.hep,EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
 const B=SEM.bif.map(x=>Object.assign({},x)),inB=e=>{if(!e.bf)return-1;const b=bfOfE(e.el);return b?B.findIndex(x=>x.el===b):-1},fem=!on("male"),oks=on("oks");
 const uniq=a=>[...new Set(a)];
