@@ -1,0 +1,1602 @@
+[
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-mo-tr-plus",
+    "kind": "mo",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      10,
+      10
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-mo-tr-minus",
+    "kind": "mo",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      10,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-mo-lm-sep-minus",
+    "kind": "mo",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      10,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-mo-lm-sep-plus",
+    "kind": "mo",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      10,
+      10
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-mo-pm-plus",
+    "kind": "mo",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      10,
+      10
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-mo-pm-minus",
+    "kind": "mo",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      10,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-mo-g_pm-plus",
+    "kind": "mo",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      10,
+      10
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-mo-g_pm-minus",
+    "kind": "mo",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      10,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-wizard-pre-plus",
+    "kind": "plus",
+    "crop": [
+      19,
+      19
+    ],
+    "extent": [
+      18,
+      18
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-wizard-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      19,
+      18
+    ],
+    "extent": [
+      18,
+      18
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-card-pre-plus",
+    "kind": "plus",
+    "crop": [
+      19,
+      19
+    ],
+    "extent": [
+      18,
+      18
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1-light-normal-motion-card-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      19,
+      19
+    ],
+    "extent": [
+      18,
+      18
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-tr-plus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      12
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-tr-minus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-lm-sep-minus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-lm-sep-plus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      12
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-pm-plus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      11
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-pm-minus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-g_pm-plus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      11
+    ],
+    "centerOffset": [
+      1.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-g_pm-minus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      3
+    ],
+    "centerOffset": [
+      1.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-wizard-pre-plus",
+    "kind": "plus",
+    "crop": [
+      21,
+      21
+    ],
+    "extent": [
+      20,
+      20
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-wizard-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      21,
+      20
+    ],
+    "extent": [
+      20,
+      20
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-card-pre-plus",
+    "kind": "plus",
+    "crop": [
+      21,
+      21
+    ],
+    "extent": [
+      20,
+      20
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.1-dark-inv-motion-card-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      21,
+      21
+    ],
+    "extent": [
+      21,
+      20
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-mo-tr-plus",
+    "kind": "mo",
+    "crop": [
+      34,
+      34
+    ],
+    "extent": [
+      12,
+      12
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-mo-tr-minus",
+    "kind": "mo",
+    "crop": [
+      34,
+      33
+    ],
+    "extent": [
+      12,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-mo-lm-sep-minus",
+    "kind": "mo",
+    "crop": [
+      34,
+      33
+    ],
+    "extent": [
+      12,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-mo-lm-sep-plus",
+    "kind": "mo",
+    "crop": [
+      34,
+      34
+    ],
+    "extent": [
+      12,
+      12
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-mo-pm-plus",
+    "kind": "mo",
+    "crop": [
+      34,
+      33
+    ],
+    "extent": [
+      12,
+      13
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-mo-pm-minus",
+    "kind": "mo",
+    "crop": [
+      34,
+      33
+    ],
+    "extent": [
+      12,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-mo-g_pm-plus",
+    "kind": "mo",
+    "crop": [
+      34,
+      34
+    ],
+    "extent": [
+      12,
+      12
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-mo-g_pm-minus",
+    "kind": "mo",
+    "crop": [
+      34,
+      34
+    ],
+    "extent": [
+      12,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-wizard-pre-plus",
+    "kind": "plus",
+    "crop": [
+      19,
+      19
+    ],
+    "extent": [
+      18,
+      18
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-wizard-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      19,
+      18
+    ],
+    "extent": [
+      18,
+      18
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-card-pre-plus",
+    "kind": "plus",
+    "crop": [
+      22,
+      23
+    ],
+    "extent": [
+      22,
+      21
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.2-light-normal-motion-card-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      23,
+      23
+    ],
+    "extent": [
+      22,
+      21
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-mo-tr-plus",
+    "kind": "mo",
+    "crop": [
+      35,
+      34
+    ],
+    "extent": [
+      13,
+      13
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-mo-tr-minus",
+    "kind": "mo",
+    "crop": [
+      35,
+      34
+    ],
+    "extent": [
+      13,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-mo-lm-sep-minus",
+    "kind": "mo",
+    "crop": [
+      35,
+      34
+    ],
+    "extent": [
+      13,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-mo-lm-sep-plus",
+    "kind": "mo",
+    "crop": [
+      35,
+      34
+    ],
+    "extent": [
+      13,
+      13
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-mo-pm-plus",
+    "kind": "mo",
+    "crop": [
+      35,
+      34
+    ],
+    "extent": [
+      13,
+      12
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-mo-pm-minus",
+    "kind": "mo",
+    "crop": [
+      35,
+      34
+    ],
+    "extent": [
+      13,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-mo-g_pm-plus",
+    "kind": "mo",
+    "crop": [
+      35,
+      34
+    ],
+    "extent": [
+      13,
+      13
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-mo-g_pm-minus",
+    "kind": "mo",
+    "crop": [
+      35,
+      34
+    ],
+    "extent": [
+      13,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-wizard-pre-plus",
+    "kind": "plus",
+    "crop": [
+      24,
+      24
+    ],
+    "extent": [
+      22,
+      23
+    ],
+    "centerOffset": [
+      1.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-wizard-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      24,
+      23
+    ],
+    "extent": [
+      23,
+      23
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-card-pre-plus",
+    "kind": "plus",
+    "crop": [
+      24,
+      24
+    ],
+    "extent": [
+      23,
+      22
+    ],
+    "centerOffset": [
+      0.5,
+      1.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.25-light-inv-motion-card-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      24,
+      24
+    ],
+    "extent": [
+      23,
+      22
+    ],
+    "centerOffset": [
+      0.5,
+      1.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-tr-plus",
+    "kind": "mo",
+    "crop": [
+      36,
+      35
+    ],
+    "extent": [
+      13,
+      13
+    ],
+    "centerOffset": [
+      0.5,
+      1.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-tr-minus",
+    "kind": "mo",
+    "crop": [
+      36,
+      35
+    ],
+    "extent": [
+      13,
+      3
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-lm-sep-minus",
+    "kind": "mo",
+    "crop": [
+      36,
+      35
+    ],
+    "extent": [
+      13,
+      3
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-lm-sep-plus",
+    "kind": "mo",
+    "crop": [
+      36,
+      35
+    ],
+    "extent": [
+      13,
+      13
+    ],
+    "centerOffset": [
+      0.5,
+      1.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-pm-plus",
+    "kind": "mo",
+    "crop": [
+      36,
+      35
+    ],
+    "extent": [
+      13,
+      14
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-pm-minus",
+    "kind": "mo",
+    "crop": [
+      36,
+      35
+    ],
+    "extent": [
+      13,
+      2
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-g_pm-plus",
+    "kind": "mo",
+    "crop": [
+      36,
+      35
+    ],
+    "extent": [
+      13,
+      14
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-g_pm-minus",
+    "kind": "mo",
+    "crop": [
+      36,
+      35
+    ],
+    "extent": [
+      14,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      1.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-wizard-pre-plus",
+    "kind": "plus",
+    "crop": [
+      25,
+      25
+    ],
+    "extent": [
+      24,
+      24
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-wizard-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      25,
+      25
+    ],
+    "extent": [
+      24,
+      24
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-card-pre-plus",
+    "kind": "plus",
+    "crop": [
+      25,
+      25
+    ],
+    "extent": [
+      23,
+      23
+    ],
+    "centerOffset": [
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "tag": "1920-1080-browser-1.3-dark-normal-motion-card-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      25,
+      25
+    ],
+    "extent": [
+      24,
+      23
+    ],
+    "centerOffset": [
+      0.5,
+      1.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-mo-tr-plus",
+    "kind": "mo",
+    "crop": [
+      42,
+      42
+    ],
+    "extent": [
+      16,
+      15
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-mo-tr-minus",
+    "kind": "mo",
+    "crop": [
+      42,
+      42
+    ],
+    "extent": [
+      16,
+      4
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-mo-lm-sep-minus",
+    "kind": "mo",
+    "crop": [
+      42,
+      42
+    ],
+    "extent": [
+      16,
+      4
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-mo-lm-sep-plus",
+    "kind": "mo",
+    "crop": [
+      42,
+      42
+    ],
+    "extent": [
+      16,
+      15
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-mo-pm-plus",
+    "kind": "mo",
+    "crop": [
+      42,
+      42
+    ],
+    "extent": [
+      16,
+      15
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-mo-pm-minus",
+    "kind": "mo",
+    "crop": [
+      42,
+      42
+    ],
+    "extent": [
+      16,
+      4
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-mo-g_pm-plus",
+    "kind": "mo",
+    "crop": [
+      42,
+      42
+    ],
+    "extent": [
+      16,
+      15
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-mo-g_pm-minus",
+    "kind": "mo",
+    "crop": [
+      42,
+      42
+    ],
+    "extent": [
+      16,
+      4
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-wizard-pre-plus",
+    "kind": "plus",
+    "crop": [
+      19,
+      19
+    ],
+    "extent": [
+      18,
+      18
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-wizard-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      19,
+      18
+    ],
+    "extent": [
+      18,
+      18
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-card-pre-plus",
+    "kind": "plus",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      27,
+      27
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.5-dark-inv-motion-card-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      28,
+      28
+    ],
+    "extent": [
+      27,
+      27
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-mo-tr-plus",
+    "kind": "mo",
+    "crop": [
+      42,
+      41
+    ],
+    "extent": [
+      15,
+      15
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-mo-tr-minus",
+    "kind": "mo",
+    "crop": [
+      42,
+      41
+    ],
+    "extent": [
+      15,
+      3
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-mo-lm-sep-minus",
+    "kind": "mo",
+    "crop": [
+      42,
+      41
+    ],
+    "extent": [
+      15,
+      3
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-mo-lm-sep-plus",
+    "kind": "mo",
+    "crop": [
+      42,
+      41
+    ],
+    "extent": [
+      15,
+      15
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-mo-pm-plus",
+    "kind": "mo",
+    "crop": [
+      42,
+      41
+    ],
+    "extent": [
+      15,
+      16
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-mo-pm-minus",
+    "kind": "mo",
+    "crop": [
+      42,
+      41
+    ],
+    "extent": [
+      15,
+      4
+    ],
+    "centerOffset": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-mo-g_pm-plus",
+    "kind": "mo",
+    "crop": [
+      42,
+      41
+    ],
+    "extent": [
+      15,
+      15
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-mo-g_pm-minus",
+    "kind": "mo",
+    "crop": [
+      42,
+      41
+    ],
+    "extent": [
+      15,
+      3
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-wizard-pre-plus",
+    "kind": "plus",
+    "crop": [
+      29,
+      29
+    ],
+    "extent": [
+      27,
+      27
+    ],
+    "centerOffset": [
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-wizard-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      29,
+      27
+    ],
+    "extent": [
+      27,
+      27
+    ],
+    "centerOffset": [
+      1.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-card-pre-plus",
+    "kind": "plus",
+    "crop": [
+      29,
+      29
+    ],
+    "extent": [
+      27,
+      27
+    ],
+    "centerOffset": [
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "tag": "1366-768-browser-1.5-light-inv-reduced-card-kiss-plus",
+    "kind": "plus",
+    "crop": [
+      29,
+      29
+    ],
+    "extent": [
+      27,
+      27
+    ],
+    "centerOffset": [
+      0.0,
+      1.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.1-light-normal-motion-mo-tr-plus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      11
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.1-light-normal-motion-mo-tr-minus",
+    "kind": "mo",
+    "crop": [
+      31,
+      30
+    ],
+    "extent": [
+      11,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.1-light-normal-motion-mo-lm-sep-minus",
+    "kind": "mo",
+    "crop": [
+      31,
+      30
+    ],
+    "extent": [
+      11,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.1-light-normal-motion-mo-lm-sep-plus",
+    "kind": "mo",
+    "crop": [
+      31,
+      31
+    ],
+    "extent": [
+      11,
+      11
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.1-light-normal-motion-mo-pm-plus",
+    "kind": "mo",
+    "crop": [
+      31,
+      30
+    ],
+    "extent": [
+      11,
+      12
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.1-light-normal-motion-mo-pm-minus",
+    "kind": "mo",
+    "crop": [
+      31,
+      30
+    ],
+    "extent": [
+      11,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.1-light-normal-motion-mo-g_pm-plus",
+    "kind": "mo",
+    "crop": [
+      32,
+      31
+    ],
+    "extent": [
+      11,
+      11
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.1-light-normal-motion-mo-g_pm-minus",
+    "kind": "mo",
+    "crop": [
+      32,
+      31
+    ],
+    "extent": [
+      11,
+      3
+    ],
+    "centerOffset": [
+      0.5,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.3-light-normal-motion-mo-tr-plus",
+    "kind": "mo",
+    "crop": [
+      37,
+      36
+    ],
+    "extent": [
+      13,
+      14
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.3-light-normal-motion-mo-tr-minus",
+    "kind": "mo",
+    "crop": [
+      37,
+      36
+    ],
+    "extent": [
+      13,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.3-light-normal-motion-mo-lm-sep-minus",
+    "kind": "mo",
+    "crop": [
+      37,
+      36
+    ],
+    "extent": [
+      13,
+      3
+    ],
+    "centerOffset": [
+      0.0,
+      0.5
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.3-light-normal-motion-mo-lm-sep-plus",
+    "kind": "mo",
+    "crop": [
+      37,
+      36
+    ],
+    "extent": [
+      13,
+      14
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.3-light-normal-motion-mo-pm-plus",
+    "kind": "mo",
+    "crop": [
+      37,
+      36
+    ],
+    "extent": [
+      13,
+      14
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.3-light-normal-motion-mo-pm-minus",
+    "kind": "mo",
+    "crop": [
+      37,
+      36
+    ],
+    "extent": [
+      13,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.3-light-normal-motion-mo-g_pm-plus",
+    "kind": "mo",
+    "crop": [
+      38,
+      36
+    ],
+    "extent": [
+      14,
+      14
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "tag": "1920-1080-app-1.3-light-normal-motion-mo-g_pm-minus",
+    "kind": "mo",
+    "crop": [
+      38,
+      36
+    ],
+    "extent": [
+      14,
+      2
+    ],
+    "centerOffset": [
+      0.0,
+      0.0
+    ]
+  }
+]

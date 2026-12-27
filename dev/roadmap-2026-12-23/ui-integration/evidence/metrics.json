@@ -1,0 +1,7558 @@
+{
+  "records": [
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-mo-tr-plus",
+      "kind": "mo",
+      "rect": [
+        749,
+        316.09375,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-mo-tr-minus",
+      "kind": "mo",
+      "rect": [
+        749,
+        320.09375,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-mo-lm-sep-minus",
+      "kind": "mo",
+      "rect": [
+        749,
+        320.09375,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-mo-lm-sep-plus",
+      "kind": "mo",
+      "rect": [
+        749,
+        316.09375,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-mo-pm-plus",
+      "kind": "mo",
+      "rect": [
+        749,
+        361.09375,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-mo-pm-minus",
+      "kind": "mo",
+      "rect": [
+        749,
+        361.09375,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-mo-g_pm-plus",
+      "kind": "mo",
+      "rect": [
+        893,
+        428.09375,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-mo-g_pm-minus",
+      "kind": "mo",
+      "rect": [
+        893,
+        432.09375,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-wizard-pre-plus",
+      "kind": "plus",
+      "rect": [
+        1031.96875,
+        383.34375,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-wizard-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        1122.96875,
+        465,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-wizard-pre-x",
+      "kind": "x",
+      "rect": [
+        998.96875,
+        444,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-wizard-kiss-x",
+      "kind": "x",
+      "rect": [
+        1025.96875,
+        525.375,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-card-pre-x",
+      "kind": "x",
+      "rect": [
+        403.3125,
+        692.90625,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-card-kiss-x",
+      "kind": "x",
+      "rect": [
+        558,
+        719.78125,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-card-pre-plus",
+      "kind": "plus",
+      "rect": [
+        403.3125,
+        696.40625,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion-card-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        573.734375,
+        696.40625,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-tr-plus",
+      "kind": "mo",
+      "rect": [
+        661,
+        306.78125,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-tr-minus",
+      "kind": "mo",
+      "rect": [
+        661,
+        310.78125,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-lm-sep-minus",
+      "kind": "mo",
+      "rect": [
+        661,
+        310.78125,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-lm-sep-plus",
+      "kind": "mo",
+      "rect": [
+        661,
+        306.78125,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-pm-plus",
+      "kind": "mo",
+      "rect": [
+        661,
+        351.78125,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-pm-minus",
+      "kind": "mo",
+      "rect": [
+        661,
+        351.78125,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-g_pm-plus",
+      "kind": "mo",
+      "rect": [
+        805,
+        418.78125,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-mo-g_pm-minus",
+      "kind": "mo",
+      "rect": [
+        805,
+        422.78125,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-wizard-pre-plus",
+      "kind": "plus",
+      "rect": [
+        944.46875,
+        334.34375,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-wizard-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        1035.46875,
+        416,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-wizard-pre-x",
+      "kind": "x",
+      "rect": [
+        911.46875,
+        395,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-wizard-kiss-x",
+      "kind": "x",
+      "rect": [
+        938.46875,
+        476.375,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-card-pre-x",
+      "kind": "x",
+      "rect": [
+        315.3125,
+        683.59375,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-card-kiss-x",
+      "kind": "x",
+      "rect": [
+        470,
+        710.46875,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-card-pre-plus",
+      "kind": "plus",
+      "rect": [
+        315.3125,
+        687.09375,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion-card-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        485.734375,
+        687.09375,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.100000023841858,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-mo-tr-plus",
+      "kind": "mo",
+      "rect": [
+        723.265625,
+        351.796875,
+        33.59375,
+        32.390625
+      ],
+      "w": "27.9948px",
+      "h": "26.9922px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-mo-tr-minus",
+      "kind": "mo",
+      "rect": [
+        723.265625,
+        356.59375,
+        33.59375,
+        32.390625
+      ],
+      "w": "27.9948px",
+      "h": "26.9922px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-mo-lm-sep-minus",
+      "kind": "mo",
+      "rect": [
+        723.265625,
+        356.59375,
+        33.59375,
+        32.390625
+      ],
+      "w": "27.9948px",
+      "h": "26.9922px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-mo-lm-sep-plus",
+      "kind": "mo",
+      "rect": [
+        723.265625,
+        351.796875,
+        33.59375,
+        32.390625
+      ],
+      "w": "27.9948px",
+      "h": "26.9922px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-mo-pm-plus",
+      "kind": "mo",
+      "rect": [
+        723.265625,
+        405.15625,
+        33.59375,
+        32.390625
+      ],
+      "w": "27.9948px",
+      "h": "26.9922px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-mo-pm-minus",
+      "kind": "mo",
+      "rect": [
+        723.265625,
+        405.15625,
+        33.59375,
+        32.390625
+      ],
+      "w": "27.9948px",
+      "h": "26.9922px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-mo-g_pm-plus",
+      "kind": "mo",
+      "rect": [
+        893.03125,
+        484.90625,
+        33.59375,
+        32.390625
+      ],
+      "w": "27.9948px",
+      "h": "26.9922px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-mo-g_pm-minus",
+      "kind": "mo",
+      "rect": [
+        893.03125,
+        489.703125,
+        33.59375,
+        32.390625
+      ],
+      "w": "27.9948px",
+      "h": "26.9922px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-wizard-pre-plus",
+      "kind": "plus",
+      "rect": [
+        1031.96875,
+        383.34375,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-wizard-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        1122.96875,
+        465,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-wizard-pre-x",
+      "kind": "x",
+      "rect": [
+        998.96875,
+        444,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-wizard-kiss-x",
+      "kind": "x",
+      "rect": [
+        1025.96875,
+        525.375,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-card-pre-x",
+      "kind": "x",
+      "rect": [
+        307.109375,
+        801.578125,
+        30,
+        30
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-card-kiss-x",
+      "kind": "x",
+      "rect": [
+        489.140625,
+        833.609375,
+        30,
+        30
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-card-pre-plus",
+      "kind": "plus",
+      "rect": [
+        307.109375,
+        805.78125,
+        21.59375,
+        21.59375
+      ],
+      "w": "17.9948px",
+      "h": "17.9948px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion-card-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        508.96875,
+        805.78125,
+        21.59375,
+        21.59375
+      ],
+      "w": "17.9948px",
+      "h": "17.9948px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.2,
+      "stroke": "0.833333px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-mo-tr-plus",
+      "kind": "mo",
+      "rect": [
+        605,
+        301,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-mo-tr-minus",
+      "kind": "mo",
+      "rect": [
+        605,
+        305,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-mo-lm-sep-minus",
+      "kind": "mo",
+      "rect": [
+        605,
+        305,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-mo-lm-sep-plus",
+      "kind": "mo",
+      "rect": [
+        605,
+        301,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-mo-pm-plus",
+      "kind": "mo",
+      "rect": [
+        605,
+        346,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-mo-pm-minus",
+      "kind": "mo",
+      "rect": [
+        605,
+        346,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-mo-g_pm-plus",
+      "kind": "mo",
+      "rect": [
+        749,
+        413,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-mo-g_pm-minus",
+      "kind": "mo",
+      "rect": [
+        749,
+        417,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-wizard-pre-plus",
+      "kind": "plus",
+      "rect": [
+        618.46875,
+        136.34375,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-wizard-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        709.46875,
+        204,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-wizard-pre-x",
+      "kind": "x",
+      "rect": [
+        585.46875,
+        171,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-wizard-kiss-x",
+      "kind": "x",
+      "rect": [
+        612.46875,
+        238.375,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-card-pre-x",
+      "kind": "x",
+      "rect": [
+        259.3125,
+        733.8125,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-card-kiss-x",
+      "kind": "x",
+      "rect": [
+        414,
+        321.6875,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-card-pre-plus",
+      "kind": "plus",
+      "rect": [
+        259.3125,
+        298.3125,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion-card-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        429.734375,
+        298.3125,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.25,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-tr-plus",
+      "kind": "mo",
+      "rect": [
+        605,
+        301,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-tr-minus",
+      "kind": "mo",
+      "rect": [
+        605,
+        305,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-lm-sep-minus",
+      "kind": "mo",
+      "rect": [
+        605,
+        305,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-lm-sep-plus",
+      "kind": "mo",
+      "rect": [
+        605,
+        301,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-pm-plus",
+      "kind": "mo",
+      "rect": [
+        605,
+        346,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-pm-minus",
+      "kind": "mo",
+      "rect": [
+        605,
+        346,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-g_pm-plus",
+      "kind": "mo",
+      "rect": [
+        749,
+        413,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-mo-g_pm-minus",
+      "kind": "mo",
+      "rect": [
+        749,
+        417,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-wizard-pre-plus",
+      "kind": "plus",
+      "rect": [
+        810.46875,
+        258.84375,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-wizard-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        901.46875,
+        340.5,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-wizard-pre-x",
+      "kind": "x",
+      "rect": [
+        777.46875,
+        262,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-wizard-kiss-x",
+      "kind": "x",
+      "rect": [
+        804.46875,
+        343.375,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-card-pre-x",
+      "kind": "x",
+      "rect": [
+        259.3125,
+        677.8125,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-card-kiss-x",
+      "kind": "x",
+      "rect": [
+        414,
+        704.6875,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-card-pre-plus",
+      "kind": "plus",
+      "rect": [
+        259.3125,
+        606.3125,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion-card-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        429.734375,
+        606.3125,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.2999999523162842,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-mo-tr-plus",
+      "kind": "mo",
+      "rect": [
+        896,
+        405.59375,
+        42,
+        40.5
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-mo-tr-minus",
+      "kind": "mo",
+      "rect": [
+        896,
+        411.59375,
+        42,
+        40.5
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-mo-lm-sep-minus",
+      "kind": "mo",
+      "rect": [
+        896,
+        411.59375,
+        42,
+        40.5
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-mo-lm-sep-plus",
+      "kind": "mo",
+      "rect": [
+        896,
+        405.59375,
+        42,
+        40.5
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-mo-pm-plus",
+      "kind": "mo",
+      "rect": [
+        896,
+        471.59375,
+        42,
+        40.5
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-mo-pm-minus",
+      "kind": "mo",
+      "rect": [
+        896,
+        471.59375,
+        42,
+        40.5
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-mo-g_pm-plus",
+      "kind": "mo",
+      "rect": [
+        1108,
+        620.59375,
+        42,
+        40.5
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-mo-g_pm-minus",
+      "kind": "mo",
+      "rect": [
+        1108,
+        626.59375,
+        42,
+        40.5
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-wizard-pre-plus",
+      "kind": "plus",
+      "rect": [
+        1031.96875,
+        383.34375,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-wizard-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        1122.96875,
+        465,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-wizard-pre-x",
+      "kind": "x",
+      "rect": [
+        998.96875,
+        444,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-wizard-kiss-x",
+      "kind": "x",
+      "rect": [
+        1025.96875,
+        525.375,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-card-pre-x",
+      "kind": "x",
+      "rect": [
+        379.953125,
+        965.328125,
+        37.5,
+        37.5
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-card-kiss-x",
+      "kind": "x",
+      "rect": [
+        611.5,
+        1005.625,
+        37.5,
+        37.5
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(166, 178, 191)",
+      "foreground": "rgb(166, 178, 191)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-card-pre-plus",
+      "kind": "plus",
+      "rect": [
+        379.953125,
+        743.578125,
+        27,
+        27
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion-card-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        632.59375,
+        743.578125,
+        27,
+        27
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(125, 178, 227)",
+      "foreground": "rgb(125, 178, 227)",
+      "background": "rgb(24, 32, 42)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.5,
+      "stroke": "0.666667px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-mo-tr-plus",
+      "kind": "mo",
+      "rect": [
+        605,
+        301,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-mo-tr-minus",
+      "kind": "mo",
+      "rect": [
+        605,
+        305,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-mo-lm-sep-minus",
+      "kind": "mo",
+      "rect": [
+        605,
+        305,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-mo-lm-sep-plus",
+      "kind": "mo",
+      "rect": [
+        605,
+        301,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-mo-pm-plus",
+      "kind": "mo",
+      "rect": [
+        605,
+        346,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-mo-pm-minus",
+      "kind": "mo",
+      "rect": [
+        605,
+        346,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-mo-g_pm-plus",
+      "kind": "mo",
+      "rect": [
+        749,
+        226,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-mo-g_pm-minus",
+      "kind": "mo",
+      "rect": [
+        749,
+        230,
+        28,
+        27
+      ],
+      "w": "28px",
+      "h": "27px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-wizard-pre-plus",
+      "kind": "plus",
+      "rect": [
+        527.46875,
+        116.34375,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-wizard-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        618.46875,
+        184,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-wizard-pre-x",
+      "kind": "x",
+      "rect": [
+        494.46875,
+        171,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-wizard-kiss-x",
+      "kind": "x",
+      "rect": [
+        521.46875,
+        238.375,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-card-pre-x",
+      "kind": "x",
+      "rect": [
+        259.3125,
+        512.8125,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Убрать второй БК предилатации",
+      "aria": "Убрать второй БК предилатации",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-card-kiss-x",
+      "kind": "x",
+      "rect": [
+        414,
+        270.6875,
+        25,
+        25
+      ],
+      "w": "25px",
+      "h": "25px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(95, 107, 120)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "Вернуть общую пару БК для обоих киссингов",
+      "aria": "Вернуть общую пару БК для обоих киссингов",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "0px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-card-pre-plus",
+      "kind": "plus",
+      "rect": [
+        259.3125,
+        287.3125,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Добавить второй БК предилатации",
+      "aria": "Добавить второй БК предилатации",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced-card-kiss-plus",
+      "kind": "plus",
+      "rect": [
+        429.734375,
+        287.3125,
+        18,
+        18
+      ],
+      "w": "18px",
+      "h": "18px",
+      "border": "50%",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgb(255, 255, 255)",
+      "title": "Отдельные параметры промежуточного киссинга",
+      "aria": "Отдельные параметры промежуточного киссинга",
+      "expanded": null,
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1.5,
+      "app": 1,
+      "stroke": "1px"
+    },
+    {
+      "tag": "1920-1080-app-1.1-light-normal-motion-mo-tr-plus",
+      "kind": "mo",
+      "rect": [
+        722.078125,
+        333.890625,
+        30.796875,
+        29.6875
+      ],
+      "w": "27.9972px",
+      "h": "26.9886px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.1,
+      "stroke": "0.909091px"
+    },
+    {
+      "tag": "1920-1080-app-1.1-light-normal-motion-mo-tr-minus",
+      "kind": "mo",
+      "rect": [
+        722.078125,
+        338.28125,
+        30.796875,
+        29.6875
+      ],
+      "w": "27.9972px",
+      "h": "26.9886px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.1,
+      "stroke": "0.909091px"
+    },
+    {
+      "tag": "1920-1080-app-1.1-light-normal-motion-mo-lm-sep-minus",
+      "kind": "mo",
+      "rect": [
+        722.078125,
+        338.28125,
+        30.796875,
+        29.6875
+      ],
+      "w": "27.9972px",
+      "h": "26.9886px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.1,
+      "stroke": "0.909091px"
+    },
+    {
+      "tag": "1920-1080-app-1.1-light-normal-motion-mo-lm-sep-plus",
+      "kind": "mo",
+      "rect": [
+        722.078125,
+        333.890625,
+        30.796875,
+        29.6875
+      ],
+      "w": "27.9972px",
+      "h": "26.9886px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.1,
+      "stroke": "0.909091px"
+    },
+    {
+      "tag": "1920-1080-app-1.1-light-normal-motion-mo-pm-plus",
+      "kind": "mo",
+      "rect": [
+        722.078125,
+        383.0625,
+        30.796875,
+        29.6875
+      ],
+      "w": "27.9972px",
+      "h": "26.9886px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.1,
+      "stroke": "0.909091px"
+    },
+    {
+      "tag": "1920-1080-app-1.1-light-normal-motion-mo-pm-minus",
+      "kind": "mo",
+      "rect": [
+        722.078125,
+        383.0625,
+        30.796875,
+        29.6875
+      ],
+      "w": "27.9972px",
+      "h": "26.9886px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.1,
+      "stroke": "0.909091px"
+    },
+    {
+      "tag": "1920-1080-app-1.1-light-normal-motion-mo-g_pm-plus",
+      "kind": "mo",
+      "rect": [
+        877.453125,
+        456.421875,
+        30.796875,
+        29.6875
+      ],
+      "w": "27.9972px",
+      "h": "26.9886px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.1,
+      "stroke": "0.909091px"
+    },
+    {
+      "tag": "1920-1080-app-1.1-light-normal-motion-mo-g_pm-minus",
+      "kind": "mo",
+      "rect": [
+        877.453125,
+        460.8125,
+        30.796875,
+        29.6875
+      ],
+      "w": "27.9972px",
+      "h": "26.9886px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.1,
+      "stroke": "0.909091px"
+    },
+    {
+      "tag": "1920-1080-app-1.3-light-normal-motion-mo-tr-plus",
+      "kind": "mo",
+      "rect": [
+        778.5,
+        369.65625,
+        36.390625,
+        35.09375
+      ],
+      "w": "27.9928px",
+      "h": "26.9952px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.3,
+      "stroke": "0.769231px"
+    },
+    {
+      "tag": "1920-1080-app-1.3-light-normal-motion-mo-tr-minus",
+      "kind": "mo",
+      "rect": [
+        778.5,
+        374.859375,
+        36.390625,
+        35.09375
+      ],
+      "w": "27.9928px",
+      "h": "26.9952px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.3,
+      "stroke": "0.769231px"
+    },
+    {
+      "tag": "1920-1080-app-1.3-light-normal-motion-mo-lm-sep-minus",
+      "kind": "mo",
+      "rect": [
+        778.5,
+        374.859375,
+        36.390625,
+        35.09375
+      ],
+      "w": "27.9928px",
+      "h": "26.9952px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.3,
+      "stroke": "0.769231px"
+    },
+    {
+      "tag": "1920-1080-app-1.3-light-normal-motion-mo-lm-sep-plus",
+      "kind": "mo",
+      "rect": [
+        778.5,
+        369.65625,
+        36.390625,
+        35.09375
+      ],
+      "w": "27.9928px",
+      "h": "26.9952px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.3,
+      "stroke": "0.769231px"
+    },
+    {
+      "tag": "1920-1080-app-1.3-light-normal-motion-mo-pm-plus",
+      "kind": "mo",
+      "rect": [
+        778.5,
+        427.234375,
+        36.390625,
+        35.09375
+      ],
+      "w": "27.9928px",
+      "h": "26.9952px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.3,
+      "stroke": "0.769231px"
+    },
+    {
+      "tag": "1920-1080-app-1.3-light-normal-motion-mo-pm-minus",
+      "kind": "mo",
+      "rect": [
+        778.5,
+        427.234375,
+        36.390625,
+        35.09375
+      ],
+      "w": "27.9928px",
+      "h": "26.9952px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.3,
+      "stroke": "0.769231px"
+    },
+    {
+      "tag": "1920-1080-app-1.3-light-normal-motion-mo-g_pm-plus",
+      "kind": "mo",
+      "rect": [
+        961.671875,
+        513.390625,
+        36.390625,
+        35.09375
+      ],
+      "w": "27.9928px",
+      "h": "26.9952px",
+      "border": "7px",
+      "borderColor": "rgb(31, 94, 147)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "false",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.3,
+      "stroke": "0.769231px"
+    },
+    {
+      "tag": "1920-1080-app-1.3-light-normal-motion-mo-g_pm-minus",
+      "kind": "mo",
+      "rect": [
+        961.671875,
+        518.59375,
+        36.390625,
+        35.09375
+      ],
+      "w": "27.9928px",
+      "h": "26.9952px",
+      "border": "7px",
+      "borderColor": "rgb(95, 107, 120)",
+      "foreground": "rgb(31, 94, 147)",
+      "background": "rgba(0, 0, 0, 0)",
+      "title": "детали: диаметр, бифуркация, шунт и другое",
+      "aria": "Детали",
+      "expanded": "true",
+      "mask": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E\")",
+      "dpr": 1,
+      "app": 1.3,
+      "stroke": "0.769231px"
+    }
+  ],
+  "layouts": [
+    {
+      "tag": "1920-1080-app-1-light-normal-motion",
+      "label": "initial",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        550,
+        815,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        406,
+        770,
+        1352.984375
+      ],
+      "bodyH": [
+        406,
+        406,
+        0
+      ],
+      "pot": [
+        917.96875,
+        573,
+        423.015625,
+        79,
+        652,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        662,
+        423.015625,
+        42,
+        704,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion",
+      "label": "second",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        596,
+        861,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        452,
+        816,
+        1352.984375
+      ],
+      "bodyH": [
+        452,
+        452,
+        0
+      ],
+      "pot": [
+        917.96875,
+        609,
+        423.015625,
+        79,
+        688,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        698,
+        423.015625,
+        42,
+        740,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion",
+      "label": "both",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        736,
+        1001,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        592,
+        956,
+        1352.984375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        917.96875,
+        738,
+        423.015625,
+        79,
+        817,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        827,
+        423.015625,
+        42,
+        869,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion",
+      "label": "rapid-both",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        736,
+        1001,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        592,
+        956,
+        1352.984375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        917.96875,
+        738,
+        423.015625,
+        79,
+        817,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        827,
+        423.015625,
+        42,
+        869,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion",
+      "label": "filled",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        736,
+        1001,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        592,
+        956,
+        1352.984375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        917.96875,
+        738,
+        423.015625,
+        79,
+        817,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        827,
+        423.015625,
+        42,
+        869,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion",
+      "label": "initial",
+      "viewport": [
+        1745,
+        982
+      ],
+      "card": [
+        462.5,
+        216,
+        820,
+        550,
+        766,
+        1282.5
+      ],
+      "body": [
+        817.46875,
+        315,
+        448.015625,
+        406,
+        721,
+        1265.484375
+      ],
+      "bodyH": [
+        406,
+        406,
+        0
+      ],
+      "pot": [
+        830.46875,
+        524,
+        423.015625,
+        79,
+        603,
+        1253.484375
+      ],
+      "create": [
+        830.46875,
+        613,
+        423.015625,
+        42,
+        655,
+        1253.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion",
+      "label": "second",
+      "viewport": [
+        1745,
+        982
+      ],
+      "card": [
+        462.5,
+        216,
+        820,
+        596,
+        812,
+        1282.5
+      ],
+      "body": [
+        817.46875,
+        315,
+        448.015625,
+        452,
+        767,
+        1265.484375
+      ],
+      "bodyH": [
+        452,
+        452,
+        0
+      ],
+      "pot": [
+        830.46875,
+        560,
+        423.015625,
+        79,
+        639,
+        1253.484375
+      ],
+      "create": [
+        830.46875,
+        649,
+        423.015625,
+        42,
+        691,
+        1253.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion",
+      "label": "both",
+      "viewport": [
+        1745,
+        982
+      ],
+      "card": [
+        462.5,
+        216,
+        820,
+        736,
+        952,
+        1282.5
+      ],
+      "body": [
+        817.46875,
+        315,
+        448.015625,
+        592,
+        907,
+        1265.484375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        830.46875,
+        689,
+        423.015625,
+        79,
+        768,
+        1253.484375
+      ],
+      "create": [
+        830.46875,
+        778,
+        423.015625,
+        42,
+        820,
+        1253.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion",
+      "label": "rapid-both",
+      "viewport": [
+        1745,
+        982
+      ],
+      "card": [
+        462.5,
+        216,
+        820,
+        736,
+        952,
+        1282.5
+      ],
+      "body": [
+        817.46875,
+        315,
+        448.015625,
+        592,
+        907,
+        1265.484375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        830.46875,
+        689,
+        423.015625,
+        79,
+        768,
+        1253.484375
+      ],
+      "create": [
+        830.46875,
+        778,
+        423.015625,
+        42,
+        820,
+        1253.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion",
+      "label": "filled",
+      "viewport": [
+        1745,
+        982
+      ],
+      "card": [
+        462.5,
+        216,
+        820,
+        736,
+        952,
+        1282.5
+      ],
+      "body": [
+        817.46875,
+        315,
+        448.015625,
+        592,
+        907,
+        1265.484375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        830.46875,
+        689,
+        423.015625,
+        79,
+        768,
+        1253.484375
+      ],
+      "create": [
+        830.46875,
+        778,
+        423.015625,
+        42,
+        820,
+        1253.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion",
+      "label": "initial",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        550,
+        815,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        406,
+        770,
+        1352.984375
+      ],
+      "bodyH": [
+        406,
+        406,
+        0
+      ],
+      "pot": [
+        917.96875,
+        573,
+        423.015625,
+        79,
+        652,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        662,
+        423.015625,
+        42,
+        704,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion",
+      "label": "second",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        596,
+        861,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        452,
+        816,
+        1352.984375
+      ],
+      "bodyH": [
+        452,
+        452,
+        0
+      ],
+      "pot": [
+        917.96875,
+        609,
+        423.015625,
+        79,
+        688,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        698,
+        423.015625,
+        42,
+        740,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion",
+      "label": "both",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        736,
+        1001,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        592,
+        956,
+        1352.984375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        917.96875,
+        738,
+        423.015625,
+        79,
+        817,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        827,
+        423.015625,
+        42,
+        869,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion",
+      "label": "rapid-both",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        736,
+        1001,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        592,
+        956,
+        1352.984375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        917.96875,
+        738,
+        423.015625,
+        79,
+        817,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        827,
+        423.015625,
+        42,
+        869,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion",
+      "label": "filled",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        736,
+        1001,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        592,
+        956,
+        1352.984375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        917.96875,
+        738,
+        423.015625,
+        79,
+        817,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        827,
+        423.015625,
+        42,
+        869,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion",
+      "label": "initial",
+      "viewport": [
+        1093,
+        614
+      ],
+      "card": [
+        136.5,
+        32,
+        820,
+        550,
+        582,
+        956.5
+      ],
+      "body": [
+        491.46875,
+        123,
+        448.015625,
+        414,
+        537,
+        939.484375
+      ],
+      "bodyH": [
+        414,
+        414,
+        0
+      ],
+      "pot": [
+        504.46875,
+        300,
+        423.015625,
+        65,
+        365,
+        927.484375
+      ],
+      "create": [
+        504.46875,
+        371,
+        423.015625,
+        42,
+        413,
+        927.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion",
+      "label": "second",
+      "viewport": [
+        1093,
+        614
+      ],
+      "card": [
+        136.5,
+        12,
+        820,
+        590,
+        602,
+        956.5
+      ],
+      "body": [
+        491.46875,
+        103,
+        448.015625,
+        454,
+        557,
+        939.484375
+      ],
+      "bodyH": [
+        454,
+        454,
+        0
+      ],
+      "pot": [
+        504.46875,
+        312,
+        423.015625,
+        65,
+        377,
+        927.484375
+      ],
+      "create": [
+        504.46875,
+        383,
+        423.015625,
+        42,
+        425,
+        927.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion",
+      "label": "both",
+      "viewport": [
+        1093,
+        614
+      ],
+      "card": [
+        136.5,
+        12,
+        820,
+        590,
+        602,
+        956.5
+      ],
+      "body": [
+        491.46875,
+        103,
+        448.015625,
+        454,
+        557,
+        939.484375
+      ],
+      "bodyH": [
+        454,
+        454,
+        0
+      ],
+      "pot": [
+        504.46875,
+        436,
+        423.015625,
+        65,
+        501,
+        927.484375
+      ],
+      "create": [
+        504.46875,
+        507,
+        423.015625,
+        42,
+        549,
+        927.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion",
+      "label": "rapid-both",
+      "viewport": [
+        1093,
+        614
+      ],
+      "card": [
+        136.5,
+        12,
+        820,
+        590,
+        602,
+        956.5
+      ],
+      "body": [
+        491.46875,
+        103,
+        448.015625,
+        454,
+        557,
+        939.484375
+      ],
+      "bodyH": [
+        454,
+        454,
+        0
+      ],
+      "pot": [
+        504.46875,
+        436,
+        423.015625,
+        65,
+        501,
+        927.484375
+      ],
+      "create": [
+        504.46875,
+        507,
+        423.015625,
+        42,
+        549,
+        927.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion",
+      "label": "filled",
+      "viewport": [
+        1093,
+        614
+      ],
+      "card": [
+        136.5,
+        12,
+        820,
+        590,
+        602,
+        956.5
+      ],
+      "body": [
+        491.46875,
+        103,
+        448.015625,
+        454,
+        557,
+        939.484375
+      ],
+      "bodyH": [
+        454,
+        454,
+        0
+      ],
+      "pot": [
+        504.46875,
+        436,
+        423.015625,
+        65,
+        501,
+        927.484375
+      ],
+      "create": [
+        504.46875,
+        507,
+        423.015625,
+        42,
+        549,
+        927.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion",
+      "label": "initial",
+      "viewport": [
+        1477,
+        831
+      ],
+      "card": [
+        328.5,
+        140.5,
+        820,
+        550,
+        690.5,
+        1148.5
+      ],
+      "body": [
+        683.46875,
+        239.5,
+        448.015625,
+        406,
+        645.5,
+        1131.484375
+      ],
+      "bodyH": [
+        406,
+        406,
+        0
+      ],
+      "pot": [
+        696.46875,
+        448.5,
+        423.015625,
+        79,
+        527.5,
+        1119.484375
+      ],
+      "create": [
+        696.46875,
+        537.5,
+        423.015625,
+        42,
+        579.5,
+        1119.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion",
+      "label": "second",
+      "viewport": [
+        1477,
+        831
+      ],
+      "card": [
+        328.5,
+        140.5,
+        820,
+        596,
+        736.5,
+        1148.5
+      ],
+      "body": [
+        683.46875,
+        239.5,
+        448.015625,
+        452,
+        691.5,
+        1131.484375
+      ],
+      "bodyH": [
+        452,
+        452,
+        0
+      ],
+      "pot": [
+        696.46875,
+        484.5,
+        423.015625,
+        79,
+        563.5,
+        1119.484375
+      ],
+      "create": [
+        696.46875,
+        573.5,
+        423.015625,
+        42,
+        615.5,
+        1119.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion",
+      "label": "both",
+      "viewport": [
+        1477,
+        831
+      ],
+      "card": [
+        328.5,
+        83,
+        820,
+        736,
+        819,
+        1148.5
+      ],
+      "body": [
+        683.46875,
+        182,
+        448.015625,
+        592,
+        774,
+        1131.484375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        696.46875,
+        556,
+        423.015625,
+        79,
+        635,
+        1119.484375
+      ],
+      "create": [
+        696.46875,
+        645,
+        423.015625,
+        42,
+        687,
+        1119.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion",
+      "label": "rapid-both",
+      "viewport": [
+        1477,
+        831
+      ],
+      "card": [
+        328.5,
+        83,
+        820,
+        736,
+        819,
+        1148.5
+      ],
+      "body": [
+        683.46875,
+        182,
+        448.015625,
+        592,
+        774,
+        1131.484375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        696.46875,
+        556,
+        423.015625,
+        79,
+        635,
+        1119.484375
+      ],
+      "create": [
+        696.46875,
+        645,
+        423.015625,
+        42,
+        687,
+        1119.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion",
+      "label": "filled",
+      "viewport": [
+        1477,
+        831
+      ],
+      "card": [
+        328.5,
+        83,
+        820,
+        736,
+        819,
+        1148.5
+      ],
+      "body": [
+        683.46875,
+        182,
+        448.015625,
+        592,
+        774,
+        1131.484375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        696.46875,
+        556,
+        423.015625,
+        79,
+        635,
+        1119.484375
+      ],
+      "create": [
+        696.46875,
+        645,
+        423.015625,
+        42,
+        687,
+        1119.484375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion",
+      "label": "initial",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        550,
+        815,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        406,
+        770,
+        1352.984375
+      ],
+      "bodyH": [
+        406,
+        406,
+        0
+      ],
+      "pot": [
+        917.96875,
+        573,
+        423.015625,
+        79,
+        652,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        662,
+        423.015625,
+        42,
+        704,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion",
+      "label": "second",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        596,
+        861,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        452,
+        816,
+        1352.984375
+      ],
+      "bodyH": [
+        452,
+        452,
+        0
+      ],
+      "pot": [
+        917.96875,
+        609,
+        423.015625,
+        79,
+        688,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        698,
+        423.015625,
+        42,
+        740,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion",
+      "label": "both",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        736,
+        1001,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        592,
+        956,
+        1352.984375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        917.96875,
+        738,
+        423.015625,
+        79,
+        817,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        827,
+        423.015625,
+        42,
+        869,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion",
+      "label": "rapid-both",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        736,
+        1001,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        592,
+        956,
+        1352.984375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        917.96875,
+        738,
+        423.015625,
+        79,
+        817,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        827,
+        423.015625,
+        42,
+        869,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion",
+      "label": "filled",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "card": [
+        550,
+        265,
+        820,
+        736,
+        1001,
+        1370
+      ],
+      "body": [
+        904.96875,
+        364,
+        448.015625,
+        592,
+        956,
+        1352.984375
+      ],
+      "bodyH": [
+        592,
+        592,
+        0
+      ],
+      "pot": [
+        917.96875,
+        738,
+        423.015625,
+        79,
+        817,
+        1340.984375
+      ],
+      "create": [
+        917.96875,
+        827,
+        423.015625,
+        42,
+        869,
+        1340.984375
+      ],
+      "transition": "0.22s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced",
+      "label": "initial",
+      "viewport": [
+        911,
+        512
+      ],
+      "card": [
+        45.5,
+        12,
+        820,
+        488,
+        500,
+        865.5
+      ],
+      "body": [
+        400.46875,
+        103,
+        448.015625,
+        352,
+        455,
+        848.484375
+      ],
+      "bodyH": [
+        352,
+        352,
+        0
+      ],
+      "pot": [
+        413.46875,
+        280,
+        423.015625,
+        65,
+        345,
+        836.484375
+      ],
+      "create": [
+        413.46875,
+        351,
+        423.015625,
+        42,
+        393,
+        836.484375
+      ],
+      "transition": "0s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced",
+      "label": "second",
+      "viewport": [
+        911,
+        512
+      ],
+      "card": [
+        45.5,
+        12,
+        820,
+        488,
+        500,
+        865.5
+      ],
+      "body": [
+        400.46875,
+        103,
+        448.015625,
+        352,
+        455,
+        848.484375
+      ],
+      "bodyH": [
+        352,
+        352,
+        0
+      ],
+      "pot": [
+        413.46875,
+        298.984375,
+        423.015625,
+        65,
+        363.984375,
+        836.484375
+      ],
+      "create": [
+        413.46875,
+        369.984375,
+        423.015625,
+        42,
+        411.984375,
+        836.484375
+      ],
+      "transition": "0s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced",
+      "label": "both",
+      "viewport": [
+        911,
+        512
+      ],
+      "card": [
+        45.5,
+        12,
+        820,
+        488,
+        500,
+        865.5
+      ],
+      "body": [
+        400.46875,
+        103,
+        448.015625,
+        352,
+        455,
+        848.484375
+      ],
+      "bodyH": [
+        352,
+        450,
+        0
+      ],
+      "pot": [
+        413.46875,
+        436,
+        423.015625,
+        65,
+        501,
+        836.484375
+      ],
+      "create": [
+        413.46875,
+        507,
+        423.015625,
+        42,
+        549,
+        836.484375
+      ],
+      "transition": "0s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced",
+      "label": "rapid-both",
+      "viewport": [
+        911,
+        512
+      ],
+      "card": [
+        45.5,
+        12,
+        820,
+        488,
+        500,
+        865.5
+      ],
+      "body": [
+        400.46875,
+        103,
+        448.015625,
+        352,
+        455,
+        848.484375
+      ],
+      "bodyH": [
+        352,
+        423,
+        0
+      ],
+      "pot": [
+        413.46875,
+        409.40625,
+        423.015625,
+        65,
+        474.40625,
+        836.484375
+      ],
+      "create": [
+        413.46875,
+        480.40625,
+        423.015625,
+        42,
+        522.40625,
+        836.484375
+      ],
+      "transition": "0s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced",
+      "label": "filled",
+      "viewport": [
+        911,
+        512
+      ],
+      "card": [
+        45.5,
+        12,
+        820,
+        488,
+        500,
+        865.5
+      ],
+      "body": [
+        400.46875,
+        103,
+        448.015625,
+        352,
+        455,
+        848.484375
+      ],
+      "bodyH": [
+        352,
+        450,
+        0
+      ],
+      "pot": [
+        413.46875,
+        436,
+        423.015625,
+        65,
+        501,
+        836.484375
+      ],
+      "create": [
+        413.46875,
+        507,
+        423.015625,
+        42,
+        549,
+        836.484375
+      ],
+      "transition": "0s",
+      "inputs": [
+        [
+          "bpb",
+          "14px",
+          32
+        ],
+        [
+          "bpq",
+          "14px",
+          32
+        ],
+        [
+          "bpb2",
+          "14px",
+          32
+        ],
+        [
+          "bpq2",
+          "14px",
+          32
+        ],
+        [
+          "ki1",
+          "14px",
+          32
+        ],
+        [
+          "ki1p",
+          "14px",
+          32
+        ],
+        [
+          "ki2",
+          "14px",
+          32
+        ],
+        [
+          "ki2p",
+          "14px",
+          32
+        ],
+        [
+          "k1",
+          "14px",
+          32
+        ],
+        [
+          "k1p",
+          "14px",
+          32
+        ],
+        [
+          "k2",
+          "14px",
+          32
+        ],
+        [
+          "k2p",
+          "14px",
+          32
+        ],
+        [
+          "pb",
+          "14px",
+          32
+        ],
+        [
+          "pp",
+          "14px",
+          32
+        ]
+      ]
+    }
+  ],
+  "details": [
+    {
+      "tag": "1920-1080-app-1-light-normal-motion",
+      "stage": "wizard",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1-light-normal-motion",
+      "stage": "saved",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion",
+      "stage": "wizard",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.1-dark-inv-motion",
+      "stage": "saved",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion",
+      "stage": "wizard",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.2-light-normal-motion",
+      "stage": "saved",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 4.800000799999964,
+          "gap": 7.40625,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 4.800000799999964,
+          "gap": 7.40625,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 4.800000799999964,
+          "gap": 7.40625,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 4.800000799999964,
+          "gap": 7.40625,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion",
+      "stage": "wizard",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.25-light-inv-motion",
+      "stage": "saved",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion",
+      "stage": "wizard",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1920-1080-browser-1.3-dark-normal-motion",
+      "stage": "saved",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion",
+      "stage": "wizard",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1920-1080-app-1.5-dark-inv-motion",
+      "stage": "saved",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 7.9999990000000025,
+          "gap": 11,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 7.9999990000000025,
+          "gap": 11,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 7.9999990000000025,
+          "gap": 11,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 7.9999990000000025,
+          "gap": 11,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced",
+      "stage": "wizard",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 24,
+          "gap": null,
+          "scroll": 0
+        }
+      ]
+    },
+    {
+      "tag": "1366-768-browser-1.5-light-inv-reduced",
+      "stage": "saved",
+      "d": [
+        {
+          "k": "k1",
+          "value": "4,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "k2",
+          "value": "2,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki1",
+          "value": "2,25",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        },
+        {
+          "k": "ki2",
+          "value": "3,75",
+          "slack": 4,
+          "gap": 7,
+          "scroll": 0
+        }
+      ]
+    }
+  ]
+}

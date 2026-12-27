@@ -551,3 +551,34 @@ dialog.dualA[open]{height:fit-content}
 /* Align expanded bifurcation action buttons with the actual first grid row. */
 .bifb:not(.fold14).line>.bhd{position:relative}
 .bifb:not(.fold14).line>.bhd>:is(.bxd,.foldButton14){grid-row:1/2;top:0!important;bottom:0;margin-block:auto}
+
+/* Step 3 only: expand the modal with its balloon rows. Keep its initial
+   top edge until the lower viewport boundary requires an upward shift. */
+#bfch:has(.dil13){
+ --step3-h:550px;
+ --step3-target:min(var(--step3-h),calc(100vh - 24px));
+ box-sizing:border-box;place-items:start center;
+ padding-top:max(12px,min(calc((100vh - 550px)/2),calc(100vh - var(--step3-target) - 12px)));
+ transition:padding-top 220ms ease-out;
+}
+#bfch:has(.dil13 .bpre2on:checked){--step3-h:596px}
+#bfch:has(.dil13 .kiss-split){--step3-h:690px}
+#bfch:has(.dil13 .bpre2on:checked):has(.dil13 .kiss-split){--step3-h:736px}
+#bfch .card:has(.dil13){
+ height:var(--step3-target);max-height:calc(100vh - 24px);
+ transition:height 220ms ease-out;
+}
+#bfch .wgrid:has(.dil13){min-height:0}
+#bfch .wbody:has(.dil13){align-self:stretch}
+@media(max-height:700px){
+ #bfch .dil13 section{padding-block:4px}
+ #bfch .dil13 .ball11{margin-block:2px}
+ #bfch .steps11:has(+.wgrid .dil13){margin-block:8px}
+}
+@media(max-height:630px){
+ #bfch .dil13 section{padding-block:3px}
+ #bfch .dil13 .create11{margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ #bfch:has(.dil13),#bfch .card:has(.dil13){transition:none}
+}

@@ -1,0 +1,21 @@
+PASS offline launch: 5 CSP-blocked connect requests; zero network routes
+PASS offline reload: 5 CSP-blocked connect requests; zero network routes
+PASS 1920-1080-app-1-light-normal-motion
+PASS 1920-1080-browser-1.1-dark-inv-motion
+PASS 1920-1080-app-1.2-light-normal-motion
+PASS 1366-768-browser-1.25-light-inv-motion
+PASS 1920-1080-browser-1.3-dark-normal-motion
+PASS 1920-1080-app-1.5-dark-inv-motion
+PASS 1366-768-browser-1.5-light-inv-reduced
+PASS details 1920-1080-app-1.1-light-normal-motion
+PASS details 1920-1080-app-1.3-light-normal-motion
+PASS 4 motion traces [
+  [ '.bpre2-add', 28, [ 550, 596 ] ],
+  [ '.kiss-add', 38, [ 596, 736 ] ],
+  [ '.kiss-remove', 37, [ 736, 596 ] ],
+  [ '.bpre2-remove', 38, [ 596, 550 ] ]
+]
+PASS 13: exact owner PMJV-DV inverted Culotte and copied phrase
+PASS 20: provisional intact side preserved
+PASS 21: overlapping second balloon and real copy
+PASS raster 100: 72 Details glyphs and 28 circular rings, max Details centre offset 1 raster pixel

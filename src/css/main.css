@@ -108,12 +108,14 @@ main>:not(.topc){zoom:var(--zm,1)}main>.topc{zoom:var(--za,1);margin-left:calc((
 body.frk .row:not(.open) .more>.gf,body.mrk .row:not(.open) .more>.gm{display:inline-flex!important}
 .h .more>.gf .c,.h .more>.gm .c{padding:4px 6px}body.frk .emp0 .l,body.mrk .emp0 .l{display:none}
 .mo{box-sizing:border-box;min-width:28px;height:27px;min-height:27px;padding:0;color:var(--acc);border-color:var(--acc);display:inline-grid;place-items:center}
-.mo::before,.mo::after{content:"";grid-area:1/1;pointer-events:none;background:currentColor;border-radius:1px}
-.mo::before{width:10px;height:2px}
+/* One symmetric contour avoids independent fractional-pixel rounding of the arms. */
+.mo::before{content:"";grid-area:1/1;pointer-events:none;background:currentColor;width:12px;height:12px;
+ --mo-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E");
+ -webkit-mask:var(--mo-icon) center/100% 100% no-repeat;mask:var(--mo-icon) center/100% 100% no-repeat;
+}
+.row.open .mo::before{--mo-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1' y='5' width='10' height='2' rx='1'/%3E%3C/svg%3E")}
 .ent.recan :is(.er2,.kiss-controls,.kiss-body,.dxin,.g-loc,.g-ord,.es_){display:none!important}
 .ent .u.balloon-shared{border-radius:5px}.ent .u.balloon-shared>input:not(.req):not(.need):not(.bad){background-color:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 25%,var(--bd))}
-.mo::after{width:2px;height:10px}
-.row.open .mo::after{visibility:hidden}
 /* Native artery feature: same inactive and active capsule treatment as adjacent aneurysm/ectasia. */
 .c.fistula-trigger{border-color:transparent;background:transparent;color:var(--mut);padding:4px 7px;font-family:inherit}.row:not(:has(.fistula-card)) .c.fistula-trigger:hover{border-color:var(--mut)}.c.fistula-trigger:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.row:has(.fistula-card) .c.fistula-trigger{background:var(--acc2);border-color:var(--acc);color:var(--acc)}.row:not(.open):has(.fistula-card) .more>.fistula-trigger{display:inline-flex!important}
 .fistula-panel:not([hidden]){display:grid;grid-column:1/-1;order:10;min-width:0;max-width:100%;gap:8px}.det:has(>.dr:not([hidden]))>.fistula-panel:not([hidden]){margin-top:4px;padding-top:8px;border-top:1px solid var(--bd)}
@@ -926,3 +928,34 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
  :root:not([data-theme="light"]) :is(.bifb,.dil13) .kiss-role-1{color:#efb574}
 }
 .bifb.line>.bb4{display:grid;grid-template-columns:repeat(3,max-content);grid-auto-rows:max-content;justify-content:start;align-content:start;align-items:start}
+
+/* Bifurcation step-3 icons: the wizard's generic button minima must not stretch
+   the 18px circular add controls. One geometric contour per icon. */
+:is(.bifb,#bfch .dil13) button:is(.bpre2-add,.kiss-add,.bpre2-remove,.kiss-remove){
+ position:relative;box-sizing:border-box;padding:0!important;flex:none;font-size:0!important;line-height:0!important;
+}
+:is(.bifb,#bfch .dil13) button:is(.bpre2-add,.kiss-add){
+ width:18px;min-width:18px;max-width:18px;height:18px;min-height:18px;max-height:18px;
+}
+:is(.bifb,#bfch .dil13) button:is(.bpre2-add,.kiss-add){border-radius:50%;align-self:center}
+:is(.bifb,#bfch .dil13) button:is(.bpre2-remove,.kiss-remove){
+ border:0;background:transparent;color:var(--mut);vertical-align:middle;
+ width:25px;min-width:25px;max-width:25px;height:25px;min-height:25px;max-height:25px;
+}
+:is(.bifb,#bfch .dil13) button:is(.bpre2-add,.kiss-add,.bpre2-remove,.kiss-remove)::before{
+ content:"";position:absolute;inset:0;margin:auto;pointer-events:none;background:currentColor;width:12px;height:12px;border-radius:0;transform:none;
+ --bif-small-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1a1 1 0 0 1 1 1v3h3a1 1 0 0 1 0 2H7v3a1 1 0 0 1-2 0V7H2a1 1 0 0 1 0-2h3V2a1 1 0 0 1 1-1Z'/%3E%3C/svg%3E");
+ -webkit-mask:var(--bif-small-icon) center/100% 100% no-repeat;mask:var(--bif-small-icon) center/100% 100% no-repeat;
+}
+:is(.bifb,#bfch .dil13) button:is(.bpre2-remove,.kiss-remove)::before{
+ width:10px;height:10px;
+ --bif-small-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 1 6 4.5 9.5 1 11 2.5 7.5 6 11 9.5 9.5 11 6 7.5 2.5 11 1 9.5 4.5 6 1 2.5Z'/%3E%3C/svg%3E");
+}
+:is(.bifb,#bfch .dil13) button.bpre2-remove::after{display:none}
+:is(.bifb,#bfch .dil13) button:is(.bpre2-remove,.kiss-remove):is(:hover,:focus-visible){color:var(--acc);background:transparent}
+#bfch .dil13 .bpre:not(:has(.bpre2on:checked)) .title13,
+#bfch .dil13 .kiss-wizard.kiss-capable:not(.kiss-split) .title13{min-height:24px}
+#bfch .dil13 .kiss-stage:has(.kiss-remove){min-height:30px}
+/* Same title-row allocation in narrow saved cards when + becomes ×. */
+.bifb .bpre2-add{margin-right:7px}
+.bifb .kiss-remove{margin-block:-.5px}
