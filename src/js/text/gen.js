@@ -282,7 +282,7 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization){
   if(bi<0||bifPre2Used.has(bi))continue;
   if(!bifPre2ByGroup.has(bi))bifPre2ByGroup.set(bi,bfPre2Values(B[bi].el));
   const pair=bifPre2ByGroup.get(bi);
-  if(pair&&(pair[0]!==pdSize(e.b)||pair[1]!==pdNumber(e.q)))pre2.set(bi,pair);
+  if(pair)pre2.set(bi,pair);
  }
  for(const bi of pre2.keys())bifPre2Used.add(bi);
  const second=e=>{const f=pbOf(e);return f===e&&pre2.get(inB(e))||(String(f.b2||"").trim()?[pdSize(f.b2),pdNumber(f.q2)]:null)};
@@ -292,7 +292,12 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization){
   primary.get(b).push(e);
   if(e.brk?.length&&e.pB==null)e.pB=f.b;
   const steps=[[b,pdNumber(f.q)]];
-  const extra=second(e);if(extra)steps.push(extra);
+  const extra=second(e),bi=inB(e);
+  // Two explicitly entered identical group balloons are one two-device action.
+  // Keep the group key so participants share it, but neighboring stents/groups cannot absorb it.
+  if(f===e&&pre2.has(bi)&&extra[0]===b&&extra[1]===steps[0][1])
+   return {e,steps:[{d:b,p:extra[1],key:JSON.stringify([b,extra[1],"bif2",bi]),twice:true}]};
+  if(extra)steps.push(extra);
   return {e,steps:[...new Map(steps.map(([d,p])=>[JSON.stringify([d,p]),{d,p,key:JSON.stringify([d,p])}])).values()]};
  });
  const order=L=>Math.min(...L.map(LK));
@@ -314,7 +319,7 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization){
  const text=[];
  for(let i=0;i<sequence.length;i++){
   const current=sequence[i],next=sequence[i+1];
-  const paired=next&&current.target===next.target&&current.site===next.site;
+  const paired=next&&!current.step.twice&&!next.step.twice&&current.target===next.target&&current.site===next.site;
   text.push(prePhrase(current.target,current.step,paired?next.step:null));
   if(paired)i++;
  }
@@ -322,6 +327,10 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization){
 }
 
 function prePhrase(target,first,second){
+ if(first.twice){
+  const device=AS?.has("БК")||!AS?"Двумя БК":ab("БК","Двумя баллонными катетерами");
+  return `${device} ${first.d} мм последовательно выполнена предилатация ${target}${first.p?" давлением "+first.p+" атм":""}.`;
+ }
  const cuff=({d,p})=>d+" мм"+(p?" (давлением "+p+" атм.)":"");
  const device=second?bk()+" "+cuff(first)+" и БК "+cuff(second):bk()+" "+first.d+" мм";
  const start=device+(second?" последовательно":"")+" выполнена предилатация ";

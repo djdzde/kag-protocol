@@ -119,7 +119,8 @@ async function zoom(p,z){
 }
 const capture=(p,name)=>p.locator('#o2').screenshot({path:out+'/'+name+'.png',animations:'disabled'});
 
-(async()=>{
+module.exports={open,group,shown,state,find,exact,setNumber,realCopy,mode,undo,zoom,errors,out};
+if(require.main===module)(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
   const p=await open(b),base=await open(b,baseline);

@@ -1,0 +1,46 @@
+const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const {open,group,shown,state,exact,realCopy,mode,undo,errors,out}=require('./qa.cjs');
+const same=/Двумя (?:баллонными катетерами \(БК\)|БК) 2,5 мм последовательно выполнена предилатация [^.]+ давлением 14 атм\./g;
+const count=s=>(s.text.match(same)||[]).length;
+const two=s=>s.stats.includes('бифуркаций с двумя БК предилатации: 1');
+const repeated=s=>{assert.equal(count(s),1);assert.ok(two(s));assert.equal(exact(s,s.cards[0].id,'d'),'2,5');assert.equal(exact(s,s.cards[0].id,'p'),'14');assert.equal(s.errors,0)};
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']});
+try {
+ for(const m of ['dual','one','pci']){
+  const p=await open(b);const c=await group(p,{first:'25',p1:'14',second:['25','14']});
+  if(m!=='dual')await mode(p,m);
+  let s=await state(p);repeated(s);
+  assert.match(s.text,/Двумя баллонными катетерами \(БК\) 2,5 мм последовательно выполнена предилатация/);
+  assert.equal((s.text.match(/баллонными катетерами \(БК\)/g)||[]).length,1);
+  assert.equal(await realCopy(p),s.text);
+  await p.locator('#o2').screenshot({path:out+'/P1-identical-'+m+'.png',animations:'disabled'});
+  await shown(p,c);await c.locator('.bpre2-remove').click();
+  s=await state(p);assert.equal(count(s),0);assert.ok(!two(s));await undo(p);repeated(await state(p));
+  await p.close();console.log('PASS initial equal pair, dedup, clipboard, remove/Undo',m);
+ }
+ const p=await open(b);
+ const c=await group(p,{first:'20',p1:'12',second:['25','14']});await shown(p,c);
+ let s=await state(p);assert.match(s.text,/2,0 мм \(давлением 12 атм\.\) и БК 2,5 мм \(давлением 14 атм\.\) последовательно/);
+ await c.locator('.bpb').fill('25');await c.locator('.bpq').fill('14');await c.locator('.bpq').press('Tab');
+ repeated(await state(p));await undo(p);s=await state(p);
+ assert.match(s.text,/2,5 мм \(давлением 12 атм\.\) и БК 2,5 мм \(давлением 14 атм\.\) последовательно/);assert.ok(two(s));
+ assert.equal(count(s),0);
+ await c.locator('.bpq').fill('14');await c.locator('.bpq').press('Tab');
+ repeated(await state(p));
+ await group(p,{k:'ov',side:'vtk',first:'25',p1:'14',second:['25','14']});
+ s=await state(p);assert.equal(count(s),2);assert.match(s.text,/Двумя БК 2,5 мм последовательно/);
+ assert.ok(s.stats.includes('бифуркаций с двумя БК предилатации: 2'));
+ assert.equal(s.text,await realCopy(p));assert.equal(s.errors,0);
+ await p.locator('#o2').screenshot({path:out+'/P1-two-groups.png',animations:'disabled'});
+ await p.close();console.log('PASS equality by edit, distinct-pressure Undo, separate groups and second mention');
+ const q=await open(b);
+ await q.evaluate(()=>{const a=row('pm');$$('.v',a)[0].value='80';upd()});
+ await q.locator('.srow[data-k=pm] [data-addst]').evaluate(e=>e.click());
+ const e=q.locator('.srow[data-k=pm] .ent').last();
+ await e.locator('.ez').fill('3018');await e.locator('.eb').fill('25');await e.locator('.eq').fill('14');
+ await e.locator('.pre2a').click();await e.locator('.eb2').fill('25');await e.locator('.eq2').fill('14');await e.locator('.eq2').press('Tab');
+ s=await state(q);assert.equal(count(s),0);assert.ok(!two(s));
+ assert.match(s.text,/Баллонным катетером \(БК\) 2,5 мм выполнена предилатация [^.]+ давлением 14 атм\./);
+ assert.equal(s.errors,0);await q.close();console.log('PASS ordinary identical-pair legacy control');
+ assert.deepEqual(errors,[]);
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
