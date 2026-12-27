@@ -258,7 +258,7 @@ function bfFailureLocation(e){
 function bfReplacementChoices(b,role){
  const choices=$$(".srow:not(.hid) .bent[data-bf-break]").flatMap(e=>{
   const f=JSON.parse(e.dataset.bfBreak),loc=f.location||bfFailureLocation(e);
-  if(f.group!==b.dataset.seq||f.role!==role||f.bm!==$(".bm",b).value||f.bs!==$(".bs2",b).value||f.tech!==$(".bt",b).value||!arteryAvailable(loc.source))return [];
+  if(f.historical||f.group!==b.dataset.seq||f.role!==role||f.bm!==$(".bm",b).value||f.bs!==$(".bs2",b).value||f.tech!==$(".bt",b).value||!arteryAvailable(loc.source))return [];
   const dest=loc.transition?loc.target:loc.source,route=f.bm;
   if(role==="main"?(dest!==(TRM(route)?TRK(route):route)||TRM(route)&&loc.source!==TB(route)):dest!==f.bs)return [];
   return [{e,loc}];
@@ -393,7 +393,7 @@ function bfPickSync(b){
   const failed=!selected?bfReplacementChoices(b,role):[];
   const failures=$$(".bent[data-bf-break]").flatMap(e=>{
    const f=JSON.parse(e.dataset.bfBreak);
-   return f.group===b.dataset.seq&&f.role===role&&f.bm===$(".bm",b).value&&f.bs===$(".bs2",b).value&&f.tech===$(".bt",b).value?[{e,f}]:[];
+   return !f.historical&&f.group===b.dataset.seq&&f.role===role&&f.bm===$(".bm",b).value&&f.bs===$(".bs2",b).value&&f.tech===$(".bt",b).value?[{e,f}]:[];
   });
   const preexisting=new Set(failures.flatMap(({f})=>f.preexisting||[]));
   const lastFailure=Math.max(0,...failures.map(({e})=>Number(e.dataset.seq)));

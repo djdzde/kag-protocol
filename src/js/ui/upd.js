@@ -130,14 +130,16 @@ function stentCatalogHistory(rename){
  }
 }
 function saveStentCatalog(){
- const rows=$$("#mls .mi").map(r=>({old:r.dataset.original||"",name:$("input",r).value.trim()})),names=rows.map(r=>r.name).filter(Boolean),before=lst("stent");
+ const wizard=stentCatalogTrigger?.closest("#bfch")?.stentCatalog;
+ const rows=$$("#mls .mi").map(r=>({old:r.dataset.original||"",name:$("input",r).value.trim()})),names=rows.map(r=>r.name).filter(Boolean),before=wizard?.list?.()||lst("stent");
  const warn=message=>{$("#merror").textContent=message;$("#merror").hidden=false;return false};
  if(!names.length)return warn("Оставьте хотя бы одну модель стента.");
  if(new Set(names).size!==names.length)return warn("Названия моделей должны быть различными.");
- const wizard=$("#bfch")?.stentCatalog,used=new Set([...$$("select[data-ls=stent]").map(s=>s.value),...(wizard?.used()||[])]);
+ const used=new Set([...$$("select[data-ls=stent]").filter(s=>!wizard?.stage||s.closest("#bfch")).map(s=>s.value),...(wizard?.used()||[])]);
  const retained=new Map(rows.filter(r=>r.old&&r.name).map(r=>[r.old,r.name]));
  for(const old of before)if(used.has(old)&&!retained.has(old))return warn("Модель «"+old+"» используется в карточке или мастере. Сначала выберите другую модель.");
  const rename=new Map([...retained].filter(([a,b])=>a!==b));
+ if(wizard?.stage){wizard.stage(names,rename);return "draft"}
  LS.stent=names;wizard?.rename(rename);stentCatalogHistory(rename);relist(rename);return true;
 }
 function closeListEditor(){const trigger=stentCatalogTrigger;stentCatalogTrigger=null;$("#mod").hidden=true;$("#mod").classList.remove("stent-editor");if(trigger?.isConnected)trigger.focus({preventScroll:true})}

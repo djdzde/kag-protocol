@@ -3,7 +3,7 @@ function slX(L){const fcR=e=>{const c=$(".fcc",e);if(!c)return null;const v=$(".
 SRL().forEach(s=>{if(!arteryAvailable(s.dataset.k)||s.classList.contains("hid"))return;$$(".bent",s).forEach(e=>{const existing=L.find(o=>o.el===e),v=c=>$(c,e)?$(c,e).value:"",ix=$$(".es",e).map((x,n)=>x.checked?n:-1).filter(n=>n>=0),gb=$$(".egb",e).map(x=>x.checked);if(gb[0])ix.push(0,1);if(gb[1])ix.push(1,2);const I=[...new Set(ix)].sort();
 const b={k:s.dataset.k,ix:I.length?I:[0],ost:!!($(".eo2",e)&&$(".eo2",e).checked),ean:!!($(".ean",e)&&$(".ean",e).checked),n:v(".en"),z:v(".ez"),b:v(".eb"),q:v(".eq"),sq:+e.dataset.seq,o:parseFloat(v(".eord")),el:e};
 if(e.dataset.bfBreak){
- const info=JSON.parse(e.dataset.bfBreak),group=$$(".bifb").find(g=>g.dataset.seq===info.group&&$(".bm",g).value===info.bm&&$(".bs2",g).value===info.bs&&$(".bt",g).value===info.tech);
+ const info=JSON.parse(e.dataset.bfBreak),group=!info.historical&&$$(".bifb").find(g=>g.dataset.seq===info.group&&$(".bm",g).value===info.bm&&$(".bs2",g).value===info.bs&&$(".bt",g).value===info.tech);
  b.bfFailure=info;b.b=info.pre;b.q=info.pressure;b.b2=info.pre2||"";b.q2=info.pressure2||"";
  if($(".repeat-on",e)?.checked){b.repeatD=v(".rdb").trim();b.repeatP=v(".rdp").trim()}
  const members=group?L.filter(o=>!o.bap&&o.bf&&bfOfE(o.el)===group):[];

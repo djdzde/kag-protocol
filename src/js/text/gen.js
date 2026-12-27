@@ -40,7 +40,7 @@ function ffrItems(){
 }
 /* этап 3: gen() = сборка текста genT() + применение записей в страницу (FX) после неё */
 function gen(){const FX=[];window.GFX=FX;try{window.MDLON=1;prepareModelRows();MEL=modelElementMap;const M=MODEL(),els=MEL;MEL=null;window.MDLON=0;GM=M;GMV=MVIEW(M,els);try{genT(FX,M)}catch(e){/* запасной путь: если модели чего-то не хватило — собрать текст по странице, как до этапа 3 */ERR(e);FX.length=0;GM=null;GMV=null;window.GENFB=(window.GENFB||0)+1;genT(FX,M)}}finally{if(SEM)SEM.byRow=null;window.SEM=SEM;GM=null;GMV=null;MEL=null;window.MDLON=0;window.GFX=null;window.GFXAPPLY=1;try{FX.forEach(f=>f())}finally{window.GFXAPPLY=0}}}
-function genT(FX,M,plannedNumbers,plannedCells,plannedKisses){
+function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections){
  const cellPlans=new Map(),cellRanges=[],kissPlans=new Map();
  FX.push(()=>{
   window.pciCellTokens={text:GEN.o2||"",ranges:cellRanges};
@@ -498,7 +498,7 @@ const repeatFailure=(b,cell)=>{const d=PRESSURES.normDia(b.repeatD||""),p=PRESSU
  const native=`${oc?"зоны окклюзии ":"стеноза "}${ost?(ix.length===1&&ix[0]===0?"устья ":"устья и "+spg(ix,k)+" "):spg(ix,k)+" "}${sh(k)}`;
  return `${bk()} ${d} мм выполнена повторная ${cell?"дилатация "+cell:"предилатация "+native} давлением ${p} атм.`;
 };
-const previouslyImplantedCell=b=>{const f=b.bfFailure,g=f&&B.find(x=>x.el.dataset.seq===f.group&&x.bm===f.bm&&x.bs===f.bs&&x.tech===f.tech&&x.prv);if(!g||f.role!=="side"||!["T","tt","cul"].includes(f.tech))return"";const inv=TRM(f.bm)&&TB(f.bm)===f.bs;return `ячейки стента ${TRM(f.bm)?sh(TB(f.bm))+"-"+sh(TRK(f.bm)):sh(f.bm)} ${inv?"в направлении дистального отдела "+sh(f.bs):"в устье "+sh(f.bs)}`};
+const previouslyImplantedCell=b=>{const f=b.bfFailure,g=f&&!f.historical&&B.find(x=>x.el.dataset.seq===f.group&&x.bm===f.bm&&x.bs===f.bs&&x.tech===f.tech&&x.prv);if(!g||f.role!=="side"||!["T","tt","cul"].includes(f.tech))return"";const inv=TRM(f.bm)&&TB(f.bm)===f.bs;return `ячейки стента ${TRM(f.bm)?sh(TB(f.bm))+"-"+sh(TRK(f.bm)):sh(f.bm)} ${inv?"в направлении дистального отдела "+sh(f.bs):"в устье "+sh(f.bs)}`};
 const failedAttempt=(b,cell)=>{const o=R(row(b.k)),oc=o&&o.occ&&(o.ocs||o.ocx||o.oost||b.ix.some(i=>o.oc[i]));return [brokenFailureText(b,oc),repeatFailure(b,cell)].filter(Boolean).join(" ")};
 const brkT=e=>{if(!e.brk||!e.brk.length||e.brkD)return"";e.brkD=1;const o=R(row(e.k)),oc=!e.k.startsWith("g_")&&o.occ&&(o.ocs||o.ocx||o.oost||e.ix.some(i=>o.oc[i]));
 const r=e.brk.slice().sort((a,b)=>a.sq-b.sq).map(b=>b.bfFailure?failedAttempt(b,e.repeatCell):brokenFailureText(b,oc));
@@ -566,7 +566,7 @@ const dxContext=(e,sb,tail)=>{
 };
 const dxLead=(e,sb,tail)=>{
  const d=dxR(e);if(!d)return "";
- const ctx=dxContext(e,sb,tail);e.dxContext=ctx;
+ const ctx=dxContext(e,sb,tail);e.dxContext=ctx;if(plannedDissections)plannedDissections.set(dxOf(e.el),ctx);
  const c=RL(dxOf(e.el)),ui={options:ctx.ui,chosen:ctx.chosen,invalid:ctx.invalid};
  FX.push(()=>window.DXLOCUI?.(c,ui));
  const p=ctx.place;let where="";

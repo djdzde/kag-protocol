@@ -628,3 +628,12 @@ dialog.dualA[open]{height:fit-content}
 .ent .eh .dc:has(.ebf):not([hidden]){white-space:nowrap}
 /* Only the active ordinary provisional shortcut survives the inbif affordance hide. */
 .ent.inbif:not([data-dual-role]) .g-loc label:has(>.ebf):not([hidden]){display:inline-flex!important}
+
+/* Optional device parameters must not push the rebuild's primary action out
+   of the initial wizard viewport. */
+.wiz-rebuild-options{grid-column:1/-1;color:var(--mut);font-size:12px}
+.wiz-rebuild-options summary{cursor:pointer}
+.wiz-rebuild-options[open]>*+*{margin-top:6px}
+.wiz-rebuild-options label.c{display:flex;align-items:center;width:max-content}
+.wiz-rebuild-options input[type=checkbox]{width:auto}
+.wiz-rebuild-note{display:block;color:var(--mut);text-align:center}

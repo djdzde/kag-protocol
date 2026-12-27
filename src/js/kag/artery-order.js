@@ -133,7 +133,7 @@ const BIF_SCENE=(()=>{
    overlap:!opts.ostial&&!!record?.overlap,linked:true,member:[],role,number,card:record?.card};
  }
  function assemble(card,tech,opts){
-  const t=topology(card,tech),all=opts.models||recorded();
+  const t=topology(card,tech),all=(opts.models||recorded()).filter(p=>!opts.exclude?.includes(String(p.id)));
   const ids=new Map((opts.nums||[]).map(([number,id])=>[String(id),number]));
   const rec=card.isConnected?BIFREC().find(b=>b.el===card):null;
   const own=opts.entries||rec?.st.map(x=>x.el)||[];
@@ -269,6 +269,166 @@ window.bifMini=(b,nums)=>{
   part.onmouseleave=part.onblur=()=>peer.forEach(x=>x.classList.remove("lit12"));
  }
 };
+// Edit builds a replacement plan while the original case remains untouched.
+const bfEditFields=["bpb","bpq","bpb2","bpq2",...KFINAL,...KINTER,"pb","pp"];
+const bfEditConfig=b=>["bm","bs2","bt"].map(name=>$("."+name,b).value);
+const bfEditPrior=b=>$(".bprv",b).checked&&!$(".bpv",b).hidden;
+const bfEditTechs=(b,route=$(".bm",b).value)=>bfEditPrior(b)?["T","tt","cul"]:
+ PTY(route)?["prov","tt","rtt","T","rT","cul"]:BTD;
+const bfEditCaseSnapshot=()=>{const body=document.body.cloneNode(true),src=$$("input,select,textarea",document.body);
+ $$("input,select,textarea",body).forEach((el,i)=>{
+  const o=src[i];if(el.tagName==="SELECT")el.selectedIndex=o.selectedIndex;else if(el.type!=="file")el.value=o.value;
+  if(el.type==="checkbox"||el.type==="radio")el.checked=o.checked;
+ });return body
+};
+function bfEditMembership(b){
+ const group=b.dataset.seq,ids=new Set((b.dataset.mem||"").split(",").filter(Boolean));
+ const picks=new Map($$("[data-bf-pick]",b).filter(e=>e.value).map(e=>[e.value,e.dataset.bfPick]));
+ const allowed=bfEditPrior(b)?["side"]:$(".bt",b).value==="prov"?["main"]:["main","side"],used=new Set();
+ const members=new Map();
+ for(const e of $$(".srow .ent,.srow .bent")){
+  const id=e.dataset.seq,belongs=e.dataset.bfx===group,checked=$(".ebf",e)?.checked;
+  if(e.matches(".bent"))continue; // a failure is history, never an implanted member
+  const candidates=checked?bfCands(e.closest(".srow").dataset.k):[];
+  if(!belongs&&!ids.has(id)&&!picks.has(id)&&(!checked||e.dataset.bfx||!candidates.includes(b)))continue;
+  if(e.matches(".bap")||!checked||e.dataset.bfx&& !belongs||!candidates.includes(b)||!belongs&&candidates.length!==1)
+   throw Error("Связь старого стента с бифуркацией неоднозначна. Уточните состав группы.");
+  const match=allowed.filter(role=>bfPickInfo(b,role,e).exact);
+  const role=e.dataset.bfPickRole||picks.get(id)||(match.length===1?match[0]:"");
+  if(!match.includes(role)||picks.has(id)&&picks.get(id)!==role||used.has(role))
+   throw Error("Не удалось однозначно определить роль старого стента. Уточните состав группы.");
+  used.add(role);members.set(id,role);
+ }
+ if([...picks.keys()].some(id=>!members.has(id))||[...ids].some(id=>!members.has(id)))
+  throw Error("Состав группы изменился. Откройте редактирование заново.");
+ return members;
+}
+function bfEditDraftParams(edit,b,key){
+ const saved=edit.parameters.get(key);if(saved)return saved;
+ const old=edit.live,[m,s,t]=bfEditConfig(b),[om,os,ot]=edit.config,exact=m===om&&s===os&&t===ot,
+  route=kissRoute(b),prior=edit.kissRoute,common=route.every(v=>prior.includes(v)),
+  sameStep=t===ot||t!=="prov"&&ot!=="prov"&&t!=="crush"&&ot!=="crush"&&!bfEditPrior(b);
+ const vals=Object.fromEntries(bfEditFields.map(f=>[f,$("."+f,old).value]));
+ const params={...vals,kk:$(".kk",old).checked,bpre2on:$(".bpre2on",old).checked,ksep:$(".ksep",old).checked};
+ // Predilatation belongs to this junction and its initial stage, not a row number.
+ if(!common||!sameStep){for(const f of ["bpb","bpq","bpb2","bpq2"])params[f]="";params.bpre2on=false}
+ if(m!==om||!sameStep){params.pb=params.pp=""}
+ if(!sameStep)for(const f of KFINAL)params[f]="";
+ if(!exact){for(const f of KINTER)params[f]="";params.ksep=false}
+ kissRemap(params,prior,route);
+ edit.parameters.set(key,params);
+ return params;
+}
+function bfEditDeviceRoute(e){
+ const {confirmed,...route}=bfFailureLocation(e);
+ if(!route.transition){delete route.target;delete route.end}
+ return JSON.stringify(route);
+}
+function bfEditFailures(group){
+ return $$(".srow .bent[data-bf-break]").filter(e=>JSON.parse(e.dataset.bfBreak).group===group);
+}
+function bfEditMutation(target,b,edit,choices,roles,applyPlan,verifyDependencies=true){
+ const group=target.dataset.seq,exact=bfEditConfig(b).every((v,i)=>v===edit.config[i]);
+ const entries=new Map($$(".srow .ent[data-seq]").map(e=>[e.dataset.seq,e]));
+ const fields=bfEditConfig(b);
+ const oldEntries=[...edit.members].map(([id,role])=>{
+  const e=entries.get(id);if(!e)throw Error("Состав группы изменился. Откройте редактирование заново.");
+  return {e,id,role,route:bfEditDeviceRoute(e)};
+ });
+ const ord=$(".bord",target);
+ if(!ord.value.trim()){
+  const explicit=oldEntries.map(({e})=>parseFloat($(".eord",e).value)).filter(Number.isFinite);
+  if(explicit.length)ord.value=String(Math.floor(Math.min(...explicit)));
+ }
+ for(const [i,name] of ["bm","bs2","bt"].entries()){
+  const sel=$("."+name,target);sel.value=fields[i];
+  if(sel.selectedOptions[0]){sel.selectedOptions[0].hidden=false;sel.selectedOptions[0].disabled=false}
+ }
+ target.dataset.bfPick="1";
+ for(const k of ["bfNoAutomain","bfNoAutoside","bfReplacemain","bfReplaceside","bfBranchState"])delete target.dataset[k];
+ if(!exact)delete target.dataset.cellBalloon;
+ for(const k of kissRoute(b).filter(k=>edit.reveal.has(k))){
+  const r=row(k),sr=$('.srow[data-k="'+k+'"]');r.classList.remove("hid");sr.classList.remove("hid");
+ }
+ for(const {e} of oldEntries)e.remove();
+ const ids=applyPlan(target,choices,true);
+ for(const role of roles){
+  const e=$('.srow .ent[data-seq="'+ids[role]+'"]');
+  if(!e||!$(".ebf",e).checked||e.dataset.bfx!==group||e.dataset.bfPickRole!==role||!bfPickInfo(target,role,e).exact||unresolvedRcaTransition(e))
+   throw Error("Не удалось связать новый стент с ветвью. Проверьте локализацию.");
+ }
+ const map=new Map();
+ for(const {id,route,role} of oldEntries){
+  const to=$('.srow .ent[data-seq="'+ids[role]+'"]');
+  // Same anatomical route, branch role and operative phase; no number-based remap.
+  if(exact&&to&&route===bfEditDeviceRoute(to))map.set(id,to);
+ }
+ if(exact&&target.dataset.cellBalloon){
+  const cell=cellOverride(target);
+  const key=cell.key?JSON.parse(cell.key):null;
+  // A cell override is deliberately not copied by ordinal. Renew its key
+  // only for the same recipient anatomy and actual main/side PLAN phase.
+  const matching=key?.length===6&&key.slice(0,3).every((v,i)=>v===fields[i])&&
+   key.slice(4).every(list=>Array.isArray(list)&&list.every(id=>map.has(String(id))));
+  if(matching){
+   cell.key=JSON.stringify([...key.slice(0,4),...key.slice(4).map(list=>list.map(id=>+map.get(String(id)).dataset.seq).sort())]);
+   target.dataset.cellBalloon=JSON.stringify(cell);
+  }else delete target.dataset.cellBalloon;
+ }
+ if(!verifyDependencies)return ids;
+ const compatible=(id,message)=>{
+  const dest=map.get(id);if(!dest)throw Error(message+" Уточните привязку в исходном случае.");
+  return dest
+ };
+ for(const dc of $$(".srow .dxc")){
+  if(edit.members.has(dc.dataset.ent)){
+   const e=compatible(dc.dataset.ent,"Диссекция не соответствует маршруту нового стента.");
+   dc.dataset.ent=e.dataset.seq;e.after(dc)
+  }
+  const edge=(dc.dataset.dxLocation||"").match(/^edge:([^:]+):/);
+  if(edge&&edit.members.has(edge[1])){
+   const e=compatible(edge[1],"Край стента, указанный для диссекции, больше не определён.");
+   dc.dataset.dxLocation=dc.dataset.dxLocation.replace(/^edge:[^:]+:/,"edge:"+e.dataset.seq+":");
+  }
+ }
+ for(const cut of $$("[data-cut-after]"))if(edit.members.has(cut.dataset.cutAfter)){
+  const e=compatible(cut.dataset.cutAfter,"Не определена связь режущего БК с новым стентом.");
+  cut.dataset.cutAfter=e.dataset.seq;
+ }
+ for(const {e,id} of oldEntries){
+  const phys=$(".fcc",e),pre=$(".epo",e).value;
+  if(phys)compatible(id,"Не определена привязка контрольного ФРК/МРК.").append(phys);
+  if(pre)$(".epo",compatible(id,"Не определена привязка отдельного этапа предилатации.")).value=pre;
+ }
+ for(const e of bfEditFailures(group)){
+  const f=JSON.parse(e.dataset.bfBreak);
+  if(f.historical)continue;
+  const to=$('.srow .ent[data-seq="'+ids[f.role]+'"]');
+  const same=f.bm===fields[0]&&f.bs===fields[1]&&f.tech===fields[2];
+  const loc=f.location||bfFailureLocation(e),{confirmed,...physical}=loc;
+  if(!physical.transition){delete physical.target;delete physical.end}
+  if(!same||!to||JSON.stringify(physical)!==bfEditDeviceRoute(to)){
+   // Cell repeat depends on a physically demonstrated earlier implant. The
+   // standalone history cannot move it to a new route or fabricate that implant.
+   if($(".repeat-on",e)?.checked&&f.role==="side"&&["T","tt","cul"].includes(f.tech))
+    throw Error("Повторная дилатация ячейки относится к прежней конфигурации. Сохраните совместимый маршрут для этой попытки.");
+   f.historical=true;e.dataset.bfBreak=JSON.stringify(f)
+  }
+ }
+ return ids;
+}
+function bfEditRestore(snapshot,seq,hist,globals){
+ const main=$("main"),copy=$("main",snapshot);
+ main.replaceChildren(...copy.childNodes);
+ // Moving rather than recreating children keeps live input state, including
+ // values which are not reflected in markup.
+ SEQ=seq;HIST.splice(0,HIST.length,...hist);
+ copiedTexts.clear();for(const [id,value] of globals.copies)copiedTexts.set(id,value);
+ for(const k of Object.keys(SYNS))delete SYNS[k];Object.assign(SYNS,globals.syn);
+ SYNSIG=globals.synsig;
+ upd(1);
+ $("#undo").disabled=HIST.length<2;
+}
 function applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTouched,isTransition,setStart,endInput,endKeys,routeCard}){
   $("#stent").checked=true;
   const ids={};
@@ -282,6 +442,8 @@ function applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTo
     $(".ez",e).value=choice.size?zs(choice.size):"";
     $(".en",e).value=choice.model;
     $(".epp",e).value=choice.pressure;
+    if(edit&&choice.guide&&GZ_MODELS.includes(choice.guide)){gzAdd(e);$(".gzm",e).value=choice.guide}
+    if(edit){for(const f of [".eb",".eq",".edb",".edp",".edp2"])$(f,e).value="";$(".wireSupport",e).checked=choice.support==="1"}
     if(isTransition(role)&&keys.main==="tr"){
      const toggle=$(".tr1",e),target=$(".trs",e),dest=TRK(route);
      if(toggle.checked&&target.value!==dest){
@@ -299,6 +461,7 @@ function applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTo
    }
    ids[role]=e.dataset.seq;
    const linked=edit&&!relink&&!bfSideGeometry(target,e,role)||bfPickLink(target,role,e,choice.sideConfirmed);
+   if(edit&&!linked)throw Error("Не удалось связать новый стент с ветвью.");
    if(linked&&isTransition(role)){
     if(choice.el&&choice.loc)setStart(e,choice.loc);
     const end=endInput(e);
@@ -324,6 +487,12 @@ function bifPlanValid(card,roles,choices,keys,exactOnly=false){
   return info.exact||!exactOnly&&info.canSet;
  });
 }
+function bfEditCatalogOptions(names){
+ return '<option value="" disabled selected>Выберите модель…</option>'+names.map(n=>'<option>'+catalogEsc(n)+'</option>').join("")+'<option value="__ed">✎ изменить список…</option>';
+}
+function bfEditCatalogMarkup(names){
+ return '<select class="en" data-ls="stent" name="model" aria-label="Модель стента">'+bfEditCatalogOptions(names)+'</select><button type="button" class="sm" data-ed="stent" title="Изменить список стентов">✎</button>';
+}
 function wizard(b,tech){
  FT=tech;
  $(".bt",b).value=tech;
@@ -332,18 +501,18 @@ function wizard(b,tech){
  const roles=(tech==="prov"?["main"]:["main","side"]).filter(role=>!(edit&&role==="main"&&$(".bprv",b).checked&&!$(".bpv",b).hidden));
  const keys={main:TB(route),side:$(".bs2",b).value};
  const labels={main:TRM(route)?TNM(route):ag(route).n,side:ag(keys.side).n};
- const chosen=edit?.chosen?.[tech]||{},draft=edit?.draft||{};
- // The catalog editor can query and rename the currently retained wizard
- // drafts without rebuilding step, route, choices or physical implant IDs.
- const catalogDrafts=()=>[...new Set([...Object.values(draft),...Object.values(chosen),...Object.values(BFEDIT?.chosen||{}).flatMap(Object.values)])].filter(Boolean);
- host.closest("#bfch").stentCatalog={used:()=>catalogDrafts().map(x=>x.model).filter(Boolean),rename:map=>{for(const x of catalogDrafts())if(map.has(x.model))x.model=map.get(x.model)}};
-
+ const key=JSON.stringify(bfEditConfig(b)),staged=edit?.drafts.get(key)||{chosen:{},draft:{}};
+ const {chosen,draft}=staged;
+ if(edit)edit.drafts.set(key,staged);
+ const modal=host.closest("#bfch");
+ const catalogDrafts=()=>edit?[...edit.drafts.values()].flatMap(x=>[...Object.values(x.draft),...Object.values(x.chosen)]):[...Object.values(draft),...Object.values(chosen)];
+ modal.stentCatalog={used:()=>catalogDrafts().map(x=>x.model).filter(Boolean),rename:map=>{for(const x of catalogDrafts())if(map.has(x.model))x.model=map.get(x.model)}};
  if(edit){
-  edit.chosen??={};edit.chosen[tech]=chosen;edit.draft=draft;
-  for(const role of roles){
-   const choices=edit.entries.filter(e=>!Object.values(chosen).some(x=>x.el===e)&&bfPickInfo(b,role,e).exact);
-   const found=choices.find(e=>e.dataset.bfPickRole===role)||choices[0];
-   if(found&&!chosen[role])chosen[role]={el:found,name:"№ "+$(".enum",found).textContent};
+  modal.stentCatalog.list=()=>edit.catalog||lst("stent");
+  modal.stentCatalog.stage=(names,rename)=>{
+   edit.catalog=names;modal.stentCatalog.rename(rename);
+   const select=$(".wform select[name=model]",host);
+   if(select){const v=rename.get(select.value)||select.value;select.innerHTML=bfEditCatalogOptions(names);select.value=names.includes(v)?v:"";}
   }
  }
  const isTransition=role=>role==="main"&&TRM(route);
@@ -351,6 +520,7 @@ function wizard(b,tech){
  const endInput=e=>$(keys.main==="tr"?".trt":".ext",e);
  const locNames={o:"Устье",0:"Проксимальная треть",b0:"Граница П/С",1:"Средняя треть",b1:"Граница С/Д",2:"Дистальная треть"};
  const locKeys=["o","0","b0","1","b1","2"],endKeys=["0","1","2"];
+ const blank=edit?'<option value="" disabled>Выберите…</option>':"";
  const locOptions=arr=>arr.map(i=>`<option value="${i}">${locNames[i]}</option>`).join("");
  function setStart(e,loc){
   if(!locKeys.includes(loc))return;
@@ -362,12 +532,9 @@ function wizard(b,tech){
   e.dataset.m="1";
  }
  const titles=roles.map(r=>r==="main"?"Основная ветвь":"Боковая ветвь").concat("Дилатация");
- const params=edit?.params||{kk:$(".kk",b).checked,bpre2on:$(".bpre2on",b).checked,ksep:$(".ksep",b).checked};let kissTouched=!!edit?.kissTouched;
- if(!edit?.params)for(const field of ["bpb","bpq","bpb2","bpq2",...KFINAL,...KINTER,"pb","pp"])params[field]=$("."+field,b).value;
- if(edit){
-  kissRemap(params,edit.kissRoute||kissRoute(edit.live),kissRoute(b));
-  edit.kissRoute=kissRoute(b);edit.params=params;
- }
+ const params=edit?bfEditDraftParams(edit,b,key):{kk:$(".kk",b).checked,bpre2on:$(".bpre2on",b).checked,ksep:$(".ksep",b).checked};
+ let kissTouched=!!staged.kissTouched;
+ if(!edit)for(const field of bfEditFields)params[field]=$("."+field,b).value;
 
  function balloons(map){
   const line=(label,d,p,remove="",role="")=>`<div class="ball11"><b class="${role}">${wizEscape(label)}${remove}</b><input name="${d}" inputmode="decimal" aria-label="${label}, мм" placeholder="мм"><input name="${p}" inputmode="decimal" aria-label="${label}, атм"></div>`;
@@ -377,7 +544,7 @@ function wizard(b,tech){
    <section data-stage="pre" class="bpre"><input class="bpre2on" name="bpre2on" type="checkbox" hidden ${params.bpre2on?"checked":""}>${title("Предилатация "+bfPre2Button(true,'aria-expanded="false"'))}${line(vessel,"bpb","bpq")}<div class="bpre2-reveal"><div>${line("Второй БК","bpb2","bpq2",bfPre2Button(false))}</div></div></section>
    <section data-stage="kiss" class="kiss-wizard"><input name="ksep" type="checkbox" hidden>${title('<label><input type="checkbox" name="kk" role="switch">«Киссинг»-дилатация '+kissPlus()+'</label>')}<div class="kiss-reveal"><div><div class="kiss-stage">Промежуточный ${kissRemove()}</div>${line(kLabels[0],"ki1","ki1p","","kiss-role-0")}${line(kLabels[1],"ki2","ki2p","","kiss-role-1")}<div class="kiss-stage kiss-final-caption">Финальный</div></div></div>${line(kLabels[0],"k1","k1p","","kiss-role-0")}${line(kLabels[1],"k2","k2p","","kiss-role-1")}</section>
    <section data-stage="pot">${title('ПОТ <small>NC</small>')}${line(vessel,"pb","pp")}</section>
-   <button class="create11">${edit?"Сохранить бифуркацию":"Создать бифуркацию"}</button><p class="wiz-edit-message" role="status" hidden></p></div>`;
+   <button class="create11">${edit?"Сохранить бифуркацию":"Создать бифуркацию"}</button>${edit?'<small class="wiz-rebuild-note">Будут заменены только стенты этой бифуркации.</small>':""}<p class="wiz-edit-message" role="status" hidden></p></div>`;
   const svg=$("svg",map);
   const cell=lastPlanNumbers?.cell,kissPlan=lastPlanNumbers?.kiss;
   let stage="pre";
@@ -437,7 +604,7 @@ function wizard(b,tech){
   for(const el of $$("input",body)){
    const field=el.name;
    if(el.type==="checkbox")el.checked=!!params[field];else el.value=params[field];
-   el.oninput=()=>{if(field==="kk"){kissTouched=true;if(edit)edit.kissTouched=true}params[field]=el.type==="checkbox"?el.checked:el.value;sync()};
+   el.oninput=()=>{if(field==="kk"){kissTouched=true;if(edit)staged.kissTouched=true}params[field]=el.type==="checkbox"?el.checked:el.value;sync()};
   }
   for(const button of $$(".bpre2-add,.bpre2-remove",body))button.onclick=()=>{
    const show=button.classList.contains("bpre2-add");
@@ -468,37 +635,66 @@ function wizard(b,tech){
   const g=chosen.side?.el&&bfSideGeometry(b,chosen.side.el,"side");
   if(g&&chosen.side.sideConfirmed!==g.signature&&!bfSideClin(b,chosen.side.el)){if(g.tech==="T"){index=roles.indexOf("side");show();return}else chosen.side.sideConfirmed=g.signature}
   if(edit){
-   const message=$(".wiz-edit-message",body);
-   const say=text=>{message.textContent=text;message.hidden=false};
-   if(!target.isConnected){say("Карточка больше недоступна");return}
-   const chosenEntries=roles.map(role=>chosen[role]?.el).filter(Boolean);
-   if(!bifPlanValid(b,roles,chosen,keys)){say("Проверьте выбранные стенты и заполните размеры");return}
-   const detached=edit.entries.filter(e=>!chosenEntries.includes(e));
-   const changed=["bm","bs2","bt"].some(name=>$("."+name,target).value!==$("."+name,b).value)||detached.length||roles.some(role=>!edit.entries.includes(chosen[role].el));
-   const signature=JSON.stringify([tech,route,keys.side,roles.map(role=>chosen[role].el?.dataset.seq)]);
-   if(changed&&edit.confirmed!==signature){
-    edit.confirmed=signature;
-    const notes=[];
-    if(detached.length)notes.push("Самостоятельными станут стенты "+detached.map(e=>"№ "+$(".enum",e).textContent).join(", ")+".");
-    const oldSide=$(".bs2",target).value,value=$(".bfv",target)?.value.trim();
-    if(value&&(tech!=="prov"||oldSide!==keys.side))notes.push("Измерение "+BNm(oldSide)+" "+value+" сохранится, но исчезнет из протокола этой бифуркации.");
-    say((notes.join(" ")||"Изменится техника, направление или состав бифуркации.")+" Нажмите «Сохранить бифуркацию» ещё раз.");
-    return;
-   }
-   if(changed){
-    for(const name of ["bm","bs2","bt"])$("."+name,target).value=$("."+name,b).value;
-    target.dataset.bfPick="1";
-    for(const e of detached){
-     delete e.dataset.bfPickTransition;
-     delete e.dataset.bfauto;
-     bfPickClear(e);
+   const message=$(".wiz-edit-message",body),say=text=>{message.textContent=text;message.hidden=false};
+   if(edit.saving)return;
+   try{
+    if(!target.isConnected||bfEditConfig(target).some((v,i)=>v!==edit.config[i])||
+      JSON.stringify([...bfEditMembership(target)])!==JSON.stringify([...edit.members]))
+     throw Error("Состав группы изменился. Откройте редактирование заново.");
+    if(edit.error)throw Error(edit.error);
+    if(!bfEditTechs(target,route).includes(tech)||kissRoute(b).some(k=>!arteryAvailable(k)||!(vis(k)||ohid(k)||edit.reveal.has(k)))||
+      new Set(kissRoute(b)).size!==2||b.dataset.src==="pka"&&kissRoute(b).some(k=>!rcaDestinationEligible(k)))
+     throw Error("Выбранные ветви или техника недоступны.");
+    if(bfEditPrior(target)&&(route!==edit.config[0]||keys.side!==edit.config[1]))
+     throw Error("Ветви заданы ранее установленным стентом.");
+    const measurement=$(".bfv",target);
+    if(measurement.value.trim()&&(tech!=="prov"||route!==edit.config[0]||keys.side!==edit.config[1]))
+     throw Error("Измерение ФРК/МРК относится к прежней ветви и этапу. Уточните его в исходном случае.");
+    if(!bifPlanValid(b,roles,chosen,keys)||roles.some(role=>chosen[role].el||!locKeys.includes(chosen[role].loc)||
+      isTransition(role)&&!endKeys.includes(chosen[role].end)||!(edit.catalog||lst("stent")).includes(chosen[role].model)||
+      !PRESSURES.normalize(chosen[role].pressure)))
+     throw Error("Заполните локализацию, модель, размер и давление каждого нового стента.");
+    const mandatory=new Set(params.bpre2on?["bpb","bpq","bpb2","bpq2"]:[]);
+    if(params.bpb.trim())mandatory.add("bpq");
+    if(params.pb.trim())mandatory.add("pp");
+    if(params.kk)for(const f of [...KFINAL,...(params.ksep?KINTER:[])])mandatory.add(f);
+    if(tech==="crush"||tech==="dk")for(const f of KFINAL.slice(0,2))mandatory.add(f);
+    for(const f of bfEditFields){
+     const n=["bpb","bpb2","k1","k2","ki1","ki2","pb"].includes(f)?PRESSURES.normDia:PRESSURES.normalize;
+     const v=params[f].trim();
+     if((v||mandatory.has(f))&&!n(v))throw Error("Заполните корректные диаметры и давления для выбранных этапов.");
     }
-   }
-   edit.relink=!!changed;
+    const snapshot=bfEditCaseSnapshot(),seq=SEQ,hist=HIST.slice(),copies=[...copiedTexts].map(([id,v])=>[id,{...v}]),
+     syn=JSON.parse(JSON.stringify(SYNS)),synsig=SYNSIG,oldCatalog=LS.stent;
+    // The exact same mutation is used for preview, validation, and commit.
+    const expected=simulatePlan(chosen,true);
+    const beforeOther=$$(".srow .ent:not(.bap)").filter(e=>!edit.members.has(e.dataset.seq)).map(e=>[e,e.dataset.bfx,$(".ebf",e).checked,e.dataset.bfPickRole]);
+    edit.saving=true;
+    let ids;
+    try{
+     snap();
+     if(edit.catalog)LS.stent=edit.catalog;
+     ids=bfEditMutation(target,b,edit,chosen,roles,applyPlan);
+     upd(1);
+     if(roles.some(r=>expected[r]!==Number($(".srow .ent[data-seq="+JSON.stringify(ids[r])+"]")?.dataset.on)+1)||
+       beforeOther.some(([e,g,on,r])=>!e.isConnected||e.dataset.bfx!==g||$(".ebf",e).checked!==on||e.dataset.bfPickRole!==r))
+      throw Error("Новые стенты изменили состав или порядок других устройств.");
+     snap();
+    }catch(error){
+     if(oldCatalog===undefined)delete LS.stent;else LS.stent=oldCatalog;
+     bfEditRestore(snapshot,seq,hist,{copies,syn,synsig});
+     edit.live=$(".bifb[data-seq="+JSON.stringify(target.dataset.seq)+"]");edit.trigger=$(".bf-edit",edit.live);
+     throw error
+    }finally{edit.saving=false}
+    if(edit.catalog){relist();window.PERSIST?.()}
+    close(false);
+    for(const r of roles)Disclosure.create($(".srow .ent[data-seq="+JSON.stringify(ids[r])+"]"));
+   }catch(error){say(error.message||"Не удалось сохранить бифуркацию. Исходный случай сохранён.")}
+   return
   }
   const freshRoles=roles.filter(role=>!chosen[role].el);
-  const ids=applyPlan(target,chosen,edit?.relink);
-  if(edit){close(false);upd()}else close(true);
+  const ids=applyPlan(target,chosen);
+  close(true);
   for(const role of freshRoles)Disclosure.create($$(".ent").find(e=>e.dataset.seq===ids[role]));
  }
  function applyPlan(target,choices,relink){
@@ -507,58 +703,56 @@ function wizard(b,tech){
 
  let lastPlanKey,lastPlanNumbers;
  function plannedNumbers(choices){
-  const key=JSON.stringify(roles.map(role=>{
-   const c=choices[role];
-   return [c?.el?.dataset.seq,c?.loc,c?.end,c?.sideConfirmed];
-  }));
-  if(key===lastPlanKey)return lastPlanNumbers;
-  lastPlanKey=key;lastPlanNumbers={};
-  // This is a read-only protocol pass. All card edits and deferred UI writes
-  // are confined to the detached snapshot or discarded.
-  const snapshot=document.body.cloneNode(true);
-  const fields=$$("input,select,textarea",document.body);
-  $$("input,select,textarea",snapshot).forEach((el,i)=>{
-   const source=fields[i];
-   if(el.tagName==="SELECT")el.selectedIndex=source.selectedIndex;
-   else if(el.type!=="file")el.value=source.value;
-   if(el.type==="checkbox"||el.type==="radio")el.checked=source.checked;
-  });
-  const seq=SEQ,oldView=GMV,oldSemantic=SEM,oldPublished=window.SEM,oldGenerated={...GEN};
-  const oldAS=AS,oldSF=SF,oldEffects=window.GFX;
-  const fx=[],numbers=new Map(),cells=new Map(),kisses=new Map(),seqOf=x=>x?.dataset.seq;
+  const signature=JSON.stringify([roles.map(role=>{
+   const c=choices[role];return [c?.el?.dataset.seq,c?.loc,c?.end,c?.sideConfirmed];
+  }),params]);
+  if(signature===lastPlanKey)return lastPlanNumbers;
+  lastPlanKey=signature;
+  try{lastPlanNumbers=simulatePlan(choices)}catch(_){lastPlanNumbers={}}
+  return lastPlanNumbers;
+ }
+ function simulatePlan(choices,strict=false){
+  const snapshot=bfEditCaseSnapshot(),seq=SEQ,oldView=GMV,oldSemantic=SEM,oldPublished=window.SEM,oldGenerated={...GEN};
+  const oldAS=AS,oldSF=SF,oldEffects=window.GFX,oldCatalog=LS.stent;
+  const fx=[],numbers=new Map(),cells=new Map(),kisses=new Map(),seqOf=x=>x?.dataset.seq,result={};
   try{
    GMV=snapshot;window.GFX=fx;
+   if(edit?.catalog)LS.stent=edit.catalog;
    const target=$(".bifb[data-seq="+JSON.stringify(seqOf(edit?.live||b))+"]");
    const implant=id=>$(".srow .ent[data-seq="+JSON.stringify(id)+"]");
    const plan=Object.fromEntries(roles.map(role=>{
-    const c=choices[role];
-    return [role,{loc:c?.el?"":keys[role]==="tr"?"o":"0",end:c?.el?undefined:"0",size:"3015",
-     model:"",pressure:"12",...c,el:c?.el?implant(seqOf(c.el)):null}];
+    const c=choices[role],loc=c?.loc||(keys[role]==="tr"||edit&&role==="side"&&!cfgOf(b).inv?"o":"0");
+    return [role,{...c,loc:c?.el?c.loc:loc,end:c?.end||"0",size:c?.size||"3015",
+     model:c?.model||lst("stent")[0],pressure:c?.pressure||"12",el:c?.el?implant(seqOf(c.el)):null}];
    }));
-   if(edit){
-    for(const name of ["bm","bs2","bt"])$("."+name,target).value=$("."+name,b).value;
-    target.dataset.bfPick="1";
-    for(const e of edit.entries.filter(e=>!roles.some(role=>choices[role]?.el===e))){
-     const former=implant(seqOf(e));
-     delete former.dataset.bfPickTransition;
-     delete former.dataset.bfauto;
-     bfPickClear(former);
-    }
-   }
    const side=plan.side?.el&&bfSideGeometry(target,plan.side.el,"side");
    if(side)plan.side.sideConfirmed=side.signature;
-   const ids=applyPlan(target,plan,true);
-   genT(fx,{focus:""},numbers,cells,kisses);
-   lastPlanNumbers.cell=cells.get(target.dataset.seq);lastPlanNumbers.kiss=kisses.get(target.dataset.seq);
-   lastPlanNumbers.all=Object.fromEntries(numbers);
-   for(const role of roles)lastPlanNumbers[role]=numbers.get(ids[role]);
-  }catch(error){console.warn("Bifurcation numbering preview",error)}
-  finally{
+   const ids=edit?bfEditMutation(target,b,edit,plan,roles,applyPlan,strict):applyPlan(target,plan,true);
+   const dissectionPlans=new Map();
+   genT(fx,{focus:""},numbers,cells,kisses,dissectionPlans);
+   if(strict&&[...dissectionPlans].some(([c,ctx])=>{
+    const loc=c.dataset.dxLocation;
+    return ctx.invalid&&loc&&/^edge:|^ostium:/.test(loc)&&
+     (Object.values(ids).includes(c.dataset.ent)||Object.values(ids).includes(loc.split(":")[1]));
+   }))throw Error("Привязка диссекции не соответствует порядку или локализации новых стентов.");
+   if(edit&&!strict){
+    target.dataset.mem=Object.values(ids).join(",");
+    for(const [id,n] of numbers){const e=implant(id);if(e)e.dataset.on=String(n-1)}
+    result.models=STENT_MINI.sceneEngine.dataModels();
+    result.entries=Object.fromEntries(roles.map(role=>[role,{el:implant(ids[role])}]));
+   }
+   result.cell=cells.get(target.dataset.seq);result.kiss=kisses.get(target.dataset.seq);
+   result.all=Object.fromEntries(numbers);
+   for(const role of roles){
+    result[role]=numbers.get(ids[role]);
+    if(strict&&!result[role])throw Error("Новый стент отсутствует в тексте. Проверьте анатомию и локализацию.");
+   }
+   return result;
+  }finally{
    SEQ=seq;GMV=oldView;SEM=oldSemantic;window.SEM=oldPublished;AS=oldAS;SF=oldSF;window.GFX=oldEffects;
-   for(const k in GEN)delete GEN[k];
-   Object.assign(GEN,oldGenerated);
+   if(oldCatalog===undefined)delete LS.stent;else LS.stent=oldCatalog;
+   for(const k in GEN)delete GEN[k];Object.assign(GEN,oldGenerated);
   }
-  return lastPlanNumbers;
  }
  function refreshMap(override={}){
   const map=$(".wmap",host);
@@ -568,7 +762,7 @@ function wizard(b,tech){
    const prior=chosen[role];
    choices[role]=prior?.el===choice.el?{...prior,...choice}:choice;
   }
-  const planned=plannedNumbers(choices),drawing=BIF_SCENE.render(b,tech,{template:true,choices,planned,focusRole:roles[index],phases:index>=roles.length});
+  const planned=plannedNumbers(choices),drawing=BIF_SCENE.render(b,tech,{template:true,choices:planned.entries||choices,models:planned.models,planned,focusRole:roles[index],phases:index>=roles.length,exclude:edit?[...edit.members.keys()]:null});
   const number=$(".wiz-prospective",host),role=roles[index];
   if(number&&role){
    const current=Number(number.dataset.current),future=planned[role];
@@ -627,7 +821,7 @@ function wizard(b,tech){
    chosen[role]=choice;
    index++;show()
   }
-  for(const e of $$(".srow:not(.hid) .ent:not(.bap)")){
+  for(const e of edit?[]:$$(".srow:not(.hid) .ent:not(.bap)")){
    if(($(".ebf",e).checked&&!edit?.entries.includes(e))||chosen[other]?.el===e)continue;
    const info=bfPickInfo(b,role,e);
    if(!info.exact&&!info.canSet)continue;
@@ -665,8 +859,8 @@ function wizard(b,tech){
    const name=existing?number:"новый";
    const oldLoc=existing?locS(existing)||"из карточки":"";
    const keep=existing?`<option value="">Не менять (${wizEscape(oldLoc)})</option>`:"";
-   const loc=title=>`<label>${wizEscape(title)}<select name="loc">${keep}${locOptions(locKeys)}</select></label>`;
-   const routeFields=`<div class="wiz-route">${loc("Начало в "+firstBranch)}<span aria-hidden="true">→</span><label>${wizEscape("Конец в "+lastBranch)}<select name="end">${locOptions(endKeys)}</select></label></div>`;
+   const loc=title=>`<label>${wizEscape(title)}<select name="loc">${keep}${blank}${locOptions(locKeys)}</select></label>`;
+   const routeFields=`<div class="wiz-route">${loc("Начало в "+firstBranch)}<span aria-hidden="true">→</span><label>${wizEscape("Конец в "+lastBranch)}<select name="end">${blank}${locOptions(endKeys)}</select></label></div>`;
    const editExisting=!!(existing&&edit);
    const groupOwned=editExisting&&edit.entries.includes(existing);
    const fields=(labels,inputs)=>`<div class="wiz-fields">${labels.map((label,i)=>`<label>${label}<input name="${inputs[i]}" inputmode="decimal"></label>`).join("")}</div>`;
@@ -678,25 +872,27 @@ function wizard(b,tech){
      <label class="c wiz-support"${supportVisible?"":" hidden"}><input type="checkbox" name="support"><span>При поддержке БК</span></label>
     ${groupOwned?"":"</div>"}`:"";
    options.innerHTML=`<form class="wform${editExisting?" wiz-edit-form":""}">${isRoute?routeFields:sizeOnly?"":loc("Сегмент")}
-   ${editExisting?editFields:existing?`${implant}<label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<span class="wiz-model-line">${stentSelector(true)}</span></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
+   ${editExisting?editFields:existing?`${implant}<label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<span class="wiz-model-line">${edit?bfEditCatalogMarkup(edit.catalog||lst("stent")):stentSelector(true)}</span></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" inputmode="decimal" value="${edit?"":"12"}"></label>${edit?'<details class="wiz-rebuild-options"><summary>Дополнительные параметры</summary><label>Гайд-экстензор<select name="guide"><option value="">Не указан</option><option>Guidezilla<option>GuideLiner<option>Telescope</select></label><label class="c"><input type="checkbox" name="support">При поддержке БК</label></details>':""}`}
    ${isRoute&&!editExisting?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
    ${editExisting?'<div class="wiz-edit-actions"><button type="submit">Далее →</button></div>':'<button type="submit">Далее →</button>'}</form>`;
    $(".wiz-edit-route-preview",map)?.remove();
    if(isRoute&&editExisting)map.insertAdjacentHTML("beforeend",'<div class="wiz-route-preview wiz-edit-route-preview"><b>В протоколе</b><span></span></div>');
    const f=$("form",options),source=role+":"+(existing?.dataset.seq||"new");
-   if(f.elements.loc)f.elements.loc.value=existing?"":keys[role]==="tr"?"o":"0";
+   if(f.elements.loc)f.elements.loc.value=existing||edit?"":keys[role]==="tr"?"o":"0";
    if(existing)f.elements.size.value=$(".ez",existing).value;
    if(existing&&edit){
     for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"]])if(f.elements[name])f.elements[name].value=$(selector,existing).value;
     f.elements.support.checked=$(".wireSupport",existing).checked;
    }
-   if(isRoute)f.elements.end.value=(existing&&bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||"0";
+   if(isRoute)f.elements.end.value=(existing&&bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||(edit?"":"0");
    const restore=draft[source]||(chosen[role]?.el===(existing||undefined)?chosen[role]:null);
+   if(edit&&(restore?.guide||restore?.support==="1"))$(".wiz-rebuild-options",f).open=true;
    if(restore)for(const el of f.elements)if(el.name&&restore[el.name]!=null){if(el.type==="checkbox")el.checked=restore[el.name]==="1";else el.value=restore[el.name]}
    function preview(){
     if(!isRoute)return;
     const v=f.elements.loc.value,end=f.elements.end.value;
     const k=keys.main,trunk=k==="tr";
+    if(edit&&(!v||!end)){ $(".wiz-route-preview span",f).textContent="Укажите начало и конец перехода.";return }
     const oldBoundary=existing?$$(".egb",existing).findIndex(e=>e.checked):-1;
     const gr=v?v.startsWith("b"):oldBoundary>=0;
     const ix=v?(gr?[+v[1],+v[1]+1]:[v==="o"?0:+v]):gr?[oldBoundary,oldBoundary+1]:$$(".es",existing).flatMap((e,i)=>e.checked?[i]:[]);
@@ -707,18 +903,24 @@ function wizard(b,tech){
    }
    const capture=()=>{const values=Object.fromEntries(new FormData(f));for(const el of f.elements)if(el.type==="checkbox")values[el.name]=el.checked?"1":"0";return values};
    f.oninput=f.onchange=()=>{
-    f.elements.size.setCustomValidity("");draft[source]=capture();preview();
+    for(const field of f.elements)field.setCustomValidity?.("");draft[source]=capture();preview();
     refreshMap({[role]:{...draft[source],el:existing}});
    };
    preview();refreshMap({[role]:{...capture(),el:existing}});
    f.onsubmit=ev=>{
     ev.preventDefault();
     const values=capture();
-    if(existing){
+    if(existing||edit){
      const size=wizardStentSize(values.size);
      if(!size){f.elements.size.setCustomValidity("Укажите размер, например 3015 или 3,0 × 15");f.elements.size.reportValidity();f.elements.size.focus();return}
-     if(values.size===$(".ez",existing).value)delete values.size;
+     if(existing&&values.size===$(".ez",existing).value)delete values.size;
      else values.size=size;
+    }
+    if(edit){
+     const checks=[["loc",locKeys.includes(values.loc),"Укажите локализацию"],["model",!!values.model&&values.model!=="__ed","Выберите модель стента"],["pressure",!!PRESSURES.normalize(values.pressure),"Укажите давление имплантации"]];
+     if(isRoute)checks.push(["end",endKeys.includes(values.end),"Укажите конец перехода"]);
+     for(const [name,valid,message] of checks)if(!valid){const field=f.elements[name];field.setCustomValidity(message);field.reportValidity();field.focus();return}
+     values.pressure=PRESSURES.normalize(values.pressure);
     }
     accept({...values,...(existing?{el:existing}:{}),name});
    };
@@ -753,7 +955,7 @@ function wizardStentSize(value){
  return parts.length===2&&parts.every(x=>Number(x.replace(",","."))>0)?size:"";
 }
 function wizEscape(x){const el=document.createElement("span");el.textContent=x;return el.innerHTML}
-let CH=null,BFEDIT=null;const close=(keep)=>{const m=$("#bfch");if(m)m.remove();const b=CH,edit=BFEDIT;CH=null;BFEDIT=null;if(edit){edit.trigger.focus();return}if(!b)return;if(!keep){b.remove();(b._pre||[]).forEach(([x,c])=>x.checked=c);upd();return}b.classList.add("fold14");const e=BFENS(b);upd();if(e){e.classList.remove("hl2");void e.offsetWidth;e.classList.add("hl2")}};
+let CH=null,BFEDIT=null;const close=(keep)=>{const m=$("#bfch");if(m)m.remove();const b=CH,edit=BFEDIT;CH=null;BFEDIT=null;if(edit){window.closeCatalogPicker?.();if(edit.trigger?.isConnected)edit.trigger.focus({preventScroll:true});return}if(!b)return;if(!keep){b.remove();(b._pre||[]).forEach(([x,c])=>x.checked=c);upd();return}b.classList.add("fold14");const e=BFENS(b);upd();if(e){e.classList.remove("hl2");void e.offsetWidth;e.classList.add("hl2")}};
 const cfgOf=b=>{const k=b.dataset.src,bm=$(".bm",b).value,bs=$(".bs2",b).value;if(k=="tr")return{side:"",inv:bm=="tr-ov"};if(k=="pka")return{side:"",inv:bm=="pka-zbv"};return PTY(bm)?{side:TRK(bm),inv:true}:{side:bs,inv:false}};
 const setCfg=(b,side,inv)=>{const k=b.dataset.src,bm=$(".bm",b),bs=$(".bs2",b),has=(sel,v)=>[...sel.options].some(o=>o.value==v);
 if(k=="tr"){bm.value=inv?"tr-ov":"tr-pm";bs.value=inv?"pm":"ov"}else if(k=="pka"){bm.value=inv?"pka-zbv":"pka-zmzhv";bs.value=inv?"zmzhv":"zbv"}
@@ -761,28 +963,27 @@ else if(inv&&has(bm,k+"-"+side)){bm.value=k+"-"+side;bs.value=k}else{bm.value=k;
 const labs=(b,side,inv)=>{const k=b.dataset.src,m=k=="tr"?(inv?"tr-ov":"tr-pm"):k=="pka"?(inv?"pka-zbv":"pka-zmzhv"):inv?k+"-"+side:k,sd=k=="tr"?(inv?"pm":"ov"):k=="pka"?(inv?"zmzhv":"zbv"):inv?k:side;return[TRM(m)?TNM(m):ag(m).n,ag(sd).n]};
 let FT=null;
 const render=()=>{const b=CH;if(!b||!b.isConnected&&!BFEDIT){close(false);return}const k=b.dataset.src,bt=$(".bt",b),bm=$(".bm",b),c=cfgOf(b);
-const sides=(k=="tr"||k=="pka")?[]:[...$(".bs2",b).options].filter(o=>!o.hidden&&o.value!==k).map(o=>o.value);const nx=BFEDIT?null:({pm:["dv2","dv3"],ov:["vtk2","vtk3"]}[k]||[]).find(q=>row(q)&&row(q).classList.contains("hid")&&!sides.includes(q));
-const invOK=k=="tr"||k=="pka"||[...bm.options].some(o=>o.value==k+"-"+c.side&&!o.hidden);
-const cur=bt.value,techs=[...bt.options].filter(o=>!o.hidden);if(!techs.some(o=>o.value==FT))FT="prov";
-const cards=[...techs,...[...bt.options].filter(o=>o.hidden)].map(o=>{
+const sides=(k=="tr"||k=="pka")?[]:[...$(".bs2",b).options].filter(o=>!o.hidden&&o.value!==k).map(o=>o.value);const nx=bfEditPrior(b)?null:({pm:["dv2","dv3"],ov:["vtk2","vtk3"]}[k]||[]).find(q=>row(q)&&row(q).classList.contains("hid")&&!sides.includes(q));
+const invOK=k=="tr"||k=="pka"||[...bm.options].some(o=>o.value==k+"-"+c.side&&(!o.hidden||BFEDIT?.reveal.has(c.side)));
+const cur=bt.value,allowed=o=>BFEDIT?bfEditTechs(b).includes(o.value):!o.hidden,techs=[...bt.options].filter(allowed);if(!techs.some(o=>o.value==FT))FT="prov";
+const cards=[...techs,...[...bt.options].filter(o=>!allowed(o))].map(o=>{
  bt.value=o.value;
- const live=BFEDIT?.live,same=live&&o.value===$(".bt",live).value&&bm.value===$(".bm",live).value&&$(".bs2",b).value===$(".bs2",live).value;
- const sv=same?BIF_SCENE.render(live,o.value,{entries:BFEDIT.entries}).html:bfChoiceDiagram(b,o.value);
+ const sv=bfChoiceDiagram(b,o.value);
  const content=`<span class="bfv">${sv}</span><b>${cap(o.text)}</b><i>${o.value=="prov"?"1 стент":"2 стента"}</i>`;
- if(o.hidden)return `<div class="bfc bfch-placeholder" aria-hidden="true">${content}</div>`;
+ if(!allowed(o))return `<div class="bfc bfch-placeholder" aria-hidden="true">${content}</div>`;
  return `<button type="button" class="bfc${o.value==FT?" on":""}" data-bfch-t="${o.value}">${content}</button>`;
 }).join("");bt.value=cur;
 const L=labs(b,c.side,false),Rr=labs(b,c.side,true),sd_=(l,on,inv)=>`<button type="button" class="bfs${on?" on":""}" data-bfch-i="${inv?1:0}"><span>осн.</span><b>${l[0]}</b><span>бок.</span><b>${l[1]}</b></button>`;
 const nm=k=="tr"?"ствол ЛКА":ag(k).n;let m=$("#bfch");if(!m){m=document.createElement("div");m.id="bfch";document.body.append(m)}
 m.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="bfStartTitle">
 <div class="bfStartLayout">
- <div class="bfStartHead"><div class="bfStartTitle"><b id="bfStartTitle">Бифуркация · ${nm}</b><small>Выберите направление ветвей и технику</small></div><button type="button" class="sm bfStartClose" data-bfch="x" aria-label="Закрыть" title="Отмена (Esc)">✕</button></div>
+ <div class="bfStartHead"><div class="bfStartTitle"><b id="bfStartTitle">Бифуркация · ${nm}</b><small>${BFEDIT?"При сохранении будут заменены только стенты этой бифуркации. Параметры новых стентов вводятся заново.":"Выберите направление ветвей и технику"}</small></div><button type="button" class="sm bfStartClose" data-bfch="x" aria-label="Закрыть" title="Отмена (Esc)">✕</button></div>
  <div class="bfStartBody">
   <div class="bfStartTop">
    <section class="bfStartGroup" aria-label="Направление ветвей">
     <div class="bfch-l">Направление ветвей</div>
-    ${sides.length>1||nx?`<div class="bfch-r">${sides.map(v=>`<button type="button" class="c${v==c.side?" on":""}" data-bfch-s="${v}">${ag(v).n}</button>`).join("")}${nx?`<button type="button" class="c bfpl" data-bfch-add="${nx}" title="добавить ${ag(nx).n} в бланк и выбрать">+ ${ag(nx).n}</button>`:""}</div>`:""}
-    <div class="bfch-t">${sd_(L,!c.inv,false)}${invOK?sd_(Rr,c.inv,true):""}</div>
+    ${!bfEditPrior(b)&&(sides.length>1||nx)?`<div class="bfch-r">${sides.map(v=>`<button type="button" class="c${v==c.side?" on":""}" data-bfch-s="${v}">${ag(v).n}</button>`).join("")}${nx?`<button type="button" class="c bfpl" data-bfch-add="${nx}" title="${BFEDIT?"Выбрать ветвь в черновике":"Добавить ветвь в бланк и выбрать"}">+ ${ag(nx).n}</button>`:""}</div>`:""}
+    <div class="bfch-t">${bfEditPrior(b)?sd_(c.inv?Rr:L,true,c.inv):sd_(L,!c.inv,false)+(invOK?sd_(Rr,c.inv,true):"")}</div>
    </section>
   </div>
   <section class="bfStartTech" aria-label="Техника стентирования"><div class="bfch-l">Техника стентирования</div><div class="bfch-g">${cards}</div></section>
@@ -845,24 +1046,33 @@ window.BFQUICKSTART=e=>{
  pop.querySelector("button")?.focus({preventScroll:true});return true;
 };
 window.BFQUICKCLOSE=closeQuick;
-const quickReset=window.RESET;if(quickReset)window.RESET=(...args)=>{closeQuick();return quickReset(...args)};
+const quickReset=window.RESET;if(quickReset)window.RESET=(...args)=>{closeQuick();window.BFCHX?.();return quickReset(...args)};
 document.addEventListener("pointerdown",ev=>{if(quickPopup&&!quickPopup.contains(ev.target))closeQuick()},true);
 document.addEventListener("keydown",ev=>{if(quickPopup&&ev.key==="Escape"){ev.preventDefault();ev.stopImmediatePropagation();closeQuick(true)}},true);
 window.BFCH=b=>{BFEDIT=null;CH=b;FT="prov";render()};
-window.BFCHX=()=>{const m=$("#bfch");if(m)m.remove();CH=null;BFEDIT=null};
+window.BFCHX=()=>{const m=$("#bfch");if(m){if(!$("#mod").hidden&&m.stentCatalog?.stage)closeListEditor();m.remove()}window.closeCatalogPicker?.();CH=null;BFEDIT=null};
 window.BFEDITOPEN=trigger=>{
  const live=trigger?.closest(".bifb");
  if(!live||$("#bfch"))return;
  const card=live.cloneNode(true),original=$$("input,select",live);
  $$("input,select",card).forEach((input,i)=>{if(input.type==="checkbox")input.checked=original[i].checked;else input.value=original[i].value});
- const entries=$$(".srow .ent:not(.bap)").filter(e=>$(".ebf",e).checked&&bfOfE(e)===live);
- BFEDIT={live,card,entries,trigger};CH=card;FT=$(".bt",card).value;render();
+ let members=new Map(),error="";
+ try{members=bfEditMembership(live)}catch(e){error=e.message}
+ BFEDIT={live,card,members,error,trigger,config:bfEditConfig(live),kissRoute:kissRoute(live),drafts:new Map(),parameters:new Map(),reveal:new Set()};
+ CH=card;FT=$(".bt",card).value;render();
+ const modal=$("#bfch");
+ // Inputs within the detached editor are not main-case mutations.
+ for(const type of ["input","change"])modal.addEventListener(type,event=>event.stopPropagation());
 };
 document.addEventListener("click",event=>{const trigger=event.target.closest(".bf-edit");if(trigger)window.BFEDITOPEN(trigger)});
 document.addEventListener("click",ev=>{const m=$("#bfch");if(!m)return;const t=ev.target;if(t===m){close(false);return}const x=t.closest&&t.closest("[data-bfch],[data-bfch-s],[data-bfch-t],[data-bfch-i],[data-bfch-add]");if(!x||!m.contains(x))return;ev.preventDefault();ev.stopPropagation();const b=CH;if(!b)return;
 if(x.dataset.bfch=="x"){close(false);return}
-if(x.dataset.bfchAdd){const q=x.dataset.bfchAdd,r_=row(q);if(r_&&r_.classList.contains("hid")){r_.classList.remove("hid");upd()}setCfg(b,q,false);render();return}if(x.dataset.bfchS){if(BFEDIT){BFEDIT.chosen={};BFEDIT.draft={}}setCfg(b,x.dataset.bfchS,cfgOf(b).inv);render();return}
-if(x.dataset.bfchI!=null){if(BFEDIT){BFEDIT.chosen={};BFEDIT.draft={}}const c=cfgOf(b);setCfg(b,c.side,x.dataset.bfchI=="1");render();return}
+if(BFEDIT&&bfEditPrior(b)&&(x.dataset.bfchAdd||x.dataset.bfchS||x.dataset.bfchI!=null))return;
+if(x.dataset.bfchAdd){const q=x.dataset.bfchAdd,r_=row(q);if(r_&&r_.classList.contains("hid")){
+ if(BFEDIT){BFEDIT.reveal.add(q);for(const [sel,value] of [[$(".bm",b),b.dataset.src+"-"+q],[$(".bs2",b),q]]){const o=[...sel.options].find(o=>o.value===value);if(o)o.hidden=false}}
+ else{r_.classList.remove("hid");upd()}
+}setCfg(b,q,false);render();return}if(x.dataset.bfchS){setCfg(b,x.dataset.bfchS,cfgOf(b).inv);render();return}
+if(x.dataset.bfchI!=null){const c=cfgOf(b);setCfg(b,c.side,x.dataset.bfchI=="1");render();return}
 if(x.dataset.bfchT){wizard(b,x.dataset.bfchT)}},true);
 document.addEventListener("keydown",ev=>{const m=$("#bfch");if(!m||!$("#mod").hidden||$("#accpop"))return;if(ev.key=="Escape"){ev.preventDefault();close(false);return}
 const cs=$$("[data-bfch-t]",m),i=cs.findIndex(x=>x.classList.contains("on"));if(!cs.length)return;
@@ -919,7 +1129,7 @@ document.addEventListener("pointermove",e=>{if(DR)SD.move(DR,e.clientY)});
 /* выпадающие списки «Доступ», стент, гайд: выбор кликом, порядок — перетаскиванием */
 (()=>{let pop=null,sel=null,kind="",D=null,flt="";const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
 const kindOf=e=>!e||e.id=="addgs"||(e.matches?.("[data-pzf]")||(e.closest?.("#kag-access-editor")&&!e.matches?.("select[data-access-context]")))?"":e.id=="acc"?"acc":e.matches?.("select[data-access-context]")?"access":e.matches&&e.matches("select[data-ls=stent]")?"stent":e.id=="cat"||e.id=="cat2"?"cat":e.id=="dep"?"dep":e.matches&&e.matches(".bifb select.bt")?"bt":e.tagName=="SELECT"&&!e.multiple&&!(e.size>1)&&!(e.closest&&e.closest("#accpop"))?"gen":"";
-const items=()=>kind==="acc"||kind==="access"?[...sel.options].filter(o=>!o.hidden&&o.value!=="").map(o=>({v:o.value,t:AC[+o.value]?.[0]||o.textContent,dis:o.disabled,ti:o.title})):kind=="gen"?[...sel.options].filter(o=>!o.hidden&&(!o.disabled||o.title)).map(o=>({v:o.value,t:o.textContent,dis:o.disabled,ti:o.title})):kind=="bt"?BTO().filter(v=>{const o=sel&&[...sel.options].find(x=>x.value==v);return!o||!o.hidden}).map(v=>{const o=sel&&[...sel.options].find(x=>x.value==v);/* 4.25: серые техники видны серыми (раньше — обычными, но не выбирались) */return{v,t:BTL[v],dis:!!(o&&o.disabled),ti:o&&o.disabled?o.title:""}}).sort((a,b)=>a.dis-b.dis)/* 4.25: при «ранее уст. стенте» доступные — сверху, серые — ниже (порядок внутри групп — ваш) */:lst(kind).map(x=>({v:x,t:x}));
+const items=()=>kind==="acc"||kind==="access"?[...sel.options].filter(o=>!o.hidden&&o.value!=="").map(o=>({v:o.value,t:AC[+o.value]?.[0]||o.textContent,dis:o.disabled,ti:o.title})):kind=="gen"?[...sel.options].filter(o=>!o.hidden&&(!o.disabled||o.title)).map(o=>({v:o.value,t:o.textContent,dis:o.disabled,ti:o.title})):kind=="bt"?BTO().filter(v=>{const o=sel&&[...sel.options].find(x=>x.value==v);return!o||!o.hidden}).map(v=>{const o=sel&&[...sel.options].find(x=>x.value==v);/* 4.25: серые техники видны серыми (раньше — обычными, но не выбирались) */return{v,t:BTL[v],dis:!!(o&&o.disabled),ti:o&&o.disabled?o.title:""}}).sort((a,b)=>a.dis-b.dis)/* 4.25: при «ранее уст. стенте» доступные — сверху, серые — ниже (порядок внутри групп — ваш) */:(kind==="stent"&&sel.closest("#bfch")?.stentCatalog?.list?.()||lst(kind)).map(x=>({v:x,t:x}));
 const HINT={dep:"перетащите, чтобы изменить порядок; зелёная метка — по умолчанию в плановом, красная — при ОКС (задаются в ✎)",bt:"перетащите, чтобы изменить порядок; верхний — по умолчанию для новых бифуркаций",acc:"перетащите, чтобы изменить порядок; верхний — по умолчанию",stent:"перетащите, чтобы изменить порядок; верхний — по умолчанию",cat:"перетащите, чтобы изменить порядок; по умолчанию — первый подходящий (JR/AR — для ПКА)"};
 const close=()=>{if(sel?.matches?.("select[data-access-context],select[data-ls=stent]")){sel.setAttribute("aria-expanded","false");sel.removeAttribute("aria-controls")}if(pop){if(pop.matches(":popover-open"))pop.hidePopover();pop.remove();pop=null}D=null;sel=null;kind="";removeEventListener("scroll",onScr,true);removeEventListener("resize",close)},onScr=e=>{if(pop&&!pop.contains(e.target)&&!D){if(!sel||!sel.isConnected||!sel.offsetParent)close();else place()}};
 window.closeCatalogPicker=close;
@@ -929,6 +1139,7 @@ const pick=v=>{if(sel?.options&&[...sel.options].some(o=>o.value===v&&o.disabled
 const save=()=>{const o=[...pop.querySelectorAll(".aci")].map(x=>x.dataset.v);
 if(kind=="acc"){const n=o.map(Number),def=n.every((v,i)=>v==i);if(def)delete LS._acc;else LS._acc=n;persist();ACCSYNC();pop.querySelector(".acr").hidden=def}
 else if(kind=="bt"){const q=[...o],full=BTO().map(v=>o.includes(v)?q.shift():v),def=full.every((v,i)=>v==BTD[i]);if(def)delete LS._bt;else LS._bt=full;persist();BTSYNC();pop.querySelector(".acr").hidden=def}
+else if(kind==="stent"&&sel.closest("#bfch")?.stentCatalog?.stage)sel.closest("#bfch").stentCatalog.stage(o,new Map());
 else{LS[kind]=o;persist();relist();if(kind=="cat"||kind=="dep"){if(kind=="dep")depDef();upd()}}};
 const render=()=>{const v=sel.value,f=(kind=="cat"||kind=="dep")?flt.trim().toLowerCase():"",its=items().filter(x=>!f||x.t.toLowerCase().includes(f)),o=items();
 const bdis=kind=="bt"&&o.some(x=>x.dis),plain=kind==="gen"||kind==="access";pop.classList.toggle("nodr",!!f||plain||bdis);pop.classList.toggle("gen",plain);pop.classList.toggle("access-menu",kind==="acc"||kind==="access");
