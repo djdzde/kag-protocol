@@ -185,12 +185,94 @@ const STENT_MINI=(()=>{
   return {anatomy,implants,edges,byModel};
  }
 
+ // The local 190-unit reference is M8 43H182 M80 43L118 19H182.
+ // Bifurcation figures are illustrative: only actual topology and the ostial
+ // origin flag enter this projection, never selected thirds, length or pressure.
+ function bifProjection(scene,topology,roles,localAxes=true){
+  scene.projection={topology,roles,localAxes};
+  return scene;
+ }
+ function projectBifRoutes(scene,axes){
+  const cfg=scene.projection;if(!cfg)return;
+  const {topology:t,roles}=cfg,stem=axes.get(t.stem),child=axes.get(t.branch);
+  if(!stem||!child)return;
+  const fork=child.at,unit=stem.unit,local=["pm","ov"].includes(t.stem);
+  const ppx=(v)=>Math.max(0,Math.min(stem.limit,fork+v/unit));
+  const main=roles.find(x=>x.role==="main"),side=roles.find(x=>x.role==="side");
+  const mainImpl=main&&scene.byModel.get(main.model),sideImpl=side&&scene.byModel.get(side.model);
+  const originalMain=mainImpl?.route.find(r=>r.artery===t.stem);
+  const shaftStart=local?(originalMain?.ostial?0:ppx(-49)):(originalMain?.ostial?0:Math.max(0,stem.limit*.18));
+  const shaftShift=local&&originalMain?.ostial?Math.max(0,ppx(-49)*unit):0;
+  // Keep the side continuation large enough to remain visible even on the
+  // outermost fan branch. Distal endpoints are fixed per template, not mm.
+  const daughterEnd=(a,role)=>{
+   const x0=a.point(0)[0],desired=(role==="main"?148:144)-(role==="main"&&a.at!==null?shaftShift:0);
+   const xb=a.point(a.bend)[0],x=Math.min(a.point(a.limit)[0]-10,Math.max(x0+34,xb+9,desired));
+   return Math.min(a.limit,Math.max(.35,(x-x0)/a.unit));
+  };
+  const distalStemEnd=role=>{
+   const length=(role==="main"?68:64)-(role==="main"?shaftShift:0);
+   return ppx(Math.max(34,length));
+  };
+  const tap=t.tech==="T"||t.tech==="rT",notap=t.tech==="tt"||t.tech==="rtt",crush=t.tech==="crush"||t.tech==="dk";
+  const protrusion=tap||crush?2:0;
+  const clip=(r,from,to,junction=false)=>{r.from=from;r.to=to;if(junction)r.junction=true;else delete r.junction;return r};
+  const leg=(original,artery)=>original.find(r=>r.artery===artery)||{artery,from:0,to:0,ostial:true};
+  const draw=(implant,role)=>{
+   if(!implant)return;
+   const source=implant.route,tip=source.at(-1),first=source[0],target=t[role];
+   const shaft=source.find(r=>r.artery===t.stem),a=axes.get(target);
+   // Actual route and identity govern eligible legs. Never manufacture a
+   // clinical crossing for a wrongly selected or unavailable artery.
+   if(!a||!tip||tip.artery!==target)return;
+   if(role==="main"){
+    if(target===t.stem&&source.length===1){implant.route=[clip(shaft,shaftStart,distalStemEnd("main"))];return}
+    if(source.length>1&&shaft){
+     implant.route=[clip(shaft,shaftStart,a.at,true),clip(leg(source,target),0,daughterEnd(a,"main"))];return;
+    }
+    // A prior main already exists, or a separately selected pure daughter.
+    if(source.length===1)implant.route=[clip(tip,0,daughterEnd(a,"main"))];
+    return;
+   }
+   if(target===t.stem&&local&&source.length===1){
+    const from=t.tech==="cul"?shaftStart:ppx(notap?4:-protrusion);
+    implant.route=[clip(tip,from,distalStemEnd("side"))];return;
+   }
+   if(target===t.stem||a.at===null)return;
+   if(t.tech==="cul"&&mainImpl&&((shaft&&source.length>1)||(source.length===1&&parent(target)===t.stem))){
+    // Shared proximal Culotte is a projection; recorded side route is unchanged.
+    implant.route=[clip(shaft||leg(source,t.stem),shaftStart,a.at,true),clip(leg(source,target),0,daughterEnd(a,"side"))];return;
+   }
+   if(source.length===1&&parent(target)===t.stem&&(tap||notap||crush||t.tech==="cul")){
+    const from=notap?Math.min(a.limit,4/a.unit):0;
+    const tail=clip(tip,from,daughterEnd(a,"side"));
+    implant.route=local&&protrusion?[{artery:t.stem,from:ppx(-protrusion),to:fork,ostial:true,junction:true},tail]:[tail];
+    return;
+   }
+   if(source.length>1&&shaft){
+    implant.route=[clip(shaft,shaftStart,a.at,true),clip(leg(source,target),0,daughterEnd(a,"side"))];
+   }
+  };
+  draw(mainImpl,"main");draw(sideImpl,"side");
+  // The actual overlap graph has already been resolved. Reuse its references
+  // for external participants; only the projected participants' drawing changes.
+  if(t.tech==="cul"&&mainImpl&&sideImpl){
+   const a=mainImpl.route.find(r=>r.artery===t.stem),b=sideImpl.route.find(r=>r.artery===t.stem);
+   if(a&&b&&Math.min(a.to,b.to)>Math.max(a.from,b.from)){
+    scene.shared=[{device:side.model,artery:t.stem,from:Math.max(a.from,b.from),to:Math.min(a.to,b.to)}];
+   }
+  }
+ }
+
  function layoutScene(scene){
   const axes=new Map();
   // More vertical stations are needed for a real nested LM fork. Keep the
   // ordinary 190x74 coordinate system unchanged when only one fork is visible.
   const nested=scene.anatomy.roots.some(r=>r.k==="tr"&&r.children.some(c=>c.children.length));
-  const extra=nested?44:0,drawH=H+extra,axisBottom=57+extra;
+  const root=scene.anatomy.roots.length===1&&scene.anatomy.roots[0];
+  const frame=scene.projection?.localAxes&&root&&["pm","ov"].includes(root.k)&&root.children.length&&
+   root.k===scene.projection.topology.stem;
+  const extra=frame?14*(root.children.length-1):nested?44:0,drawH=H+extra,axisBottom=57+extra;
   const lerp=(a,b,t)=>a+(b-a)*t;
   function axis(n,x,y,right,bottom){
    const terminalFork=terminal(n.k)&&n.children.length;
@@ -218,7 +300,23 @@ const STENT_MINI=(()=>{
     axis(c,cx,cy,Math.max(cx+17,right),dest);
    }
   }
-  for(const [i,root] of scene.anatomy.roots.entries()){
+  if(frame){
+   const children=[...root.children].sort((a,b)=>branchFamily(root.k).indexOf(a.k)-branchFamily(root.k).indexOf(b.k));
+   const stemY=43+extra,unit=174/END;
+   axes.set(root.k,{...root,limit:END,point:u=>[8+unit*u,stemY],bend:0,unit});
+   for(const [i,c] of children.entries()){
+    const x=80+(i-(children.length-1)/2)*22,y=19+14*i,span=182-x,du=span/END;
+    const slope=stemY-y,dx=Math.min(span-12,slope*38/24),bend=dx/du;
+    axes.set(c.k,{...c,at:(x-8)/unit,limit:END,bend,unit:du,
+     point:u=>[x+du*u,stemY+(y-stemY)*Math.min(1,u/bend)]});
+   }
+   // Ordinary external transitions still use their selected axial spans;
+   // only the endpoint at the drawn junction follows the common local grid.
+   for(const i of scene.implants)for(const r of i.route)if(r.junction){
+    const target=i.route[i.route.indexOf(r)+1]?.artery,a=axes.get(target);
+    if(a)r.to=a.at;
+   }
+  }else for(const [i,root] of scene.anatomy.roots.entries()){
    const repeated=root.children.filter(c=>branchFamily(root.k).indexOf(c.k)<3).length>1;
    let y=scene.anatomy.roots.length===1?35:25+23*i;
    if(nested&&root.k==="tr")y=61;
@@ -228,6 +326,9 @@ const STENT_MINI=(()=>{
    axis(root,8,y,W-8,y);
   }
 
+  // Standalone active geometry keeps its existing overlap calculation.
+  // Its pale bifurcation pair is projected only after ordinary overlap zones.
+  if(scene.projection?.localAxes)projectBifRoutes(scene,axes);
   const zones=[];
   for(const {u,v,bifurcation} of scene.edges){
    const {unit}=axes.get(u.artery);
@@ -257,6 +358,7 @@ const STENT_MINI=(()=>{
    const from=Math.max(a.from,b.from),to=Math.min(a.to,b.to);
    if(to>from&&(anchored||to-from<=cap+.01))zones.push({artery:a.artery,from,to,anchored,segments:[a,b]});
   }
+  if(scene.projection&&!scene.projection.localAxes)projectBifRoutes(scene,axes);
   const coord=p=>p.map(x=>+x.toFixed(2)).join(" ");
   const points=r=>{
    const a=axes.get(r.artery),bend=a.bend;
@@ -264,7 +366,7 @@ const STENT_MINI=(()=>{
   };
   const path=ps=>ps.length?"M"+ps.map(coord).join("L"):"";
   const route=rs=>path(rs.flatMap(points));
-  return {axes,route,points,path,zones,drawH};
+  return {axes,route,points,path,zones,drawH,localFrame:!!frame};
  }
 
  function renderSceneSVG(scene,layout,active,id,options=null){
@@ -325,7 +427,7 @@ const STENT_MINI=(()=>{
   if(options)markers.push(options.decorate?.(layout)||"");
   const nodes=[...layout.axes.values()], labels=[];
   for(const a of nodes){
-   const isRoot=a.at===null,band=isOm(a.k)?extra?"lower":"upper":
+   const isRoot=a.at===null,band=layout.localFrame?"upper":isOm(a.k)?extra?"lower":"upper":
     a.k==="ov"&&a.children.some(c=>isOm(c.k))?"lower":
     isRoot||a.point(a.limit)[1]<=35+extra/2?"upper":"lower";
    const [ex]=a.point(a.limit);
@@ -397,7 +499,14 @@ const STENT_MINI=(()=>{
      groups.set(p.card,st);
     }
     if(st.key===signature)continue;
-    if(!drawings.has(signature)){const scene=buildScene(local,edges,anatomy);drawings.set(signature,{scene,layout:layoutScene(scene)})}
+    if(!drawings.has(signature)){
+     const scene=buildScene(local,edges,anatomy);
+     if(one){const roles=matched.map(model=>({model,role:model.card.dataset.bfPickRole||
+      (model.route.at(-1).artery===context.main?"main":"side")}));
+      bifProjection(scene,context,roles,false);
+     }
+     drawings.set(signature,{scene,layout:layoutScene(scene)})
+    }
     const {scene,layout}=drawings.get(signature);
     st.host.innerHTML=renderSceneSVG(scene,layout,p,"kag-st-mini-"+(++serial));
     st.key=signature;
@@ -412,13 +521,13 @@ const STENT_MINI=(()=>{
    const main=TRM(b.bm)?TRK(b.bm):b.bm;
    const stem=TRM(b.bm)?TB(b.bm):parent(main)===b.bs?b.bs:main;
    const branch=main===stem?b.bs:main;
-   return {id:el?.dataset.seq,members:(el?.dataset.mem||"").split(","),stem,branch,tech:$(".bt",el)?.value,
+   return {id:el?.dataset.seq,members:(el?.dataset.mem||"").split(","),stem,branch,main,side:b.bs,tech:b.tech||$(".bt",el)?.value,
     arteries:[...new Set([stem,main,b.bs])].filter(Boolean)};
   });
   pending={models:resolveImplantRoutes(SEM.st||[],bifs,new Set(cards)),cards,broken};
   if(!frame)frame=requestAnimationFrame(()=>{frame=0;repaint(pending)});
  };
- return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,sideOstialRoute,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG,isContext,proximalLadFork}});
+ return Object.assign(updateMiniatures,{sceneEngine:{parent,available,third,selectedStations,sideOstialRoute,resolveImplantRoutes,resolveOverlapGraph,buildAnatomy,buildScene,layoutScene,renderSceneSVG,isContext,proximalLadFork,bifProjection}});
 })();
 
 function bfEndField(e){

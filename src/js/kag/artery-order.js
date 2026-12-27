@@ -156,18 +156,6 @@ const BIF_SCENE=(()=>{
   // Choose contextual overlap partners using the recorded routes, before adding shared culotte geometry.
   const seen=new Set(participants.map(p=>p.id));
   const graph=E.resolveOverlapGraph([...all.filter(p=>!seen.has(p.id)),...participants].sort((a,b)=>a.order-b.order));
-  if(tech==="cul"){
-   const main=participants.find(p=>p.role==="main"),side=participants.find(p=>p.role==="side");
-   const shaft=main?.route.find(r=>r.artery===t.stem);
-   if(shaft&&side?.k!==t.stem&&side?.route.length===1&&E.parent(side.k)===t.stem){
-    // Culotte's second route shares the accepted first implant's proximal segment.
-    side.route.unshift({...shaft});side.target=side.k;side.k=t.stem;
-    side.coverage[t.stem]=main.coverage[t.stem];
-   }else if(shaft&&side?.k===t.stem&&side.route.length===1&&main.target){
-    side.route[0].from=Math.min(side.route[0].from,shaft.from);
-    side.coverage[t.stem]=[0,1,2].filter(i=>side.route[0].from<=2*(i+1)&&side.route[0].to>=2*i);
-   }
-  }
   const members=new Set(participants);
   if(!opts.template||opts.choices)for(const p of members)for(const next of graph.graph.get(p)||[])members.add(next);
   if(!opts.template||opts.choices)for(const p of all)
@@ -176,30 +164,28 @@ const BIF_SCENE=(()=>{
   const edges=graph.overlaps.filter(([a,b])=>members.has(a)&&members.has(b)&&
     !(participants.includes(a)&&participants.includes(b)));
   const required=[...new Set([t.stem,t.main,t.side])].filter(Boolean);
-  const anatomy=E.buildAnatomy(local,required,t.stem,E.proximalLadFork(participants,t.stem,t.branch,t.tech));
+  const anatomy=E.buildAnatomy(local,required,t.stem);
   const scene=E.buildScene(local,edges,anatomy);
   scene.preserve=true;
   scene.shared=[];
-  if(tech==="cul"){
-   const m=participants.find(p=>p.role==="main"),s=participants.find(p=>p.role==="side");
-   const a=scene.byModel.get(m)?.route.find(r=>r.artery===t.stem),b=scene.byModel.get(s)?.route.find(r=>r.artery===t.stem);
-   if(a&&b&&Math.min(a.to,b.to)>Math.max(a.from,b.from))
-    scene.shared.push({device:s,artery:t.stem,from:Math.max(a.from,b.from),to:Math.min(a.to,b.to)});
-  }
+  E.bifProjection(scene,t,participants.map(model=>({model,role:model.role})));
   return {t,scene,participants,labels};
  }
  function decoration(t,scene,phases,layout){
   const child=layout.axes.get(t.branch),parent=layout.axes.get(t.stem);
   if(!child||!parent)return "";
   const [x,y]=parent.point(child.at),coord=(x,y)=>x.toFixed(2)+" "+y.toFixed(2);
-  const exit=E.parent(t.side)===t.stem?layout.axes.get(t.side):child;
-  const [bx,by]=exit.point(Math.min(exit.limit,.46));
+  const exit=t.side===t.stem?parent:layout.axes.get(t.side);
   const tap=t.tech==="T"||t.tech==="rT",crush=t.tech==="crush"||t.tech==="dk";
   const side=scene.implants.find(i=>i.members.some(p=>p.role==="side"));
   const markerInk="#a64b00";
-  const atJunction=side?.route.some(r=>r.artery===exit.k&&r.from===0||
-    r.artery===t.stem&&r.from<=child.at&&r.to>=child.at);
-  const marker=atJunction&&tap?'<path data-tech-mark="tap" d="M'+coord(x-2,y)+'L'+coord(bx,by)+'" stroke="'+markerInk+'" stroke-width="2.3" stroke-linecap="round" pointer-events="none"/>':
+  const sideLeg=side?.route.find(r=>r.artery===t.side);
+  const atJunction=sideLeg&&(t.side===t.stem?sideLeg.from<=child.at&&sideLeg.to>child.at:sideLeg.from===0);
+  const markerStart=t.side===t.stem?parent.point(sideLeg?.from??child.at):
+   parent.point(side?.route.find(r=>r.artery===t.stem)?.from??Math.max(0,child.at-2/parent.unit));
+  const markerEnd=exit?.point(t.side===t.stem?Math.min(sideLeg?.to??child.at,child.at+5/parent.unit):
+   Math.min(sideLeg?.to??0,5/exit.unit));
+  const marker=atJunction&&tap&&markerEnd?'<path data-tech-mark="tap" d="M'+coord(...markerStart)+'L'+coord(...markerEnd)+'" stroke="'+markerInk+'" stroke-width="2.1" stroke-linecap="round" pointer-events="none"/>':
    atJunction&&crush?'<path data-tech-mark="crush" d="M'+coord(x-5,y-3)+'l3 2 3 -2 3 2 3 -2" stroke="'+markerInk+'" stroke-width="2.6" fill="none" pointer-events="none"/>':"";
   if(!phases)return marker;
   const balloon=(phase,d)=>'<path data-phase="'+phase+'" d="'+d+'" stroke="#0fa7c9" stroke-width="5" stroke-linecap="round" opacity=".8"/>';
@@ -216,7 +202,7 @@ const BIF_SCENE=(()=>{
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
     {participants:new Set(participants),labels,tech,caption,decorate:l=>decoration(t,scene,opts.phases,l)}),
-   key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.edges,scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech])};
+   key:JSON.stringify([scene.anatomy,scene.implants.map(m=>[m.members.map(p=>[p.id,p.role]),m.route]),scene.edges,scene.shared.map(z=>[z.device.id,z.artery,z.from,z.to]),[...labels.values()],tech,scene.projection?.topology])};
  }
  return {render};
 })();
