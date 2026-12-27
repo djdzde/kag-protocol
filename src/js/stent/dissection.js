@@ -97,6 +97,15 @@ function rememberBifFailure(e){
  const bm=$(".bm",b).value,bs=$(".bs2",b).value,tech=$(".bt",b).value;
  const role=e.dataset.bfPickRole||(["main","side"].filter(r=>bfPickInfo(b,r,e).exact).length===1?["main","side"].find(r=>bfPickInfo(b,r,e).exact):null);
  if(!role)return;
+ // Legacy groups can share a physical row (e.g. inverted LAD–D1). Once one
+ // member fails, their automatic "most proximal = main" rule must not turn
+ // the surviving, previously valid side implant into the missing main route.
+ // Freeze only the other exact unambiguous member of this unchanged group.
+ if(!b.dataset.bfPick){
+  const other=role==="main"?"side":"main";
+  const survivors=$$(".srow:not(.hid) .ent:not(.bap)").filter(x=>x!==e&&$(".ebf",x)?.checked&&bfOfE(x)===b&&bfPickInfo(b,other,x).exact&&!bfPickInfo(b,role,x).exact);
+  if(survivors.length===1)survivors[0].dataset.bfKeepFailedRoute=JSON.stringify([b.dataset.seq,bm,bs,tech]);
+ }
  // A previously selected role is not the wizard's initial no-auto placeholder.
  // Require an exact route for automatic replacement; later explicit deselection wins.
  delete b.dataset["bfNoAuto"+role];b.dataset["bfReplace"+role]="1";

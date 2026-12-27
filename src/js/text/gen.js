@@ -362,6 +362,28 @@ function prePhrase(target,first,second){
  return start+target+q;
 }
 
+// A group with no implanted member is represented as failed-delivery units,
+// not inB(e). Keep its frozen first preparation and count the second BK once.
+const standaloneBifPreDone=new Set();
+function standaloneBifPre(e){
+ const keyOf=x=>JSON.stringify([x.bfFailure.group,x.bfFailure.bm,x.bfFailure.bs,x.bfFailure.tech]);
+ const key=keyOf(e);
+ if(standaloneBifPreDone.has(key))return "";
+ standaloneBifPreDone.add(key);
+ const all=EB.filter(x=>x.fail&&x.bfFailure&&keyOf(x)===key).sort((a,b)=>a.sq-b.sq);
+ const first=all[0]||e;
+ if(!String(first.b||"").trim())return "";
+ const sites=[...new Map(all.map(x=>[JSON.stringify([x.k,x.ix,x.ost]),x])).values()];
+ const target=sites.map(x=>`${x.ost?"устья и ":""}${spg(x.ix,x.k)} ${sh(x.k)}`);
+ const targetText=j(target.length?target:[spg(first.ix,first.k)+" "+sh(first.k)]);
+ const d=pdSize(first.b),p=pdNumber(first.q),d2=bfPre2Size(first.b2||""),p2=bfPre2Pressure(first.q2||"");
+ if(!d2||!p2)return prePhrase(targetText,{d,p},null);
+ bifPre2Used.add("failed:"+key);
+ return d===pdSize(d2)&&p===pdNumber(p2)
+  ?prePhrase(targetText,{d,p,twice:true},null)
+  :prePhrase(targetText,{d,p},{d:pdSize(d2),p:pdNumber(p2)});
+}
+
 function preTarget(all,onlyRecanalized,afterRecanalization){
 const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
  const m={};
@@ -738,7 +760,7 @@ if(e.kiss){
  t.push(text.join(" и ")+" выполнена «киссинг»-дилатация.");
  return;
 }
-const o_=e.k.startsWith("g_")?null:R(row(e.k));if(e.fail&&e.bfFailure){if(e.b)t.push(`${bk()} ${d1(e.b)} мм выполнена предилатация ${e.ost?"устья и ":""}${spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);t.push([e,...e.brk||[]].map(b=>failedAttempt(b,previouslyImplantedCell(b))).join(" "));return}if(e.fail){const oc=o_&&o_.occ&&(o_.ocs||o_.ocx||o_.oost||e.ix.some(i=>o_.oc[i])),w=b=>b.ean?`в область ${gtype(b.k.slice(2))=="МКШ"?"":"дистального "}анастомоза ${sh(b.k)}`:`в ${oc?"зону окклюзии":"область стеноза"} ${b.ost?"устья и ":""}${spg(b.ix,b.k)} ${sh(b.k)}`,me={k:e.k,ix:e.ix,ost:e.ost,ean:e.ean,n:e.n,z:e.z};if(e.b)t.push(`${bk()} ${d1(e.b)} мм выполнена предилатация ${oc?"зоны окклюзии ":BZ(e.k)?"":"стеноза "}${e.ost&&!e.k.startsWith("g_")?"устья и ":""}${e.ean?"области анастомоза":spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);[me].concat(e.brk||[]).forEach(b=>{const first=!AS.has("СЛП");if(first)AS.add("СЛП");t.push(`${first?"Стент с лекарственным покрытием (СЛП)":"СЛП"} ${b.n} ${b.z?zs(b.z):"___"} мм провести ${w(b)} не удалось. При визуальном осмотре отмечается деформация ячеек стента, в связи с чем его повторное использование невозможно.`)});return}t.push(`${e.cut?"Режущим "+(bk()==="БК"?"БК":"баллонным катетером (БК)"):bk()} ${d1(e.b)} мм выполнена баллонная ангиопластика ${e.ost&&!e.k.startsWith("g_")?"устья и ":""}${e.ean?"области анастомоза":spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);{const d=dxR(e);if(d){t.push(`На ангиограмме ${e.ean?"в области анастомоза":spS(e.ix,e.k)} ${sh(e.k)} визуализируются ${dxPh(d)}${d.o?"":", кровоток TIMI III"}.`);DXB[sys]=1;NRANY=true}}return}
+const o_=e.k.startsWith("g_")?null:R(row(e.k));if(e.fail&&e.bfFailure){const prep=standaloneBifPre(e);if(prep)t.push(prep);t.push([e,...e.brk||[]].map(b=>failedAttempt(b,previouslyImplantedCell(b))).join(" "));return}if(e.fail){const oc=o_&&o_.occ&&(o_.ocs||o_.ocx||o_.oost||e.ix.some(i=>o_.oc[i])),w=b=>b.ean?`в область ${gtype(b.k.slice(2))=="МКШ"?"":"дистального "}анастомоза ${sh(b.k)}`:`в ${oc?"зону окклюзии":"область стеноза"} ${b.ost?"устья и ":""}${spg(b.ix,b.k)} ${sh(b.k)}`,me={k:e.k,ix:e.ix,ost:e.ost,ean:e.ean,n:e.n,z:e.z};if(e.b)t.push(`${bk()} ${d1(e.b)} мм выполнена предилатация ${oc?"зоны окклюзии ":BZ(e.k)?"":"стеноза "}${e.ost&&!e.k.startsWith("g_")?"устья и ":""}${e.ean?"области анастомоза":spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);[me].concat(e.brk||[]).forEach(b=>{const first=!AS.has("СЛП");if(first)AS.add("СЛП");t.push(`${first?"Стент с лекарственным покрытием (СЛП)":"СЛП"} ${b.n} ${b.z?zs(b.z):"___"} мм провести ${w(b)} не удалось. При визуальном осмотре отмечается деформация ячеек стента, в связи с чем его повторное использование невозможно.`)});return}t.push(`${e.cut?"Режущим "+(bk()==="БК"?"БК":"баллонным катетером (БК)"):bk()} ${d1(e.b)} мм выполнена баллонная ангиопластика ${e.ost&&!e.k.startsWith("g_")?"устья и ":""}${e.ean?"области анастомоза":spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);{const d=dxR(e);if(d){t.push(`На ангиограмме ${e.ean?"в области анастомоза":spS(e.ix,e.k)} ${sh(e.k)} визуализируются ${dxPh(d)}${d.o?"":", кровоток TIMI III"}.`);DXB[sys]=1;NRANY=true}}return}
 if(!Bf){const L=u.L;
 if(!preDone[sys]){const L_=L.filter(e=>!PDs.has(e));L_.forEach(e=>PDs.add(e));t.push(preT(L_))}else{const rm=L.filter(e=>!PDs.has(e));if(rm.length){rm.forEach(e=>PDs.add(e));t.push(preT(rm))}}L.forEach(e=>{(u.inj||[]).filter(q=>!q.dn&&q.key<LK(e)).sort((a,b)=>a.key-b.key).forEach(q=>{q.dn=1;CURS="pd";writePlacedPD(q.pd,sys)});CURS="s"+e.sq;const ld=dxLead(e),x=stT(e);if(ld){CURS="dx";t.push(ld.trimEnd());CURS="s"+e.sq;t.push(lcF(x))}else t.push(x)});{const hasW=X_=>X_.some(e=>e.db||e.db2);if(PPD&&hasW(PPD.L)&&hasW(L)&&L.some(e=>e.ovl&&e.ovp&&PPD.L.includes(e.ovp))){const M_=PPD.L.concat(L);t[PPD.i]="";t.push(post(M_,1));PPD={L:M_,i:t.length-1}}else{L.forEach(e=>{if(e.el){FX.push(()=>{const E_=RL(e.el);E_.classList.remove("pb2off");const r_=E_.querySelector(".pb2");if(r_)r_.title=""})}});{const b0=post(L);t.push(L.some(e=>e.db2)&&(L.some(e=>e.ovl)||!L.some(e=>e.db))?postAll(L):post2(L,b0)||b0)}PPD={L,i:t.length-1}}}
 return}

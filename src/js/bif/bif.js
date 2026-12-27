@@ -362,8 +362,15 @@ function bfPickSync(b){
   addButton.hidden=true;
   if(!valid(role))continue;
   let selected=linked.find(e=>e.dataset.bfPickRole===role&&$(".ebf",e).checked);
+  // A compatible earlier implant is not the replacement of a later failed delivery.
+  // Leave it available for explicit user selection, but never silently adopt it.
+  const failed=!selected?bfReplacementChoices(b,role):[];
+  const lastFailure=Math.max(0,...$$(".bent[data-bf-break]").filter(e=>{
+   const f=JSON.parse(e.dataset.bfBreak);
+   return f.group===b.dataset.seq&&f.role===role&&f.bm===$(".bm",b).value&&f.bs===$(".bs2",b).value&&f.tech===$(".bt",b).value;
+  }).map(e=>Number(e.dataset.seq)));
   const available=entries.filter(e=>{
-   if($(".ebf",e).checked)return false;
+   if($(".ebf",e).checked||lastFailure&&Number(e.dataset.seq)<=lastFailure)return false;
    const {exact,canSet}=bfPickInfo(b,role,e);
    return (exact||canSet&&!b.dataset["bfReplace"+role])&&!bfSideGeometry(b,e,role);
   });
@@ -385,10 +392,9 @@ function bfPickSync(b){
    option.label=selected===e&&number?"№ "+number:option.textContent;
    options.push(option);
   }
-  const failed=!selected?bfReplacementChoices(b,role):[];
   addButton.textContent=bfAddLabel(b,role);
-  addButton.hidden=!!selected||options.length>1||failed.length>1;
-  if(failed.length>1)for(const {e,loc} of failed)options.push(new Option("Повторить: "+bfFailureChoiceName(loc),"__new:"+e.dataset.seq));
+  addButton.hidden=!!selected||failed.length>1||(!failed.length&&options.length>1);
+  if(!selected&&failed.length>1)for(const {e,loc} of failed)options.push(new Option("Повторить: "+bfFailureChoiceName(loc),"__new:"+e.dataset.seq));
   if(!addButton.hidden){const command=new Option("Добавить стент","__new");command.hidden=true;options.push(command)}
   if([...select.options].map(o=>o.outerHTML).join("")!==options.map(o=>o.outerHTML).join(""))select.replaceChildren(...options);
   select.value=selected?.dataset.seq||"";
