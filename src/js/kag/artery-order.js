@@ -11,7 +11,7 @@ function sync(){if(window.TIPSYNC)TIPSYNC();$$(".btn.cpd[data-c]").forEach(b=>{c
 window.ORDSYNC=()=>{if(!locked()&&Array.isArray(LS._ord)){applyOrd(LS._ord);fresh()}sync()};
 if(Array.isArray(LS._ord)){applyOrd(LS._ord);fresh()}sync();
 const INIT={dom:$("main").cloneNode(true),vals:flds().map(e=>e.type=="checkbox"?e.checked:e.value)};setTimeout(()=>{window.HLON=1},800);
-window.RESET=()=>{KAG_ACCESS_EDITOR.hidePopover();copiedTexts.clear();copyRequests.clear();$("#warn")?.classList.remove("wblink");$("#evpop.ivpop")?.remove();PRESSURES.finish();document.activeElement?.blur();window._hadSt=0;UNDOING=1;window.EVL=[];window.EVBY={};try{$("main").replaceChildren(...INIT.dom.cloneNode(true).childNodes);flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!INIT.vals[i];else e.value=INIT.vals[i]});SEQ=0;for(const k in SYNS)delete SYNS[k];SYNSIG="";for(const k in BH)delete BH[k];relist();ACCDEF();applyOrd(Array.isArray(LS._ord)?LS._ord:DEF);upd(1)}finally{UNDOING=0}fresh();sync();if(window.RENDERUPDATEBANNER)RENDERUPDATEBANNER();if(window.CNTPAINT)CNTPAINT();try{window.scrollTo(0,0)}catch(_){ERR(_)}};
+window.RESET=()=>{Disclosure.settle();KAG_ACCESS_EDITOR.hidePopover();copiedTexts.clear();copyRequests.clear();$("#warn")?.classList.remove("wblink");$("#evpop.ivpop")?.remove();PRESSURES.finish();document.activeElement?.blur();window._hadSt=0;UNDOING=1;window.EVL=[];window.EVBY={};try{$("main").replaceChildren(...INIT.dom.cloneNode(true).childNodes);flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!INIT.vals[i];else e.value=INIT.vals[i]});SEQ=0;for(const k in SYNS)delete SYNS[k];SYNSIG="";for(const k in BH)delete BH[k];relist();ACCDEF();applyOrd(Array.isArray(LS._ord)?LS._ord:DEF);upd(1)}finally{UNDOING=0}fresh();sync();if(window.RENDERUPDATEBANNER)RENDERUPDATEBANNER();if(window.CNTPAINT)CNTPAINT();try{window.scrollTo(0,0)}catch(_){ERR(_)}};
 ["click","input","change","keyup"].forEach(e=>document.addEventListener(e,()=>setTimeout(sync,0)));
 let D=null;
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#arts .row:not(.grow)>.h>b");if(!b||!document.body.classList.contains("ordok")||e.button>0||KID[b.closest(".row").dataset.k])return;e.preventDefault();D=b.closest(".row");D.classList.add("odrag");document.body.classList.add("odrg");try{b.setPointerCapture(e.pointerId)}catch(_){ERR(_)}});
@@ -238,6 +238,7 @@ window.bifMini=(b,nums)=>{
  const head=$(".bhd",b),tech=$(".bt",b).value,side=$(".bs2",b).value;
  let fold=$('.foldButton14',head);
  if(!fold){fold=document.createElement('button');fold.className='foldButton14';head.append(fold)}
+ fold.setAttribute('aria-expanded',String(!b.classList.contains('fold14')));
  const field=q=>$(q,b)?.value||'';
  fold.textContent=[$('.bm',b).selectedOptions[0]?.text+' / '+$('.bs2',b).selectedOptions[0]?.text,BTL[tech],nums.map(x=>'№ '+x[0]).join(', '),field('.k1')&&'Киссинг '+d1(field('.k1'))+' / '+d1(field('.k2')),field('.pb')&&'ПОТ '+d1(field('.pb'))].filter(Boolean).join(' · ');
  let missing=$('.bifKissMissing',head);
@@ -246,7 +247,7 @@ window.bifMini=(b,nums)=>{
   head.append(missing);
   missing.onclick=e=>{
    e.stopPropagation();
-   b.classList.remove('fold14');
+   b.classList.remove('fold14');fold.setAttribute('aria-expanded','true');
    const field=[...($(".ksep",b).checked?KINTER:[]),...KFINAL].map(f=>$("."+f,b)).find(el=>el&&!el.value.trim());
    field?.focus();
   };
@@ -735,7 +736,7 @@ document.addEventListener('focusout',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest('.bifb');
  if(!b||e.target.closest('.bxd,.bifKissMissing,.bfrc,.bf-edit')||!b.classList.contains('fold14')&&!e.target.closest('.foldButton14'))return;
- e.stopImmediatePropagation();b.classList.toggle('fold14');
+ e.stopImmediatePropagation();b.classList.toggle('fold14');$('.foldButton14',b)?.setAttribute('aria-expanded',String(!b.classList.contains('fold14')));
 },true);
 function wizardStentSize(value){
  const input=String(value??"").trim();
@@ -917,7 +918,7 @@ const close=()=>{if(sel?.matches?.("select[data-access-context],select[data-ls=s
 window.closeCatalogPicker=close;
 const editFromPicker=()=>{const k=kind,origin=sel;close();const b=origin?.closest(".g-st,.wiz-model-line")?.querySelector(`[data-ed="${k}"]`)||document.querySelector(`[data-ed="${k}"]`);if(b)b.click()};
 const fire=e=>{e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))};
-const pick=v=>{if(sel?.options&&[...sel.options].some(o=>o.value===v&&o.disabled))return;/* 4.24: серый пункт не выбирается */const e=sel,k=kind;close();if(!e)return;e.focus();if(e.value!==v){e.value=v;fire(e)}if(k=="cat"||k=="dep")try{e.select()}catch(_){ERR(_)}};
+const pick=v=>{if(sel?.options&&[...sel.options].some(o=>o.value===v&&o.disabled))return;/* 4.24: серый пункт не выбирается */const e=sel,k=kind;close();if(!e)return;e.focus();if(e.value!==v){Disclosure.select(e);e.value=v;fire(e)}if(k=="cat"||k=="dep")try{e.select()}catch(_){ERR(_)}};
 const save=()=>{const o=[...pop.querySelectorAll(".aci")].map(x=>x.dataset.v);
 if(kind=="acc"){const n=o.map(Number),def=n.every((v,i)=>v==i);if(def)delete LS._acc;else LS._acc=n;persist();ACCSYNC();pop.querySelector(".acr").hidden=def}
 else if(kind=="bt"){const q=[...o],full=BTO().map(v=>o.includes(v)?q.shift():v),def=full.every((v,i)=>v==BTD[i]);if(def)delete LS._bt;else LS._bt=full;persist();BTSYNC();pop.querySelector(".acr").hidden=def}

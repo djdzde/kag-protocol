@@ -1029,3 +1029,7 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 #accpop.access-menu .aci{white-space:normal;overflow-wrap:anywhere;align-items:flex-start}#accpop.access-menu .acg{flex:none}
 
 #accpop .ace.hl{outline:2px solid var(--acc);outline-offset:-2px}
+
+/* Saved-card disclosures use the scoped 200ms geometry controller after
+   the synchronous model update; the wizard retains its own grid sizing. */
+.bifb :is(.bpre2-reveal,.kiss-reveal){transition:none!important}

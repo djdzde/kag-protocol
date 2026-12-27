@@ -77,7 +77,7 @@ function openGraftTargets(){
  search.addEventListener("input",draw);
  search.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();if(!apply.disabled)dialog.close("apply")}});
  dialog.addEventListener("click",event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom){if(!apply.disabled)dialog.close("apply");else dialog.close("cancel")}});
- dialog.addEventListener("close",()=>{const commit=dialog.returnValue==="apply"&&!apply.disabled;dialog.remove();if(!commit)return;confirmGraftTargets(selected,rightKey,leftMammary)}, {once:true});
+ dialog.addEventListener("close",()=>{const commit=dialog.returnValue==="apply"&&!apply.disabled;dialog.remove();if(!commit)return;Disclosure.graft(()=>confirmGraftTargets(selected,rightKey,leftMammary))}, {once:true});
  draw();document.body.append(dialog);dialog.showModal();
 }
 function confirmGraftTargets(selected,rightKey="",leftMammary=true){
@@ -146,6 +146,7 @@ function copyOutput(button){
 }
 
 function clearPci(){
+ Disclosure.settle();
  snap();
  // Undo restores PCI. Only clipboard attempts still pending are invalidated.
  copyRequests.delete("o5");
