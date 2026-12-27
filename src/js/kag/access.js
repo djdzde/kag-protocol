@@ -74,7 +74,8 @@ function renderKagAccessEditor(index=-1){
   `<div class="kag-access-record"><button type="button" class="sm${i===index?" on":""}" data-kag-access-edit="${i}">${AC[record.site][0]} · ${esc_(record.size)}F</button>
   <button type="button" class="sm" data-kag-access-remove="${i}" aria-label="Удалить доступ ${i+1}">×</button></div>`).join("");
  const form=$("form",KAG_ACCESS_EDITOR);
- form.elements.site.innerHTML=ACO().map(site=>`<option value="${site}">${AC[site][0]}</option>`).join("");
+ form.elements.site.dataset.accessContext="kag-extra";
+ form.elements.site.innerHTML=accessOptions({current:entry.site,blocked:[+$("#acc").value,...records.filter((_,i)=>i!==index).map(r=>r.site)]});
  form.elements.site.value=entry.site;
  form.elements.site.setCustomValidity("");
  form.elements.size.value=entry.size;
@@ -89,7 +90,7 @@ function renderKagAccessEditor(index=-1){
 
 KAG_ACCESS_EDITOR.addEventListener("beforetoggle",e=>{
  $("#kag-access-toggle").setAttribute("aria-expanded",String(e.newState==="open"));
- if(e.newState==="open")renderKagAccessEditor();
+ if(e.newState==="open")renderKagAccessEditor();else window.closeCatalogPicker?.();
 });
 KAG_ACCESS_EDITOR.addEventListener("toggle",placeKagAccessEditor);
 window.addEventListener("resize",placeKagAccessEditor);

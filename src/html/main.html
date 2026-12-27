@@ -112,5 +112,5 @@
 </div></div>
 <p class="l cmhint">Хранится в этом браузере, «Сброс» не стирает. На другой компьютер — через ⚙ → «сохранить в файл».</p>
 <p><button class="btn" id="pzok" type="button">Сохранить</button> <button class="sm" id="pzno" type="button">Отмена</button> <button class="sm" id="pzdef" type="button" title="все названия и переключатели — как изначально (сохраняется кнопкой «Сохранить»)">По умолчанию</button></p></div></div>
-<div id="mod" hidden><div class="card"><h2 id="mtt">Список</h2><p class="l" id="mhint" style="margin:0 0 8px">Первое название подставляется по умолчанию. Перетащите строку за ⠿, чтобы поменять порядок.</p><div id="mls"></div><p><button class="sm" id="madd">+ добавить</button></p><p><button class="btn" id="mok">Сохранить</button> <button class="sm" id="mno">Отмена</button></p></div></div>
+<div id="mod" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mtt"><h2 id="mtt">Список</h2><p class="l" id="mhint" style="margin:0 0 8px">Первое название подставляется по умолчанию. Перетащите строку за ⠿, чтобы поменять порядок.</p><div id="mls"></div><p id="merror" role="alert" hidden></p><p><button class="sm" id="madd">+ добавить</button></p><p><button class="btn" id="mok">Сохранить</button> <button class="sm" id="mno">Отмена</button></p></div></div>
 <script>

@@ -118,7 +118,33 @@ document.addEventListener("click",e=>{const t=e.target;if(t.matches("#hep,#hep2,
 document.addEventListener("click",e=>{const t=e.target;if(!t.matches||!t.matches("textarea[id^=o]")||t.selectionStart!==t.selectionEnd)return;const c=t.selectionStart;for(const m of t.value.matchAll(/(?:давящую|асептическую) повязку через (\d*) ч/g)){const s0=m.index+m[0].length-2-m[1].length,s1=s0+m[1].length;if(c>=s0-1&&c<=s1+1){t.setSelectionRange(s0,s1);break}}});
 document.addEventListener("change",e=>{const t=e.target;if(t.matches&&t.matches(".edp")){const m=t.value.trim().match(/^(\d{1,2})(\d{2})$/);if(m&&+m[1]<+m[2]){t.value=m[1]+"-"+m[2];t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
 let cur="",MDR=null;
-function mlAdd(v){const d=document.createElement("div");d.className="mi";d.innerHTML='<span class="mh" title="перетащить">⠿</span><input>'+(cur=="dep"?'<button class="dd g" tabindex="-1" title="по умолчанию при плановом вмешательстве"></button><button class="dd r" tabindex="-1" title="по умолчанию при ОКС; реаниматолог этого отделения — в эпикризе"></button>':'')+'<button class="sm mx" tabindex="-1" title="убрать из списка">✕</button>';$("input",d).value=v;$("#mls").append(d);return d}
+let stentCatalogTrigger=null;
+function stentCatalogHistory(rename){
+ // Catalog settings are persistent, case Undo is not a catalog undo. Keep
+ // historical physical implants on the matching renamed (or retained removed)
+ // model instead of assigning the first option when snapshots are restored.
+ for(const h of HIST){const template=document.createElement("template");template.innerHTML=h.html;const inputs=[...template.content.querySelectorAll("input:not(.nofl),select:not(.nofl),textarea:not(.nofl)")];
+  const old=JSON.stringify(h.vals);let touched=false;
+  inputs.forEach((f,i)=>{if(!f.matches('select[data-ls="stent"]'))return;const v=rename.get(h.vals[i])||h.vals[i];if(!v||v==="__ed")return;h.vals[i]=v;f.innerHTML=stentOptions(v);touched=true});
+  if(touched){h.html=template.innerHTML;if(h.sig.startsWith(old))h.sig=JSON.stringify(h.vals)+h.sig.slice(old.length)}
+ }
+}
+function saveStentCatalog(){
+ const rows=$$("#mls .mi").map(r=>({old:r.dataset.original||"",name:$("input",r).value.trim()})),names=rows.map(r=>r.name).filter(Boolean),before=lst("stent");
+ const warn=message=>{$("#merror").textContent=message;$("#merror").hidden=false;return false};
+ if(!names.length)return warn("Оставьте хотя бы одну модель стента.");
+ if(new Set(names).size!==names.length)return warn("Названия моделей должны быть различными.");
+ const wizard=$("#bfch")?.stentCatalog,used=new Set([...$$("select[data-ls=stent]").map(s=>s.value),...(wizard?.used()||[])]);
+ const retained=new Map(rows.filter(r=>r.old&&r.name).map(r=>[r.old,r.name]));
+ for(const old of before)if(used.has(old)&&!retained.has(old))return warn("Модель «"+old+"» используется в карточке или мастере. Сначала выберите другую модель.");
+ const rename=new Map([...retained].filter(([a,b])=>a!==b));
+ LS.stent=names;wizard?.rename(rename);stentCatalogHistory(rename);relist(rename);return true;
+}
+function closeListEditor(){const trigger=stentCatalogTrigger;stentCatalogTrigger=null;$("#mod").hidden=true;$("#mod").classList.remove("stent-editor");if(trigger?.isConnected)trigger.focus({preventScroll:true})}
+document.addEventListener("keydown",e=>{const m=$("#mod");if(m.hidden||cur!=="stent")return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();$("#mno").click();return}if(e.key!=="Tab")return;const controls=$$("input,button:not([tabindex='-1'])",m).filter(x=>!x.disabled&&x.getClientRects().length),first=controls[0],last=controls.at(-1);if(e.shiftKey&&e.target===first||!e.shiftKey&&e.target===last){e.preventDefault();(e.shiftKey?last:first)?.focus()}});
+
+
+function mlAdd(v){const d=document.createElement("div");d.className="mi";d.innerHTML='<span class="mh" title="перетащить">⠿</span><input>'+(cur=="dep"?'<button class="dd g" tabindex="-1" title="по умолчанию при плановом вмешательстве"></button><button class="dd r" tabindex="-1" title="по умолчанию при ОКС; реаниматолог этого отделения — в эпикризе"></button>':'')+'<button class="sm mx" tabindex="-1" title="убрать из списка">✕</button>';$("input",d).value=v;if(cur==="stent"){$(".mx",d).tabIndex=0;$(".mx",d).setAttribute("aria-label","Удалить модель из списка")}$("#mls").append(d);return d}
 document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".mi .mh");if(!h)return;e.preventDefault();const it=h.closest(".mi");MDR=SD.start($$("#mls .mi"),it,e.clientY);it.classList.add("drg");$("#mls").classList.add("drgg");try{h.setPointerCapture(e.pointerId)}catch(_){ERR(_)}});
 document.addEventListener("pointermove",e=>{if(MDR)SD.move(MDR,e.clientY)});
 ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>{if(MDR){const d=MDR;MDR=null;d.it.classList.remove("drg");$("#mls").classList.remove("drgg");SD.end(d)}}));

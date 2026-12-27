@@ -1017,3 +1017,15 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
  #kag-access-editor select option:hover,#kag-access-editor select option:focus-visible{background:var(--soft)}
  #kag-access-editor select::picker-icon{color:var(--mut)}
 }
+
+/* Shared model editor stays above the ordinary wizard without rebuilding it. */
+#mod.stent-editor{z-index:64}#mod.stent-editor .card{max-height:92vh;overflow:auto}#merror{color:var(--hi);font-size:12.5px;margin:6px 0}
+.wform .wiz-model-line{display:flex;align-items:center;gap:6px;min-width:0}.wform .wiz-model-line select{flex:1;min-width:0;width:100%}.wform .wiz-model-line button{flex:none;padding:4px 8px}
+
+/* Same access picker in the KAG top layer as in the document and PCI event. */
+#accpop[popover]{inset:auto;margin:0;box-sizing:border-box;max-width:calc(100vw - 8px)}
+#kag-access-editor select[data-access-context]{appearance:auto}#kag-access-editor select[data-access-context]::picker(select){appearance:auto}
+
+#accpop.access-menu .aci{white-space:normal;overflow-wrap:anywhere;align-items:flex-start}#accpop.access-menu .acg{flex:none}
+
+#accpop .ace.hl{outline:2px solid var(--acc);outline-offset:-2px}

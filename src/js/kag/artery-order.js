@@ -332,6 +332,11 @@ function wizard(b,tech){
  const keys={main:TB(route),side:$(".bs2",b).value};
  const labels={main:TRM(route)?TNM(route):ag(route).n,side:ag(keys.side).n};
  const chosen=edit?.chosen?.[tech]||{},draft=edit?.draft||{};
+ // The catalog editor can query and rename the currently retained wizard
+ // drafts without rebuilding step, route, choices or physical implant IDs.
+ const catalogDrafts=()=>[...new Set([...Object.values(draft),...Object.values(chosen),...Object.values(BFEDIT?.chosen||{}).flatMap(Object.values)])].filter(Boolean);
+ host.closest("#bfch").stentCatalog={used:()=>catalogDrafts().map(x=>x.model).filter(Boolean),rename:map=>{for(const x of catalogDrafts())if(map.has(x.model))x.model=map.get(x.model)}};
+
  if(edit){
   edit.chosen??={};edit.chosen[tech]=chosen;edit.draft=draft;
   for(const role of roles){
@@ -664,7 +669,7 @@ function wizard(b,tech){
      <label class="c wiz-support"${supportVisible?"":" hidden"}><input type="checkbox" name="support"><span>При поддержке БК</span></label>
     </div>`:"";
    options.innerHTML=`<form class="wform${editExisting?" wiz-edit-form":""}">${isRoute?routeFields:sizeOnly?"":loc("Сегмент")}
-   ${editExisting?editFields:existing?`${implant}<label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<select name="model">${lopts("stent")}</select></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
+   ${editExisting?editFields:existing?`${implant}<label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<span class="wiz-model-line">${stentSelector(true)}</span></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" value="12"></label>`}
    ${isRoute&&!editExisting?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
    ${editExisting?'<div class="wiz-edit-actions"><button type="submit">Далее →</button></div>':'<button type="submit">Далее →</button>'}</form>`;
    $(".wiz-edit-route-preview",map)?.remove();
@@ -851,7 +856,7 @@ if(x.dataset.bfch=="x"){close(false);return}
 if(x.dataset.bfchAdd){const q=x.dataset.bfchAdd,r_=row(q);if(r_&&r_.classList.contains("hid")){r_.classList.remove("hid");upd()}setCfg(b,q,false);render();return}if(x.dataset.bfchS){if(BFEDIT){BFEDIT.chosen={};BFEDIT.draft={}}setCfg(b,x.dataset.bfchS,cfgOf(b).inv);render();return}
 if(x.dataset.bfchI!=null){if(BFEDIT){BFEDIT.chosen={};BFEDIT.draft={}}const c=cfgOf(b);setCfg(b,c.side,x.dataset.bfchI=="1");render();return}
 if(x.dataset.bfchT){wizard(b,x.dataset.bfchT)}},true);
-document.addEventListener("keydown",ev=>{const m=$("#bfch");if(!m)return;if(ev.key=="Escape"){ev.preventDefault();close(false);return}
+document.addEventListener("keydown",ev=>{const m=$("#bfch");if(!m||!$("#mod").hidden||$("#accpop"))return;if(ev.key=="Escape"){ev.preventDefault();close(false);return}
 const cs=$$("[data-bfch-t]",m),i=cs.findIndex(x=>x.classList.contains("on"));if(!cs.length)return;
 if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(ev.key)){ev.preventDefault();const top0=cs[0].offsetTop,cols=Math.max(1,cs.filter(x=>x.offsetTop==top0).length);let n=i<0?0:i;n+=ev.key=="ArrowLeft"?-1:ev.key=="ArrowRight"?1:ev.key=="ArrowUp"?-cols:cols;n=Math.max(0,Math.min(cs.length-1,n));cs.forEach((x,j)=>x.classList.toggle("on",j==n));FT=cs[n].dataset.bfchT;cs[n].focus({preventScroll:true});return}
 if((ev.key=="Enter"||ev.key==" ")&&(document.activeElement===m||!document.activeElement||!m.contains(document.activeElement)||document.activeElement.classList.contains("bfc"))){ev.preventDefault();const c=cs[i<0?0:i];if(c&&CH){wizard(CH,c.dataset.bfchT)}}},true);
@@ -905,10 +910,12 @@ document.addEventListener("pointermove",e=>{if(DR)SD.move(DR,e.clientY)});
 })();
 /* выпадающие списки «Доступ», стент, гайд: выбор кликом, порядок — перетаскиванием */
 (()=>{let pop=null,sel=null,kind="",D=null,flt="";const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
-const kindOf=e=>!e||e.id=="addgs"||(e.matches?.("[data-pzf]")||e.closest?.("#kag-access-editor"))?"":e.id=="acc"?"acc":e.matches&&e.matches("select[data-ls=stent]")?"stent":e.id=="cat"||e.id=="cat2"?"cat":e.id=="dep"?"dep":e.matches&&e.matches(".bifb select.bt")?"bt":e.tagName=="SELECT"&&!e.multiple&&!(e.size>1)&&!(e.closest&&e.closest("#accpop"))?"gen":"";
-const items=()=>kind=="gen"?[...sel.options].filter(o=>!o.hidden&&(!o.disabled||o.title)).map(o=>({v:o.value,t:o.textContent,dis:o.disabled,ti:o.title})):kind=="acc"?ACO().map(i=>({v:String(i),t:AC[i][0]})):kind=="bt"?BTO().filter(v=>{const o=sel&&[...sel.options].find(x=>x.value==v);return!o||!o.hidden}).map(v=>{const o=sel&&[...sel.options].find(x=>x.value==v);/* 4.25: серые техники видны серыми (раньше — обычными, но не выбирались) */return{v,t:BTL[v],dis:!!(o&&o.disabled),ti:o&&o.disabled?o.title:""}}).sort((a,b)=>a.dis-b.dis)/* 4.25: при «ранее уст. стенте» доступные — сверху, серые — ниже (порядок внутри групп — ваш) */:lst(kind).map(x=>({v:x,t:x}));
+const kindOf=e=>!e||e.id=="addgs"||(e.matches?.("[data-pzf]")||(e.closest?.("#kag-access-editor")&&!e.matches?.("select[data-access-context]")))?"":e.id=="acc"?"acc":e.matches?.("select[data-access-context]")?"access":e.matches&&e.matches("select[data-ls=stent]")?"stent":e.id=="cat"||e.id=="cat2"?"cat":e.id=="dep"?"dep":e.matches&&e.matches(".bifb select.bt")?"bt":e.tagName=="SELECT"&&!e.multiple&&!(e.size>1)&&!(e.closest&&e.closest("#accpop"))?"gen":"";
+const items=()=>kind==="acc"||kind==="access"?[...sel.options].filter(o=>!o.hidden&&o.value!=="").map(o=>({v:o.value,t:AC[+o.value]?.[0]||o.textContent,dis:o.disabled,ti:o.title})):kind=="gen"?[...sel.options].filter(o=>!o.hidden&&(!o.disabled||o.title)).map(o=>({v:o.value,t:o.textContent,dis:o.disabled,ti:o.title})):kind=="bt"?BTO().filter(v=>{const o=sel&&[...sel.options].find(x=>x.value==v);return!o||!o.hidden}).map(v=>{const o=sel&&[...sel.options].find(x=>x.value==v);/* 4.25: серые техники видны серыми (раньше — обычными, но не выбирались) */return{v,t:BTL[v],dis:!!(o&&o.disabled),ti:o&&o.disabled?o.title:""}}).sort((a,b)=>a.dis-b.dis)/* 4.25: при «ранее уст. стенте» доступные — сверху, серые — ниже (порядок внутри групп — ваш) */:lst(kind).map(x=>({v:x,t:x}));
 const HINT={dep:"перетащите, чтобы изменить порядок; зелёная метка — по умолчанию в плановом, красная — при ОКС (задаются в ✎)",bt:"перетащите, чтобы изменить порядок; верхний — по умолчанию для новых бифуркаций",acc:"перетащите, чтобы изменить порядок; верхний — по умолчанию",stent:"перетащите, чтобы изменить порядок; верхний — по умолчанию",cat:"перетащите, чтобы изменить порядок; по умолчанию — первый подходящий (JR/AR — для ПКА)"};
-const close=()=>{if(pop){pop.remove();pop=null}D=null;sel=null;kind="";removeEventListener("scroll",onScr,true);removeEventListener("resize",close)},onScr=e=>{if(pop&&!pop.contains(e.target)&&!D){if(!sel||!sel.isConnected||!sel.offsetParent)close();else place()}};
+const close=()=>{if(sel?.matches?.("select[data-access-context],select[data-ls=stent]")){sel.setAttribute("aria-expanded","false");sel.removeAttribute("aria-controls")}if(pop){if(pop.matches(":popover-open"))pop.hidePopover();pop.remove();pop=null}D=null;sel=null;kind="";removeEventListener("scroll",onScr,true);removeEventListener("resize",close)},onScr=e=>{if(pop&&!pop.contains(e.target)&&!D){if(!sel||!sel.isConnected||!sel.offsetParent)close();else place()}};
+window.closeCatalogPicker=close;
+const editFromPicker=()=>{const k=kind,origin=sel;close();const b=origin?.closest(".g-st,.wiz-model-line")?.querySelector(`[data-ed="${k}"]`)||document.querySelector(`[data-ed="${k}"]`);if(b)b.click()};
 const fire=e=>{e.dispatchEvent(new Event("input",{bubbles:true}));e.dispatchEvent(new Event("change",{bubbles:true}))};
 const pick=v=>{if(sel?.options&&[...sel.options].some(o=>o.value===v&&o.disabled))return;/* 4.24: серый пункт не выбирается */const e=sel,k=kind;close();if(!e)return;e.focus();if(e.value!==v){e.value=v;fire(e)}if(k=="cat"||k=="dep")try{e.select()}catch(_){ERR(_)}};
 const save=()=>{const o=[...pop.querySelectorAll(".aci")].map(x=>x.dataset.v);
@@ -916,13 +923,15 @@ if(kind=="acc"){const n=o.map(Number),def=n.every((v,i)=>v==i);if(def)delete LS.
 else if(kind=="bt"){const q=[...o],full=BTO().map(v=>o.includes(v)?q.shift():v),def=full.every((v,i)=>v==BTD[i]);if(def)delete LS._bt;else LS._bt=full;persist();BTSYNC();pop.querySelector(".acr").hidden=def}
 else{LS[kind]=o;persist();relist();if(kind=="cat"||kind=="dep"){if(kind=="dep")depDef();upd()}}};
 const render=()=>{const v=sel.value,f=(kind=="cat"||kind=="dep")?flt.trim().toLowerCase():"",its=items().filter(x=>!f||x.t.toLowerCase().includes(f)),o=items();
-const bdis=kind=="bt"&&o.some(x=>x.dis);pop.classList.toggle("nodr",!!f||kind=="gen"||bdis);pop.classList.toggle("gen",kind=="gen");
-pop.innerHTML=(kind=="gen"?"":`<div class="ach">${f?"совпадения со списком":bdis?"при ранее установленном стенте доступны только эти техники":HINT[kind]}</div>`)+its.map((x,ix)=>`<div class="aci${x.v===v?" on":""}${x.dis?" dis":""}${bdis&&x.dis&&!(its[ix-1]||{}).dis?" dsep":""}" data-v="${esc(x.v)}"${x.ti?` title="${esc(x.ti)}"`:""}>${kind=="gen"||bdis?"":'<span class="acg">⋮⋮</span>'}${esc(x.t)}${kind=="dep"?(x.v==depP()?'<i class="dd g"></i>':"")+(x.v==depO()?'<i class="dd r"></i>':""):""}</div>`).join("")+(its.length?"":`<div class="ach">в списке нет — будет вписано как есть</div>`)+
-(kind=="gen"?"":kind=="acc"||kind=="bt"?`<button class="sm acr" tabindex="-1"${(kind=="acc"?o.every((x,i)=>x.v==i):BTO().every((v,i)=>v==BTD[i]))?" hidden":""}>порядок по умолчанию</button>`:`<button class="sm ace" tabindex="-1">✎ изменить список</button>`);
+const bdis=kind=="bt"&&o.some(x=>x.dis),plain=kind==="gen"||kind==="access";pop.classList.toggle("nodr",!!f||plain||bdis);pop.classList.toggle("gen",plain);pop.classList.toggle("access-menu",kind==="acc"||kind==="access");
+pop.innerHTML=(plain?"":`<div class="ach">${f?"совпадения со списком":bdis?"при ранее установленном стенте доступны только эти техники":HINT[kind]}</div>`)+its.map((x,ix)=>`<div class="aci${x.v===v?" on":""}${x.dis?" dis":""}${bdis&&x.dis&&!(its[ix-1]||{}).dis?" dsep":""}" data-v="${esc(x.v)}"${x.dis?' aria-disabled="true"':''}${x.v===v?' aria-current="true"':''}${x.ti?` title="${esc(x.ti)}"`:""}>${plain||bdis?"":'<span class="acg">⋮⋮</span>'}${esc(x.t)}${kind=="dep"?(x.v==depP()?'<i class="dd g"></i>':"")+(x.v==depO()?'<i class="dd r"></i>':""):""}</div>`).join("")+(its.length?"":`<div class="ach">в списке нет — будет вписано как есть</div>`)+
+(plain?"":kind=="acc"||kind=="bt"?`<button class="sm acr" tabindex="-1"${(kind=="acc"?o.every((x,i)=>x.v==i):BTO().every((v,i)=>v==BTD[i]))?" hidden":""}>порядок по умолчанию</button>`:`<button class="sm ace" tabindex="-1">✎ изменить список</button>`);
 if((kind=="cat"||kind=="dep")&&!its.length&&!f)pop.hidden=true;else pop.hidden=false};
-const place=()=>{const r=sel.getBoundingClientRect(),zh=sel.closest("main>*"),z=zh?(parseFloat(getComputedStyle(zh).zoom)||1):1;pop.style.zoom=z;pop.style.minWidth=Math.max(r.width/z,kind=="acc"?300:kind=="gen"?0:200)+"px";pop.style.maxHeight=Math.max(innerHeight*.34,220)/z+"px";
-const pr=pop.getBoundingClientRect(),w=pr.width,h=pr.height;pop.style.left=Math.max(4,Math.min(r.left,innerWidth-w-8))/z+"px";pop.style.top=(r.bottom+4+h>innerHeight&&r.top-4-h>0?r.top-4-h:r.bottom+4)/z+"px";const on_=pop.querySelector(".aci.on");if(on_&&pop.scrollHeight>pop.clientHeight)on_.scrollIntoView({block:"nearest"})};
-const open=e=>{if(kindOf(e)=="acc")ACCSYNC();sel=e;kind=kindOf(e);flt="";pop=document.createElement("div");pop.id="accpop";document.body.append(pop);render();place();if(kind!="cat"&&kind!="dep")try{e.focus({preventScroll:true})}catch(_){ERR(_)}
+const place=()=>{const r=sel.getBoundingClientRect(),zh=sel.closest("main>*"),z=zh?(parseFloat(getComputedStyle(zh).zoom)||1):sel.closest("#kag-access-editor")?(parseFloat(getComputedStyle(sel).fontSize)||14)/12:1;pop.style.zoom=z;const bounded=kind==="acc"||kind==="access"||kind==="stent",scale=bounded?(pop.currentCSSZoom||z):z;const maxWidth=Math.max(50,(innerWidth-16)/scale);if(bounded)pop.style.maxWidth=Math.min(460,maxWidth)+"px";pop.style.minWidth=Math.min(bounded?maxWidth:Infinity,Math.max(r.width/scale,kind=="acc"?300:(kind=="gen"||kind==="access")?0:200))+"px";pop.style.maxHeight=Math.min(bounded?innerHeight-8:Infinity,Math.max(innerHeight*.34,220))/scale+"px";
+const pr=pop.getBoundingClientRect(),w=pr.width,h=pr.height;pop.style.left=Math.max(4,Math.min(r.left,innerWidth-w-8))/scale+"px";const top=r.bottom+4+h>innerHeight&&r.top-4-h>0?r.top-4-h:r.bottom+4;pop.style.top=(bounded?Math.max(4,Math.min(innerHeight-h-4,top)):top)/scale+"px";const on_=pop.querySelector(".aci.on");if(on_&&pop.scrollHeight>pop.clientHeight)on_.scrollIntoView({block:"nearest"})};
+const open=e=>{if(kindOf(e)=="acc")ACCSYNC();sel=e;kind=kindOf(e);flt="";pop=document.createElement("div");pop.id="accpop";if(e.matches("select[data-access-context],select[data-ls=stent]")){e.setAttribute("aria-expanded","true");e.setAttribute("aria-controls","accpop");pop.setAttribute("role","group");pop.setAttribute("aria-label",kind==="stent"?"Список моделей стентов":"Выбор доступа")}const layer=e.closest("#kag-access-editor");
+ if(layer){pop.setAttribute("popover","manual");layer.append(pop);render();pop.showPopover()}else{document.body.append(pop);render()}
+ place();if(kind!="cat"&&kind!="dep")try{e.focus({preventScroll:true})}catch(_){ERR(_)}
 addEventListener("scroll",onScr,true);addEventListener("resize",close)};
 document.addEventListener("mousedown",e=>{const t=e.target;if(e.defaultPrevented){if(pop)close();return}const k=kindOf(t);if(k&&e.button==0&&!t.disabled){if(k!="cat"&&k!="dep")e.preventDefault();if(pop&&sel===t){if(k!="cat"&&k!="dep")close()}else{close();open(t)}return}
 if(pop&&pop.contains(t)){e.preventDefault();return}if(pop)close()},true);
@@ -932,9 +941,9 @@ document.addEventListener("keydown",e=>{const t=e.target;if(e.defaultPrevented){
 if(!pop&&(kindOf(t)=="cat"||kindOf(t)=="dep")&&(e.key=="ArrowDown"||e.key=="ArrowUp")){e.preventDefault();open(t);return}
 if(!pop&&nt(kindOf(t))&&!t.disabled&&(e.key==" "||e.key=="F4"||(e.altKey&&(e.key=="ArrowDown"||e.key=="ArrowUp")))){e.preventDefault();e.stopPropagation();open(t);return}
 if(!pop)return;if(e.key=="Escape"){e.stopPropagation();e.preventDefault();const s_=sel;close();if(s_)s_.focus();return}
-if(nt(kind)){const its=[...pop.querySelectorAll(".aci")];let i=its.findIndex(x=>x.classList.contains("hl"));if(i<0)i=its.findIndex(x=>x.classList.contains("on"));
-if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();e.stopPropagation();if(!its.length)return;its.forEach(x=>x.classList.remove("hl"));i=e.key=="ArrowDown"?Math.min(its.length-1,i+1):Math.max(0,i<0?0:i-1);its[i].classList.add("hl");its[i].scrollIntoView({block:"nearest"});return}
-if(e.key=="Enter"||e.key==" "){e.preventDefault();e.stopPropagation();if(i>=0)pick(its[i].dataset.v);else close();return}
+if(nt(kind)){const its=[...pop.querySelectorAll(kind==="stent"?".aci:not(.dis),.ace":".aci:not(.dis)")];let i=its.findIndex(x=>x.classList.contains("hl"));if(i<0)i=its.findIndex(x=>x.classList.contains("on"));
+if(e.key=="ArrowDown"||e.key=="ArrowUp"||((kind==="acc"||kind==="access"||kind==="stent")&&["Home","End"].includes(e.key))){e.preventDefault();e.stopPropagation();if(!its.length)return;its.forEach(x=>x.classList.remove("hl"));i=e.key==="Home"?0:e.key==="End"?its.length-1:e.key=="ArrowDown"?Math.min(its.length-1,i+1):Math.max(0,i<0?0:i-1);its[i].classList.add("hl");its[i].scrollIntoView({block:"nearest"});return}
+if(e.key=="Enter"||e.key==" "){e.preventDefault();e.stopPropagation();if(i>=0){if(its[i].classList.contains("ace"))editFromPicker();else pick(its[i].dataset.v)}else close();return}
 if(e.key=="Tab"){close();return}
 if(e.key.length==1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();const L=e.key.toLowerCase(),n=its.length,st=i<0?0:i+1;for(let q=0;q<n;q++){const it=its[(st+q)%n];if(it.textContent.replace("⋮⋮","").trim().toLowerCase().startsWith(L)){its.forEach(x=>x.classList.remove("hl"));it.classList.add("hl");it.scrollIntoView({block:"nearest"});return}}return}}
 if((kind=="cat"||kind=="dep")&&t===sel&&(e.key=="ArrowDown"||e.key=="ArrowUp"||e.key=="Enter")){const its=[...pop.querySelectorAll(".aci")];if(!its.length)return;let i=its.findIndex(x=>x.classList.contains("hl"));
@@ -944,7 +953,7 @@ if((kind=="cat"||kind=="dep")&&e.key=="Tab")close()},true);
 document.addEventListener("pointerdown",e=>{if(!pop||e.button!=0)return;const c=e.target.closest&&e.target.closest.bind(e.target);if(!c)return;const it=c("#accpop .aci");
 if(it){e.preventDefault();D={it,y:e.clientY,mv:0};try{it.setPointerCapture(e.pointerId)}catch(_){ERR(_)}}
 else if(c("#accpop .acr")){e.preventDefault();if(kind=="bt"){delete LS._bt;persist();BTSYNC()}else{delete LS._acc;persist();ACCSYNC()}render()}
-else if(c("#accpop .ace")){e.preventDefault();const k=kind;close();const b=document.querySelector(`[data-ed="${k}"]`);if(b)b.click()}});
+else if(c("#accpop .ace")){e.preventDefault();editFromPicker()}});
 document.addEventListener("pointermove",e=>{if(!D||!pop)return;if(!D.mv){if(Math.abs(e.clientY-D.y)<4||pop.classList.contains("nodr"))return;D.mv=1;Object.assign(D,SD.start([...pop.querySelectorAll(".aci")],D.it,D.y));D.it.classList.add("drg");pop.classList.add("drgg")}SD.move(D,e.clientY)});
 const fin=d=>{d.it.classList.remove("drg");pop.classList.remove("drgg");if(SD.end(d))save()};
 document.addEventListener("pointerup",()=>{if(!D||!pop)return;const d=D;D=null;if(d.mv)fin(d);else pick(d.it.dataset.v)});

@@ -25,12 +25,24 @@ const LD={cat:["EBU 4,0","EBU 3,5","JL 4,0","JR 4,0","AL1","AL3"],stent:["R-olim
 /* 4.18 (п. 32): катетеры ВСУЗИ и ОКТ (названия — с сайтов производителей) */
 ivm:["OptiCross","OptiCross HD","Eagle Eye Platinum","Refinity","Revolution"],ocm:["Dragonfly OpStar","Dragonfly OPTIS"]};
 function depP(){const l=lst("dep");return l.includes(LS._depP)?LS._depP:(l[0]||"отделение")}function depO(){const l=lst("dep");return l.includes(LS._depO)?LS._depO:(l.find(x=>/ОРИТ|реаним/i.test(x))||l[0]||"ОРИТ-3")}
-const lst=k=>LS[k]&&LS[k].length?LS[k]:LD[k],lopts=k=>lst(k).map(x=>`<option>${x}`).join("");
+const lst=k=>LS[k]&&LS[k].length?LS[k]:LD[k],catalogEsc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),lopts=k=>lst(k).map(x=>`<option>${catalogEsc(x)}</option>`).join("");
+// A restored historical implant may retain an explicitly selected removed model.
+// Do not substitute the first catalog item when a selected identity is absent.
+function stentOptions(selected=""){
+ const omitted=selected&&selected!=="__ed"&&!lst("stent").includes(selected);
+ return lopts("stent")+(omitted?`<option value="${catalogEsc(selected)}" title="Модель сохранена в этой карточке, но отсутствует в списке">${catalogEsc(selected)}</option>`:"")+'<option value="__ed">✎ изменить список…</option>';
+}
+function stentSelector(wizard=false){return `<select class="en" data-ls="stent" ${wizard?'name="model"':'tabindex="-1"'} aria-label="Модель стента">${stentOptions()}</select><button type="button" class="sm" data-ed="stent" ${wizard?'':'tabindex="-1"'} title="Изменить список стентов" aria-label="Изменить список стентов">✎</button>`}
 const catR=()=>lst("cat").find(x=>/^(JR|AR)/i.test(x))||"JR 4,0",catL=()=>lst("cat").find(x=>!/^(JR|AR|IMA)/i.test(x))||"EBU 4,0";
 const defCat=s=>s==="R"?catR():(s==="L"||isLeftOstium(s))?catL():gtype(s.slice(1))==="МКШ"?"IMA":"JR 4,0";
-function relist(){try{if(window.CNSOK)CONSR()}catch(_){ERR(_)}$$("select[data-ls]").forEach(s=>{const v=s.value;s.innerHTML=lopts(s.dataset.ls)+(s.classList.contains("en")?'<option value="__ed">✎ изменить список…':"");if(lst(s.dataset.ls).includes(v))s.value=v});$("#catl").innerHTML=lopts("cat");if(window.ACCSYNC)ACCSYNC();if(window.BTSYNC)BTSYNC()}
+function relist(rename=new Map()){try{if(window.CNSOK)CONSR()}catch(_){ERR(_)}$$("select[data-ls]").forEach(s=>{const old=s.value,v=s.dataset.ls==="stent"?(rename.get(old)||old):old;if(s.dataset.ls==="stent"){s.innerHTML=stentOptions(v);if(v&&v!=="__ed")s.value=v;if(s.dataset.pv)s.dataset.pv=rename.get(s.dataset.pv)||s.dataset.pv}else{s.innerHTML=lopts(s.dataset.ls);if(lst(s.dataset.ls).includes(v))s.value=v}});$("#catl").innerHTML=lopts("cat");if(window.ACCSYNC)ACCSYNC();if(window.BTSYNC)BTSYNC()}
 const ACO=()=>{const o=LS._acc;return Array.isArray(o)&&o.length==AC.length&&AC.every((_,i)=>o.includes(i))?o:AC.map((_,i)=>i)};
-window.ACCSYNC=()=>{const e=$("#acc");if(!e)return;const v=e.value;e.innerHTML=ACO().map(i=>`<option value="${i}" title="${AC[i][0]}">${AC[i][0].replace(" в области анатомической «табакерки»"," («табакерка»)")}`).join("");if(v!=="")e.value=v;const so=e.selectedOptions[0];e.title=so?AC[+so.value][0]:""};
+const accessLabel=i=>AC[i][0].replace(" в области анатомической «табакерки»"," («табакерка»)");
+function accessOptions({current="",allowed=null,blocked=[]}={}){
+ const allow=allowed==null?ACO():ACO().filter(i=>allowed.includes(i)),deny=new Set(blocked);
+ return allow.map(i=>`<option value="${i}" title="${catalogEsc(deny.has(i)?"Этот доступ уже установлен":AC[i][0])}"${deny.has(i)&&String(i)!==String(current)?" disabled":""}${String(i)===String(current)?" selected":""}>${catalogEsc(accessLabel(i))}</option>`).join("");
+}
+window.ACCSYNC=()=>{const e=$("#acc");if(!e)return;const v=e.value,blocked=typeof kagExtraAccesses==="function"?kagExtraAccesses().map(a=>a.site):[];e.dataset.accessContext="primary";e.innerHTML=accessOptions({current:v,blocked});if(v!=="")e.value=v;const so=e.selectedOptions[0];e.title=so?AC[+so.value][0]:""};
 window.ACCDEF=()=>{ACCSYNC();const e=$("#acc");if(e)e.value=String(ACO()[0])};ACCDEF();
 const cb=(c,t,x="")=>`<label class="c ${x}"><input type="checkbox" class="${c}" tabindex="-1">${/\bswc\b/.test(x)?`<span class="swt">${t}</span>`:t}</label>`;
 const QH="Быстрый ввод (затем пробел, Enter или Tab):\n85 – стеноз, %; две цифры – переход к следующей трети\nд70 – стеноз 70%, диаметр артерии около 2 мм;  дм7 – то же, менее 2 мм\nх – окклюзия этой трети\nш – окклюзия + шунт к артерии;  шди – то же, артерия диффузно изменена\nс – ранее установленный стент;  ср – стент с рестенозом (курсор в %)\nсо – острая окклюзия в стенте (ОКС с подъёмом ST)\nт – тромбоз в этой трети (курсор в % сужения);  т90 – сразу с сужением 90%\nст – тромбоз в стенте этой трети\nо – острая окклюзия (ОКС с подъёмом ST) + стент в эту треть\nВ шунтах работают х, с, ср, со, о";

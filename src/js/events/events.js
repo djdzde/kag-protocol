@@ -52,7 +52,7 @@ else if(x.t=="ac"){
  const graftBasins=grafts().map(q=>["G"+q.k,BNm("g_"+q.k)]);
  const collateral=$$("#arts .row").find(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ&&ag(r.dataset.k).sys!==basin);
  const installed=pciAccessPlan().before.get(d.dataset.seq)||[];
- const options=(cur,sites=ACO())=>sites.map(site=>`<option value="${site}"${site==cur?" selected":""}>${AC[site][0].replace(/ артерия/,"").replace(" в области анатомической «табакерки»"," (табакерка)")}</option>`).join("");
+ const options=(cur,sites=ACO())=>accessOptions({current:cur,allowed:sites});
  const mode=`<div class="e2s">${SG("adx",[["","дополнительный доступ"],["r","замена интродьюсера"]],"full acx")}</div>`;
  const left=separateOstia()?Object.entries(LEFT_OSTIA).map(([key,k])=>[key,AN(k)]):[["L","ЛКА"]];
  const target=SEC(separateOstia()?"Устье":"Бассейн",SG("ado",left.concat([["R","ПКА"]],graftBasins))
@@ -64,10 +64,10 @@ else if(x.t=="ac"){
   const rf=g("arf")||"7", current=g("ara")||kagAccesses().at(-1).site;
   const valid=installed.includes(+current);
   const placeholder=valid?"":'<option value="" selected disabled>Выберите установленный доступ</option>';
-  b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-nf="ara" style="width:200px">${placeholder}${options(current,[...new Set(installed)])}</select><span class="l" style="margin:0 6px;color:var(--mut)">новый интродьюсер</span>${IN("arf","F",64)}</div>`)
+  b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-access-context="pci-exchange" data-nf="ara" style="width:200px">${placeholder}${options(current,[...new Set(installed)])}</select><span class="l" style="margin:0 6px;color:var(--mut)">новый интродьюсер</span>${IN("arf","F",64)}</div>`)
    +target+guide(`<label class="e2f" style="width:64px;margin-left:6px"><input data-nf="adgf" value="${g("adgf")}" placeholder="${rf}" inputmode="decimal" title="размер проводникового катетера; пусто — как у интродьюсера"><i>F</i></label>`);
  }else{
-  b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-nf="ada" style="width:200px">${options(g("ada"))}</select>${IN("adf","F",64)}${a[2]==="f"?`<label class="e2sw" style="margin-left:6px"><input type="checkbox" data-nf="ads"${g("ads")==="1"?" checked":""}><span></span>AngioSeal</label>`:""}</div>`)
+  b=mode+SEC("Доступ",`<div class="e2r"><select class="evks acsel" data-access-context="pci-extra" data-nf="ada" style="width:200px">${options(g("ada"))}</select>${IN("adf","F",64)}${a[2]==="f"?`<label class="e2sw" style="margin-left:6px"><input type="checkbox" data-nf="ads"${g("ads")==="1"?" checked":""}><span></span>AngioSeal</label>`:""}</div>`)
    +SEC("Цель",SG("adm",[["s","поддержка"],["b","билатеральное контрастирование"]].concat(kagAccesses().at(-1).a[2]==="r"?[["sp","спазм"]]:[]),"full"))
    +target+guide();
   if(g("adm")==="b"&&collateral){
