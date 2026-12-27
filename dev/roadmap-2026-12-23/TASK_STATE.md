@@ -10,3 +10,6 @@ Batch 4a implementation complete, candidate `167ea7d857619ae0e364ab83475f1cc039f
 
 ## 27 Dec · 09:14 MSK
 Astra audit of `167ea7d`: NO-GO, one P1 (identical explicit first/second predilation BK parameters collapsed into one; item 19 no blockers). Owner approved exact wording «Двумя баллонными катетерами (БК) 2,5 мм последовательно выполнена предилатация … давлением 14 атм.» / «Двумя БК …» at 09:09. Sol targeted fix candidate `0dcb52c07ad5d3e16408711676c49d3bd5196438`, offline SHA256 `c0e2fcbbb31d9e01381ed291060c603ece8867ebf600510e7c0f9878e736aafe`; five scoped Chromium groups passed; [report](batch4a/P1_identical_bk_report.md). Status `AWAITING_ASTRA_P1_RECHECK`. No Batch 4b pending independent GO, no release.
+
+## 27 Dec · 09:20 MSK
+Astra independent P1 recheck: **GO for Batch 4b (10 → 12)** on `0dcb52c07ad5d3e16408711676c49d3bd5196438`. P1 closed, approved phrases, abbreviations, group count, different pressures, copy, deletion and Undo verified. No P0/P1. Next `IMPLEMENT` 4b only, Sol 6.2 medium per addendum. Preserve all earlier batches and production; separate geometry-neighbour issue excluded. No release.
