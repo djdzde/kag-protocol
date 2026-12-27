@@ -911,6 +911,10 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
  .bifb .bb4 .bc{padding:0 6px!important}
  .bifb .bb4 .brw{gap:4px}
  .bifb .bb4 .u input:is(.bpb,.bpb2,.k1,.k2,.ki1,.ki2,.pb){width:57px!important}
+ /* Keep the same 57px capsule and reserve enough real text width for e.g. 4,25.
+    The unit is anchored inside its own smaller right inset, not on top of digits. */
+ .bifb .bb4 .kiss-row .u>input:is(.k1,.k2,.ki1,.ki2){padding-right:20px;padding-left:3px}
+ .bifb .bb4 .kiss-row .u:has(>input:is(.k1,.k2,.ki1,.ki2))>i{right:4px}
  .bifb .bb4 .u input.atm{width:53px!important}
  .bifb .bb4 .kiss-row .bk{width:78px}
  .bifb .bb4 .bnc{padding:4px}
