@@ -802,7 +802,7 @@ cell:()=>{
  TKR[t.length-1]=[{seq,key,kind:"d",at:left.length,len:d.length},...(p?[{seq,key,kind:"p",at:offset,len:p.length}]:[])];
 },
 rcK:()=>{if(Bf.kk)t.push(rc)},
-comp:()=>{if(!TRM(bm))t.push(`На ангиограмме отмечается компрометация устья ${sd_()}.`)},
+comp:()=>{if(Bf.kk&&!TRM(bm))t.push(`На ангиограмме отмечается компрометация устья ${sd_()}.`)},
 crush:()=>{if(S.length)t.push(BF_CRUSH_TEXT(bk(),d1(G(".k1")),TRM(bm)?NOM():ml(),sd_()))},
 K:inter=>{if(Bf.kk&&(sM||sS)){const fields=inter?KINTER:KFINAL;const [d1_,p1_,d2_,p2_]=fields.map(f=>G("."+f));const x=`${bk()} ${d1(d1_)} мм (${kl1()}, давлением ${p1_} атм) и ${bk()} ${d1(d2_)} мм (${kl2()}, давлением ${p2_} атм) выполнена «киссинг»-дилатация.`;if(FRP){t.push(FRP+lc2(x));FRP=null}else t.push(x)}},
 FR:()=>{const sig=FSIG(Bf.bfk,Bf.bfr),MSb=Bf.bfk=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),base=`Проводник для измерения давления проведен через ячейку стента в дистальный отдел ${sd_()}, выполнено измерение ${MSb} в устье ${sd_()} – ${Bf.bfr}${sig==null?"":` (гемодинамически ${sig?"значимое":"незначимое"} поражение)`}`;if(sig&&Bf.kk&&(sM||sS))FRP=base+", в связи с чем ";else if(sig===false&&!Bf.kk)t.push(base+`, в связи с чем дальнейшее вмешательство на ${sd_()} не выполнялось.`);else t.push(base+".")},
