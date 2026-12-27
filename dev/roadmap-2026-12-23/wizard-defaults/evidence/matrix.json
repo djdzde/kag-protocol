@@ -1,0 +1,390 @@
+{
+  "passed": [
+    {
+      "k": "pm",
+      "side": "dv",
+      "tech": "T",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Сегмент",
+          "end": null
+        },
+        {
+          "loc": "Сегмент",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pm",
+      "side": "dv",
+      "tech": "cul",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Сегмент",
+          "end": null
+        },
+        {
+          "loc": "Конец в ДВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "tr",
+      "side": "ov",
+      "tech": "cul",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Начало в Ствол ЛКА",
+          "end": "Конец в ПМЖВ"
+        },
+        {
+          "loc": "Конец в ОВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "tr",
+      "side": "ov",
+      "tech": "T",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в Ствол ЛКА",
+          "end": "Конец в ОВ"
+        },
+        {
+          "loc": "Сегмент",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "tr",
+      "side": "ov",
+      "tech": "T",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Начало в Ствол ЛКА",
+          "end": "Конец в ПМЖВ"
+        },
+        {
+          "loc": "Сегмент",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "tr",
+      "side": "ov",
+      "tech": "cul",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в Ствол ЛКА",
+          "end": "Конец в ОВ"
+        },
+        {
+          "loc": "Конец в ПМЖВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pm",
+      "side": "dv",
+      "tech": "cul",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ПМЖВ",
+          "end": "Конец в ДВ"
+        },
+        {
+          "loc": "Конец в ПМЖВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pm",
+      "side": "dv2",
+      "tech": "cul",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Сегмент",
+          "end": null
+        },
+        {
+          "loc": "Конец в ДВ-2",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pm",
+      "side": "dv3",
+      "tech": "cul",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Сегмент",
+          "end": null
+        },
+        {
+          "loc": "Конец в ДВ-3",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pm",
+      "side": "dv",
+      "tech": "T",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ПМЖВ",
+          "end": "Конец в ДВ"
+        },
+        {
+          "loc": "Сегмент",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pm",
+      "side": "dv3",
+      "tech": "cul",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ПМЖВ",
+          "end": "Конец в ДВ-3"
+        },
+        {
+          "loc": "Конец в ПМЖВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pm",
+      "side": "dv2",
+      "tech": "cul",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ПМЖВ",
+          "end": "Конец в ДВ-2"
+        },
+        {
+          "loc": "Конец в ПМЖВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "ov",
+      "side": "vtk",
+      "tech": "cul",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Сегмент",
+          "end": null
+        },
+        {
+          "loc": "Конец в ВТК",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "ov",
+      "side": "vtk",
+      "tech": "T",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Сегмент",
+          "end": null
+        },
+        {
+          "loc": "Сегмент",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "ov",
+      "side": "vtk",
+      "tech": "cul",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ОВ",
+          "end": "Конец в ВТК"
+        },
+        {
+          "loc": "Конец в ОВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "ov",
+      "side": "vtk",
+      "tech": "T",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ОВ",
+          "end": "Конец в ВТК"
+        },
+        {
+          "loc": "Сегмент",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "ov",
+      "side": "vtk2",
+      "tech": "cul",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Сегмент",
+          "end": null
+        },
+        {
+          "loc": "Конец в ВТК-2",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "ov",
+      "side": "vtk2",
+      "tech": "cul",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ОВ",
+          "end": "Конец в ВТК-2"
+        },
+        {
+          "loc": "Конец в ОВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "ov",
+      "side": "vtk3",
+      "tech": "cul",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Сегмент",
+          "end": null
+        },
+        {
+          "loc": "Конец в ВТК-3",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pka",
+      "side": "zbv",
+      "tech": "T",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Начало в ПКА",
+          "end": "Конец в ЗМЖВ"
+        },
+        {
+          "loc": "Сегмент",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pka",
+      "side": "zbv",
+      "tech": "cul",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ПКА",
+          "end": "Конец в ЗБВ"
+        },
+        {
+          "loc": "Конец в ЗМЖВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "ov",
+      "side": "vtk3",
+      "tech": "cul",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ОВ",
+          "end": "Конец в ВТК-3"
+        },
+        {
+          "loc": "Конец в ОВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pka",
+      "side": "zbv",
+      "tech": "cul",
+      "inv": false,
+      "labels": [
+        {
+          "loc": "Начало в ПКА",
+          "end": "Конец в ЗМЖВ"
+        },
+        {
+          "loc": "Конец в ЗБВ",
+          "end": null
+        }
+      ]
+    },
+    {
+      "k": "pka",
+      "side": "zbv",
+      "tech": "T",
+      "inv": true,
+      "labels": [
+        {
+          "loc": "Начало в ПКА",
+          "end": "Конец в ЗБВ"
+        },
+        {
+          "loc": "Сегмент",
+          "end": null
+        }
+      ]
+    }
+  ],
+  "failed": [],
+  "errors": []
+}

@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"),path=require("node:path"),fs=require("node:fs"),{chromium}=require("playwright"),{open,shown,group,realCopy,errors}=require("../batch4a/qa.cjs");
-const file=path.resolve(__dirname,"../../../test-builds/KAG_v4.38_bif_rebuild_offline.html");
+const file=path.resolve(__dirname,"../../../test-builds/KAG_v4.38_bif_rebuild_defaults_offline.html");
 const out=process.env.QA_OUT||"/tmp/kag-wizard-rebuild";
 fs.mkdirSync(out,{recursive:true});
 const f=(p,n)=>p.locator("#bfch [name="+n+"]");
@@ -22,16 +22,17 @@ async function openEdit(p,c,tech,inv){
  assert.equal(await candidate.count(),1,"technique not offered");
  await candidate.click();
 }
-async function fillEdit(p,{k,tech,inv=false,one=false,sizeMain="3028",sizeSide="2519",pressure="12",location,guide=""}){
+async function fillEdit(p,{k,tech,inv=false,one=false,sizeMain="3028",sizeSide="2519",pressure="12",location}){
  for(const role of tech==="prov"?["main"]:one?["side"]:["main","side"]){
   const count=await p.locator("#bfch .wiz-stent-line").count();assert.equal(count,0);
-  for(const name of ["size","pressure","model","loc"])assert.equal(await f(p,name).inputValue(),"",name+" should be fresh");
+  for(const name of ["size","loc"])assert.equal(await f(p,name).inputValue(),"",name+" should be fresh");
+  assert.equal(await f(p,"model").inputValue(),await p.evaluate(()=>lst("stent")[0]));
+  assert.equal(await f(p,"pressure").inputValue(),await p.evaluate(()=>PRESSURES.get("implant")||"12"));
   await f(p,"loc").selectOption(location||(k==="tr"||role==="side"&&!inv?"o":"1"));
   if(await f(p,"end").count()){assert.equal(await f(p,"end").inputValue(),"");await f(p,"end").selectOption("0")}
   await f(p,"model").selectOption("R-olimus");
   await f(p,"size").fill(role==="main"?sizeMain:sizeSide);
   await f(p,"pressure").fill(pressure);
-  if(guide)await f(p,"guide").selectOption(guide);
   await next(p).click();
  }
 }

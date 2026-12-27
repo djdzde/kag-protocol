@@ -629,11 +629,6 @@ dialog.dualA[open]{height:fit-content}
 /* Only the active ordinary provisional shortcut survives the inbif affordance hide. */
 .ent.inbif:not([data-dual-role]) .g-loc label:has(>.ebf):not([hidden]){display:inline-flex!important}
 
-/* Optional device parameters must not push the rebuild's primary action out
-   of the initial wizard viewport. */
-.wiz-rebuild-options{grid-column:1/-1;color:var(--mut);font-size:12px}
-.wiz-rebuild-options summary{cursor:pointer}
-.wiz-rebuild-options[open]>*+*{margin-top:6px}
-.wiz-rebuild-options label.c{display:flex;align-items:center;width:max-content}
-.wiz-rebuild-options input[type=checkbox]{width:auto}
-.wiz-rebuild-note{display:block;color:var(--mut);text-align:center}
+.dil13 .wiz-rebuild-note{display:block;background:none;color:var(--mut);text-align:center;padding:0}
+.dil13 input[aria-invalid="true"]{outline:2px solid #d65353;outline-offset:1px}
+.dil13 .wiz-edit-message:not([hidden]){margin:4px 0;color:#b43e3e;font-size:12px}

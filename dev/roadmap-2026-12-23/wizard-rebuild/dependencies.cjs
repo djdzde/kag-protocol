@@ -158,7 +158,7 @@ async function invalid(p){
  await shown(p,c);const origin=await before(p);
  await c.locator(".bpq").fill("14");await c.locator(".bpq").press("Tab");const a=await before(p);
  await openEdit(p,c,"T",false);await fillEdit(p,{k:"tr",tech:"T"});
- await f(p,"bpq").fill("нет");await save(p).click();assert.match(await msg(p).textContent(),/корректные диаметры/);
+ await f(p,"bpq").fill("нет");await save(p).click();assert.match(await msg(p).textContent(),/Проверьте давление предилатации/);
  assert.deepEqual(await oldState(p),a);await cancel(p);
  await p.locator("#undo").click();assert.equal(await p.locator("#bfch").count(),0);
  assert.deepEqual(await oldState(p),origin);

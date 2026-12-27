@@ -311,11 +311,12 @@ function bfEditDraftParams(edit,b,key){
  const vals=Object.fromEntries(bfEditFields.map(f=>[f,$("."+f,old).value]));
  const params={...vals,kk:$(".kk",old).checked,bpre2on:$(".bpre2on",old).checked,ksep:$(".ksep",old).checked};
  // Predilatation belongs to this junction and its initial stage, not a row number.
- if(!common||!sameStep){for(const f of ["bpb","bpq","bpb2","bpq2"])params[f]="";params.bpre2on=false}
- if(m!==om||!sameStep){params.pb=params.pp=""}
- if(!sameStep)for(const f of KFINAL)params[f]="";
+ if(!common||!sameStep){params.bpb=params.bpb2="";params.bpq=PRESSURES.get("bifPre")||"12";params.bpq2="12";params.bpre2on=false}
+ if(m!==om||!sameStep){params.pb="";params.pp=PRESSURES.get("pot")||"12"}
  if(!exact){for(const f of KINTER)params[f]="";params.ksep=false}
  kissRemap(params,prior,route);
+ if(!sameStep){params.k1=params.k2="";params.k1p=PRESSURES.get("kissMain")||"12";params.k2p=PRESSURES.get("kissSide")||"12"}
+ else route.forEach((v,i)=>{if(!prior.includes(v))params[i===0?"k1p":"k2p"]=PRESSURES.get(i===0?"kissMain":"kissSide")||"12"});
  edit.parameters.set(key,params);
  return params;
 }
@@ -442,8 +443,7 @@ function applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTo
     $(".ez",e).value=choice.size?zs(choice.size):"";
     $(".en",e).value=choice.model;
     $(".epp",e).value=choice.pressure;
-    if(edit&&choice.guide&&GZ_MODELS.includes(choice.guide)){gzAdd(e);$(".gzm",e).value=choice.guide}
-    if(edit){for(const f of [".eb",".eq",".edb",".edp",".edp2"])$(f,e).value="";$(".wireSupport",e).checked=choice.support==="1"}
+    if(edit){for(const f of [".eb",".eq",".edb",".edp",".edp2"])$(f,e).value="";$(".wireSupport",e).checked=false}
     if(isTransition(role)&&keys.main==="tr"){
      const toggle=$(".tr1",e),target=$(".trs",e),dest=TRK(route);
      if(toggle.checked&&target.value!==dest){
@@ -512,7 +512,7 @@ function wizard(b,tech){
   modal.stentCatalog.stage=(names,rename)=>{
    edit.catalog=names;modal.stentCatalog.rename(rename);
    const select=$(".wform select[name=model]",host);
-   if(select){const v=rename.get(select.value)||select.value;select.innerHTML=bfEditCatalogOptions(names);select.value=names.includes(v)?v:"";}
+   if(select){const v=rename.get(select.value)||select.value;select.innerHTML=bfEditCatalogOptions(names);select.value=names.includes(v)?v:names[0]||"";}
   }
  }
  const isTransition=role=>role==="main"&&TRM(route);
@@ -544,7 +544,7 @@ function wizard(b,tech){
    <section data-stage="pre" class="bpre"><input class="bpre2on" name="bpre2on" type="checkbox" hidden ${params.bpre2on?"checked":""}>${title("Предилатация "+bfPre2Button(true,'aria-expanded="false"'))}${line(vessel,"bpb","bpq")}<div class="bpre2-reveal"><div>${line("Второй БК","bpb2","bpq2",bfPre2Button(false))}</div></div></section>
    <section data-stage="kiss" class="kiss-wizard"><input name="ksep" type="checkbox" hidden>${title('<label><input type="checkbox" name="kk" role="switch">«Киссинг»-дилатация '+kissPlus()+'</label>')}<div class="kiss-reveal"><div><div class="kiss-stage">Промежуточный ${kissRemove()}</div>${line(kLabels[0],"ki1","ki1p","","kiss-role-0")}${line(kLabels[1],"ki2","ki2p","","kiss-role-1")}<div class="kiss-stage kiss-final-caption">Финальный</div></div></div>${line(kLabels[0],"k1","k1p","","kiss-role-0")}${line(kLabels[1],"k2","k2p","","kiss-role-1")}</section>
    <section data-stage="pot">${title('ПОТ <small>NC</small>')}${line(vessel,"pb","pp")}</section>
-   <button class="create11">${edit?"Сохранить бифуркацию":"Создать бифуркацию"}</button>${edit?'<small class="wiz-rebuild-note">Будут заменены только стенты этой бифуркации.</small>':""}<p class="wiz-edit-message" role="status" hidden></p></div>`;
+   <button class="create11">${edit?"Сохранить бифуркацию":"Создать бифуркацию"}</button>${edit?'<small class="wiz-rebuild-note">Будут заменены только стенты этой бифуркации.</small>':""}<p id="wiz-edit-message" class="wiz-edit-message" role="status" hidden></p></div>`;
   const svg=$("svg",map);
   const cell=lastPlanNumbers?.cell,kissPlan=lastPlanNumbers?.kiss;
   let stage="pre";
@@ -604,7 +604,7 @@ function wizard(b,tech){
   for(const el of $$("input",body)){
    const field=el.name;
    if(el.type==="checkbox")el.checked=!!params[field];else el.value=params[field];
-   el.oninput=()=>{if(field==="kk"){kissTouched=true;if(edit)staged.kissTouched=true}params[field]=el.type==="checkbox"?el.checked:el.value;sync()};
+   el.oninput=()=>{if(el.hasAttribute("aria-invalid")){el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");el.classList.remove("req");const message=$(".wiz-edit-message",body);if(message)message.hidden=true}if(field==="kk"){kissTouched=true;if(edit)staged.kissTouched=true}params[field]=el.type==="checkbox"?el.checked:el.value;sync()};
   }
   for(const button of $$(".bpre2-add,.bpre2-remove",body))button.onclick=()=>{
    const show=button.classList.contains("bpre2-add");
@@ -635,7 +635,7 @@ function wizard(b,tech){
   const g=chosen.side?.el&&bfSideGeometry(b,chosen.side.el,"side");
   if(g&&chosen.side.sideConfirmed!==g.signature&&!bfSideClin(b,chosen.side.el)){if(g.tech==="T"){index=roles.indexOf("side");show();return}else chosen.side.sideConfirmed=g.signature}
   if(edit){
-   const message=$(".wiz-edit-message",body),say=text=>{message.textContent=text;message.hidden=false};
+   const message=$(".wiz-edit-message",body),say=text=>{$(".dil13",body).append(message);message.textContent=text;message.hidden=false};
    if(edit.saving)return;
    try{
     if(!target.isConnected||bfEditConfig(target).some((v,i)=>v!==edit.config[i])||
@@ -659,10 +659,20 @@ function wizard(b,tech){
     if(params.pb.trim())mandatory.add("pp");
     if(params.kk)for(const f of [...KFINAL,...(params.ksep?KINTER:[])])mandatory.add(f);
     if(tech==="crush"||tech==="dk")for(const f of KFINAL.slice(0,2))mandatory.add(f);
-    for(const f of bfEditFields){
+    const labelOf={bpb:"диаметр БК предилатации",bpq:"давление предилатации",bpb2:"диаметр второго БК предилатации",bpq2:"давление второго БК предилатации",pb:"диаметр БК ПОТ",pp:"давление ПОТ"};
+    for(const f of ["bpb","bpq","bpb2","bpq2",...KINTER,...KFINAL,"pb","pp"]){
+     const input=$("[name="+f+"]",body);
+     if(input.disabled||["bpb2","bpq2"].includes(f)&&!params.bpre2on||KINTER.includes(f)&&(!params.kk||!params.ksep))continue;
      const n=["bpb","bpb2","k1","k2","ki1","ki2","pb"].includes(f)?PRESSURES.normDia:PRESSURES.normalize;
      const v=params[f].trim();
-     if((v||mandatory.has(f))&&!n(v))throw Error("Заполните корректные диаметры и давления для выбранных этапов.");
+     if((v||mandatory.has(f))&&!n(v)){
+      const name=labelOf[f]||(f.endsWith("p")?"давление ":"диаметр БК ")+(KINTER.includes(f)?"промежуточного ":"финального ")+"киссинга · "+kissLabels(b)[f.includes("1")?0:1];
+      say((v?"Проверьте ":"Укажите ")+name+".");
+      input.closest(".ball11").after(message);
+      input.setAttribute("aria-invalid","true");input.setAttribute("aria-describedby",message.id);input.classList.add("req");
+      input.focus({preventScroll:true});input.scrollIntoView({block:"nearest"});message.scrollIntoView({block:"nearest"});
+      return;
+     }
     }
     const snapshot=bfEditCaseSnapshot(),seq=SEQ,hist=HIST.slice(),copies=[...copiedTexts].map(([id,v])=>[id,{...v}]),
      syn=JSON.parse(JSON.stringify(SYNS)),synsig=SYNSIG,oldCatalog=LS.stent;
@@ -871,14 +881,15 @@ function wizard(b,tech){
     ${groupOwned?"":'<div class="wiz-pre"><div class="wiz-pre-head"><span class="wiz-section">Предилатация</span></div>'+fields(["Размер БК, мм","Давление БК, атм"],["preSize","prePressure"]) }
      <label class="c wiz-support"${supportVisible?"":" hidden"}><input type="checkbox" name="support"><span>При поддержке БК</span></label>
     ${groupOwned?"":"</div>"}`:"";
-   options.innerHTML=`<form class="wform${editExisting?" wiz-edit-form":""}">${isRoute?routeFields:sizeOnly?"":loc("Сегмент")}
-   ${editExisting?editFields:existing?`${implant}<label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<span class="wiz-model-line">${edit?bfEditCatalogMarkup(edit.catalog||lst("stent")):stentSelector(true)}</span></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" inputmode="decimal" value="${edit?"":"12"}"></label>${edit?'<details class="wiz-rebuild-options"><summary>Дополнительные параметры</summary><label>Гайд-экстензор<select name="guide"><option value="">Не указан</option><option>Guidezilla<option>GuideLiner<option>Telescope</select></label><label class="c"><input type="checkbox" name="support">При поддержке БК</label></details>':""}`}
+   options.innerHTML=`<form class="wform${editExisting?" wiz-edit-form":""}">${isRoute?routeFields:sizeOnly?"":loc(edit&&role==="side"&&tech==="cul"?"Конец в "+BNm(keys.side):"Сегмент")}
+   ${editExisting?editFields:existing?`${implant}<label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<span class="wiz-model-line">${edit?bfEditCatalogMarkup(edit.catalog||lst("stent")):stentSelector(true)}</span></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" inputmode="decimal" value="${edit?PRESSURES.get("implant")||"12":"12"}"></label>`}
    ${isRoute&&!editExisting?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
    ${editExisting?'<div class="wiz-edit-actions"><button type="submit">Далее →</button></div>':'<button type="submit">Далее →</button>'}</form>`;
    $(".wiz-edit-route-preview",map)?.remove();
    if(isRoute&&editExisting)map.insertAdjacentHTML("beforeend",'<div class="wiz-route-preview wiz-edit-route-preview"><b>В протоколе</b><span></span></div>');
    const f=$("form",options),source=role+":"+(existing?.dataset.seq||"new");
    if(f.elements.loc)f.elements.loc.value=existing||edit?"":keys[role]==="tr"?"o":"0";
+   if(edit&&!existing)f.elements.model.value=(edit.catalog||lst("stent"))[0]||"";
    if(existing)f.elements.size.value=$(".ez",existing).value;
    if(existing&&edit){
     for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"]])if(f.elements[name])f.elements[name].value=$(selector,existing).value;
@@ -886,7 +897,6 @@ function wizard(b,tech){
    }
    if(isRoute)f.elements.end.value=(existing&&bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||(edit?"":"0");
    const restore=draft[source]||(chosen[role]?.el===(existing||undefined)?chosen[role]:null);
-   if(edit&&(restore?.guide||restore?.support==="1"))$(".wiz-rebuild-options",f).open=true;
    if(restore)for(const el of f.elements)if(el.name&&restore[el.name]!=null){if(el.type==="checkbox")el.checked=restore[el.name]==="1";else el.value=restore[el.name]}
    function preview(){
     if(!isRoute)return;
