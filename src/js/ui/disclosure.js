@@ -3,13 +3,13 @@
    timers on clinical values, observers or inline styles in Undo snapshots. */
 const Disclosure=(()=>{
  const motion=matchMedia("(prefers-reduced-motion: reduce)"),duration=200,easing="cubic-bezier(.22,.61,.36,1)";
- const active=new Map(),quickFlashes=new Map();let frame=0,pending=null,pressed=null;
+ const active=new Map(),quickFlashes=new Map(),kissGhosts=new Map();let frame=0,pending=null,pressed=null;
  const allowed=()=>!motion.matches&&!KAG_PREVIEW_BUILD&&!document.documentElement.classList.contains("kt-demo")&&!UNDOING&&typeof Element.prototype.animate==="function";
  const visible=e=>e?.isConnected&&e.getClientRects().length&&getComputedStyle(e).display!=="none";
  const rect=e=>visible(e)?e.getBoundingClientRect():null;
  const scale=e=>e.currentCSSZoom||1;
- function cancel(e){const a=active.get(e);if(a){active.delete(e);a.cancel()}}
- function settle(){if(frame)cancelAnimationFrame(frame);frame=0;pending=pressed=null;for(const e of active.keys())cancel(e);for(const a of quickFlashes.values())a.cancel();quickFlashes.clear()}
+ function cancel(e){const a=active.get(e);if(a){active.delete(e);a.cancel()}if(kissGhosts.delete(e))e.remove()}
+ function settle(){if(frame)cancelAnimationFrame(frame);frame=0;pending=pressed=null;for(const e of active.keys())cancel(e);for(const e of kissGhosts.keys())cancel(e);for(const a of quickFlashes.values())a.cancel();quickFlashes.clear()}
  function play(el,from,to,ms=duration,hold=false){
   if(!el?.isConnected)return;
   cancel(el);
@@ -17,7 +17,7 @@ const Disclosure=(()=>{
   // Long synchronous generator work can leave the frame timeline stale.
   // Start at current monotonic time, not the timestamp of that old frame.
   a.startTime=performance.now();
-  active.set(el,a);const done=()=>{if(active.get(el)===a){active.delete(el);a.cancel();if(el.id==="kag-access-editor")placeKagAccessEditor()}};
+  active.set(el,a);const done=()=>{if(active.get(el)===a){active.delete(el);a.cancel();if(kissGhosts.delete(el))el.remove();if(el.id==="kag-access-editor")placeKagAccessEditor()}};
   a.onfinish=done;a.oncancel=()=>{if(active.get(el)===a)active.delete(el)};
   if(hold){a.pause();a.currentTime=0}
   return a;
@@ -29,7 +29,7 @@ const Disclosure=(()=>{
  function rawScope(t){
   if(!t?.closest||t.closest("#bfch,[data-del],[data-delbf]"))return null;
   if(t.closest(".bifb .bpre2-add,.bifb .bpre2-remove"))return {el:t.closest(".bpre")?.querySelector(".bpre2-reveal")};
-  if(t.closest(".bifb .kiss-add,.bifb .kiss-remove"))return {el:t.closest(".kc")?.querySelector(".kiss-reveal")};
+  if(t.closest(".bifb .kiss-add,.bifb .kiss-remove"))return {el:t.closest(".kc")?.querySelector(".kiss-reveal"),kissInter:true};
   if(t.closest("[data-add],.gdel,#dom,.lm-separate,.cabg")||
     t.closest(".occ")&&["tr","pka"].includes(t.closest(".row")?.dataset.k)&&!t.closest(".grow"))return {el:$("#arts"),structure:true,anchorAdd:!!t.closest("[data-add]")};
   if(t.closest(".mo,.sti,.phys-add,.phys-remove,[data-fistula-add],[data-fistula-remove],[data-fistula-extra],.fistula-card summary,.sqadd,.sqm,.sqx"))return {el:t.closest(".row")};
@@ -59,9 +59,56 @@ const Disclosure=(()=>{
    return parent.id==="arts"?{el:parent,structure:true}:{el:parent};
   return s;
  }
+ // The disappearing rows are already removed/cleared by the model handlers.
+ // Capture only their painted presentation, in a closed inert shadow tree;
+ // no live inputs, IDs or model selectors remain reachable by the generator.
+ const kissMs=300,mask="linear-gradient(to bottom,#000 80%,transparent)";
+ function kissRows(k,inter){return inter?[k.querySelector(".kiss-reveal>div")]:[k.querySelector(".kiss-reveal>div"),...k.querySelectorAll(":scope>.kiss-row"),k.querySelector(".kno")]}
+ function painted(e){const r=rect(e);return r&&r.height>0&&getComputedStyle(e).visibility==="visible"}
+ function visualCopy(e,origin,z){
+  const r=e.getBoundingClientRect(),cs=getComputedStyle(e),c=document.createElement(e.tagName==="INPUT"?"input":"div");
+  for(const name of ["display","color","background-color","border-top","border-right","border-bottom","border-left","border-radius","box-shadow","font-family","font-size","font-weight","font-style","line-height","letter-spacing","text-align","text-transform","text-decoration","white-space","overflow-wrap","word-break","padding-top","padding-right","padding-bottom","padding-left","opacity","appearance","vertical-align","outline","caret-color"])c.style.setProperty(name,cs.getPropertyValue(name));
+  Object.assign(c.style,{position:"absolute",boxSizing:"border-box",margin:"0",left:(r.left-origin.left)/z+"px",top:(r.top-origin.top)/z+"px",width:r.width/z+"px",height:r.height/z+"px",minWidth:"0",minHeight:"0",maxWidth:"none",maxHeight:"none",overflow:"hidden",visibility:"visible",pointerEvents:"none"});
+  if(e.tagName==="INPUT"){c.value=e.value;c.type="text";c.tabIndex=-1;c.readOnly=true}
+  else {for(const n of e.childNodes)if(n.nodeType===3)c.append(document.createTextNode(n.textContent));for(const child of e.children)if(painted(child))c.append(visualCopy(child,r,z))}
+  return c;
+ }
+ function kissSnapshot(s){
+  const k=s.kiss?s.el.querySelector(".kc"):s.el.closest(".kc"),r=rect(k);if(!r)return null;
+  const z=scale(k),rows=kissRows(k,s.kissInter),items=[];
+  for(const e of rows)if(painted(e)){
+   const q=rect(e);if(!q)continue;
+   items.push({e,r:q,visual:visualCopy(e,q,z),opacity:+getComputedStyle(e).opacity});
+  }
+  return {k,r,z,items,inter:s.kissInter};
+ }
+ function kissMotion(s,effects){
+  const f=s.fade;if(!f)return;
+  const {k,r,z,items,inter}=f;if(!k.isConnected)return;
+  for(const [g,owner] of kissGhosts)if(owner===k)cancel(g);
+  const old=new Map(items.map(q=>[q.e,q]));
+  const rows=kissRows(k,inter);
+  for(const e of rows){
+   const q=old.get(e),next=painted(e);
+   if(q&&!next){
+    const g=document.createElement("div");g.inert=true;g.setAttribute("aria-hidden","true");g.dataset.kissMotionGhost="";
+    Object.assign(g.style,{position:"fixed",zoom:String(z),pointerEvents:"none",overflow:"hidden",zIndex:"2",width:q.r.width/z+"px",height:q.r.height/z+"px",maskImage:mask,maskRepeat:"no-repeat",maskSize:"100% 125%"});
+    g.attachShadow({mode:"closed"}).append(q.visual);document.body.append(g);
+    // Keep visual overlay outside main so HISTORY can never serialize it.
+    // Re-anchor on every painted frame, including scroll and header motion.
+    const follow=()=>{if(!kissGhosts.has(g))return;if(!k.isConnected){cancel(g);return}const current=k.getBoundingClientRect();g.style.left=(current.left+q.r.left-r.left)/z+"px";g.style.top=(current.top+q.r.top-r.top)/z+"px";requestAnimationFrame(follow)};
+    effects.push([g,play(g,{opacity:1,maskSize:"100% 125%",clipPath:"inset(0)"},{opacity:0,maskSize:"100% 35%",clipPath:"inset(0 0 100% 0)"},kissMs,true)]);kissGhosts.set(g,k);follow();
+   }else if(!q&&next){
+    const final=+getComputedStyle(e).opacity;
+    effects.push([e,play(e,{opacity:0,maskImage:mask,maskSize:"100% 35%",maskRepeat:"no-repeat"},{opacity:final,maskImage:mask,maskSize:"100% 125%",maskRepeat:"no-repeat"},kissMs,true)]);
+   }else if(q&&next&&Math.abs(q.opacity-(+getComputedStyle(e).opacity))>.01){
+    effects.push([e,play(e,{opacity:q.opacity},{opacity:+getComputedStyle(e).opacity},kissMs,true)]);
+   }
+  }
+ }
  function snapshot(s){
   const r=rect(s?.el);if(!r)return null;
-  return {...s,r,items:s.structure?new Map([...s.el.children].map(c=>[c,rect(c)])):null,parts:s.kiss?[".bhd",".bb4"].map(q=>{const el=s.el.querySelector(q);return {el,r:rect(el)}}):null};
+  return {...s,r,fade:s.kiss||s.kissInter?kissSnapshot(s):null,items:s.structure?new Map([...s.el.children].map(c=>[c,rect(c)])):null,parts:s.kiss?[".bhd",".bb4"].map(q=>{const el=s.el.querySelector(q);return {el,r:rect(el)}}):null};
  }
  function run(){
   frame=0;const s=pending;pending=null;pressed=null;
@@ -78,12 +125,13 @@ const Disclosure=(()=>{
    // header may disappear and move POT by an entire row. Interpolate both
    // flow sections on the same clock, not the outer shell alone.
    const parts=s.parts.map(({el,r})=>({el,r,end:rect(el)}));
-   const effects=[];
+   const effects=[];kissMotion(s,effects);
    for(const {el,r,end} of parts)if(r&&end&&Math.abs(r.height-end.height)>.7)
-    effects.push([el,play(el,hframe(r.height/scale(el)),hframe(end.height/scale(el)),duration,true)]);
+    effects.push([el,play(el,hframe(r.height/scale(el)),hframe(end.height/scale(el)),kissMs,true)]);
    startTogether(effects);
    return;
   }
+  if(s.kissInter){const effects=[];kissMotion(s,effects);if(Math.abs(h0-h1)>.7)effects.push([el,play(el,hframe(h0),hframe(h1),kissMs,true)]);startTogether(effects);return}
   if(s.items){
    // A hide/show of an entire artery/shunt is not a delayed semantic
    // removal. FLIP existing direct rows only; never clone or unhide them.
