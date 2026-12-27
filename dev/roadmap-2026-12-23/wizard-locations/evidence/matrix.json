@@ -1,0 +1,594 @@
+[
+  {
+    "k": "tr",
+    "side": "ov",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "loc": "o",
+        "end": "0",
+        "label": "Начало в Ствол ЛКА",
+        "target": "Конец в ПМЖВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "o",
+        "end": "0",
+        "label": "Начало в Ствол ЛКА",
+        "target": "Конец в ПМЖВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ОВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "tr",
+    "side": "ov",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "loc": "o",
+        "end": "0",
+        "label": "Начало в Ствол ЛКА",
+        "target": "Конец в ОВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "o",
+        "end": "0",
+        "label": "Начало в Ствол ЛКА",
+        "target": "Конец в ОВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ПМЖВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "pka",
+    "side": "zbv",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "loc": "2",
+        "end": "0",
+        "label": "Начало в ПКА",
+        "target": "Конец в ЗМЖВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "2",
+        "end": "0",
+        "label": "Начало в ПКА",
+        "target": "Конец в ЗМЖВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ЗБВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "pka",
+    "side": "zbv",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "loc": "2",
+        "end": "0",
+        "label": "Начало в ПКА",
+        "target": "Конец в ЗБВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "2",
+        "end": "0",
+        "label": "Начало в ПКА",
+        "target": "Конец в ЗБВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ЗМЖВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ДВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ПМЖВ",
+        "target": "Конец в ДВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ПМЖВ",
+        "target": "Конец в ДВ"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ПМЖВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ВТК",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ОВ",
+        "target": "Конец в ВТК"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ОВ",
+        "target": "Конец в ВТК"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ОВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv2",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ДВ-2",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv2",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ПМЖВ",
+        "target": "Конец в ДВ-2"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ПМЖВ",
+        "target": "Конец в ДВ-2"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ПМЖВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv3",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ДВ-3",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv3",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ПМЖВ",
+        "target": "Конец в ДВ-3"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ПМЖВ",
+        "target": "Конец в ДВ-3"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ПМЖВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk2",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ВТК-2",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk2",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ОВ",
+        "target": "Конец в ВТК-2"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ОВ",
+        "target": "Конец в ВТК-2"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ОВ",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk3",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ВТК-3",
+        "target": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk3",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ОВ",
+        "target": "Конец в ВТК-3"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Сегмент",
+        "target": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "loc": "1",
+        "end": "0",
+        "label": "Начало в ОВ",
+        "target": "Конец в ВТК-3"
+      },
+      {
+        "role": "side",
+        "loc": "0",
+        "end": null,
+        "label": "Конец в ОВ",
+        "target": null
+      }
+    ]
+  }
+]

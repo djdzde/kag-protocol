@@ -305,18 +305,25 @@ function bfEditMembership(b){
 }
 function bfEditDraftParams(edit,b,key){
  const saved=edit.parameters.get(key);if(saved)return saved;
- const old=edit.live,[m,s,t]=bfEditConfig(b),[om,os,ot]=edit.config,exact=m===om&&s===os&&t===ot,
+ const old=edit.live,[m,s,t]=bfEditConfig(b),[om,os,ot]=edit.config,
   route=kissRoute(b),prior=edit.kissRoute,common=route.every(v=>prior.includes(v)),
-  sameStep=t===ot||t!=="prov"&&ot!=="prov"&&t!=="crush"&&ot!=="crush"&&!bfEditPrior(b);
+  sameParent=TB(m)===TB(om);
  const vals=Object.fromEntries(bfEditFields.map(f=>[f,$("."+f,old).value]));
  const params={...vals,kk:$(".kk",old).checked,bpre2on:$(".bpre2on",old).checked,ksep:$(".ksep",old).checked};
- // Predilatation belongs to this junction and its initial stage, not a row number.
- if(!common||!sameStep){params.bpb=params.bpb2="";params.bpq=PRESSURES.get("bifPre")||"12";params.bpq2="12";params.bpre2on=false}
- if(m!==om||!sameStep){params.pb="";params.pp=PRESSURES.get("pot")||"12"}
- if(!exact){for(const f of KINTER)params[f]="";params.ksep=false}
+ // Predilatation describes both selected branches; keep the two original
+ // pairs for the same junction even when branch roles/technique change.
+ if(!common){params.bpb=params.bpb2="";params.bpq=PRESSURES.get("bifPre")||"12";params.bpq2="12";params.bpre2on=false}
+ // POT remains in the same proximal parent vessel on inversion.
+ if(!sameParent){params.pb="";params.pp=PRESSURES.get("pot")||"12"}
+ // Kissing pairs follow the actual arteries and the stage, never the
+ // displayed role. The real planned-stage check in sync() removes split
+ // parameters when that technique has no separate intermediate kissing.
+ // A crush-only first balloon with kissing OFF is not a transferable K pair.
+ const crush=x=>x==="crush"||x==="dk";
+ if(!params.kk&&crush(ot)&&(!crush(t)||m!==om||s!==os)){params.k1="";params.k1p=PRESSURES.get("kissMain")||"12"}
  kissRemap(params,prior,route);
- if(!sameStep){params.k1=params.k2="";params.k1p=PRESSURES.get("kissMain")||"12";params.k2p=PRESSURES.get("kissSide")||"12"}
- else route.forEach((v,i)=>{if(!prior.includes(v))params[i===0?"k1p":"k2p"]=PRESSURES.get(i===0?"kissMain":"kissSide")||"12"});
+ route.forEach((v,i)=>{if(!prior.includes(v))params[i===0?"k1p":"k2p"]=PRESSURES.get(i===0?"kissMain":"kissSide")||"12"});
+ if(!params.kk&&crush(t)&&(!crush(ot)||m!==om||s!==os)){params.k1="";params.k1p=PRESSURES.get("kissMain")||"12"}
  edit.parameters.set(key,params);
  return params;
 }
@@ -516,6 +523,9 @@ function wizard(b,tech){
   }
  }
  const isTransition=role=>role==="main"&&TRM(route);
+ // Owner-approved defaults for genuinely new wizard implants. No change
+ // to an existing physical device or a manually edited staged draft.
+ const freshLoc=role=>role==="side"?"0":keys.main==="tr"?"o":keys.main==="pka"?"2":"1";
  const firstBranch=ag(keys.main).n,lastBranch=isTransition("main")?BNm(TRK(route)):"";
  const endInput=e=>$(keys.main==="tr"?".trt":".ext",e);
  const locNames={o:"Устье",0:"Проксимальная треть",b0:"Граница П/С",1:"Средняя треть",b1:"Граница С/Д",2:"Дистальная треть"};
@@ -731,7 +741,7 @@ function wizard(b,tech){
    const target=$(".bifb[data-seq="+JSON.stringify(seqOf(edit?.live||b))+"]");
    const implant=id=>$(".srow .ent[data-seq="+JSON.stringify(id)+"]");
    const plan=Object.fromEntries(roles.map(role=>{
-    const c=choices[role],loc=c?.loc||(keys[role]==="tr"||edit&&role==="side"&&!cfgOf(b).inv?"o":"0");
+    const c=choices[role],loc=c?.loc||freshLoc(role);
     return [role,{...c,loc:c?.el?c.loc:loc,end:c?.end||"0",size:c?.size||"3015",
      model:c?.model||lst("stent")[0],pressure:c?.pressure||"12",el:c?.el?implant(seqOf(c.el)):null}];
    }));
@@ -888,14 +898,14 @@ function wizard(b,tech){
    $(".wiz-edit-route-preview",map)?.remove();
    if(isRoute&&editExisting)map.insertAdjacentHTML("beforeend",'<div class="wiz-route-preview wiz-edit-route-preview"><b>В протоколе</b><span></span></div>');
    const f=$("form",options),source=role+":"+(existing?.dataset.seq||"new");
-   if(f.elements.loc)f.elements.loc.value=existing||edit?"":keys[role]==="tr"?"o":"0";
+   if(f.elements.loc)f.elements.loc.value=existing?"":freshLoc(role);
    if(edit&&!existing)f.elements.model.value=(edit.catalog||lst("stent"))[0]||"";
    if(existing)f.elements.size.value=$(".ez",existing).value;
    if(existing&&edit){
     for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"]])if(f.elements[name])f.elements[name].value=$(selector,existing).value;
     f.elements.support.checked=$(".wireSupport",existing).checked;
    }
-   if(isRoute)f.elements.end.value=(existing&&bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||(edit?"":"0");
+   if(isRoute)f.elements.end.value=existing?((bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||(edit?"":"0")):"0";
    const restore=draft[source]||(chosen[role]?.el===(existing||undefined)?chosen[role]:null);
    if(restore)for(const el of f.elements)if(el.name&&restore[el.name]!=null){if(el.type==="checkbox")el.checked=restore[el.name]==="1";else el.value=restore[el.name]}
    function preview(){
@@ -920,7 +930,7 @@ function wizard(b,tech){
    f.onsubmit=ev=>{
     ev.preventDefault();
     const values=capture();
-    if(existing||edit){
+    {
      const size=wizardStentSize(values.size);
      if(!size){f.elements.size.setCustomValidity("Укажите размер, например 3015 или 3,0 × 15");f.elements.size.reportValidity();f.elements.size.focus();return}
      if(existing&&values.size===$(".ez",existing).value)delete values.size;
@@ -954,8 +964,7 @@ document.addEventListener('focusout',e=>{
  if(next!==t.value){t.value=next;t.dispatchEvent(new Event('input',{bubbles:true}))}
 },true);
 document.addEventListener('click',e=>{
- const b=e.target.closest('.bifb');
- if(!b||e.target.closest('.bxd,.bifKissMissing,.bfrc,.bf-edit')||!b.classList.contains('fold14')&&!e.target.closest('.foldButton14'))return;
+ const b=Disclosure.foldTarget(e.target);if(!b)return;
  e.stopImmediatePropagation();b.classList.toggle('fold14');$('.foldButton14',b)?.setAttribute('aria-expanded',String(!b.classList.contains('fold14')));
 },true);
 function wizardStentSize(value){

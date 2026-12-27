@@ -1,0 +1,9 @@
+const assert=require("node:assert/strict"),path=require("node:path"),{chromium}=require("playwright"),{open,errors}=require("../batch4a/qa.cjs");
+const file=path.resolve(__dirname,"../../../test-builds/KAG_v4.38_kissing_caption_offline.html");
+(async()=>{let b=await chromium.launch({executablePath:"/tmp/chromium",args:["--no-sandbox","--disable-dev-shm-usage"]});try{const p=await open(b,file);await p.emulateMedia({reducedMotion:"reduce"});await p.evaluate(()=>{for(const k of ["pm","dv"]){row(k).classList.remove("hid");$$(".v",row(k))[0].value="80"}upd()});
+ const r=p.locator(".row[data-k=pm]");await r.hover();await r.locator(".pd[data-pd='2']").click();const e=p.locator(".srow[data-k=pm] .ent").last();await e.locator(".ez").fill("3028");await e.locator(".ez").press("Tab");const before=await e.evaluate(e=>({id:e.dataset.seq,loc:[...e.querySelectorAll(".es")].map(x=>x.checked),size:e.querySelector(".ez").value}));
+ await p.locator(".srow[data-k=pm] [data-addbf=pm]").evaluate(x=>x.click());await p.locator("#bfch [data-bfch-s=dv]").click();await p.locator('#bfch [data-bfch-i="0"]').click();await p.locator("#bfch [data-bfch-t=cul]").click();
+ await p.locator("#bfch .wiz-stent-line[data-seq='"+before.id+"']").click();assert.equal(await p.locator("#bfch [name=loc]").inputValue(),"0");await p.locator("#bfch [name=size]").fill("2519");await p.locator("#bfch .wform button[type=submit]").click();
+ for(const [n,v] of [["k1","30"],["k2","25"]])await p.locator("#bfch [name="+n+"]").fill(v);await p.locator("#bfch .create11").click();await p.locator("#bfch").waitFor({state:"detached"});
+ const after=await e.evaluate(e=>({id:e.dataset.seq,loc:[...e.querySelectorAll(".es")].map(x=>x.checked),size:e.querySelector(".ez").value}));assert.deepEqual(after,before);assert.deepEqual(errors,[]);console.log("PASS selected existing distal LAD identity, size and localization unchanged");
+ }finally{await b.close()}})().catch(e=>{console.error(e,errors);process.exit(1)});
