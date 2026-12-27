@@ -1,0 +1,13 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const personal=fs.readFileSync('development/integrations/personal-stats/Code_batch7_candidate.gs','utf8');
+const ctx=vm.createContext({Date,JSON,Number,Array,Object,Utilities:{formatDate:(d,z,f)=>f==='yyyy-MM-dd'?'2026-12-27':'12:00:00'}});
+vm.runInContext(personal,ctx);
+const x={s:'synthetic123',v:'4.38',rev:1,c:['КАГ','стентов: 0'],syntaxScore:12.5,aksh:true};
+let r=ctx.personalStatsRecord(x);assert.equal(r[7],12.5);assert.equal(typeof r[7],'number');assert.equal(r[8],1);
+r=ctx.personalStatsRecord({...x,syntaxScore:0,aksh:false});assert.equal(r[7],0);assert.equal(r[8],0);
+r=ctx.personalStatsRecord({...x,syntaxScore:null,aksh:false});assert.equal(r[7],'');assert.equal(r[8],0);
+r=ctx.personalStatsRecord({...x,syntaxScore:'12,5'});assert.equal(r,null);
+r=ctx.personalStatsRecord(Object.fromEntries(Object.entries(x).filter(([k])=>!['syntaxScore','aksh'].includes(k))));assert.equal(r[7],'');assert.equal(r[8],'');
+const common=fs.readFileSync('development/integrations/common-stats/Code_batch7_candidate.gs','utf8');
+new Function(common);assert(common.includes("else if (d.t === 'u') updateFailure_(d)"));assert(common.includes('else if (!d.t) {'));assert(common.includes('updateFailures: 1'));
+console.log('PASS receiver drafts: personal numeric/null/legacy and common explicit route/capability');

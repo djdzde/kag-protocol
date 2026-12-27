@@ -126,10 +126,43 @@ document.addEventListener("click",e=>{
 if(KAG_TOUR_DEMO||KAG_PREVIEW_BUILD||!CNT_URL||location.protocol!=="file:")return;
 let id=ls.g(K_ID);if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,36);ls.s(K_ID,id)}
 const ver=((document.getElementById("ver")||{}).textContent||"").replace(/[^\d.]/g,"");
+// Update failures are separate anonymous common events, never sessions/openings.
+// A no-cors response is opaque: resolution means submitted, not server-confirmed.
+const updateEvents=new Set();
+// Bound the entire capability exchange, including JSON parsing. Negative or
+// failed responses are short-lived so later requests can discover deployment.
+const capabilityProbe=url=>{
+ let pending=null,value=null,expires=0;
+ return ()=>{
+  if(pending)return pending;
+  if(Date.now()<expires)return Promise.resolve(value);
+  const ctl=new AbortController();let timer;
+  const response=Promise.resolve().then(()=>fetch(url+"?a=cap",{credentials:"omit",cache:"no-store",signal:ctl.signal})).then(r=>r.ok?r.json():null).catch(()=>null);
+  const timeout=new Promise(resolve=>{timer=setTimeout(()=>{ctl.abort();resolve(null)},2000)});
+  pending=Promise.race([response,timeout]).then(result=>{
+   value=result;expires=Date.now()+((result?.caseMetrics===1&&result?.updateFailures===1)?60000:5000);return value;
+  }).finally(()=>{clearTimeout(timer);pending=null});
+  return pending;
+ };
+};
+const commonCapabilities=capabilityProbe(CNT_URL),personalCapabilities=capabilityProbe(PERSONAL_URL);
+const canSendUpdateEvent=()=>commonCapabilities().then(x=>x?.updateFailures===1);
+window.CNT_UPDATE_EVENT=(kind,eventId,requestedVersion)=>{
+ if(!["check_failed","download_failed"].includes(kind)||typeof eventId!=="string"||!/^[a-zA-Z0-9_-]{6,80}$/.test(eventId)||updateEvents.has(eventId)||personalSelected()||ls.g(K_OFF)==="1")return;
+ updateEvents.add(eventId);
+ const payload={t:"u",kind,eventId,v:ver,id};
+ if(typeof requestedVersion==="string"&&/^\d+\.\d+$/.test(requestedVersion))payload.requestedVersion=requestedVersion;
+ canSendUpdateEvent().then(ready=>{
+  if(!ready||personalSelected()||ls.g(K_OFF)==="1")return;
+  try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload)}).catch(()=>{})}catch(_){ERR(_)}
+ });
+};
+for(const event of window.KAG_PENDING_UPDATE_FAILURES||[])window.CNT_UPDATE_EVENT(...event);
+delete window.KAG_PENDING_UPDATE_FAILURES;
 setTimeout(()=>{if(personalSelected()||ls.g(K_OFF)==="1"||rcaExportPending())return;try{fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:JSON.stringify({v:ver,id})}).catch(()=>{})}catch(_){ERR(_)}},5000);
 /* Снимок случая только по выбранной кнопке «Копировать». Сброс начинает новый случай без отправки. */
 const NK=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const newCase=()=>({key:NK(),common:{last:"",pending:Promise.resolve()},personal:{last:"",rev:0,pending:Promise.resolve()}});let current=newCase();
+const newCase=()=>({key:NK(),common:{last:"",rev:0,pending:Promise.resolve()},personal:{last:"",rev:0,pending:Promise.resolve()}});let current=newCase();
 const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);current=newCase();return x};
 document.addEventListener("click",e=>{
  const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||b.disabled||rcaExportPending()||(!personalSelected()&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
@@ -143,14 +176,31 @@ document.addEventListener("click",e=>{
   c=[...new Set([total,mode,...[...basic,...detail].sort()].filter(Boolean))];
  }catch(_){ERR(_);return}
  const personal=personalActive();
- const j=JSON.stringify(c),entry=personal?current.personal:current.common;
+ // #syn is the effective generator input: synCalc refreshes it for automatic
+ // scoring, while a touched field holds the clinician's manual override.
+ const syntaxText=String(G_("syn").value||"").trim();
+ const score=Number(syntaxText.replace(",","."));
+ const syntaxScore=G_("synon").checked&&/^\d+(?:[.,]\d+)?$/.test(syntaxText)&&Number.isFinite(score)?score:null;
+ const aksh=!!G_("aksh").checked;
+ const j=JSON.stringify([c,syntaxScore,aksh]),entry=personal?current.personal:current.common;
  if(entry.last===j)return;entry.last=j;
- const payload=JSON.stringify(personal?{v:ver,s:current.key,rev:++entry.rev,c,password:personalPassword}:{t:"s",v:ver,id,s:current.key,snapshot:1,c});
+ const metrics={syntaxScore,aksh},caseKey=current.key,password=personalPassword;
+ const routeIsCurrent=()=>!rcaExportPending()&&(personal?personalActive()&&personalPassword===password:!personalSelected()&&ls.g(K_OFF)!=="1");
+ const drop=()=>{if(entry.last===j)entry.last=""};
+ const rev=++entry.rev;
  // Сохраняем порядок снимков одного случая при быстром повторном копировании.
- entry.pending=entry.pending.then(()=>{
-  if(rcaExportPending()){if(entry.last===j)entry.last="";return}
-  if(personal)return fetch(PERSONAL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:payload}).then(r=>r.json()).then(result=>{if(!result.ok)throw Error("personal statistics");toast("Личная статистика: записано")});
+ entry.pending=entry.pending.then(async()=>{
+  if(!routeIsCurrent()){drop();return}
+  if(personal){
+   const cap=await personalCapabilities();
+   if(!routeIsCurrent()){drop();return}
+   const payload=JSON.stringify({v:ver,s:caseKey,rev,c,...(cap?.caseMetrics===1?metrics:{}),password});
+   return fetch(PERSONAL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:payload}).then(r=>r.json()).then(result=>{if(!result.ok)throw Error("personal statistics");toast("Личная статистика: записано")});
+  }
   if(ls.g(K_OFF)=="1"||personalSelected()){if(entry.last===j)entry.last="";return}
+  const cap=await commonCapabilities();
+  if(!routeIsCurrent()){drop();return}
+  const payload=JSON.stringify({t:"s",v:ver,id,s:caseKey,snapshot:1,...(cap?.caseMetrics===1?{rev,...metrics}:{ }),c});
   return fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:payload});
  }).catch(()=>{if(entry.last===j)entry.last="";if(personal)toast("Личная статистика: запись не подтверждена")});
 },true)})();
