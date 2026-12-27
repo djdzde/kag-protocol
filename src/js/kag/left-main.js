@@ -5,6 +5,16 @@ function lmBifurcation(b){
  return b.dataset.src==="tr"||lmRoute($(".bm",b).value)||$(".bs2",b).value==="tr";
 }
 
+// Only the existing artery Details toggle exposes the anatomical options.
+function syncLeftMainMenu(r=row("tr"),repairDetails=false){
+ const anatomy=$(".lm-anatomy",r),open=r.classList.contains("open");
+ anatomy.hidden=!open;
+ if(repairDetails){
+  const details=$(".det",r);
+  details.classList.toggle("e0",![...details.children].some(c=>!c.hidden&&!c.matches('input[type="hidden"]')&&getComputedStyle(c).display!=="none"));
+  $(".mo",r).setAttribute("aria-expanded",String(open));
+ }
+}
 function syncLeftMain(){
  const disabled=separateOstia(),r=row("tr");
  row("ima").hidden=disabled;
@@ -12,6 +22,7 @@ function syncLeftMain(){
  r.classList.toggle("lm-unavailable",disabled);
  for(const child of $(".h",r).children)child.toggleAttribute("inert",disabled&&!child.matches(".mo"));
  for(const child of $(".det",r).children)child.toggleAttribute("inert",disabled&&!child.matches(".lm-anatomy"));
+ syncLeftMainMenu(r);
 }
 
 document.addEventListener("change",e=>{
@@ -47,6 +58,7 @@ document.addEventListener("change",e=>{
   if(hasIntermediate){intermediate.innerHTML=rowHTML(ag("ima"),false);intermediate.classList.remove("open");intermediate.classList.add("hid")}
   $(".lm-separate",r).checked=true;
   relist();
+  syncLeftMainMenu(r,true);
   $(".lm-separate",r).focus();
  }
  upd();

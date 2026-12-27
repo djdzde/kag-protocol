@@ -863,6 +863,8 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 
 .lm-unavailable .h>[inert]{opacity:.48;pointer-events:none}
 .lm-unavailable .det>[inert]{display:none!important}
+/* Separate ostia must leave the existing Details toggle reachable. */
+#arts .row.lm-unavailable .h>.mo{visibility:visible!important;opacity:1}
 
 /* Второй БК предилатации: общий для карточки и мастера. */
 .bpre2-add{display:inline-grid;place-items:center;vertical-align:middle;box-sizing:border-box;width:18px;height:18px;margin:-3px 0 -3px 4px;padding:0 0 1px;border-radius:50%;border:1px solid var(--acc);background:var(--card);color:var(--acc);font:600 13px/1 system-ui;cursor:pointer}
