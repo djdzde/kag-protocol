@@ -291,7 +291,7 @@ let bfScrollFrame=0,bfHoverUntil=0;
 const bfScrolling=()=>!!bfScrollFrame||performance.now()<bfHoverUntil;
 function bfCancelScroll(){if(bfScrollFrame)cancelAnimationFrame(bfScrollFrame);bfScrollFrame=0;bfHoverUntil=0}
 for(const type of ["wheel","touchstart","pointerdown"])document.addEventListener(type,bfCancelScroll,{capture:true,passive:true});
-document.addEventListener("keydown",ev=>{if(["PageUp","PageDown","Home","End","ArrowUp","ArrowDown"," "].includes(ev.key)||ev.ctrlKey&&ev.key.toLowerCase()==="z")bfCancelScroll()},true);
+document.addEventListener("keydown",ev=>{if(["PageUp","PageDown","Home","End","ArrowUp","ArrowDown"," ","Tab"].includes(ev.key)||ev.ctrlKey&&ev.key.toLowerCase()==="z")bfCancelScroll()},true);
 function bfRevealMember(entry,{highlight=true,nearest=false}={}){
  bfCancelScroll();bfHoverUntil=performance.now()+250;
  const field=$(".ez",entry);
@@ -308,7 +308,7 @@ function bfRevealMember(entry,{highlight=true,nearest=false}={}){
   const u=Math.min(1,(now-t0)/420),ease=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
   window.scrollTo({top:start+(top-start)*ease,behavior:"instant"});
   bfScrollFrame=u<1?requestAnimationFrame(tick):0;
-  if(u===1){bfHoverUntil=performance.now()+150;field?.focus({preventScroll:true});field?.select()}
+  if(u===1)bfHoverUntil=performance.now()+150;
  };
  bfScrollFrame=requestAnimationFrame(tick);
 }
