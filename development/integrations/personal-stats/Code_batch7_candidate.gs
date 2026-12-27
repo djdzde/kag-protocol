@@ -23,10 +23,11 @@ function doPost(event){
    const found=last>1?sheet.getRange(2,1,last-1,1).createTextFinder(record[0]).matchEntireCell(true).findNext():null;
    const row=found?found.getRow():last+1;
    if(found){
-    const previous=sheet.getRange(row,1,1,7).getValues()[0];
+    const previous=sheet.getRange(row,1,1,9).getValues()[0];
     if(Number(previous[5]||0)>=record[5])return result(true);
     record[1]=previous[1];
     record[6]=previous[6]; // preserve original first-copy time; legacy rows stay blank
+    if(!Object.prototype.hasOwnProperty.call(x,"syntaxScore")){record[7]=previous[7];record[8]=previous[8]}
    }
    sheet.getRange(row,1,1,record.length).setValues([record]);
    sheet.getRange('H:H').setNumberFormat('0.0');

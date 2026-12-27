@@ -25,8 +25,9 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
    window.fetch=(url,opt={})=>{
     const s=String(url);qa.urls.push(s);if(opt.method==='POST'){qa.posts.push(JSON.parse(opt.body));return Promise.resolve({ok:true,json:async()=>({ok:true})})}
     if(s.includes('?a=cap'))return Promise.resolve({ok:true,json:async()=>({snapshot:1,caseMetrics:1,updateFailures:1})});
+    if(qa.mode==='bodyhang'||(qa.mode==='bodyfallback'&&s.includes('raw.githubusercontent.com')))return Promise.resolve({ok:true,text:()=>new Promise(()=>{}),json:()=>new Promise(()=>{})});
     if(qa.mode==='raw'&&s.includes('raw.githubusercontent.com')&&s.endsWith('/version.txt'))return Promise.resolve({ok:true,text:async()=> '4.39'});
-    if(qa.mode==='cdn'&&s.includes('cdn.jsdelivr.net')&&s.endsWith('/version.txt'))return Promise.resolve({ok:true,text:async()=> '4.39'});
+    if((qa.mode==='cdn'||qa.mode==='bodyfallback')&&s.includes('cdn.jsdelivr.net')&&s.endsWith('/version.txt'))return Promise.resolve({ok:true,text:async()=> '4.39'});
     if(qa.mode==='google'&&s.includes('?a=ver'))return Promise.resolve({ok:true,json:async()=>({v:'4.39'})});
     if(qa.mode==='download-ok'&&s.includes('KAG.html'))return Promise.resolve({ok:true,text:async()=>'<html>версия 4.39</div></html>'});
     return Promise.reject(Error('synthetic unavailable'));
@@ -47,6 +48,9 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
   await page.evaluate(()=>{$('#syn').value='0';$('#syn').dataset.t='1';$('#aksh').checked=false;upd()});await page.locator('.btn[data-c=o3]').first().click();await page.waitForTimeout(120);
   snaps=(await page.evaluate(()=>qa.posts)).filter(x=>x.t==='s');assert.equal(snaps.length,2);assert.equal(snaps[1].syntaxScore,0);assert.equal(snaps[1].aksh,false);assert.equal(snaps[1].s,snaps[0].s);assert.equal(snaps[1].rev,2);
   await page.evaluate(()=>{$('#synon').checked=false;upd()});await page.locator('.btn[data-c=o3]').first().click();await page.waitForTimeout(100);snaps=(await page.evaluate(()=>qa.posts)).filter(x=>x.t==='s');assert.equal(snaps.at(-1).syntaxScore,null);
+  await page.evaluate(()=>{qa.mode='bodyfallback';VERCHK()});await page.waitForTimeout(140);assert.equal((await page.evaluate(()=>qa.posts)).filter(x=>x.t==='u').length,2);
+  await page.evaluate(()=>{qa.mode='bodyhang';VERCHK()});await page.waitForTimeout(400);assert.equal((await page.evaluate(()=>qa.posts)).filter(x=>x.kind==='check_failed').length,2);
+  await page.evaluate(()=>document.getElementById('updownload').click());await page.waitForTimeout(500);assert.equal((await page.evaluate(()=>qa.posts)).filter(x=>x.kind==='download_failed').length,2);assert.equal(await page.evaluate(()=>document.getElementById('updownload').disabled),false);
   assert.deepEqual(errors,[]);await ctx.close();console.log('PASS offline; update final failure/fallback/opt-out; score decimal/0/clear; same-case revision');
   const legacy=await browser.newContext();await legacy.addInitScript(()=>{
    window.qa={posts:[]};window.fetch=(url,opt={})=>{
@@ -84,5 +88,24 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
   await rp.evaluate(()=>{qa.cap='ready';$('#syn').value='9'.repeat(400);$('#syn').dataset.t='1';upd()});await copy();await rp.waitForTimeout(100);
   sp=await rp.evaluate(()=>qa.posts.filter(x=>x.body.t==='s'));assert.equal(sp.at(-1).body.syntaxScore,null);
   await race.close();console.log('PASS capability timeout/legacy, retry, common opt-out, personal lock during capability, nonfinite score');
+  // Both independent routes: established expanded snapshot → degraded snapshot → repeat Copy after capability recovers.
+  fs.writeFileSync(html,mock.replaceAll('1bowf04',h.toString(36)).replace(')?60000:5000',')?100:100'));
+  for(const personal of [false,true]){
+   const recovery=await browser.newContext();await recovery.addInitScript(()=>{
+    window.qa={cap:true,posts:[]};window.fetch=(url,opt={})=>{
+     const s=String(url);if(opt.method==='POST'){qa.posts.push({url:s,body:JSON.parse(opt.body)});return Promise.resolve({ok:true,json:async()=>({ok:true})})}
+     if(s.includes('?a=cap'))return qa.cap?Promise.resolve({ok:true,json:async()=>({caseMetrics:1,updateFailures:1})}):Promise.reject(Error('temporary'));
+     return Promise.reject(Error('synthetic unavailable'));
+    };
+   });
+   const p=await recovery.newPage();await p.goto(pathToFileURL(html).href);await p.waitForTimeout(150);
+   if(personal)await p.evaluate(()=>{$('#cntpw').value='qa-only';$('#cntpw').dispatchEvent(new Event('input',{bubbles:true}))});
+   const doCopy=async score=>{if(score!==undefined)await p.evaluate(score=>{$('#synon').checked=true;$('#syn').value=String(score);$('#syn').dataset.t='1';upd();setTab('out')},score);await p.locator('.btn[data-c=o3]').first().click();await p.waitForTimeout(150)};
+   const snapshots=()=>p.evaluate(personal=>qa.posts.filter(x=>personal?x.url.includes('/personal'):x.body.t==='s').map(x=>x.body),personal);
+   await doCopy(12.5);await doCopy(13);await p.evaluate(()=>qa.cap=false);await doCopy(14);
+   let ss=await snapshots();assert.equal(ss.length,3);assert.equal(ss[0].syntaxScore,12.5);assert.equal(ss[1].syntaxScore,13);assert(!('syntaxScore' in ss[2]));assert.equal(ss[2].rev,3);
+   await doCopy();assert.equal((await snapshots()).length,3);await p.evaluate(()=>qa.cap=true);await doCopy();ss=await snapshots();assert.equal(ss.length,4);assert.equal(ss[3].syntaxScore,14);assert(ss[3].rev>ss[2].rev);assert(ss.every(x=>x.s===ss[0].s));await doCopy();assert.equal((await snapshots()).length,4);await recovery.close();
+  }
+  console.log('PASS capability downgrade/recovery on explicit repeat Copy, both routes; no duplicate legacy posts');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

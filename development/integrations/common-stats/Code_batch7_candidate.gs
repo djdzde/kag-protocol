@@ -169,7 +169,7 @@ function session_(d) {
   }
   const cats = [...new Set((Array.isArray(d.c) ? d.c : [])
     .filter(x => typeof x === 'string').map(x => x.trim().slice(0, 60))
-    .filter(x => x && x !== SESSION_KEY_HEADER && !/^[=+@-]/.test(x)))].slice(0, 60);
+    .filter(x => x && x !== SESSION_KEY_HEADER && !['SYNTAX Score','На АКШ','Ревизия снимка (служебная)'].includes(x) && !/^[=+@-]/.test(x)))].slice(0, 60);
   // Новые клиенты присылают текущую версию случая, а не список дополнений.
   const snapshot = d.snapshot === 1;
   const sessionId = typeof d.s === 'string' && /^[a-z0-9]{6,40}$/i.test(d.s) ? d.s : '';
@@ -180,7 +180,8 @@ function session_(d) {
   if (metricPresent && (!snapshot || !Object.prototype.hasOwnProperty.call(d, 'syntaxScore') ||
     typeof d.aksh !== 'boolean' || !(d.syntaxScore === null ||
       (typeof d.syntaxScore === 'number' && Number.isFinite(d.syntaxScore) && d.syntaxScore >= 0)))) return;
-  if (metricPresent && (!Number.isSafeInteger(d.rev) || d.rev < 1)) return;
+  const versioned = Object.prototype.hasOwnProperty.call(d, 'rev');
+  if ((metricPresent || versioned) && (!snapshot || !Number.isSafeInteger(d.rev) || d.rev < 1)) return;
   const row = [new Date(), String(d.v || '').slice(0, 20), snapshot ? userId : String(d.id || '').slice(0, 40)];
   const addCol = name => {
     const col = head.length + 1, max = sh.getMaxColumns();
@@ -189,11 +190,11 @@ function session_(d) {
     head.push(name);
     return col;
   };
-  const scoreCol = metricPresent ? (head.indexOf('SYNTAX Score') + 1 || addCol('SYNTAX Score')) : 0;
-  const akshCol = metricPresent ? (head.indexOf('На АКШ') + 1 || addCol('На АКШ')) : 0;
-  const revCol = metricPresent ? (head.indexOf('Ревизия снимка (служебная)') + 1 || addCol('Ревизия снимка (служебная)')) : 0;
+  const scoreCol = head.indexOf('SYNTAX Score') + 1 || (metricPresent ? addCol('SYNTAX Score') : 0);
+  const akshCol = head.indexOf('На АКШ') + 1 || (metricPresent ? addCol('На АКШ') : 0);
+  const revCol = head.indexOf('Ревизия снимка (служебная)') + 1 || (versioned ? addCol('Ревизия снимка (служебная)') : 0);
+  if (revCol) sh.hideColumns(revCol);
   if (metricPresent) {
-    sh.hideColumns(revCol);
     sh.getRange(colL_(scoreCol)+':'+colL_(scoreCol)).setNumberFormat('0.0');
     const summary = ss.getSheetByName('Метрики Batch 7') || ss.insertSheet('Метрики Batch 7');
     summary.getRange('A1:B2').setValues([['SYNTAX Score · измерено', ''], ['На АКШ', '']]);
@@ -226,13 +227,14 @@ function session_(d) {
         .createTextFinder(permanent).matchEntireCell(true).matchCase(true).findNext();
       prev = cell ? cell.getRow() : 0;
     }
-    if (prev && metricPresent && Number(sh.getRange(prev, revCol).getValue() || 0) >= d.rev) return;
+    if (prev && versioned && Number(sh.getRange(prev, revCol).getValue() || 0) >= d.rev) return;
+    const previous = prev ? sh.getRange(prev, 4, 1, head.length - 3).getValues()[0] : [];
     const cells = Array.from({length: head.length - 3}, (_, i) => {
       const col = i + 4;
       if (col === keyCol) return permanent;
-      if (col === scoreCol) return d.syntaxScore === null ? '' : d.syntaxScore;
-      if (col === akshCol) return d.aksh ? 1 : 0;
-      if (col === revCol) return d.rev;
+      if (col === scoreCol) return metricPresent ? (d.syntaxScore === null ? '' : d.syntaxScore) : (previous[i] ?? '');
+      if (col === akshCol) return metricPresent ? (d.aksh ? 1 : 0) : (previous[i] ?? '');
+      if (col === revCol) return versioned ? d.rev : (previous[i] ?? '');
       return row[i + 3] === 1 ? 1 : '';
     });
     if (prev) {

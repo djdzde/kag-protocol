@@ -23,9 +23,15 @@ const finalFailure=(kind,key)=>{
  if(window.CNT_UPDATE_EVENT)window.CNT_UPDATE_EVENT(...event);
  else (window.KAG_PENDING_UPDATE_FAILURES??=[]).push(event);
 };
-const bounded=(url,options={},ms=5000)=>{
- const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),ms);
- return fetch(url,{...options,signal:ctl.signal}).finally(()=>clearTimeout(timer));
+// One deadline covers headers and body; race also handles clients ignoring abort.
+const bounded=(url,options={},type="json",ms=5000)=>{
+ const ctl=new AbortController();let timer;
+ const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{ctl.abort();reject(new Error("тайм-аут"))},ms)});
+ const response=Promise.resolve().then(()=>fetch(url,{...options,signal:ctl.signal})).then(r=>{
+  if(!r.ok)throw new Error("код "+r.status);
+  return r[type]();
+ });
+ return Promise.race([response,deadline]).finally(()=>clearTimeout(timer));
 };
 const updateHeaderHeight=()=>{
   const top=document.querySelector(".topc");
@@ -50,16 +56,16 @@ const show=(nm,via)=>{
 const mx=nv(nm);if(!mx)return false;nm=mx.join(".");if(L.dataset.nm!==nm)updateStatus="";
 L.dataset.via=via;L.dataset.nm=nm;if(gt(mx,me)){L.className="new";L.innerHTML="⬇ Доступна новая версия "+nm+"<small>у вас версия "+vn+" — нажмите, чтобы скачать"+(via=="g"?" (через Google)":via=="h"?" (через GitHub)":"")+"</small>";v.title="доступна новая версия "+nm+" — журнал изменений";if(TOAST){TOAST=0;try{const m=document.createElement("div");m.className="oktoast";m.textContent="Доступна новая версия "+nm+" — скачайте её в верхней панели";document.body.append(m);setTimeout(()=>m.remove(),4000)}catch(_){ERR(_)}}}
 else{L.className="ok";L.innerHTML="✓ Версия актуальна<small>"+(via=="h"?"проверено через GitHub":via=="g"?"проверено через Google (GitHub и Яндекс.Диск недоступны)":"проверено через Яндекс.Диск (GitHub недоступен)")+"</small>"}renderUpdateBanner();return true};
-const viaG=()=>bounded(GU+"?a=ver&t="+Date.now(),{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>!!(j&&j.v&&show(j.v,"g"))).catch(()=>false);
-const fv=u=>bounded(u,{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{const m=String(t).trim().match(/^(\d+\.\d+)$/);return m?m[1]:Promise.reject()});
-window.VERCHK=(rs)=>{if(L.dataset.busy)return;TOAST=rs?1:0;const key=requestId();return fv(GHR+"version.txt").catch(()=>fv(GHJ+"version.txt")).then(nm=>show(nm,"h"),()=>viaY()).then(ok=>{if(!ok)finalFailure("check_failed",key);return ok})};const viaY=()=>bounded("https://cloud-api.yandex.net/v1/disk/public/resources?limit=200&fields=_embedded.items.name&public_key="+encodeURIComponent(pk),{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
+const viaG=()=>bounded(GU+"?a=ver&t="+Date.now(),{credentials:"omit",cache:"no-store"}).then(j=>!!(j&&j.v&&show(j.v,"g"))).catch(()=>false);
+const fv=u=>bounded(u,{credentials:"omit",cache:"no-store"},"text").then(t=>{const m=String(t).trim().match(/^(\d+\.\d+)$/);return m?m[1]:Promise.reject()});
+window.VERCHK=(rs)=>{if(L.dataset.busy)return;TOAST=rs?1:0;const key=requestId();return fv(GHR+"version.txt").catch(()=>fv(GHJ+"version.txt")).then(nm=>show(nm,"h"),()=>viaY()).then(ok=>{if(!ok)finalFailure("check_failed",key);return ok})};const viaY=()=>bounded("https://cloud-api.yandex.net/v1/disk/public/resources?limit=200&fields=_embedded.items.name&public_key="+encodeURIComponent(pk),{credentials:"omit",cache:"no-store"}).then(j=>{
 const its=j&&j._embedded&&j._embedded.items;if(!Array.isArray(its))return viaG();let mx=null,nm="";for(const it of its){const m_=String(it.name||"").match(/v\s*(\d+)[._,](\d+)/i),x=m_?[+m_[1],+m_[2]]:null;if(x&&(!mx||gt(x,mx))){mx=x;nm=x.join(".")}}if(!mx)return viaG();return show(nm,"y")}).catch(viaG);if(!KAG_TOUR_DEMO&&!KAG_PREVIEW_BUILD)VERCHK();
 const downloadUpdate=e=>{
 if(L.className!=="new")return;e.preventDefault();if(L.dataset.busy)return;const key=requestId();L.dataset.busy=1;
 const report=(journal,banner=journal)=>{const sm=L.querySelector("small");if(sm)sm.textContent=journal;updateStatus=banner;renderUpdateBanner()};
 report("загрузка…","Загрузка…");
-const er={},isH=k=>t=>{if(/<html|<!doctype/i.test(String(t).slice(0,2000)))return t;er[k]="ответ: «"+String(t).slice(0,120).replace(/\s+/g," ")+"»";return Promise.reject()},cf=k=>x=>{if(!er[k])er[k]=x&&x.message?x.message:"нет доступа";return Promise.reject()},hf=()=>{const f=u=>bounded(u,{credentials:"omit",cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject(new Error("код "+r.status))).then(isH("h"));return f(GHR+"KAG.html").catch(()=>f(GHJ+"KAG.html")).catch(cf("h"))},gf=()=>bounded(GU+"?a=file",{credentials:"omit"}).then(r=>r.ok?r.text():Promise.reject(new Error("код "+r.status))).then(isH("g")).catch(cf("g")),
-yf=()=>bounded("https://cloud-api.yandex.net/v1/disk/public/resources?limit=200&fields=_embedded.items.name&public_key="+encodeURIComponent(pk),{credentials:"omit"}).then(r=>r.json()).then(j=>{const it=((j._embedded||{}).items||[]).find(i=>{const m=String(i.name||"").match(/v\s*(\d+)[._,](\d+)/i);return m&&m[1]+"."+m[2]==L.dataset.nm});if(!it)throw 0;return bounded("https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key="+encodeURIComponent(pk)+"&path="+encodeURIComponent("/"+it.name),{credentials:"omit"})}).then(r=>r.json()).then(j=>bounded(j.href,{credentials:"omit"})).then(r=>r.ok?r.text():Promise.reject(new Error("код "+r.status))).then(isH("y")).catch(cf("y"));
+const er={},isH=k=>t=>{if(/<html|<!doctype/i.test(String(t).slice(0,2000)))return t;er[k]="ответ: «"+String(t).slice(0,120).replace(/\s+/g," ")+"»";return Promise.reject()},cf=k=>x=>{if(!er[k])er[k]=x&&x.message?x.message:"нет доступа";return Promise.reject()},hf=()=>{const f=u=>bounded(u,{credentials:"omit",cache:"no-store"},"text").then(isH("h"));return f(GHR+"KAG.html").catch(()=>f(GHJ+"KAG.html")).catch(cf("h"))},gf=()=>bounded(GU+"?a=file",{credentials:"omit"},"text").then(isH("g")).catch(cf("g")),
+yf=()=>bounded("https://cloud-api.yandex.net/v1/disk/public/resources?limit=200&fields=_embedded.items.name&public_key="+encodeURIComponent(pk),{credentials:"omit"}).then(j=>{const it=((j._embedded||{}).items||[]).find(i=>{const m=String(i.name||"").match(/v\s*(\d+)[._,](\d+)/i);return m&&m[1]+"."+m[2]==L.dataset.nm});if(!it)throw 0;return bounded("https://cloud-api.yandex.net/v1/disk/public/resources/download?public_key="+encodeURIComponent(pk)+"&path="+encodeURIComponent("/"+it.name),{credentials:"omit"})}).then(j=>bounded(j.href,{credentials:"omit"},"text")).then(isH("y")).catch(cf("y"));
 hf().catch(yf).catch(gf).then(t=>{const u=URL.createObjectURL(new Blob([t],{type:"text/html"})),a=document.createElement("a");a.href=u;a.download="KAG v"+((String(t).match(/версия (\d+\.\d+)<\/div>/)||[])[1]||L.dataset.nm)+".html";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);report("запрошено сохранение файла — проверьте загрузки браузера","Проверьте загрузки браузера и откройте новый файл.")}).catch(()=>{finalFailure("download_failed",key);report("не удалось скачать: GitHub — "+(er.h||"?")+"; Яндекс — "+(er.y||"?")+"; Google — "+(er.g||"?"),"Не удалось скачать. Запасные ссылки — в журнале изменений.");const st=document.getElementById("clst");if(st)st.innerHTML=`<a href="${GHP}KAG.html" target="_blank" rel="noopener">⬇ Открыть на GitHub</a> — кнопка «Download raw file» справа над текстом; или <a href="${GU}?a=file&dl=1&t=${Date.now()}" target="_blank" rel="noopener">через Google</a>. Не вышло — перенесите файл с другого компьютера.`}).finally(()=>{delete L.dataset.busy;renderUpdateBanner()})};
 L.addEventListener("click",downloadUpdate);
 document.addEventListener("click",e=>{if(e.target.closest("#updownload"))downloadUpdate(e)});

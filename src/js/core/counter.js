@@ -183,10 +183,13 @@ document.addEventListener("click",e=>{
  const syntaxScore=G_("synon").checked&&/^\d+(?:[.,]\d+)?$/.test(syntaxText)&&Number.isFinite(score)?score:null;
  const aksh=!!G_("aksh").checked;
  const j=JSON.stringify([c,syntaxScore,aksh]),entry=personal?current.personal:current.common;
- if(entry.last===j)return;entry.last=j;
+ const retry=entry.last===j;
+ if(retry&&!entry.needsMetrics)return;
+ entry.last=j;entry.needsMetrics=false;
  const metrics={syntaxScore,aksh},caseKey=current.key,password=personalPassword;
  const routeIsCurrent=()=>!rcaExportPending()&&(personal?personalActive()&&personalPassword===password:!personalSelected()&&ls.g(K_OFF)!=="1");
- const drop=()=>{if(entry.last===j)entry.last=""};
+ const drop=()=>{if(entry.rev===rev&&entry.last===j){entry.last="";entry.needsMetrics=false}};
+ const markLegacy=()=>{if(entry.rev===rev&&entry.last===j)entry.needsMetrics=true};
  const rev=++entry.rev;
  // Сохраняем порядок снимков одного случая при быстром повторном копировании.
  entry.pending=entry.pending.then(async()=>{
@@ -194,13 +197,15 @@ document.addEventListener("click",e=>{
   if(personal){
    const cap=await personalCapabilities();
    if(!routeIsCurrent()){drop();return}
+   if(retry&&cap?.caseMetrics!==1){markLegacy();return}
    const payload=JSON.stringify({v:ver,s:caseKey,rev,c,...(cap?.caseMetrics===1?metrics:{}),password});
-   return fetch(PERSONAL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:payload}).then(r=>r.json()).then(result=>{if(!result.ok)throw Error("personal statistics");toast("Личная статистика: записано")});
+   return fetch(PERSONAL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:payload}).then(r=>r.json()).then(result=>{if(!result.ok)throw Error("personal statistics");if(cap?.caseMetrics!==1)markLegacy();toast("Личная статистика: записано")});
   }
   if(ls.g(K_OFF)=="1"||personalSelected()){if(entry.last===j)entry.last="";return}
   const cap=await commonCapabilities();
   if(!routeIsCurrent()){drop();return}
-  const payload=JSON.stringify({t:"s",v:ver,id,s:caseKey,snapshot:1,...(cap?.caseMetrics===1?{rev,...metrics}:{ }),c});
-  return fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:payload});
- }).catch(()=>{if(entry.last===j)entry.last="";if(personal)toast("Личная статистика: запись не подтверждена")});
+  if(retry&&cap?.caseMetrics!==1){markLegacy();return}
+  const payload=JSON.stringify({t:"s",v:ver,id,s:caseKey,snapshot:1,rev,...(cap?.caseMetrics===1?metrics:{}),c});
+  return fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:payload}).then(()=>{if(cap?.caseMetrics!==1)markLegacy()});
+ }).catch(()=>{drop();if(personal)toast("Личная статистика: запись не подтверждена")});
 },true)})();
