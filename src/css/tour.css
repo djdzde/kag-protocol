@@ -605,3 +605,18 @@ dialog.dualA[open]{height:fit-content}
 .bifb[data-bf-pick]:not(.fold14).line .bf-pick button:not([hidden]){animation:bifHeaderReveal .18s ease-out}
 @keyframes bifHeaderReveal{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.bifb[data-bf-pick] .bifKissMissing,.bifb[data-bf-pick] .bf-pick button{animation:none!important}}
+
+/* One branch-specific add pill for both saved-card entry routes. */
+.bifb .br:has(.bf-pick){align-items:flex-start;gap:6px;max-width:100%}
+.bifb[data-bf-pick] .br .bf-pick{position:static;grid-template-rows:28px 16px}
+.bifb[data-bf-pick] .br .bf-pick:has(button[hidden]){grid-template-rows:28px}
+.bifb .br .bwa,.bifb .br .bf-pick button.bwa{
+ position:absolute;left:6px;top:27px;padding:0 7px!important;height:17px;
+ border:0;border-radius:0 0 6px 6px!important;background:var(--acc);color:var(--card);
+ font-size:11px!important;line-height:16px;font-weight:600;white-space:nowrap;pointer-events:auto;
+}
+.bifb .br .bwa:is(:hover,:focus-visible){filter:brightness(1.12);outline:2px solid var(--acc);outline-offset:2px}
+.bifb .br:has(>button.bwa:not([hidden])){padding-bottom:16px}
+.bifb[data-bf-pick] .br .bf-pick button.bwa{animation:none}
+.bifb .br:has(.bf-legacy-replace){flex-direction:column;gap:3px}
+.bifb .br .bf-legacy-replace{max-width:220px}

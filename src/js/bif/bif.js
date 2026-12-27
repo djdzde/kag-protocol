@@ -256,6 +256,77 @@ function bfApplyFailureLocation(e,loc){
  e.dataset.m="1";
  $(".ez",e).value="";
 }
+const bfAddLabel=(b,role)=>{
+ const route=$(".bm",b).value,side=$(".bs2",b).value;
+ const failed=bfReplacementChoices(b,role),loc=failed.length===1?failed[0].loc:null;
+ const name=k=>k==="tr"?"ствол ЛКА":BNm(k);
+ return "+ стент в "+(loc?(loc.transition?name(loc.source)+"–"+name(loc.target):name(loc.source)):role==="side"?name(side):TRM(route)?name(TB(route))+"–"+name(TRK(route)):name(route));
+};
+let bfScrollFrame=0,bfHoverUntil=0;
+const bfScrolling=()=>!!bfScrollFrame||performance.now()<bfHoverUntil;
+function bfCancelScroll(){if(bfScrollFrame)cancelAnimationFrame(bfScrollFrame);bfScrollFrame=0;bfHoverUntil=0}
+for(const type of ["wheel","touchstart","pointerdown"])document.addEventListener(type,bfCancelScroll,{capture:true,passive:true});
+document.addEventListener("keydown",ev=>{if(["PageUp","PageDown","Home","End","ArrowUp","ArrowDown"," "].includes(ev.key)||ev.ctrlKey&&ev.key.toLowerCase()==="z")bfCancelScroll()},true);
+function bfRevealMember(entry){
+ bfCancelScroll();bfHoverUntil=performance.now()+150;
+ const field=$(".ez",entry);
+ field?.focus({preventScroll:true});field?.select();
+ const root=document.scrollingElement,start=window.scrollY,r=entry.getBoundingClientRect();
+ const top=Math.max(0,Math.min(root.scrollHeight-innerHeight,start+r.top+r.height/2-innerHeight/2));
+ entry.classList.remove("hl2");void entry.offsetWidth;entry.classList.add("hl2");
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches||Math.abs(top-start)<2){window.scrollTo({top,behavior:"instant"});return}
+ let t0=null;
+ const tick=now=>{
+  if(!entry.isConnected){bfCancelScroll();return}
+  if(t0===null)t0=now;
+  const u=Math.min(1,(now-t0)/420),ease=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  window.scrollTo({top:start+(top-start)*ease,behavior:"instant"});
+  bfScrollFrame=u<1?requestAnimationFrame(tick):0;
+  if(u===1){bfHoverUntil=performance.now()+150;field?.focus({preventScroll:true});field?.select()}
+ };
+ bfScrollFrame=requestAnimationFrame(tick);
+}
+function bfCreateMember(b,role,command="__new"){
+ const route=$(".bm",b).value,choices=bfReplacementChoices(b,role),explicit=command.startsWith("__new:");
+ const failed=explicit?choices.find(x=>x.e.dataset.seq===command.slice(6)):choices.length===1?choices[0]:null;
+ if(explicit&&!failed||choices.length>1&&!explicit)return null;
+ const loc=failed?.loc||null,key=loc?.source||(role==="main"?TB(route):$(".bs2",b).value);
+ const targetRow=$(`.srow[data-k="${key}"]`);
+ if(!targetRow||!arteryAvailable(key))return null;
+ $("#stent").checked=true;
+ const before=new Set($$(".ent",targetRow));
+ addSt(targetRow,"0");
+ const next=$$(".ent",targetRow).find(x=>!before.has(x));
+ if(!next)return null;
+ next.dataset.bfauto="1";
+ if(loc){
+  bfApplyFailureLocation(next,loc);
+  if(!b.dataset.bfPick)next.dataset.bfKeepFailedRoute=JSON.stringify([b.dataset.seq,route,$(".bs2",b).value,$(".bt",b).value]);
+ }else if(role==="main"&&TRM(route)){
+  const toggle=$(key==="tr"?".tr1":".etx",next),branch=$(key==="tr"?".trs":".exb",next);
+  next.dataset.bfPickTransition=JSON.stringify([toggle.checked,branch.value,TRK(route)]);
+  toggle.checked=true;branch.value=TRK(route);
+ }
+ if(!bfPickLink(b,role,next,loc?.confirmed)){next.remove();return null}
+ delete b.dataset["bfNoAuto"+role];
+ return next;
+}
+function bfLegacyRoleControls(b,role,button,missing){
+ const choices=missing?bfReplacementChoices(b,role):[];
+ button.hidden=!missing||choices.length>1;
+ button.textContent=bfAddLabel(b,role);button.tabIndex=0;
+ let menu=$(".bf-legacy-replace",button.parentNode);
+ if(choices.length>1){
+  if(!menu){menu=document.createElement("select");menu.className="bf-legacy-replace";menu.dataset.role=role;menu.setAttribute("aria-label","Выберите локализацию повторной имплантации");button.after(menu)}
+  const opts=[new Option("Повторить…",""),...choices.map(({e,loc})=>new Option(bfFailureChoiceName(loc),"__new:"+e.dataset.seq))];
+  if([...menu.options].map(o=>o.outerHTML).join("")!==opts.map(o=>o.outerHTML).join(""))menu.replaceChildren(...opts);
+ }else menu?.remove();
+}
+document.addEventListener("change",ev=>{
+ const menu=ev.target;if(!menu.matches?.(".bf-legacy-replace")||!menu.value)return;
+ const b=menu.closest(".bifb"),entry=bfCreateMember(b,menu.dataset.role,menu.value);
+ upd();if(entry)bfRevealMember(entry);
+},true);
 function bfPickSync(b){
  const group=$(".bfg",b);
  if(!group)return;
@@ -263,8 +334,8 @@ function bfPickSync(b){
   for(const [role,branch,label] of [["main",".bm","основной"],["side",".bs2","боковой"]]){
    const slot=document.createElement("span");
    slot.className="bf-pick";
-   slot.innerHTML=`<select data-bf-pick="${role}" aria-label="Стент ${label} ветви"></select><button type="button" class="sm">+ Стент</button>`;
-   $(branch,group).closest(".br").after(slot);
+   slot.innerHTML=`<select data-bf-pick="${role}" aria-label="Стент ${label} ветви"></select><button type="button" class="sm bw bwa">+ стент</button>`;
+   $(branch,group).closest(".br").append(slot);
   }
  }
  const two=$(".bt",b).value!=="prov",previous=$(".bprv",b).checked;
@@ -315,6 +386,7 @@ function bfPickSync(b){
    options.push(option);
   }
   const failed=!selected?bfReplacementChoices(b,role):[];
+  addButton.textContent=bfAddLabel(b,role);
   addButton.hidden=!!selected||options.length>1||failed.length>1;
   if(failed.length>1)for(const {e,loc} of failed)options.push(new Option("Повторить: "+bfFailureChoiceName(loc),"__new:"+e.dataset.seq));
   if(!addButton.hidden){const command=new Option("Добавить стент","__new");command.hidden=true;options.push(command)}
@@ -349,38 +421,18 @@ document.addEventListener("change",e=>{
  if(!select.matches?.("[data-bf-pick]"))return;
  const b=select.closest(".bifb"),role=select.dataset.bfPick;
  const entries=$$(".srow .ent:not(.bap)");
- let next=entries.find(e=>e.dataset.seq===select.value),failedLocation=null,created=false;
+ let next=entries.find(e=>e.dataset.seq===select.value),created=false;
  if(select.value==="__new"||select.value.startsWith("__new:")){
-  const route=$(".bm",b).value;
-  const choices=bfReplacementChoices(b,role),explicit=select.value.startsWith("__new:");
-  const failed=explicit?choices.find(x=>x.e.dataset.seq===select.value.slice(6)):choices.length===1?choices[0]:null;
-  if(explicit&&!failed||choices.length>1&&!explicit){bfPickSync(b);return}
-  failedLocation=failed?.loc||null;
-  const key=failedLocation?.source||(role==="main"?TB(route):$(".bs2",b).value);
-  const targetRow=$(`.srow[data-k="${key}"]`);
-  if(targetRow&&arteryAvailable(key)){
-   $("#stent").checked=true;
-   const before=new Set($$(".ent",targetRow));
-   addSt(targetRow,"0");
-   next=$$(".ent",targetRow).find(x=>!before.has(x));
-   if(next){next.dataset.bfauto="1";created=true;}
-  }
+  next=bfCreateMember(b,role,select.value);
   if(!next){bfPickSync(b);return}
-  if(failedLocation)bfApplyFailureLocation(next,failedLocation);
-  else if(role==="main"&&TRM(route)){
-   const toggle=$(key==="tr"?".tr1":".etx",next),branch=$(key==="tr"?".trs":".exb",next);
-   next.dataset.bfPickTransition=JSON.stringify([toggle.checked,branch.value,TRK(route)]);
-   toggle.checked=true;
-   branch.value=TRK(route);
-  }
+  created=true;
  }
- const geometry=next&&bfSideGeometry(b,next,role),confirmed=failedLocation?.confirmed;
- if(geometry&&!bfSideClin(b,next)&&confirmed!==geometry.signature){if(created)next.remove();bfPickSync(b);window.BFEDITOPEN(b);return}
- if(next&&!bfPickLink(b,role,next,confirmed)){if(created)next.remove();bfPickSync(b);return}
+ if(!created&&next&&bfSideGeometry(b,next,role)&&!bfSideClin(b,next)){bfPickSync(b);window.BFEDITOPEN(b);return}
+ if(!created&&next&&!bfPickLink(b,role,next)){bfPickSync(b);return}
  if(next)delete b.dataset["bfNoAuto"+role];else b.dataset["bfNoAuto"+role]="1";
  entries.filter(e=>e.dataset.bfx===b.dataset.seq&&e.dataset.bfPickRole===role&&e!==next).forEach(bfPickClear);
  upd();
- if(created&&failedLocation&&next?.isConnected){$(".ez",next).focus();$(".ez",next).select();}
+ if(created&&next?.isConnected)bfRevealMember(next);
 },true);
 // Completed master cards must never mutate their anatomic branches outside the edit transaction.
 // Cache the committed values in the normal synchronization pass to also catch native or synthetic select changes.
@@ -422,14 +474,15 @@ for(const type of ["input","change"])document.addEventListener(type,e=>{
  e.stopImmediatePropagation();
  if(changed)bfOpenBranchEditor(t);
 },true);
+const bfKeepRoute=(b,e)=>e.dataset.bfKeepFailedRoute===JSON.stringify([b.dataset.seq,$(".bm",b).value,$(".bs2",b).value,$(".bt",b).value]);
 function autoBif(){$$(".bifb").forEach(b=>{const src=b.dataset.src,bm=$(".bm",b),bs=$(".bs2",b),cu=$(".bt",b).value=="cul";$(".lbm",b).textContent=cu?"1-й стент":"осн.";$(".lbs",b).textContent=cu?"2-й стент":"бок.";{const nm=$(".bnm",b);if(nm){const o_=$(".bm",b).selectedOptions[0],sd=$(".bs2",b).value;nm.textContent=(o_?o_.textContent:"")+(sd?" / "+BNm(sd):"")}}
 [bm,bs].forEach(sel=>{[...sel.options].forEach(o=>{const kk=TRM(o.value)?TRK(o.value):o.value;o.hidden=!(vis(kk)||ohid(kk))});if(sel.selectedOptions[0]&&sel.selectedOptions[0].hidden){const f=[...sel.options].find(o=>!o.hidden);if(f)sel.value=f.value}});
 if((TRM(bm.value)?TRK(bm.value):bm.value)==bs.value){const pm_=b.dataset.pm,ps_=b.dataset.ps,mk=TRM(bm.value)?TRK(bm.value):bm.value;
 if(pm_&&ps_&&mk!==pm_){const o=[...bs.options].find(o=>o.value==pm_&&!o.hidden);if(o)bs.value=pm_}
 else if(pm_&&ps_&&bs.value!==ps_){const o=[...bm.options].find(o=>!o.hidden&&(TRM(o.value)?TRK(o.value):o.value)==ps_);if(o)bm.value=o.value}}
 if((TRM(bm.value)?TRK(bm.value):bm.value)==bs.value){const sv=sideFor(src,bm.value),op=[...bs.options].find(o=>o.value==sv&&!o.hidden)||[...bs.options].find(o=>!o.hidden&&o.value!=bm.value);if(op)bs.value=op.value}
-if(!b.dataset.bfPick&&src=="tr")$$(".srow[data-k=tr] .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b).forEach((e,i)=>{$(".tr1",e).checked=true;$(".trs",e).value=i==0?TRK(bm.value):bs.value});
-if(!b.dataset.bfPick&&src=="pka"&&TRM(bm.value))$$(".srow[data-k=pka] .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b).forEach((e,i)=>{const x=$(".etx",e);if(x){x.checked=true;$(".exb",e).value=i==0?TRK(bm.value):bs.value}});
+if(!b.dataset.bfPick&&src=="tr")$$(".srow[data-k=tr] .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b).forEach((e,i)=>{if(bfKeepRoute(b,e))return;$(".tr1",e).checked=true;$(".trs",e).value=i==0?TRK(bm.value):bs.value});
+if(!b.dataset.bfPick&&src=="pka"&&TRM(bm.value))$$(".srow[data-k=pka] .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b).forEach((e,i)=>{if(bfKeepRoute(b,e))return;const x=$(".etx",e);if(x){x.checked=true;$(".exb",e).value=i==0?TRK(bm.value):bs.value}});
 b.dataset.pm=TRM(bm.value)?TRK(bm.value):bm.value;b.dataset.ps=bs.value;
 {const bt=$(".bt",b),pt=PTY(bm.value);const iv_=pt&&TB(bm.value)==bs.value;[...bt.options].forEach(o=>o.hidden=pt&&!["prov","tt","T","cul"].concat(iv_?["rT","rtt"]:[]).includes(o.value));if(bt.selectedOptions[0]&&bt.selectedOptions[0].hidden)bt.value="prov";/* 4.24 (А): основная ветвь, для которой нет выбранной техники, — серая, с подсказкой (раньше техника молча становилась «провизорной») */{const tv=bt.value,PV=!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),PVT="основная и боковая ветви заданы ранее установленным стентом — чтобы поменять, выключите «ранее уст. стент»",tb=o=>PTY(o.value)&&(tv=="crush"||tv=="dk"),mk=TRM(bm.value)?TRK(bm.value):bm.value;
 /* 4.24 (А) + 4.25: основная ветвь, для которой нет выбранной техники, — серая с подсказкой; при «ранее уст. стенте» ветви не меняются */
@@ -437,7 +490,7 @@ const set=(o,bad,ti)=>{if(o.disabled!==bad)o.disabled=bad;ti=bad?ti:"";if(o.titl
 [...bm.options].forEach(o=>{if(o.value===bm.value)return set(o,false);set(o,PV||tb(o),PV?PVT:BTL[tv]+" недоступен для "+o.textContent.trim())});
 /* 4.25: боковая, выбор которой поменял бы основную на недоступную (как в autoBif: боковая = ветвь основной → основная становится той, что ведёт в прежнюю боковую) */
 [...bs.options].forEach(o=>{if(o.value===bs.value)return set(o,false);let bad=PV,ti=PVT;if(!bad&&o.value===mk){const t2=[...bm.options].find(x=>!x.hidden&&(TRM(x.value)?TRK(x.value):x.value)==bs.value);if(t2&&tb(t2)){bad=true;ti=BTL[tv]+" недоступен для "+t2.textContent.trim()}}set(o,bad,ti)})}
-if(!b.dataset.bfPick&&pt&&TB(bm.value)==src){const me=$$(`.srow[data-k=${src}] .ent`).filter(e=>$(".ebf",e).checked&&bfOfE(e)===b),mn=e=>{const a=$$(".es",e).map((x,i)=>x.checked?i:9).concat($$(".egb",e).map((x,i)=>x.checked?i+.5:9));return Math.min(...a)};const mi=me.length?me.reduce((a,e)=>mn(e)<mn(a)?e:a,me[0]):null;me.forEach(e=>{const x=$(".etx",e);if(!x)return;x.checked=e===mi;if(e===mi)$(".exb",e).value=TRK(bm.value)})}}if(b.dataset.bfPick){bfPickSync(b);bfRememberBranches(b)};});
+if(!b.dataset.bfPick&&pt&&TB(bm.value)==src){const me=$$(`.srow[data-k=${src}] .ent`).filter(e=>$(".ebf",e).checked&&bfOfE(e)===b),mn=e=>{const a=$$(".es",e).map((x,i)=>x.checked?i:9).concat($$(".egb",e).map((x,i)=>x.checked?i+.5:9));return Math.min(...a)};const mi=me.length?me.reduce((a,e)=>mn(e)<mn(a)?e:a,me[0]):null;me.forEach(e=>{if(bfKeepRoute(b,e))return;const x=$(".etx",e);if(!x)return;x.checked=e===mi;if(e===mi)$(".exb",e).value=TRK(bm.value)})}}if(b.dataset.bfPick){bfPickSync(b);bfRememberBranches(b)};});
 $$(".srow[data-k=tr] .ent").forEach(e=>{const inb=$(".ebf",e).checked&&!!bfOfE(e);$(".tr1",e).closest("label").hidden=false;$(".tr1",e).closest("label").classList.toggle("bfoff",inb);$(".trs",e).hidden=false;$(".trs",e).classList.toggle("bfoff",inb)})}
 window.BIFS=sel=>{const b=sel.closest(".bifb");if(!b)return"";const tech=sel.value,bm=$(".bm",b).value,bs=$(".bs2",b).value,tr=TRM(bm),pn=k=>k=="tr"?"ствол ЛКА":ag(k).n;
 const P=tr?(TB(bm)=="tr"?"Ствол ЛКА":ag(TB(bm)).n):ag(bm).n,D=tr?ag(TRK(bm)).n:ag(bm).n,Sd=ag(bs).n,M=tr?pn(TB(bm))+"-"+ag(TRK(bm)).n:ag(bm).n,S=Sd;

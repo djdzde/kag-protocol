@@ -75,7 +75,7 @@ document.addEventListener("change",ev=>{const t=ev.target;if(!t.matches||!t.matc
 document.addEventListener("click",ev=>{const a=ev.target.closest&&ev.target.closest("[data-bfadd],[data-bfgo],.bfup");if(!a)return;ev.preventDefault();ev.stopPropagation();
 if(a.dataset.bfgo){go($(`.srow .ent[data-seq="${a.dataset.bfgo}"]`));return}
 if(a.classList.contains("bfup")){const e=a.closest(".ent");go(e&&bfOfE(e));return}
-const b=a.closest(".bifb");if(!b)return;const e=addIn(b,a.dataset.bfadd=="s"?$(".bs2",b).value:mainK(b));upd();if(e){go(e);const f=$(".ez",e);if(f)setTimeout(()=>{f.focus();f.select()},350)}},true);
+const b=a.closest(".bifb");if(!b||a.hidden||a.disabled||b.dataset.bfPick)return;const e=bfCreateMember(b,a.dataset.bfadd==="s"?"side":"main");upd();if(e)bfRevealMember(e)},true);
 /* Presentation adapter for the accepted Stage 1 route and scene engine. */
 const BIF_SCENE=(()=>{
  const E=STENT_MINI.sceneEngine;
