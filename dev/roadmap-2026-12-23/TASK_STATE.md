@@ -174,3 +174,7 @@ Exact main candidate dc5e7db3c28ff90c14a5fec0ff5a0857963beaeb, tree 2789363b38f7
 
 ### 2026-12-27 23:13 MSK — 9A Astra two P1s fixed, recheck pending
 Astra audit eeb8db41-a689-5ef7-9fbd-8db145b97555 NO-GO on dc5e7db3: native full Ctrl+C in o3/o5 did not track copiedTexts (A→B native →Undo A missed stale); native Ctrl+X bypassed unresolved guard after deleting a physical stent. Both reproduced RED and fixed GREEN in actual Chromium131; exact candidate a252f85b88687d9cb5cc42f978846a8bb3ddd89f, tree 189a3dd445d9b4a7b5319e370a1330c14d165a1d, offline test-builds/KAG_v4.38_batch9a_p1_offline.html SHA 0aed320d12b4620c5d228f6936885b2741ca6579d3ac250bd176019f7bb69c15. Report batch9a-p1/REPORT.md, red/green logs, forced fallback/copy and CSP zero HTTP/JS errors launch/reload. Full native successful copy tracks composed value, partial selection no fake full snapshot, blocked cut/copy no mutation; for note-bearing fields cut conservatively disabled until structured UI; ordinary no-note cut unchanged. No UI, telemetry or release. Await Astra focused recheck. Separate visual recovery underway atop identical P1 tree, not audited 9A scope.
+
+
+### 2026-12-27 23:16 MSK — 9A independent GO
+Astra d853eea8-af0a-502e-a5c2-918ca466c787 independently confirms exact a252f85b GO for Batch 9B: both P1s resolved in Chromium131 (full native copy + Undo stale, partial selection no full snapshot, unresolved cut blocked without mutation, ordinary cut, fallback, strict CSP zero HTTP). Proceed approved 9B after isolated numbered-branch visual handoff. No release.
