@@ -1,0 +1,4 @@
+PASS 0 {"f":{"k":"pm","side":"dv","tech":"cul","which":"side","inv":false,"loc":"1","extra":true},"previous":0,"gap":5,"paths":3,"fade":1,"confirmed":true,"onOverlap":1,"slot":[158,61.53125]}
+PASS 1 {"f":{"k":"pm","side":"dv","tech":"cul","which":"side","inv":true,"loc":"1","hidden":true},"previous":null,"gap":null,"paths":1,"fade":1,"confirmed":true,"onOverlap":1,"slot":[158,61.53125]}
+PASS 2 {"f":{"k":"pm","side":"dv","tech":"cul","which":"main","inv":false,"loc":"0"},"previous":0,"gap":5,"paths":3,"fade":0,"confirmed":true,"onOverlap":1,"slot":[158,61.53125]}
+PASS 4 {"f":{"k":"ov","side":"vtk","tech":"cul","which":"side","inv":false,"loc":"1"},"previous":0,"gap":5,"paths":3,"fade":0,"confirmed":true,"onOverlap":1,"slot":[158,61.53125]}

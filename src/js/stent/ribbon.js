@@ -382,6 +382,19 @@ const STENT_MINI=(()=>{
   // Standalone active geometry keeps its existing overlap calculation.
   // Its pale bifurcation pair is projected only after ordinary overlap zones.
   const physicalOrder=new Map([...scene.edges,...(scene.adjacent||[])].map(e=>[e,e.v.from+e.v.to>=e.u.from+e.u.to]));
+  // A common bifurcation shaft can have a confirmed edge to one group
+  // member and an unconfirmed adjacent reference to the other. The latter
+  // must not change the already accepted selected-overlap picture.
+  const projectedParts=new Set((scene.projection?.roles||[]).map(r=>scene.byModel.get(r.model)));
+  const projectedPart=r=>scene.implants.some(i=>projectedParts.has(i)&&i.route.includes(r));
+  const relative=(e,r)=>e.v===r?physicalOrder.get(e):!physicalOrder.get(e);
+  const legacyTouch=e=>!!e.adjacent&&[e.u,e.v].some(r=>{
+   const other=e.u===r?e.v:e.u;
+   return !projectedPart(r)&&projectedPart(other)&&scene.edges.some(c=>{
+    if(c.u!==r&&c.v!==r)return false;
+    return projectedPart(c.u===r?c.v:c.u)&&relative(c,r)===relative(e,r);
+   });
+  });
   if(scene.projection?.localAxes)projectBifRoutes(scene,axes);
   // The chosen physical overlap stays short in the local illustration. Move
   // only the schematic exterior leg, never a clinical position or dimension.
@@ -390,22 +403,31 @@ const STENT_MINI=(()=>{
    const owner=r=>scene.implants.find(i=>i.route.includes(r));
    const part=i=>i&&i.members.some(m=>roles.some(r=>r.model===m));
    const external=new Set();
-   function meet(a,b,distal,confirmed=true){
+   function meet(a,b,distal,confirmed=true,legacy=false){
     const ax=axes.get(a.artery),len=b.to-b.from;
     if(!ax||b.junction||b.ostial||len<=0)return;
-    const cap=confirmed?Math.min(4/ax.unit,.14*(a.to-a.from),.14*len):0;
+    const cap=confirmed?Math.min(4/ax.unit,.14*(a.to-a.from),.14*len):legacy?0:-5/ax.unit;
     if(confirmed&&cap<=0)return;
     const shared=Math.min(a.to,b.to)-Math.max(a.from,b.from);
+    // A selected overlap remains unchanged. An unchecked adjacent pair
+    // must not be snapped together: preserve any existing visible gap,
+    // otherwise leave a small schematic strip of bare vessel.
+    if(!confirmed&&!legacy&&(distal?b.from-a.to:a.from-b.to)>=-cap-.01){external.add(b);return}
     if(confirmed&&shared>=0&&shared<=cap+.01&&(distal?b.to>a.to+8/ax.unit:b.from<a.from-8/ax.unit)){external.add(b);return}
     if(distal){b.from=Math.max(0,a.to-cap);b.to=b.from+len;ax.limit=Math.max(ax.limit,b.to+.4)}
-    else{b.to=Math.min(ax.limit,a.from+cap);b.from=Math.max(0,b.to-len)}
+    else{
+     b.to=Math.min(ax.limit,a.from+cap);b.from=Math.max(0,b.to-len);
+     // Keep the accepted proximal framing; extend the axis only if there
+     // would otherwise be no leg left to depict.
+     if(!confirmed&&!legacy&&b.to-b.from<Math.min(len,8/ax.unit)){b.from=b.to-Math.min(len,8/ax.unit);ax.start=Math.min(0,b.from-.35)}
+    }
     external.add(b);
    }
    for(const e of [...scene.edges,...(scene.adjacent||[])]){
     const pu=owner(e.u),pv=owner(e.v);
     if(part(pu)===part(pv))continue;
     const a=part(pu)?e.u:e.v,b=part(pu)?e.v:e.u;
-    meet(a,b,part(pu)?physicalOrder.get(e):!physicalOrder.get(e),!e.adjacent);
+    meet(a,b,part(pu)?physicalOrder.get(e):!physicalOrder.get(e),!e.adjacent,legacyTouch(e));
    }
    // Only the immediate external neighbour of the focus, not a component.
    for(const e of [...scene.edges,...(scene.adjacent||[])]){
@@ -450,11 +472,13 @@ const STENT_MINI=(()=>{
    projectBifRoutes(scene,axes);
    if(scene.localFocus&&scene.projection.topology.stem==="pka"){
     const moved=new Set();
-    function repair(a,b,distal,force=false,confirmed=true){
+    function repair(a,b,distal,force=false,confirmed=true,legacy=false){
      const ax=axes.get(a.artery);if(!ax||b.ostial||b.junction)return;
      const len=b.to-b.from,extension=distal?b.to-a.to:a.from-b.from;
-     if(!force&&extension*ax.unit>=Math.max(8,len*ax.unit*.33))return;
-     const cap=confirmed?Math.min(4/ax.unit,.14*(a.to-a.from),.14*len):0;if(confirmed&&cap<=0)return;
+     if((confirmed||legacy)&&!force&&extension*ax.unit>=Math.max(8,len*ax.unit*.33))return;
+     const cap=confirmed?Math.min(4/ax.unit,.14*(a.to-a.from),.14*len):legacy?0:-5/ax.unit;
+     if(confirmed&&cap<=0)return;
+     if(!confirmed&&!legacy&&(distal?b.from-a.to:a.from-b.to)>=-cap-.01)return;
      if(distal){b.from=a.to-cap;b.to=b.from+len;ax.limit=Math.max(ax.limit,b.to+.4)}
      else{b.to=a.from+cap;b.from=b.to-len;ax.start=Math.min(0,b.from-.35)}
      for(let i=zones.length-1;i>=0;i--)if(zones[i].segments.includes(a)&&zones[i].segments.includes(b))zones.splice(i,1);
@@ -465,7 +489,7 @@ const STENT_MINI=(()=>{
     const part=r=>scene.implants.some(i=>i.route.includes(r)&&i.members.some(m=>scene.projection.roles.some(x=>x.model===m)));
     for(const e of [...scene.edges,...(scene.adjacent||[])]){
      const u=part(e.u),v=part(e.v);if(u===v)continue;
-     repair(u?e.u:e.v,u?e.v:e.u,u?physicalOrder.get(e):!physicalOrder.get(e),false,!e.adjacent);
+     repair(u?e.u:e.v,u?e.v:e.u,u?physicalOrder.get(e):!physicalOrder.get(e),false,!e.adjacent,legacyTouch(e));
     }
     // Real order is captured before projecting. Re-align the other immediate
     // external neighbour only when the projected group moved its neighbour.
