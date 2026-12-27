@@ -891,7 +891,7 @@ function wizard(b,tech){
     ${groupOwned?"":'<div class="wiz-pre"><div class="wiz-pre-head"><span class="wiz-section">Предилатация</span></div>'+fields(["Размер БК, мм","Давление БК, атм"],["preSize","prePressure"]) }
      <label class="c wiz-support"${supportVisible?"":" hidden"}><input type="checkbox" name="support"><span>При поддержке БК</span></label>
     ${groupOwned?"":"</div>"}`:"";
-   options.innerHTML=`<form class="wform${editExisting?" wiz-edit-form":""}">${isRoute?routeFields:sizeOnly?"":loc(edit&&role==="side"&&tech==="cul"?"Конец в "+BNm(keys.side):"Сегмент")}
+   options.innerHTML=`<form class="wform${editExisting?" wiz-edit-form":""}">${isRoute?routeFields:sizeOnly?"":loc(tech==="cul"?"Конец в "+BNm(keys[role]):"Сегмент")}
    ${editExisting?editFields:existing?`${implant}<label>Размер, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label>`:`<label>Стент<span class="wiz-model-line">${edit?bfEditCatalogMarkup(edit.catalog||lst("stent")):stentSelector(true)}</span></label><label>Размер, мм<input name="size" placeholder="3015"></label><label>Давление, атм<input name="pressure" inputmode="decimal" value="${edit?PRESSURES.get("implant")||"12":"12"}"></label>`}
    ${isRoute&&!editExisting?'<div class="wiz-route-preview"><b>В протоколе</b><span></span></div>':""}
    ${editExisting?'<div class="wiz-edit-actions"><button type="submit">Далее →</button></div>':'<button type="submit">Далее →</button>'}</form>`;

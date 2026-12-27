@@ -1,0 +1,10 @@
+PASS cancelled personal common resolve zero session sends
+PASS cancelled common personal reject zero session sends
+PASS cancelled personal aba reject zero session sends
+PASS cancelled common aba resolve zero session sends
+PASS cancelled personal optout resolve zero session sends
+PASS cancelled common edit resolve zero session sends
+PASS cancelled common edit-undo resolve zero session sends
+PASS cancelled personal reset resolve zero session sends
+PASS unchanged authorized common reject exact metrics/clipboard
+PASS unchanged authorized personal resolve exact metrics/clipboard

@@ -1040,3 +1040,5 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 @media(prefers-reduced-motion:reduce){.own-tools,.own-source-tools{transition:none}}
 
 .own-content.own-drag-target{outline:1px dashed var(--acc);cursor:grabbing}.own-move{touch-action:none}
+
+.own-insertion-caret{position:fixed;z-index:2147482000;pointer-events:none;background:#1689e5;border-radius:1px;box-shadow:0 0 0 1px #ffffff80;min-width:0;min-height:0}.own-insertion-caret[hidden]{display:none!important}

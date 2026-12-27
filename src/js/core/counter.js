@@ -4,7 +4,7 @@
 const K_ID="kagCntId",K_OFF="kagCntAdminOff",ls={g:k=>{try{return localStorage.getItem(k)}catch(_){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){ERR(_)}}};
 const G_=id=>document.getElementById(id)||{};let unl=false;
 const PERSONAL_URL="https://script.google.com/macros/s/AKfycbzD2YuP76zvdhZ5-Kr69b2B5GoKVfdG0pDT9NBJNlTaCilNndhV8OEDLmpzDV8BcMyM1Q/exec";
-let personalPassword="";
+let personalPassword="",authEpoch=0,authState="";
 const hs=t=>{let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
 // Remembering a personal route is opt-in. The administrator gate itself
 // remains page-local. Store only encrypted credentials in a browser vault;
@@ -15,6 +15,9 @@ const canRemember=!KAG_TOUR_DEMO&&!KAG_PREVIEW_BUILD&&location.protocol==="file:
 let remembered=canRemember&&ls.g(K_REM)==="1",restoring=remembered,busy=false,vaultEpoch=0;
 const personalActive=()=>!!personalPassword;
 const personalSelected=()=>personalActive()||remembered||restoring;
+// Monotonic route authorization generation, including ABA toggles.
+const refreshAuth=()=>{const value=JSON.stringify([personalPassword,remembered,restoring,ls.g(K_OFF)]);if(authState!==value){authState=value;authEpoch++}return authEpoch};
+addEventListener("storage",e=>{if(e.key===K_OFF||e.key===K_REM||e.key===null){authEpoch++;refreshAuth()}});
 const toast=t=>{let e=document.getElementById("cnttoast");if(!e){e=document.createElement("div");e.id="cnttoast";document.body.append(e)}e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800)};
 const vaultName="kagPersonalVault.v1",vaultPath=location.pathname;
 const enc=new TextEncoder(),dec=new TextDecoder();
@@ -45,7 +48,7 @@ function eraseRemembered(){
  vault("delete").catch(()=>{});
 }
 const paint=()=>{
- const off=ls.g(K_OFF)==="1",active=personalActive(),show=unl||active||remembered||off;
+ refreshAuth();const off=ls.g(K_OFF)==="1",active=personalActive(),show=unl||active||remembered||off;
  const btn=G_("cntoff"),pw=G_("cntpw"),admin=G_("cntadmin"),rem=G_("cntremember");
  btn.hidden=!show;admin.hidden=!show;pw.hidden=unl;G_("etrun").hidden=!unl;
  rem.hidden=!canRemember||(!active&&!remembered);
@@ -108,18 +111,18 @@ document.addEventListener("input",e=>{
  const pw=e.target;
  if(pw.id==="cntpw"&&hs(pw.value.trim())=="1bowf04"){
   const value=pw.value.trim(),changed=value!==personalPassword;
-  ++vaultEpoch;restoring=false;busy=false;unl=true;personalPassword=value;pw.value="";
+  ++vaultEpoch;authEpoch++;restoring=false;busy=false;unl=true;personalPassword=value;pw.value="";
   paint();if(remembered&&changed)saveRemembered();
  }
 });
 document.addEventListener("click",e=>{
  const target=e.target;
- if(target.id==="cntadmin"&&unl){ls.s(K_OFF,ls.g(K_OFF)==="1"?null:"1");paint()}
+ if(target.id==="cntadmin"&&unl){authEpoch++;ls.s(K_OFF,ls.g(K_OFF)==="1"?null:"1");paint()}
  else if(target.id==="cntoff"&&personalActive()){
-  if(remembered||busy)eraseRemembered();
+  authEpoch++;  if(remembered||busy)eraseRemembered();
   unl=false;personalPassword="";paint();
  }else if(target.id==="cntremember"&&!busy&&canRemember){
-  if(remembered){eraseRemembered();paint()}
+  authEpoch++;  if(remembered){eraseRemembered();paint()}
   else if(personalActive())saveRemembered();
  }
 });
@@ -164,35 +167,39 @@ setTimeout(()=>{if(personalSelected()||ls.g(K_OFF)==="1"||rcaExportPending())ret
 const NK=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const newCase=()=>({key:NK(),common:{last:"",rev:0,pending:Promise.resolve()},personal:{last:"",rev:0,pending:Promise.resolve()}});let current=newCase();
 const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);current=newCase();return x};
-// Only a confirmed complete export is eligible. The existing selected Copy
-// button starts the case; other confirmed exports may revise its own-text flag
-// but never start a new session or transmit user-authored material.
-window.CNT_OWN_COPY=(fieldId,buttonCopy)=>{
- const b=document.querySelector('.btn[data-c="'+fieldId+'"]');if(!b||b.disabled||OwnText.blocked(fieldId)||rcaExportPending()||(!personalSelected()&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
- const target=on("st2")&&on("stent")?"o2":"o3",primary=buttonCopy&&fieldId===target;
- if(b.closest("[hidden]")||!b.getClientRects().length||!G_(target).value?.trim())return;
- const track=personalActive()?current.personal:current.common,ownText=OwnText.used();
- if(!primary&&(!track.rev||track.ownText===ownText))return;
- if(personalSelected()&&!personalActive()){toast(restoring?"Личная статистика: восстановление…":"Личная статистика: введите код");return}
+// Capture the authorized route and structured metrics at invocation, never
+// at asynchronous clipboard completion. Any intervening case/auth/target
+// revision invalidates this snapshot, including switch-away-and-back.
+let formEpoch=0;for(const event of ["input","change"])document.addEventListener(event,e=>{if(e.target.closest?.("main")&&e.target.matches?.("input,select,textarea"))formEpoch++},true);
+const targetField=()=>on("st2")&&on("stent")?"o2":"o3";
+window.CNT_CAPTURE_COPY=(fieldId,buttonCopy)=>{
+ const auth=refreshAuth(),b=document.querySelector('.btn[data-c="'+fieldId+'"]');if(!b||b.disabled||OwnText.blocked(fieldId)||rcaExportPending()||(!personalSelected()&&ls.g(K_OFF)==="1")||!window.STATC||!window.STATF)return null;
+ const target=targetField(),primary=buttonCopy&&fieldId===target;
+ if(b.closest("[hidden]")||!b.getClientRects().length||!G_(target).value?.trim())return null;
+ if(personalSelected()&&!personalActive()){if(primary)toast(restoring?"Личная статистика: восстановление…":"Личная статистика: введите код");return null}
+ const personal=personalActive(),entry=personal?current.personal:current.common;
+ const ownText=OwnText.used()||OwnText.copyEvidence(fieldId).length>0;
+ if(!primary&&(!entry.rev||entry.ownText===ownText))return null;
  let c;try{
   const detail=STATF(),total=detail.find(x=>x.startsWith("стентов: ")),count=Number(total?.slice(9)||0);
   const basic=STATC(count),mode=basic.find(x=>x.startsWith("Режим: "));
-  // Эти две метки не теряются даже при большом числе категорий.
   c=[...new Set([total,mode,...[...basic,...detail].sort()].filter(Boolean))];
- }catch(_){ERR(_);return}
- const personal=personalActive();
- // #syn is the effective generator input: synCalc refreshes it for automatic
- // scoring, while a touched field holds the clinician's manual override.
- const syntaxText=String(G_("syn").value||"").trim();
- const score=Number(syntaxText.replace(",","."));
+ }catch(_){ERR(_);return null}
+ const syntaxText=String(G_("syn").value||"").trim(),score=Number(syntaxText.replace(",","."));
  const syntaxScore=G_("synon").checked&&/^\d+(?:[.,]\d+)?$/.test(syntaxText)&&Number.isFinite(score)?score:null;
  const aksh=!!G_("aksh").checked;
- const j=JSON.stringify([c,syntaxScore,aksh,ownText]),entry=personal?current.personal:current.common;
+ return {auth,caseRef:current,caseKey:current.key,caseRevision:CASE_REV,formRevision:formEpoch,entry,entryRevision:entry.rev,target,fieldId,personal,password:personalPassword,c,syntaxScore,aksh,ownText};
+};
+window.CNT_OWN_COPY=(snapshot)=>{
+ if(!snapshot)return;
+ const {auth,caseRef,caseKey,caseRevision,formRevision,entry,entryRevision,target,fieldId,personal,password,c,syntaxScore,aksh,ownText}=snapshot;
+ const routeIsCurrent=()=>refreshAuth()===auth&&!rcaExportPending()&&(personal?personalActive()&&personalPassword===password:!personalSelected()&&ls.g(K_OFF)!=="1");
+ if(!routeIsCurrent()||caseRef!==current||caseRevision!==CASE_REV||formRevision!==formEpoch||entryRevision!==entry.rev||target!==targetField()||OwnText.blocked(fieldId))return;
+ const j=JSON.stringify([c,syntaxScore,aksh,ownText]);
  const retry=entry.last===j;
  if(retry&&!entry.needsMetrics)return;
  entry.last=j;entry.needsMetrics=false;entry.ownText=ownText;
- const metrics={syntaxScore,aksh},caseKey=current.key,password=personalPassword;
- const routeIsCurrent=()=>!rcaExportPending()&&(personal?personalActive()&&personalPassword===password:!personalSelected()&&ls.g(K_OFF)!=="1");
+ const metrics={syntaxScore,aksh};
  const drop=()=>{if(entry.rev===rev&&entry.last===j){entry.last="";entry.needsMetrics=false}};
  const markLegacy=()=>{if(entry.rev===rev&&entry.last===j)entry.needsMetrics=true};
  const rev=++entry.rev;

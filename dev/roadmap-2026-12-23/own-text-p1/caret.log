@@ -1,0 +1,5 @@
+PASS exact visible caret click/drag/keyboard 1 light 1526 435 5
+PASS exact visible caret click/drag/keyboard 1.1 dark 1526 521 5
+PASS exact visible caret click/drag/keyboard 1.25 light 1526 891 5
+PASS exact visible caret click/drag/keyboard 1.5 dark 1385 891 5
+PASS invalid drop, actual autoscroll, Esc cancel, same committed anchor

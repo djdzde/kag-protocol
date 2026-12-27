@@ -1,0 +1,298 @@
+[
+  {
+    "z": 1,
+    "t": "light",
+    "method": "click",
+    "id": "o2",
+    "at": 1526,
+    "actual": {
+      "x": 1294,
+      "top": 868.890625,
+      "bottom": 886.890625,
+      "width": 2,
+      "height": 18
+    },
+    "expected": [
+      {
+        "x": 1294,
+        "top": 868.890625,
+        "bottom": 886.890625
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1,
+    "t": "light",
+    "method": "drag",
+    "id": "o2",
+    "at": 435,
+    "actual": {
+      "x": 1101,
+      "top": 168.453125,
+      "bottom": 186.453125,
+      "width": 2,
+      "height": 18
+    },
+    "expected": [
+      {
+        "x": 1556,
+        "top": 147.53125,
+        "bottom": 165.53125
+      },
+      {
+        "x": 1101,
+        "top": 168.453125,
+        "bottom": 186.453125
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1,
+    "t": "light",
+    "method": "keyboard",
+    "id": "o2",
+    "at": 5,
+    "actual": {
+      "x": 1141,
+      "top": 470,
+      "bottom": 488,
+      "width": 2,
+      "height": 18
+    },
+    "expected": [
+      {
+        "x": 1141,
+        "top": 470,
+        "bottom": 488
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1.1,
+    "t": "dark",
+    "method": "click",
+    "id": "o2",
+    "at": 1526,
+    "actual": {
+      "x": 1312.28125,
+      "top": 990.609375,
+      "bottom": 1009.609375,
+      "width": 2,
+      "height": 19
+    },
+    "expected": [
+      {
+        "x": 1312.28125,
+        "top": 990.609375,
+        "bottom": 1009.609375
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1.1,
+    "t": "dark",
+    "method": "drag",
+    "id": "o2",
+    "at": 521,
+    "actual": {
+      "x": 1103.28125,
+      "top": 185.609375,
+      "bottom": 204.609375,
+      "width": 2,
+      "height": 19
+    },
+    "expected": [
+      {
+        "x": 1582.28125,
+        "top": 162.609375,
+        "bottom": 181.609375
+      },
+      {
+        "x": 1103.28125,
+        "top": 185.609375,
+        "bottom": 204.609375
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1.1,
+    "t": "dark",
+    "method": "keyboard",
+    "id": "o2",
+    "at": 5,
+    "actual": {
+      "x": 1146.28125,
+      "top": 471.609375,
+      "bottom": 490.609375,
+      "width": 2,
+      "height": 19
+    },
+    "expected": [
+      {
+        "x": 1146.28125,
+        "top": 471.609375,
+        "bottom": 490.609375
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1.25,
+    "t": "light",
+    "method": "click",
+    "id": "o2",
+    "at": 1526,
+    "actual": {
+      "x": 1343.734375,
+      "top": 984.171875,
+      "bottom": 1006.171875,
+      "width": 2,
+      "height": 22
+    },
+    "expected": [
+      {
+        "x": 1343.734375,
+        "top": 984.171875,
+        "bottom": 1006.171875
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1.25,
+    "t": "light",
+    "method": "drag",
+    "id": "o2",
+    "at": 891,
+    "actual": {
+      "x": 1153.734375,
+      "top": 120.671875,
+      "bottom": 142.671875,
+      "width": 2,
+      "height": 22
+    },
+    "expected": [
+      {
+        "x": 1153.734375,
+        "top": 120.671875,
+        "bottom": 142.671875
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1.25,
+    "t": "light",
+    "method": "keyboard",
+    "id": "o2",
+    "at": 5,
+    "actual": {
+      "x": 1154.734375,
+      "top": 123.859375,
+      "bottom": 145.859375,
+      "width": 2,
+      "height": 22
+    },
+    "expected": [
+      {
+        "x": 1154.734375,
+        "top": 123.859375,
+        "bottom": 145.859375
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1.5,
+    "t": "dark",
+    "method": "click",
+    "id": "o2",
+    "at": 1385,
+    "actual": {
+      "x": 1423,
+      "top": 960.328125,
+      "bottom": 987.328125,
+      "width": 2,
+      "height": 27
+    },
+    "expected": [
+      {
+        "x": 1423,
+        "top": 960.328125,
+        "bottom": 987.328125
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1.5,
+    "t": "dark",
+    "method": "drag",
+    "id": "o2",
+    "at": 891,
+    "actual": {
+      "x": 1107,
+      "top": 144.453125,
+      "bottom": 171.453125,
+      "width": 2,
+      "height": 27
+    },
+    "expected": [
+      {
+        "x": 1107,
+        "top": 144.453125,
+        "bottom": 171.453125
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "z": 1.5,
+    "t": "dark",
+    "method": "keyboard",
+    "id": "o2",
+    "at": 5,
+    "actual": {
+      "x": 1108,
+      "top": 801.328125,
+      "bottom": 828.328125,
+      "width": 2,
+      "height": 27
+    },
+    "expected": [
+      {
+        "x": 1108,
+        "top": 801.328125,
+        "bottom": 828.328125
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  },
+  {
+    "method": "autoscroll",
+    "before": 1019.3333129882812,
+    "after": 1466.6666259765625,
+    "id": "o2",
+    "at": 1490,
+    "actual": {
+      "x": 1458,
+      "top": 995.828125,
+      "bottom": 1022.828125,
+      "width": 2,
+      "height": 27
+    },
+    "expected": [
+      {
+        "x": 1458,
+        "top": 995.828125,
+        "bottom": 1022.828125
+      }
+    ],
+    "display": "rgb(22, 137, 229)"
+  }
+]

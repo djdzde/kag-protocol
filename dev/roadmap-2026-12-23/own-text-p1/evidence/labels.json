@@ -1,0 +1,594 @@
+[
+  {
+    "k": "tr",
+    "side": "ov",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ствол ЛКА-ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "o",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ствол ЛКА-ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "o",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "tr",
+    "side": "ov",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ствол ЛКА-ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "o",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ствол ЛКА-ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "o",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "pka",
+    "side": "zbv",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ПКА-ЗМЖВ",
+        "actual": "Конец в ЗМЖВ",
+        "loc": "2",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ЗБВ",
+        "actual": "Конец в ЗБВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ПКА-ЗМЖВ",
+        "actual": "Конец в ЗМЖВ",
+        "loc": "2",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ЗБВ",
+        "actual": "Конец в ЗБВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "pka",
+    "side": "zbv",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ПКА-ЗБВ",
+        "actual": "Конец в ЗБВ",
+        "loc": "2",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ЗМЖВ",
+        "actual": "Конец в ЗМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ПКА-ЗБВ",
+        "actual": "Конец в ЗБВ",
+        "loc": "2",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ЗМЖВ",
+        "actual": "Конец в ЗМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ДВ",
+        "actual": "Конец в ДВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ДВ",
+        "actual": "Конец в ДВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ-ДВ",
+        "actual": "Конец в ДВ",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ-ДВ",
+        "actual": "Конец в ДВ",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv2",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ДВ-2",
+        "actual": "Конец в ДВ-2",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ДВ-2",
+        "actual": "Конец в ДВ-2",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv2",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ-ДВ-2",
+        "actual": "Конец в ДВ-2",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ-ДВ-2",
+        "actual": "Конец в ДВ-2",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv3",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ДВ-3",
+        "actual": "Конец в ДВ-3",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ДВ-3",
+        "actual": "Конец в ДВ-3",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "pm",
+    "side": "dv3",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ-ДВ-3",
+        "actual": "Конец в ДВ-3",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ПМЖВ-ДВ-3",
+        "actual": "Конец в ДВ-3",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ПМЖВ",
+        "actual": "Конец в ПМЖВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ВТК",
+        "actual": "Конец в ВТК",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ВТК",
+        "actual": "Конец в ВТК",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ-ВТК",
+        "actual": "Конец в ВТК",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ-ВТК",
+        "actual": "Конец в ВТК",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk2",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ВТК-2",
+        "actual": "Конец в ВТК-2",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ВТК-2",
+        "actual": "Конец в ВТК-2",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk2",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ-ВТК-2",
+        "actual": "Конец в ВТК-2",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ-ВТК-2",
+        "actual": "Конец в ВТК-2",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk3",
+    "inv": false,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ВТК-3",
+        "actual": "Конец в ВТК-3",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "1",
+        "end": null
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ВТК-3",
+        "actual": "Конец в ВТК-3",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  },
+  {
+    "k": "ov",
+    "side": "vtk3",
+    "inv": true,
+    "create": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ-ВТК-3",
+        "actual": "Конец в ВТК-3",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "0",
+        "end": null
+      }
+    ],
+    "edit": [
+      {
+        "role": "main",
+        "heading": "Стент · ОВ-ВТК-3",
+        "actual": "Конец в ВТК-3",
+        "loc": "1",
+        "end": "0"
+      },
+      {
+        "role": "side",
+        "heading": "Стент · ОВ",
+        "actual": "Конец в ОВ",
+        "loc": "0",
+        "end": null
+      }
+    ]
+  }
+]

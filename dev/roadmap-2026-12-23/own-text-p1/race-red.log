@@ -1,0 +1,2 @@
+RED personal → common resolve https://qa.invalid/common
+RED common → personal reject https://qa.invalid/personal

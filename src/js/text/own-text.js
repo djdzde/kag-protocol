@@ -79,7 +79,7 @@ const OwnText=(()=>{
  function used(){return list().some(r=>{const c=document.getElementById(r.field)?.closest(".card");return r.status==="placed"&&c&&!c.hidden&&getComputedStyle(c).display!=="none"&&copied.get(r.field)?.get(r.id)===version(r)})}
  function nativeConfirmed(id,field,text){
   const request=copyRequests.get(id)||{started:0,confirmed:0};copyRequests.set(id,request);request.confirmed=++request.started;
-  rememberCopy(id,copyEvidence(id));confirmOutputCopy(id,field,text,GEN[id]);window.CNT_OWN_COPY?.(id,false);
+  const session=window.CNT_CAPTURE_COPY?.(id,false);rememberCopy(id,copyEvidence(id));confirmOutputCopy(id,field,text,GEN[id]);window.CNT_OWN_COPY?.(session);
  }
  const newSource=()=>"source-"+(++sourceSeq);
  const snapshot=()=>({sequence,sourceSeq,records:clone([...records.values()])});
