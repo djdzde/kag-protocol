@@ -46,6 +46,15 @@ const copyWarnings={
  o3:"Протокол коронарографии изменён. Заключение КАГ скопировано со старыми данными. Проверьте тексты",
  o5:"Протокол операции изменён. Эпикриз скопирован со старыми данными. Проверьте тексты"
 };
+// Only a confirmed complete field export updates the stale-copy baseline.
+// This is shared by the Copy button and the native full-field copy event.
+function confirmOutputCopy(id,field,text,generated){
+ if(!Object.hasOwn(copyWarnings,id))return;
+ const last=copiedTexts.get(id);
+ const unreconciled=last&&field.dataset.d&&text===last.text&&text!==generated&&generated!==last.generated;
+ if(!unreconciled)copiedTexts.set(id,{text,generated,stale:last?.stale});
+ warnMark();
+}
 function blinkWarnings(button){
  button.classList.remove("wblink");
  void button.offsetWidth;

@@ -74,13 +74,28 @@ const OwnText=(()=>{
  function restore(state){records.clear();sequence=state?.sequence||0;sourceSeq=state?.sourceSeq||0;for(const r of state?.records||[])if(valid(r.field))records.set(r.id,clone(r))}
  function reset(){restore(null);catalog.clear()}
  function fragments(id){return clone(catalog.get(id)||[])}
- // Full-field Ctrl+C observes the same architecture as the existing Copy button.
- // Partial native selections remain native; unresolved fields never leave the app.
+ // Native full-field copy uses the same successful export baseline as the
+ // button. Partial selection remains native, never a false whole-field copy.
+ // Do not let a raw Cut bypass note ownership: until a structured editor can
+ // select text and its notes together, cut is non-destructively blocked in
+ // fields containing notes (placed or unresolved). Ordinary cut is unchanged.
+ document.addEventListener("cut",event=>{
+  const id=event.target?.id;if(valid(id)&&list(id).length)event.preventDefault();
+ });
  document.addEventListener("copy",event=>{
-  const field=event.target,id=field?.id;if(!valid(id)||!records.size||!list(id).length)return;
-  const composed=copyValue(id);
+  const field=event.target,id=field?.id;if(!valid(id))return;
+  const items=list(id),composed=copyValue(id);
   if(composed===null){event.preventDefault();return}
-  if(field.selectionStart===0&&field.selectionEnd===field.value.length){event.preventDefault();event.clipboardData?.setData("text/plain",composed)}
+  if(field.selectionStart!==0||field.selectionEnd!==field.value.length)return;
+  if(!event.clipboardData){if(items.length)event.preventDefault();return}
+  try{event.clipboardData.setData("text/plain",composed)}catch(_){if(items.length)event.preventDefault();return}
+  event.preventDefault();
+  if(!event.isTrusted)return;
+  // Invalidate earlier asynchronous button confirmations; the actual native
+  // event supplied the complete clipboard value after them.
+  const request=copyRequests.get(id)||{started:0,confirmed:0};
+  copyRequests.set(id,request);request.confirmed=++request.started;
+  confirmOutputCopy(id,field,composed,GEN[id]);
  });
  return {publish,add,edit,place,remove,list,blocked,copyValue,snapshot,restore,reset,fragments,newSource};
 })();

@@ -117,12 +117,7 @@ function copyOutput(button){
  const confirmed=()=>{
   if(copyRequests.get(id)!==request||attempt<=request.confirmed)return;
   request.confirmed=attempt;
-  if(Object.hasOwn(copyWarnings,id)){
-   const last=copiedTexts.get(id);
-   const unreconciled=last&&field.dataset.d&&text===last.text&&text!==generated&&generated!==last.generated;
-   if(!unreconciled)copiedTexts.set(id,{text,generated,stale:last?.stale});
-   warnMark();
-  }
+  confirmOutputCopy(id,field,text,generated);
   if(button.isConnected&&OwnText.copyValue(id)===text){
    button.dataset.o=button.dataset.o||button.textContent;
    button.textContent="Скопировано ✓";
@@ -138,7 +133,7 @@ function copyOutput(button){
   try{
    // Native fallback must export the same composed value, even if an old
    // browser cannot supply writable ClipboardEvent.clipboardData.
-   const target=text===raw?field:(holder=document.createElement("textarea"));
+   const target=holder=document.createElement("textarea");
    if(holder){holder.value=text;holder.readOnly=true;holder.style.cssText="position:fixed;left:0;top:0;opacity:0;pointer-events:none";holder.setAttribute("aria-hidden","true");document.body.append(holder);holder.focus()}
    target.select();
    copied=target.selectionStart===0&&target.selectionEnd===text.length&&document.execCommand("copy")===true;

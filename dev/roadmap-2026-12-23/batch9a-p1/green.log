@@ -1,0 +1,2 @@
+PASS trusted keyboard copy/cut, native execCommand cut, no mutation or raw leak, ordinary partial cut true manual edit
+PASS o3/o5 native B copy → Undo A stale; partial copy no false snapshot, recopy clears; guarded cut
