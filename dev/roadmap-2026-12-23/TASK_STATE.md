@@ -222,3 +222,8 @@ Exact remote 4ae555a4df6282fda7b8b34f53d96d2cc1f37a0d (tree a8e1f9135d28810c4090
 
 ### 2026-12-28 00:00 MSK — 9B independent GO
 Astra 6.3 actual message a51145a0-c6f7-59fc-b600-83dc6aa27aa2 GO on 4ae555a4. Both direction privacy route race, ABA, RESET and late fallback passed, caret 125% wrap/scroll verified, inverse Culotte Step2 «Конец в ОВ», clipboard/CSP PASS. No P0/P1. Batch10 help/tour source and learned K separate agent tasks ongoing in isolated checkouts; integrate exact candidates and perform final comprehensive gate. No production release.
+
+
+### 28.12.2026 00:09 MSK — owner workflow gate
+- Owner reiterated: no implementation of new ideas until the explicit command `=выполнить=`. Discussion, risk analysis, sketches, and approval of a visual alone are not authorization to change code; keep new ideas out of the agreed release. Already authorized finalization and QA continue; production publication still requires explicit approval.
+- Learned quick Provisional K source locally tested `c4d3f1bf0882b5f9f9b8ecc3e908b9004d30e419`, QA `60e4cb11bd36499b9f57c5876ac5c41707d788aa` (not independent GO); strict offline SHA `2b9749852ba09fae10a226b73502ba3ee64fa160b2bf3e6fa0214456ff5b8dc2`. Batch10 final layout checks underway, then merge exact candidates and run integrated Batch11 including existing Create/Cancel/Undo regression, decision-to-test traceability, actual UI/clipboard and independent Astra review. No production changes.
