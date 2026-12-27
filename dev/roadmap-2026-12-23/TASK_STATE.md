@@ -1,0 +1,6 @@
+# KAG delivery checkpoint · 27 Dec 2026
+
+- Production is unchanged v4.38. No release without separate owner approval.
+- Batch 1/2 accepted (see ASTRA_ADDENDUM_PLAN.md).
+- Batch 3: **GO**, independently accepted by Astra 6.3 in the owner's chat on 27 Dec at 08:24 MSK. Candidate `bae98369e1c785155365a9c2b78997b4fc2e1345`, offline SHA256 `fa4f3b895d00bd6515ffc9083c7090aa7b4e90bfe52dcdbcd2be016ab830bf26`. Astra reported 15 additional Chromium scenarios; P1 closed, no reproducible P0/P1. Owner approved actual standalone OV ostial + neutral Culotte context at 08:19. Evidence [REPORT](batch3-visual/QA_P1/repair/REPORT.md). This is not release approval.
+- Next: **Batch 4a only (09 → 19), Sol 6.2 medium**. State `IMPLEMENT`. Follow authoritative [ASTRA_ADDENDUM_PLAN.md](ASTRA_ADDENDUM_PLAN.md), [ASTRA_ROADMAP.md](ASTRA_ROADMAP.md) and root AGENTS.md; .agents/skills/kag-implementation. Preserve B1–3, dual separate, no changes to production, version or release. Pinned base code `bae98369` (read latest main, docs-only changes since). Candidate and each requirement scoped on main, tests and report; no full suite/live network. Independent Astra GO required before 4b. Record candidate SHA/evidence and next checkpoint in this file after acceptance.
