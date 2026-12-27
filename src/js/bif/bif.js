@@ -221,6 +221,41 @@ function bfPickLink(b,role,e,confirmed){
  $(".ebf",e).checked=true;
  return true;
 }
+// A replacement inherits the failed physical route only, never its size/device settings.
+function bfFailureLocation(e){
+ const source=e.closest(".srow").dataset.k,checks=q=>$$(q,e).map(x=>x.checked);
+ return {source,es:checks(".es"),egb:checks(".egb"),ost:!!$(".eo2",e)?.checked,
+  ean:!!$(".ean",e)?.checked,transition:!!$(source==="tr"?".tr1":".etx",e)?.checked,
+  target:$(source==="tr"?".trs":".exb",e)?.value||"",
+  end:$(source==="tr"?".trt":".ext",e)?.value||"",
+  confirmed:e.dataset.bfSideConfirmed||""};
+}
+function bfReplacementChoices(b,role){
+ const choices=$$(".srow:not(.hid) .bent[data-bf-break]").flatMap(e=>{
+  const f=JSON.parse(e.dataset.bfBreak),loc=f.location||bfFailureLocation(e);
+  if(f.group!==b.dataset.seq||f.role!==role||f.bm!==$(".bm",b).value||f.bs!==$(".bs2",b).value||f.tech!==$(".bt",b).value||!arteryAvailable(loc.source))return [];
+  const dest=loc.transition?loc.target:loc.source,route=f.bm;
+  if(role==="main"?(dest!==(TRM(route)?TRK(route):route)||TRM(route)&&loc.source!==TB(route)):dest!==f.bs)return [];
+  return [{e,loc}];
+ });
+ // Multiple failed deliveries at identical locations have the same replacement route.
+ const unique=new Map();
+ for(const x of choices)unique.set(JSON.stringify(x.loc),x);
+ return [...unique.values()];
+}
+function bfFailureChoiceName(loc){
+ const seg=loc.egb[0]?"граница П/С":loc.egb[1]?"граница С/Д":loc.es.flatMap((on,i)=>on?[SG[i]]:[]).join("–");
+ const start=loc.ean?"анастомоз":[loc.ost?"от устья":"",seg].filter(Boolean).join(", ");
+ const label=(k,v)=>(k==="tr"?"Ствол ЛКА":BNm(k))+(v?" ("+v+")":"");
+ return label(loc.source,start)+(loc.transition?" → "+label(loc.target,loc.end===""?"":SG[+loc.end]):"");
+}
+function bfApplyFailureLocation(e,loc){
+ for(const [q,vals] of [[".es",loc.es],[".egb",loc.egb]])$$(q,e).forEach((x,i)=>x.checked=!!vals[i]);
+ for(const [q,v] of [[".eo2",loc.ost],[".ean",loc.ean],[loc.source==="tr"?".tr1":".etx",loc.transition]]){const x=$(q,e);if(x)x.checked=v}
+ for(const [q,v] of [[loc.source==="tr"?".trs":".exb",loc.target],[loc.source==="tr"?".trt":".ext",loc.end]]){const x=$(q,e);if(x&&[...x.options].some(o=>o.value===v))x.value=v}
+ e.dataset.m="1";
+ $(".ez",e).value="";
+}
 function bfPickSync(b){
  const group=$(".bfg",b);
  if(!group)return;
@@ -279,7 +314,9 @@ function bfPickSync(b){
    option.label=selected===e&&number?"№ "+number:option.textContent;
    options.push(option);
   }
-  addButton.hidden=!!selected||options.length>1;
+  const failed=!selected?bfReplacementChoices(b,role):[];
+  addButton.hidden=!!selected||options.length>1||failed.length>1;
+  if(failed.length>1)for(const {e,loc} of failed)options.push(new Option("Повторить: "+bfFailureChoiceName(loc),"__new:"+e.dataset.seq));
   if(!addButton.hidden){const command=new Option("Добавить стент","__new");command.hidden=true;options.push(command)}
   if([...select.options].map(o=>o.outerHTML).join("")!==options.map(o=>o.outerHTML).join(""))select.replaceChildren(...options);
   select.value=selected?.dataset.seq||"";
@@ -312,31 +349,38 @@ document.addEventListener("change",e=>{
  if(!select.matches?.("[data-bf-pick]"))return;
  const b=select.closest(".bifb"),role=select.dataset.bfPick;
  const entries=$$(".srow .ent:not(.bap)");
- let next=entries.find(e=>e.dataset.seq===select.value);
- if(select.value==="__new"){
+ let next=entries.find(e=>e.dataset.seq===select.value),failedLocation=null,created=false;
+ if(select.value==="__new"||select.value.startsWith("__new:")){
   const route=$(".bm",b).value;
-  const key=role==="main"?TB(route):$(".bs2",b).value;
+  const choices=bfReplacementChoices(b,role),explicit=select.value.startsWith("__new:");
+  const failed=explicit?choices.find(x=>x.e.dataset.seq===select.value.slice(6)):choices.length===1?choices[0]:null;
+  if(explicit&&!failed||choices.length>1&&!explicit){bfPickSync(b);return}
+  failedLocation=failed?.loc||null;
+  const key=failedLocation?.source||(role==="main"?TB(route):$(".bs2",b).value);
   const targetRow=$(`.srow[data-k="${key}"]`);
   if(targetRow&&arteryAvailable(key)){
    $("#stent").checked=true;
    const before=new Set($$(".ent",targetRow));
    addSt(targetRow,"0");
    next=$$(".ent",targetRow).find(x=>!before.has(x));
-   if(next)next.dataset.bfauto="1";
+   if(next){next.dataset.bfauto="1";created=true;}
   }
   if(!next){bfPickSync(b);return}
-  if(role==="main"&&TRM(route)){
+  if(failedLocation)bfApplyFailureLocation(next,failedLocation);
+  else if(role==="main"&&TRM(route)){
    const toggle=$(key==="tr"?".tr1":".etx",next),branch=$(key==="tr"?".trs":".exb",next);
    next.dataset.bfPickTransition=JSON.stringify([toggle.checked,branch.value,TRK(route)]);
    toggle.checked=true;
    branch.value=TRK(route);
   }
  }
- if(next&&bfSideGeometry(b,next,role)&&!bfSideClin(b,next)){bfPickSync(b);window.BFEDITOPEN(b);return}
- if(next&&!bfPickLink(b,role,next)){bfPickSync(b);return}
+ const geometry=next&&bfSideGeometry(b,next,role),confirmed=failedLocation?.confirmed;
+ if(geometry&&!bfSideClin(b,next)&&confirmed!==geometry.signature){if(created)next.remove();bfPickSync(b);window.BFEDITOPEN(b);return}
+ if(next&&!bfPickLink(b,role,next,confirmed)){if(created)next.remove();bfPickSync(b);return}
  if(next)delete b.dataset["bfNoAuto"+role];else b.dataset["bfNoAuto"+role]="1";
  entries.filter(e=>e.dataset.bfx===b.dataset.seq&&e.dataset.bfPickRole===role&&e!==next).forEach(bfPickClear);
  upd();
+ if(created&&failedLocation&&next?.isConnected){$(".ez",next).focus();$(".ez",next).select();}
 },true);
 // Completed master cards must never mutate their anatomic branches outside the edit transaction.
 // Cache the committed values in the normal synchronization pass to also catch native or synthetic select changes.
