@@ -16,3 +16,6 @@ Astra independent P1 recheck: **GO for Batch 4b (10 → 12)** on `0dcb52c07ad5d3
 
 ## 27 Dec · 09:34 MSK
 Batch 4b (10→12) implementation complete at `120a3f7ba40c70d1a3c28c762327cb93c53e05c3`. Offline HTML `test-builds/KAG_v4.38_batch4b_offline.html`, SHA256 `c53157b94889f1d5e16d7c5bae1a9df9faefd6b3dbed3c6235a26b5efe3301c0`. Twelve targeted Chromium groups PASS; [report](batch4b/KAG_batch4b_report.md). Owner requested manual test; candidate HTML sent to approved destination, provider accepted. Status `AWAITING_ASTRA_GO`; next 5a (13→20→21) only after independent GO. No production changes/release, separate external neighbour geometry not touched.
+
+## 27 Dec · LM detail regression (owner manual test)
+Owner noted default-visible anatomy row in candidate 4b, contrary to item 08A/B. Sol reproduced and corrected visibility/accessibility only at `82da82e80951213bf8647b45f60c48eecd52e2e4`, isolated HTML SHA256 `40ce09581ab4d28e6a9878f7075e7d506cbd4e4aef921deec42b4946a31f46ed`, [six scoped Chromium checks and screenshots](lm-detail-ui/REPORT.md). Root AGENTS.md now requires explicit visual default/expanded/closed acceptance on actual UI before GO (`11d7b0f`). Owner received corrected HTML in chat. Astra 4b audit remains pinned at 120a3f7; independent targeted 08 UI check on 82da82e required before next batch. No 5a, production, version or release yet.
