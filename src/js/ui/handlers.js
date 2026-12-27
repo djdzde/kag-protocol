@@ -321,7 +321,7 @@ if(t.id=="miss"&&MISS[0]){if(TAB=="out")setTab("in");const e=MISS[0];try{e.scrol
 if(t.dataset.tab)setTab(t.dataset.tab);
 if(t.closest("#synh")&&t.id!="synauto"){const w=$("#synp .synw");w.hidden=!w.hidden;$("#synar").textContent=w.hidden?"▸":"▾"}
 if(t.id=="synauto"){delete $("#syn").dataset.t;upd()}
-if(t.matches(".pd")){const r=t.closest(".row"),sr=$(`.srow[data-k=${r.dataset.k}]`),ex=sr&&$$(".ent:not(.bap)",sr).find(e=>entKey(e)==t.dataset.pd);if(sr){if(!on("stent"))$("#stent").checked=true;if(!ex){addSt(sr,t.dataset.pd);upd()}const z=ex||$$(".ent",sr).pop(),f=z&&$(".ez",z);if(f){f.focus();f.select()}}}
+if(t.matches(".pd")){const r=t.closest(".row"),sr=$(`.srow[data-k=${r.dataset.k}]`),ex=sr&&$$(".ent:not(.bap)",sr).find(e=>entKey(e)==t.dataset.pd);if(sr){if(!on("stent"))$("#stent").checked=true;if(!ex){addSt(sr,t.dataset.pd);upd()}const z=ex||$$(".ent",sr).pop(),f=z&&$(".ez",z);if(z&&!ex)bfRevealMember(z,{highlight:false,nearest:true});else if(f){f.focus();f.select()}}}
 if(t.dataset.mv){stStep(entBy(t.closest(".mb").dataset.seq),+t.dataset.mv)}
 if(t.dataset.pdcut){
  const pd=(window.PDL||[]).find(x=>String(x.L[0].sq)===t.dataset.pdcut),targets=pd?pdCutTargets(pd):[];
@@ -367,7 +367,7 @@ if(t.dataset.addkiss){
 }
 if(t.hasAttribute("data-addrecan")){pickRecanAttempt(t.closest(".srow"));return}
 if(t.dataset.addbap){const s_=$(`.srow[data-k=${t.dataset.addbap}]`);addSt(s_);const z=$$(".ent",s_).pop();if(z&&window.BAPT)BAPT(z,true);else upd();if(z&&window.INSAFT){stMove(z,window.INSAFT,true);window.INSAFT=null}const f=z&&$(".eb",z);if(f){f.focus();f.select()}return}
-if(t.dataset.addst||t.dataset.adds){const s_=t.dataset.adds?$(`.srow[data-k=${t.dataset.adds}]`):t.closest(".srow");addSt(s_);upd();const z=$$(".ent",s_).pop();if(z&&window.INSAFT&&t.dataset.adds){stMove(z,window.INSAFT,true);window.INSAFT=null}if(z){const f=$(".ez",z);if(f){f.focus();f.select()}}}
+if(t.dataset.addst||t.dataset.adds){const s_=t.dataset.adds?$(`.srow[data-k=${t.dataset.adds}]`):t.closest(".srow");addSt(s_);upd();const z=$$(".ent",s_).pop();if(z&&window.INSAFT&&t.dataset.adds){stMove(z,window.INSAFT,true);window.INSAFT=null}if(z)bfRevealMember(z,{highlight:false,nearest:true})}
 if(t.dataset.del){t.closest(".ent,.bent").remove();upd()}
 if(t.dataset.addbf&&arteryAvailable(t.dataset.addbf)){const pre_=$$(`.srow[data-k=${t.dataset.addbf}] .ebf`).map(x=>[x,x.checked]);addBif(t.dataset.addbf,true);const pending=$$(`.bifb[data-src=${t.dataset.addbf}]`).pop();pending.dataset.bfNoAutomain=pending.dataset.bfNoAutoside="1";upd();const b_=$$(`.bifb[data-src=${t.dataset.addbf}]`).pop();if(b_&&window.BFCH){b_._pre=pre_;BFCH(b_)}}
 if(t.dataset.addbfp){bfBlink(bifPrev(t.dataset.addbfp))}

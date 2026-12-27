@@ -292,13 +292,14 @@ const bfScrolling=()=>!!bfScrollFrame||performance.now()<bfHoverUntil;
 function bfCancelScroll(){if(bfScrollFrame)cancelAnimationFrame(bfScrollFrame);bfScrollFrame=0;bfHoverUntil=0}
 for(const type of ["wheel","touchstart","pointerdown"])document.addEventListener(type,bfCancelScroll,{capture:true,passive:true});
 document.addEventListener("keydown",ev=>{if(["PageUp","PageDown","Home","End","ArrowUp","ArrowDown"," "].includes(ev.key)||ev.ctrlKey&&ev.key.toLowerCase()==="z")bfCancelScroll()},true);
-function bfRevealMember(entry){
- bfCancelScroll();bfHoverUntil=performance.now()+150;
+function bfRevealMember(entry,{highlight=true,nearest=false}={}){
+ bfCancelScroll();bfHoverUntil=performance.now()+250;
  const field=$(".ez",entry);
  field?.focus({preventScroll:true});field?.select();
  const root=document.scrollingElement,start=window.scrollY,r=entry.getBoundingClientRect();
- const top=Math.max(0,Math.min(root.scrollHeight-innerHeight,start+r.top+r.height/2-innerHeight/2));
- entry.classList.remove("hl2");void entry.offsetWidth;entry.classList.add("hl2");
+ const top=nearest&&r.top>=0&&r.bottom<=innerHeight?start:Math.max(0,Math.min(root.scrollHeight-innerHeight,start+r.top+r.height/2-innerHeight/2));
+ if(highlight){entry.classList.remove("hl2");void entry.offsetWidth;entry.classList.add("hl2")}
+ Disclosure.create(entry);
  if(matchMedia("(prefers-reduced-motion: reduce)").matches||Math.abs(top-start)<2){window.scrollTo({top,behavior:"instant"});return}
  let t0=null;
  const tick=now=>{

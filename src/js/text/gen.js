@@ -218,7 +218,7 @@ const nm2=k=>k=="tr"?"ствола ЛКА":k.startsWith("g_")?gNm(k.slice(2),1,1
 const bk2=bapK(),fk2=failK(),X6=`${RA?" с ротационной атерэктомией":""}${ctl.length?" под контролем "+j(ctl):""}`;putSeparate("o6",!bk2.length&&!n&&!fk2.length&&recanName()?cap(recanName())+".":`${!bk2.length&&!n&&fk2.length?"Попытка стентирования "+j(fk2.map(bapN))+X6:`Транслюминальная баллонная ангиопластика${n?` со стентированием ${j(NN)} (${n} ${w})${X6}${bk2.length?", транслюминальная баллонная ангиопластика "+j(bk2.map(bapN)):""}`:bk2.length?" "+j(bk2.map(bapN))+X6:""}${fk2.length?", попытка стентирования "+j(fk2.map(bapN)):""}`}${msr.length?" с измерением "+j(msr):""}${recanName()?", "+recanName():""}.`)}
 // ---- протокол стентирования ----
 if(extraKag)sz=lastKagSite.size;
-const VIA_=extraKag?`Через ранее установленный интродьюсер в ${lastKagSite.a[1]} проводниковый`
+const VIA_=extraKag?`Через ранее установленный интродьюсер в ${accessVessel(lastKagSite.a)} проводниковый`
  :NK?"Проводниковый":`Через ранее установленный интродьюсер в ${accessVessel(ac)}, проводниковый`;
 const omitStartGuide=ST2&&!extraKag&&!separate;
 const initialPciOstium=sys=>{

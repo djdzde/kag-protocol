@@ -3,22 +3,24 @@
    timers on clinical values, observers or inline styles in Undo snapshots. */
 const Disclosure=(()=>{
  const motion=matchMedia("(prefers-reduced-motion: reduce)"),duration=200,easing="cubic-bezier(.22,.61,.36,1)";
- const active=new Map();let frame=0,pending=null,pressed=null;
+ const active=new Map(),quickFlashes=new Map();let frame=0,pending=null,pressed=null;
  const allowed=()=>!motion.matches&&!KAG_PREVIEW_BUILD&&!document.documentElement.classList.contains("kt-demo")&&!UNDOING&&typeof Element.prototype.animate==="function";
  const visible=e=>e?.isConnected&&e.getClientRects().length&&getComputedStyle(e).display!=="none";
  const rect=e=>visible(e)?e.getBoundingClientRect():null;
  const scale=e=>e.currentCSSZoom||1;
  function cancel(e){const a=active.get(e);if(a){active.delete(e);a.cancel()}}
- function settle(){if(frame)cancelAnimationFrame(frame);frame=0;pending=pressed=null;for(const e of active.keys())cancel(e)}
- function play(el,from,to){
+ function settle(){if(frame)cancelAnimationFrame(frame);frame=0;pending=pressed=null;for(const e of active.keys())cancel(e);for(const a of quickFlashes.values())a.cancel();quickFlashes.clear()}
+ function play(el,from,to,ms=duration,hold=false){
   if(!el?.isConnected)return;
   cancel(el);
-  const a=el.animate([from,to],{duration,easing});
+  const a=el.animate([from,to],{duration:ms,easing});
   // Long synchronous generator work can leave the frame timeline stale.
   // Start at current monotonic time, not the timestamp of that old frame.
   a.startTime=performance.now();
   active.set(el,a);const done=()=>{if(active.get(el)===a){active.delete(el);a.cancel();if(el.id==="kag-access-editor")placeKagAccessEditor()}};
   a.onfinish=done;a.oncancel=()=>{if(active.get(el)===a)active.delete(el)};
+  if(hold){a.pause();a.currentTime=0}
+  return a;
  }
  function hframe(h){return {height:h+"px",boxSizing:"border-box",minHeight:"0px",overflow:"clip"}}
  // Only deliberate disclosures; a normal numeric edit or renderer refresh
@@ -36,6 +38,7 @@ const Disclosure=(()=>{
      return {el:t.closest(".row")};
   if(t.closest(".pre2a,.pre2x,.pb2a,.pb2x")||t.matches("input[type=checkbox],select")&&t.closest(".ent,.bent")&&t.matches(".etx,.tr1,.repeat-on,.exb,.es,.egb,.eo2,.ean,.bapz,.kiss-pair"))
      return {el:t.closest(".ent,.bent")};
+  if(t.matches(".kk")&&t.closest(".bifb:not(.fold14)"))return {el:t.closest(".bifb"),kiss:true};
   if(t.closest(".foldButton14,.bifb.fold14>.bhd")||t.matches(".kk,.bprv,.bifb .bt,.bifb .bm,.bifb .bs2,.bifb .bfrc input[type=checkbox]"))return {el:t.closest(".bifb")};
   if(t.closest("#qhb"))return {el:$("#qhb").closest(".card")};
   if(t.closest("#synh")&&!t.closest("#synauto"))return {el:$("#synp")};
@@ -58,7 +61,7 @@ const Disclosure=(()=>{
  }
  function snapshot(s){
   const r=rect(s?.el);if(!r)return null;
-  return {...s,r,items:s.structure?new Map([...s.el.children].map(c=>[c,rect(c)])):null};
+  return {...s,r,items:s.structure?new Map([...s.el.children].map(c=>[c,rect(c)])):null,parts:s.kiss?[".bhd",".bb4"].map(q=>{const el=s.el.querySelector(q);return {el,r:rect(el)}}):null};
  }
  function run(){
   frame=0;const s=pending;pending=null;pressed=null;
@@ -70,6 +73,17 @@ const Disclosure=(()=>{
   cancel(s.el);for(const child of active.keys())if(s.el.contains(child))cancel(child);
   const now=rect(el);if(!now)return;
   const h0=s.r.height/scale(el),h1=now.height/scale(el);
+  if(s.parts){
+   // Main K is different from intermediate fields: the warning in the
+   // header may disappear and move POT by an entire row. Interpolate both
+   // flow sections on the same clock, not the outer shell alone.
+   const parts=s.parts.map(({el,r})=>({el,r,end:rect(el)}));
+   const effects=[];
+   for(const {el,r,end} of parts)if(r&&end&&Math.abs(r.height-end.height)>.7)
+    effects.push([el,play(el,hframe(r.height/scale(el)),hframe(end.height/scale(el)),duration,true)]);
+   startTogether(effects);
+   return;
+  }
   if(s.items){
    // A hide/show of an entire artery/shunt is not a delayed semantic
    // removal. FLIP existing direct rows only; never clone or unhide them.
@@ -92,13 +106,34 @@ const Disclosure=(()=>{
   const max=fixed?Math.max(h1,(innerHeight-now.top-4)/scale(el)):Infinity;
   play(el,hframe(Math.min(h0,max)),hframe(h1));
  }
+ function startTogether(effects){
+  // Hold the initial geometry through this render, then begin both
+  // effects together on the next painted frame (long upd may be busy).
+  requestAnimationFrame(()=>{const t=performance.now();for(const [el,a] of effects)if(active.get(el)===a){a.play();a.startTime=t}});
+ }
+ function create(entry){
+  if(!allowed()||!visible(entry)||!entry.matches(".ent:not(.bap)"))return;
+  const r=rect(entry),h=r.height/scale(entry),margin=getComputedStyle(entry).marginTop;
+  if(h<1)return;
+  startTogether([[entry,play(entry,{...hframe(0),marginTop:"0px",opacity:.35},{...hframe(h),marginTop:margin,opacity:1},230,true)]]);
+ }
+ function flashQuick(entry){
+  if(!allowed()||!visible(entry))return;
+  quickFlashes.get(entry)?.cancel();
+  const base=getComputedStyle(entry).boxShadow;
+  const a=entry.animate([{boxShadow:base},{boxShadow:"0 0 0 3px var(--warn),0 0 10px 2px color-mix(in srgb,var(--warn) 38%,transparent)"},{boxShadow:base}],{duration:480,easing:"ease-in-out",iterations:1});
+  a.pause();a.currentTime=0;quickFlashes.set(entry,a);
+  requestAnimationFrame(()=>{if(quickFlashes.get(entry)===a){a.play();a.startTime=performance.now()}});
+  a.onfinish=()=>{if(quickFlashes.get(entry)===a){quickFlashes.delete(entry);a.cancel()}};
+  a.oncancel=()=>{if(quickFlashes.get(entry)===a)quickFlashes.delete(entry)};
+ }
  function schedule(s){if(!s)return;pending=s;if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(run)}
  function capture(t){if(!allowed())return null;return snapshot(scope(t))}
  function control(t){return t?.closest?.("label")?.querySelector("input[type=checkbox]")||t}
  document.addEventListener("pointerdown",e=>{
   if(!e.isTrusted||e.button!==0)return;
   const t=control(e.target);pressed=capture(t);
-  if(!pressed&&active.size&&!e.target.closest("#accpop"))settle();
+  if(!pressed&&active.size&&!e.target.closest("#accpop,.pd,[data-addst],[data-adds],.bwa,[data-bfadd]"))settle();
  },true);
  document.addEventListener("keydown",e=>{
   if(!e.isTrusted)return;
@@ -122,6 +157,6 @@ const Disclosure=(()=>{
  document.addEventListener("input",e=>{if(e.isTrusted&&!e.target.matches("input[type=checkbox],select")&&active.size)settle()},true);
  document.addEventListener("click",e=>{if(e.target.closest("#undo,#rst,#clear-pci,[data-tab]"))settle()},true);
  motion.addEventListener?.("change",settle);window.addEventListener("resize",settle);
- return {settle,select,
+ return {settle,select,create,flashQuick,
   graft(action){const s=allowed()?snapshot({el:$("#arts"),structure:true}):null;const value=action();schedule(s);return value}};
 })();

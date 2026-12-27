@@ -496,8 +496,10 @@ function wizard(b,tech){
    }
    edit.relink=!!changed;
   }
-  applyPlan(target,chosen,edit?.relink);
+  const freshRoles=roles.filter(role=>!chosen[role].el);
+  const ids=applyPlan(target,chosen,edit?.relink);
   if(edit){close(false);upd()}else close(true);
+  for(const role of freshRoles)Disclosure.create($$(".ent").find(e=>e.dataset.seq===ids[role]));
  }
  function applyPlan(target,choices,relink){
   return applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTouched,isTransition,setStart,endInput,endKeys,routeCard:b});
@@ -816,8 +818,7 @@ function quickCommit(e,choice){
  applyBifPlan(b,choices,true,{roles,keys,route:choice.route,params,edit:null,kissTouched:true,isTransition:()=>TRM(choice.route),setStart:()=>{},endInput:x=>$(choice.source==="tr"?".trt":".ext",x),endKeys:["0","1","2"],routeCard:b});
  b.classList.add("fold14");closeQuick();upd();
  // Keep the new saved card visible/recognizable without opening a second modal.
- b.classList.remove("bfblink");void b.offsetWidth;b.classList.add("bfblink");
- setTimeout(()=>b.classList.remove("bfblink"),1800);
+ Disclosure.flashQuick(b);
  return true;
 }
 window.BFQUICKSTART=e=>{
