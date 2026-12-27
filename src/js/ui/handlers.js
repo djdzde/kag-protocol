@@ -108,7 +108,9 @@ function restoreAccessGuideEditor(){
  if(id)EVPOP(id);
 }
 function copyOutput(button){
- const id=button.dataset.c,field=$("#"+id),text=field.value,generated=GEN[id];
+ const id=button.dataset.c,field=$("#"+id);
+ if(id==="o2")finishCellEdit();
+ const text=field.value,generated=GEN[id];
  const request=copyRequests.get(id)||{started:0,confirmed:0};
  copyRequests.set(id,request);
  const attempt=++request.started;

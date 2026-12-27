@@ -1,4 +1,4 @@
-const GEN={},BH={};const put=(id,v)=>{v=RNGF(String(v)).replace(/(\s)по секвенциального /g,"$1по секвенциальному ").replace(/\s+$/,"");if(v&&!/[.!?]$/.test(v))v+=".";GEN[id]=v;const w=()=>{const t=$("#"+id);if(!t.dataset.d&&t.value!==v){const old=t.value;t.value=v;if(window.HLON&&!UNDOING&&old)hlMark(t,old,v)}};if(window.GFX)GFX.push(w);else w()};
+const GEN={},BH={};const normalizeProtocolText=v=>RNGF(String(v)).replace(/(\s)по секвенциального /g,"$1по секвенциальному ");const put=(id,v)=>{v=normalizeProtocolText(v).replace(/\s+$/,"");if(v&&!/[.!?]$/.test(v))v+=".";GEN[id]=v;const w=()=>{const t=$("#"+id);if(!t.dataset.d&&t.value!==v){const old=t.value;t.value=v;if(window.HLON&&!UNDOING&&old)hlMark(t,old,v)}};if(window.GFX)GFX.push(w);else w()};
 const fem_as=()=>AC[$("#acc").value][2]=="f"&&on("as");
 const gpA=()=>(on("stent")&&on("oks")?$$(".srow .acs").find(a=>!a.hidden&&$(".gp",a).checked):null)||(on("stent")?$("#evts .evt[data-t=gp]"):null),gpN=()=>{const g=gpA();return g?($(".gpd",g).value=="Интегрилина"?"Интегрилин":"эптифибатид"):""};
 const canSutureAccess=({a,as})=>a[2]==="b"||a[2]==="f"&&!as;

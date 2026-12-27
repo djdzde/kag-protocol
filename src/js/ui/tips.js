@@ -26,7 +26,7 @@ function clearGuide(){
  cur.setAttribute("aria-expanded","false");
  if(cur.matches(".markisinfo"))cur.removeAttribute("aria-describedby");
 }
-function show(t,e){clearGuide();cur=t;tip.classList.toggle("md",e[0]=="medina");tip.classList.toggle("bs",e[0]=="bifs");tip.innerHTML=e[2](t)+(e[0]=="quick"?`<button class="tx" data-tipoff="quick" tabindex="-1" title="больше не показывать">✕</button>`:`<button class="tx" data-tipoff="${e[0]}" tabindex="-1">✕ больше не показывать</button>`);tip.hidden=false;place()}
+function show(t,e){clearGuide();cur=t;tip.classList.toggle("md",e[0]=="medina");tip.classList.toggle("bs",e[0]=="bifs");tip.innerHTML=e[2](t)+(t.getAttribute("aria-description")===cellReuseHint?`<div class="mu">${cellReuseHint}</div>`:"")+(e[0]=="quick"?`<button class="tx" data-tipoff="quick" tabindex="-1" title="больше не показывать">✕</button>`:`<button class="tx" data-tipoff="${e[0]}" tabindex="-1">✕ больше не показывать</button>`);tip.hidden=false;place()}
 const hide=()=>{clearTimeout(tm);clearTimeout(ht);clearGuide();cur=null;tip.hidden=true};
 document.addEventListener("click",e=>{const b=e.target.closest(".aneinfo");if(!b)return;const was=cur===b&&!tip.hidden;hide();if(was)return;cur=b;b.setAttribute("aria-expanded","true");tip.classList.remove("qk","md","bs");const markis=b.classList.contains("markisinfo");tip.innerHTML=markis?markisGuide:aneurysmGuide;if(markis)b.setAttribute("aria-describedby",tip.id);tip.hidden=false;place()});
 let TCH=false;document.addEventListener("pointerdown",e=>{TCH=e.pointerType=="touch"||e.pointerType=="pen";if(!tip.hidden&&!tip.contains(e.target)&&e.target!==cur)hide()},true);

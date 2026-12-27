@@ -8,7 +8,98 @@ function SEGCOL(k){const S=window.SEGSC||{};if(!k)return"";if(/^b\d+$/.test(k))r
 function SEGST(t,seq,color){const z=t==="b"?"var(--acc)":color;return z?` style="--sc:${z};box-shadow:inset 5px 0 0 var(--sc)"`:""}
 function SEGPAINT(){const t=$("#o2");if(!t)return;const S=window.SEGS&&window.SEGS.o2,w=t.parentNode&&t.parentNode.classList.contains("tw")?t.parentNode:null,old=w&&$(".sgl",w);const ok=S&&!t.dataset.d&&t.value===S.v&&S.R.length&&t.offsetParent;if(!ok){if(old)old.remove();t.classList.remove("sgon");return}let W=w;if(!W){W=document.createElement("div");W.className="tw";t.before(W);W.append(t)}let L=old;if(!L){L=document.createElement("div");L.className="sgl";L.setAttribute("aria-hidden","true");W.insertBefore(L,t)}const cs=getComputedStyle(t);["font","letterSpacing","lineHeight","paddingTop","paddingRight","paddingBottom","paddingLeft","textAlign","wordSpacing","tabSize","borderRadius"].forEach(k=>L.style[k]=cs[k]);L.style.width=t.clientWidth+"px";L.style.height=t.clientHeight+"px";const e_=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");let h="",c=0;S.R.slice().sort((a,b)=>a[0]-b[0]).forEach(r=>{if(r[0]<c)return;const col=SEGCOL(r[2]);h+=e_(S.v.slice(c,r[0]));h+=col?`<span style="background:${col}">${e_(S.v.slice(r[0],r[1]))}</span>`:e_(S.v.slice(r[0],r[1]));c=r[1]});h+=e_(S.v.slice(c))+"\n";if(L._h!==h){L.innerHTML=h;L._h=h}t.classList.add("sgon")}
 window.SEGPAINT=SEGPAINT;addEventListener("resize",()=>{try{SEGPAINT()}catch(_){ERR(_)}});
+// A numeric edit uses the actual textarea, but remains a draft until Enter or blur.
+let cellEdit=null;
+function finishCellEdit(cancel=false){
+ const draft=cellEdit;if(!draft)return;
+ cellEdit=null;
+ const {field,token,base,left,right}=draft,text=field.value;
+ if(!field.isConnected||field.dataset.d||text!==draft.text)return;
+ // If the constructor was rebuilt while this edit was open, never apply a stale draft.
+ if(base!==GEN.o2){if(text!==GEN.o2)field.value=GEN.o2;SEGPAINT();return}
+ field.value=base;
+ const raw=text.slice(left.length,right.length?-right.length:undefined);
+ const normalized=(token.kind==="d"?bfPre2Size:bfPre2Pressure)(raw);
+ const previous=base.slice(token.from,token.to);
+ if(cancel||!normalized||raw===previous){SEGPAINT();return}
+ const current=window.pciCellTokens?.ranges.some(x=>x.seq===token.seq&&x.key===token.key&&x.kind===token.kind);
+ const card=current&&$(".bifb[data-seq="+JSON.stringify(token.seq)+"]");
+ if(!card){SEGPAINT();return}
+ const saved=cellOverride(card);
+ card.dataset.cellBalloon=JSON.stringify({...saved,key:token.key,[token.kind]:normalized});
+ upd();
+}
+document.addEventListener("click",event=>{
+ const field=event.target;
+ if(field.id!=="o2"||field.dataset.d)return;
+ let caret=field.selectionStart;
+ if(cellEdit){
+  const {token,left,right}=cellEdit,activeEnd=field.value.length-right.length;
+  if(field.selectionStart===field.selectionEnd&&caret>=left.length&&caret<=activeEnd){
+   field.setSelectionRange(left.length,activeEnd);return;
+  }
+  const old=window.pciCellTokens?.ranges.find(x=>caret>activeEnd&&x.from<=caret+token.to-activeEnd&&x.to>=caret+token.to-activeEnd||caret<left.length&&x.from<=caret&&x.to>=caret);
+  finishCellEdit();
+  if(!old||field.selectionStart!==field.selectionEnd)return;
+  caret=window.pciCellTokens?.ranges.find(x=>x.seq===old.seq&&x.kind===old.kind)?.from??-1;
+ }
+ const current=window.pciCellTokens;
+ if(field.selectionStart!==field.selectionEnd||field.value!==current?.text)return;
+ const token=current.ranges.find(x=>x.from<=caret&&caret<=x.to);
+ if(!token)return;
+ const base=field.value;
+ cellEdit={field,token,base,left:base.slice(0,token.from),right:base.slice(token.to),text:base};
+ field.setSelectionRange(token.from,token.to);
+},true);
+document.addEventListener("beforeinput",event=>{
+ const draft=cellEdit;if(!draft||draft.field!==event.target)return;
+ const field=draft.field,end=field.value.length-draft.right.length,collapsed=field.selectionStart===field.selectionEnd;
+ const inside=field.selectionStart>=draft.left.length&&field.selectionEnd<=end;
+ const edges=collapsed&&(field.selectionStart===draft.left.length&&event.inputType==="deleteContentBackward"||field.selectionEnd===end&&event.inputType==="deleteContentForward");
+ if(edges){event.preventDefault();return}
+ if(!inside){
+  const a=field.selectionStart,b=field.selectionEnd;
+  finishCellEdit(true);
+  field.setSelectionRange(a,b);
+ }
+},true);
+document.addEventListener("input",event=>{
+ const draft=cellEdit;if(!draft||draft.field!==event.target)return;
+ const text=draft.field.value;
+ if(text.length>=draft.left.length+draft.right.length&&text.startsWith(draft.left)&&text.endsWith(draft.right)){
+  draft.text=text;event.stopImmediatePropagation();
+ }else cellEdit=null; // Genuine changes outside the numeric range follow the usual manual path.
+},true);
+document.addEventListener("keydown",event=>{
+ if(cellEdit?.field!==event.target||!["Enter","Escape"].includes(event.key))return;
+ event.preventDefault();event.stopPropagation();
+ finishCellEdit(event.key==="Escape");
+},true);
+// Textareas emit change before focusout; finish before generic change rebuilds the protocol.
+document.addEventListener("change",event=>{
+ if(cellEdit?.field!==event.target)return;
+ event.stopImmediatePropagation();
+ finishCellEdit();
+},true);
+document.addEventListener("focusout",event=>{if(cellEdit?.field===event.target)finishCellEdit()},true);
+document.addEventListener("copy",event=>{
+ if(cellEdit?.field!==event.target)return;
+ const {field,token,right}=cellEdit,a=field.selectionStart,b=field.selectionEnd;
+ const end=field.value.length-right.length;
+ finishCellEdit();
+ const fresh=window.pciCellTokens?.ranges.find(x=>x.seq===token.seq&&x.kind===token.kind);
+ if(fresh){
+  const pos=i=>i<=token.from?i:i>=end?i+fresh.to-end:Math.min(fresh.to,fresh.from+i-token.from);
+  field.setSelectionRange(pos(a),pos(b));
+ }
+},true);
 document.addEventListener("input",e=>{if(e.target&&e.target.id=="o2"){const w=e.target.parentNode,l=w&&w.querySelector&&w.querySelector(".sgl");if(l)l.remove();e.target.classList.remove("sgon")}},true);
+document.addEventListener("change",event=>{
+ const field=event.target;
+ if(!field.matches(".bifb input.bpb2,.bifb input.bpq2"))return;
+ const value=(field.matches(".bpb2")?bfPre2Size:bfPre2Pressure)(field.value);
+ if(value)field.value=value;
+},true);
 function recanSites(k){
  const r=k&&!k.startsWith("g_")&&row(k);
  if(!r||!$(".occ",r).checked||$(".ot",r).value==="k")return [];

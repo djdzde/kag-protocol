@@ -298,11 +298,14 @@ function wizard(b,tech){
    <section data-stage="pot">${title('ПОТ <small>NC</small>')}${line(vessel,"pb","pp")}</section>
    <button class="create11">${edit?"Сохранить бифуркацию":"Создать бифуркацию"}</button><p class="wiz-edit-message" role="status" hidden></p></div>`;
   const svg=$("svg",map);
+  const cell=lastPlanNumbers?.cell;
   let stage="pre";
   $(".dil13",body).addEventListener("focusin",e=>{const panel=e.target.closest("section");if(panel){stage=panel.dataset.stage;sync()}});
   function sync(){
    for(const shape of $$("[data-phase]",svg))shape.style.opacity=shape.dataset.phase===stage&&(stage!=="kiss"||params.kk)?"1":"0";
    for(const panel of $$("section",body))panel.classList.toggle("active13",panel.dataset.stage===stage);
+   markCellReuse($("[name=bpb]",body),cell?.d&&params.bpb.trim());
+   markCellReuse($("[name=bpq]",body),cell?.p&&params.bpb.trim()&&params.bpq.trim());
    for(const name of ["bpb2","bpq2"]){
     const input=$('[name="'+name+'"]',body);
     input.classList.toggle("req",params.bpre2on&&!(name==="bpb2"?bfPre2Size:bfPre2Pressure)(input.value));
@@ -396,11 +399,10 @@ function wizard(b,tech){
    }
    if(choice.el&&choice.size!=null&&choice.size!==$(".ez",e).value)$(".ez",e).value=choice.size;
    if(edit&&choice.el){
-    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"],["preSize2",".eb2"],["prePressure2",".eq2"]]){
+    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"]]){
      if(choice[name]!=null)$(selector,e).value=choice[name];
     }
     if(choice.support!=null)$(".wireSupport",e).checked=choice.support==="1";
-    if(choice.pre2!=null)$(".pre2on",e).checked=choice.pre2==="1";
    }
    ids[role]=e.dataset.seq;
    const linked=edit&&!relink&&!bfSideGeometry(target,e,role)||bfPickLink(target,role,e,choice.sideConfirmed);
@@ -438,7 +440,7 @@ function wizard(b,tech){
   });
   const seq=SEQ,oldView=GMV,oldSemantic=SEM,oldPublished=window.SEM,oldGenerated={...GEN};
   const oldAS=AS,oldSF=SF,oldEffects=window.GFX;
-  const fx=[],numbers=new Map(),seqOf=x=>x?.dataset.seq;
+  const fx=[],numbers=new Map(),cells=new Map(),seqOf=x=>x?.dataset.seq;
   try{
    GMV=snapshot;window.GFX=fx;
    const target=$(".bifb[data-seq="+JSON.stringify(seqOf(edit?.live||b))+"]");
@@ -461,7 +463,8 @@ function wizard(b,tech){
    const side=plan.side?.el&&bfSideGeometry(target,plan.side.el,"side");
    if(side)plan.side.sideConfirmed=side.signature;
    const ids=applyPlan(target,plan,true);
-   genT(fx,{focus:""},numbers);
+   genT(fx,{focus:""},numbers,cells);
+   lastPlanNumbers.cell=cells.get(target.dataset.seq);
    for(const role of roles)lastPlanNumbers[role]=numbers.get(ids[role]);
   }catch(error){console.warn("Bifurcation numbering preview",error)}
   finally{
@@ -577,9 +580,8 @@ function wizard(b,tech){
    const editFields=editExisting?`${implant}
     <div class="wiz-fields"><label>Размер стента, мм<input name="size" inputmode="text" placeholder="3015 или 3,0 × 15"></label><label>Давление имплантации, атм<input name="pressure" inputmode="decimal"></label></div>
     <div class="wiz-pre">
-     <div class="wiz-pre-head"><span class="wiz-section">Предилатация</span><label class="c wiz-pre2"><input type="checkbox" name="pre2" aria-label="Второй БК предилатации"><span class="wiz-pre2-add">+ Второй БК</span><span class="wiz-pre2-remove">× Второй БК</span></label></div>
+     <div class="wiz-pre-head"><span class="wiz-section">Предилатация</span></div>
      ${fields(["Размер БК, мм","Давление БК, атм"],["preSize","prePressure"])}
-     <div class="wiz-second-bk" hidden>${fields(["Второй БК, мм","Давление БК, атм"],["preSize2","prePressure2"])}</div>
      <label class="c wiz-support"${supportVisible?"":" hidden"}><input type="checkbox" name="support"><span>При поддержке БК</span></label>
     </div>`:"";
    options.innerHTML=`<form class="wform${editExisting?" wiz-edit-form":""}">${isRoute?routeFields:sizeOnly?"":loc("Сегмент")}
@@ -592,8 +594,7 @@ function wizard(b,tech){
    if(f.elements.loc)f.elements.loc.value=existing?"":keys[role]==="tr"?"o":"0";
    if(existing)f.elements.size.value=$(".ez",existing).value;
    if(existing&&edit){
-    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"],["preSize2",".eb2"],["prePressure2",".eq2"]])f.elements[name].value=$(selector,existing).value;
-    f.elements.pre2.checked=$(".pre2on",existing).checked;
+    for(const [name,selector] of [["pressure",".epp"],["preSize",".eb"],["prePressure",".eq"]])f.elements[name].value=$(selector,existing).value;
     f.elements.support.checked=$(".wireSupport",existing).checked;
    }
    if(isRoute)f.elements.end.value=(existing&&bfPickInfo(b,role,existing).exact?endInput(existing)?.value:"")||"0";
@@ -612,12 +613,11 @@ function wizard(b,tech){
     $(".wiz-route-preview span",editExisting?map:f).textContent=`…${begin} ${sh(k)} ${trunk?"в":"с переходом в"} ${SA[0][+end]} треть ${trunk?sh(TRK(route)):shB(TRK(route))}.`;
    }
    const capture=()=>{const values=Object.fromEntries(new FormData(f));for(const el of f.elements)if(el.type==="checkbox")values[el.name]=el.checked?"1":"0";return values};
-   const revealSecond=()=>{if(editExisting)$(".wiz-second-bk",f).hidden=!f.elements.pre2.checked};
    f.oninput=f.onchange=()=>{
-    f.elements.size.setCustomValidity("");revealSecond();draft[source]=capture();preview();
+    f.elements.size.setCustomValidity("");draft[source]=capture();preview();
     refreshMap({[role]:{...draft[source],el:existing}});
    };
-   revealSecond();preview();refreshMap({[role]:{...capture(),el:existing}});
+   preview();refreshMap({[role]:{...capture(),el:existing}});
    f.onsubmit=ev=>{
     ev.preventDefault();
     const values=capture();

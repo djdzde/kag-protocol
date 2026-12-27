@@ -867,11 +867,14 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 /* Второй БК предилатации: общий для карточки и мастера. */
 .bpre2-add{display:inline-grid;place-items:center;vertical-align:middle;box-sizing:border-box;width:18px;height:18px;margin:-3px 0 -3px 4px;padding:0 0 1px;border-radius:50%;border:1px solid var(--acc);background:var(--card);color:var(--acc);font:600 13px/1 system-ui;cursor:pointer}
 .bpre:has(.bpre2on:checked) .bpre2-add{display:none}
-.bpre2-reveal{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 180ms ease,visibility 180ms}
-.bpre:has(.bpre2on:checked) .bpre2-reveal{grid-template-rows:1fr;visibility:visible}
+.bpre2-reveal{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 180ms ease,visibility 0s 180ms}
+.bpre:has(.bpre2on:checked) .bpre2-reveal{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows 180ms ease,visibility 0s}
 .bpre2-reveal>div{min-height:0;overflow:hidden}
-.bpre2-row{position:relative;padding:2px 0 10px}
-.bpre2-row .bpre2-remove{position:absolute;bottom:0;right:0;width:17px;height:17px;padding:0}
+.bpre2-row{padding-top:2px}
+.bifb .bpre2-remove{width:18px;height:18px;padding:0;margin:-3px 0 -3px 4px;vertical-align:middle}
+.bifb .bpre:not(:has(.bpre2on:checked)) .bpre2-remove{display:none}
 .dil13 .bpre2-reveal .bpre2-remove{margin-left:4px;width:17px;height:17px;padding:0;vertical-align:middle}
 .bifb .u input.bpb2{width:70px!important}
-@media (prefers-reduced-motion:reduce){.bpre2-reveal{transition:none}}
+@media (prefers-reduced-motion:reduce){.bpre .bpre2-reveal{transition:none}}
+
+.bifb .balloon-shared>input:not(.req),.dil13 input.balloon-shared:not(.req){background-color:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 25%,var(--bd))}
