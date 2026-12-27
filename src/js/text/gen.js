@@ -53,15 +53,16 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses){
    paintSavedKiss(card,kissPlans.get(card.dataset.seq));
   }
  });
- let wireChoice=false,wireLimit=2,wireMinimum=1;
+ let wireChoice=false,wireLimit=2,wireMinimum=1,wireEffective=1;
+ // Requested mode belongs to the case; the displayed checkboxes are projections only.
+ const wireRequested=window.WOVR||Number($("#wirePref").value)||1;
  const wireControl=$("#wrw");
  if(wireControl)FX.push(()=>{
   const control=RL(wireControl);
   syncUiProp(control,"hidden",!wireChoice);
   control.dataset.minimum=String(wireMinimum);
-  if(wireMinimum>1&&!on("w2"))$("#w2").checked=true;
-  if(wireMinimum>2&&!on("w3"))$("#w3").checked=true;
-  else if(wireLimit<3&&on("w3"))$("#w3").checked=false;
+  $("#w2").checked=wireEffective>=2;
+  $("#w3").checked=wireEffective===3;
   const triple=control.querySelector("#wireTriple");
   if(triple){
    syncUiProp(triple,"hidden",wireLimit!==3);
@@ -566,7 +567,6 @@ ivKeys=u=>u.bi>=0?(TRM(B[u.bi].bm)?[TB(B[u.bi].bm),TRK(B[u.bi].bm)]:[B[u.bi].bm]
 preIVKeys=u=>{const keys=ivKeys(u);if(u.bi<0)return keys;const bf=B[u.bi],side=bf.bs;if(bf.tech!=="prov"||bf.prv||TB(bf.bm)==="tr")return keys;const o=R(row(side));if(!o||o.occ||o.th||o.rs||o.v.some(v=>v!=null&&Number(v)>0))return keys;const independent=units.some(other=>other!==u&&!other.bap&&other.bi!==u.bi&&ivKeys(other).includes(side));return independent?keys:keys.filter(k=>k!==side)},
 preDone={},trunkSys={},PDs=new Set(EXPD.flatMap(g=>g.pd)),ancOf=w=>{const o=[w];let x=w;while(PAR[x]){x=PAR[x];o.push(x)}const a=ag(w);if(a&&!w.startsWith("g_")){if(!separate&&a.sys=="L"&&w!="tr")o.push("tr");if(a.sys=="R"&&w!="pka")o.push("pka")}return o},reach=k=>[...wired].some(w=>ancOf(w).includes(k)),aOrd=a=>a.slice().sort((x,y)=>{const f=k=>{const i=A.findIndex(q=>q.k==(k.startsWith("g_")?k.slice(2):k));return(k.startsWith("g_")?100:0)+i};return f(x)-f(y)});
 wireMinimum=Math.max(1,...units.map(u=>u.bi>=0&&B[u.bi].tech==="prov"?1:Math.min(3,needOf(u).length)));
-const W2=on("w2")||wireMinimum>=2;
 units.forEach(u=>{if(u.bi>=0?TB(B[u.bi].bm)=="tr"&&TRM(B[u.bi].bm):u.L.some(e=>e.k=="tr"))trunkSys[sysOf(u)]=1});
 const JS={};uniq(units.map(sysOf)).forEach(sy=>{const U=units.filter(x=>sysOf(x)==sy);JS[sy]=!!trunkSys[sy]||(U.some(x=>x.bi>=0)&&uniq(U.flatMap(needOf)).length<=2)});
 // Compare guidewire movements in both modes while traversing the existing timeline once.
@@ -596,7 +596,8 @@ const orderedTargets=(u,ui,stentsOnly=false)=>{
 };
 wireLimit=wireMinimum===3||C2.some((u,i)=>u.L&&orderedTargets(u,i,true).length>=3)?3:2;
 if(wireLimit===3)wireChoice=true;
-const wireCount=W2?(wireLimit===3&&(wireMinimum===3||on("w3"))?3:2):1;
+wireEffective=Math.max(wireMinimum,Math.min(wireLimit,wireRequested));
+const wireCount=wireEffective,W2=wireCount>=2;
 const PDQ={},flushPD=s_=>{const q=PDQ[s_];if(!q||!q.length)return;PDQ[s_]=[];q.forEach(g=>writePlacedPD(g,s_))};const body=(u,ui)=>{
 const attempt=u.L[0];
 if(attempt.recan){

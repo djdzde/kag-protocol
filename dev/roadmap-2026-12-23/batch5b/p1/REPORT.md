@@ -1,0 +1,16 @@
+# Batch 5b · P1 requested/effective wire state
+Base `2a0ef7f7ab5df3d53dfeb54faf735e19269a632c` (docs-only after Astra audit `501e5f15`). Offline candidate `test-builds/KAG_v4.38_batch5b_P1_offline.html`, SHA-256 `8b1c4eadb59e7dcea4ef405cf2a4ebf0f044ff5afc645b139597797c58bd5c4c`. Production `KAG.html` unchanged SHA-256 `aa830fe1eddc53a38e6993eab7e67a471671f589e79efb5d14a9a419b671591f`.
+
+## Fix
+Only `src/html/main.html`, `src/js/text/gen.js`, `src/js/ui/handlers.js`. New hidden case-local input `wirePref` defaults 1, captured by the same `flds()`/HIST and model snapshots as the other fields. Explicit user mode handlers alone write it (and clearPCI clears it); RESET uses initial state. Generator derives effective `max(mandatoryMinimum, min(availableMaximum, requested))` before rendering and projects checkboxes and button aria-state. WIREA/WIREDRY still use `WOVR` to simulate candidate modes and never write preference. A prior manual 3 is capped at 2 while max is 2 and can return if valid; a forced 3 never persists as manual. No geometry, clinical wording, stats, release, version or journal changes.
+
+## Targeted real browser results (synthetic cases, exact file, copied text)
+- `repro.cjs` PASS. Old 5b artifact same test fails 2→1 freshness, actual spurious second LAD wire (red baseline). Corrected: add ordinary LAD→D1 (1), add LAD→D2 (mandatory 2), delete D2. Effective returns 1, preference stays 1; full text and actual clipboard byte-identical to fresh matching anatomy. Undo restores 2 and original copied text, preference still1.
+- 3→2: add LAD→D1/D2/D3 (mandatory3), ordinary LCx, delete D3. Effective2, preference1, generated text and clipboard exactly equal fresh D1/D2 + LCx with same anatomy. Undo restores3 without writing preference and copied text is byte-identical to pre-delete.
+- Explicit manual 2 before mandatory increase stays2 after delete, protection remains intentional; clearPCI resets preference1, Undo restores manual2 and implants, RESET clears. Explicit 3 before mandatory increase stays3 when valid, max shrink shows2, Undo restores3; user can explicitly select2 to replace the preference. Copy verifies intentional protective/third branch text.
+- `capacity.cjs`: PASS four existing scope tests: 3 mandatory targets exclude fourth optional protective target; 1→2→3→1 remains meaningful for independent targets; shared protection reuse; correct LCA/RCA switch; actual mandatory3 disables both lower options.
+- `guard.cjs`: PASS route change + Undo, no counter/imaging effects from protective mode, ambiguous RCA/graft/staged model guards and ordinary no-route byte parity.
+- `BIF_ONLY=1 FAMILY=pm node qa.cjs`: PASS actual direct and inverted PMJV–DV culotte + D2 independent, 1 disabled, 2 default, optional 3 changes text, actual clipboard and return to 2, delete/Undo/reset. 100/125/150 screenshots of the direct case.
+- `offline-smoke.cjs`: PASS initial launch and reload (5 CSP-blocked update/receiver connections per launch, zero external HTTP routes, no page errors).
+
+No broad suite or publication. Windows hospital environment and previously listed mixed staged/event/access combinations remain unverified. Independent Astra must approve this exact candidate before 6.

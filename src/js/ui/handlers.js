@@ -160,6 +160,7 @@ function clearPci(){
   delete field.dataset.off;
  }
  for(const row of $$(".srow[data-nobfp],.srow[data-nobf]")){delete row.dataset.nobfp;delete row.dataset.nobf}
+ $("#wirePref").value="1";
  $("#ivsplit").value="";
  $("#cat2").value=$("#cat2").defaultValue;
  delete $("#cat2").dataset.t;
@@ -258,7 +259,7 @@ if(!(t.type=="checkbox"||t.tagName=="SELECT")){
 if(t.matches(".sg .v")&&/^\d\d$/.test(t.value)){flash(t);clearTimeout(t._adv);t._adv=setTimeout(()=>{if(document.activeElement!==t||!/^\d\d$/.test(t.value))return;const vs=$$(".v,.va",t.closest(".row")),n=vs[vs.indexOf(t)+1];if(n){KB=true;n.focus()}},700)}});
 const FM={".brg":".brv",".fr":".fv",".mr":".mv",".md":".m",".rs":".rv",".thr":".tv",".ost":".v",".cabg":".gtp",".ocs":".ocsg",".ocx":".ocxg",".timi":".tms"};
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.sid)(SYNS[t.dataset.sid]=SYNS[t.dataset.sid]||{})[t.dataset.sk]=t.type=="checkbox"?t.checked:t.value;
-if(t.id==="w2")$("#w3").checked=false;
+if(t.id==="w2"){const n=t.checked?2:1,minimum=Number($("#wrw").dataset.minimum)||1;if(n>=minimum)$("#wirePref").value=String(n);$("#w3").checked=false;}
 if(t.id=="oks"){depDef();defCol()}
 if((t.id=="ivus"||t.id=="oct")&&t.checked)$("#stent").checked=true;
 if(t.id=="stent"&&!t.checked){$("#ivus").checked=false;$("#oct").checked=false}
@@ -351,7 +352,8 @@ if(t.dataset.addev){const p_=t.closest(".stpp");if(p_)p_.hidden=true;const x=EVA
 {const ip=t.closest&&t.closest("#stline .ivch");if(ip){IVPOP(ip.dataset.ivk,ip.dataset.ivph);return}}
 if(t.dataset.wire){
  const n=Number(t.dataset.wire);
- $("#w2").checked=n>=2;$("#w3").checked=n===3;upd();return;
+ if(n<(Number($("#wrw").dataset.minimum)||1))return;
+ $("#wirePref").value=String(n);$("#w2").checked=n>=2;$("#w3").checked=n===3;upd();return;
 }
 if(t.dataset.addkiss){
  const pop=t.closest(".stpp");if(pop)pop.hidden=true;
