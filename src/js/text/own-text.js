@@ -1,0 +1,86 @@
+// Batch 9A. Case-local semantic insertions: no editor, storage or telemetry.
+// GEN and the editable textareas remain independent; only the copy value is composed.
+const OwnText=(()=>{
+ const fields=["o1","o2","o3","o4","o5","o6"],records=new Map(),catalog=new Map();let sequence=0,sourceSeq=0;
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ const valid=id=>fields.includes(id);
+ const tokenize=s=>[...s.matchAll(/\d+(?:[.,]\d+)?|[\p{L}\p{M}]+|[^\s]/gu)].map(m=>({v:/^\d/.test(m[0])?"#":m[0].toLocaleLowerCase("ru"),start:m.index,end:m.index+m[0].length}));
+ const context=(tokens,i)=>({left:tokens.slice(Math.max(0,i-6),i).map(t=>t.v),right:tokens.slice(i,i+6).map(t=>t.v),start:i===0,end:i===tokens.length});
+ const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+ function candidates(id,anchor){
+  if(!anchor)return [];
+  const text=GEN[id]||"",ranges=catalog.get(id)||[],matches=[];
+  for(const f of ranges){if(f.key!==anchor.key)continue;
+   const ts=tokenize(text.slice(f.from,f.to));
+   for(let i=0;i<=ts.length;i++){
+    const c=context(ts,i);if(c.start!==anchor.start||c.end!==anchor.end||!same(c.left,anchor.left)||!same(c.right,anchor.right))continue;
+    const pos=anchor.bias==="right"?(ts[i]?.start??f.to-f.from):(ts[i-1]?.end??0);
+    matches.push(f.from+pos);
+   }
+  }return matches;
+ }
+ function anchorAt(id,offset){
+  const text=GEN[id]||"";if(!Number.isInteger(offset)||offset<0||offset>text.length||!text)return null;
+  let ranges=(catalog.get(id)||[]).filter(f=>f.from<=offset&&offset<=f.to);
+  // Whitespace-only gaps never own a note. At a sentence end prefer the
+  // preceding semantically annotated fragment; otherwise require uniqueness.
+  if(ranges.length>1)ranges=ranges.filter(f=>text.slice(f.from,f.to).trim());
+  if(ranges.length>1&&/[.!?]/.test(text[offset-1]||""))ranges=ranges.filter(f=>f.to===offset);
+  if(ranges.length!==1)return null;
+  const f=ranges[0],local=offset-f.from,ts=tokenize(text.slice(f.from,f.to));
+  if(!ts.length||ts.some(t=>t.start<local&&local<t.end))return null;
+  const i=ts.filter(t=>t.end<=local).length;
+  const left=ts[i-1]?.end??0,right=ts[i]?.start??f.to-f.from;
+  if(local<left||local>right)return null;
+  const a={key:f.key,...context(ts,i),bias:local-left<=right-local?"left":"right"};
+  return candidates(id,a).length===1?a:null;
+ }
+ function publish(parts,identity){
+  for(const id of fields){
+   const text=GEN[id]||"",ranges=[],specific=(parts[id]||[]).filter(x=>x.key&&Number.isInteger(x.from)&&Number.isInteger(x.to)&&x.from>=0&&x.to<=text.length&&x.to>x.from).sort((a,b)=>a.from-b.from);
+   let pos=0;const aggregate="aggregate:"+id+":"+(typeof identity==="string"?identity:identity[id]);
+   for(const f of specific){if(f.from<pos)continue;if(pos<f.from)ranges.push({key:aggregate,from:pos,to:f.from});ranges.push({...f});pos=f.to}
+   if(pos<text.length)ranges.push({key:aggregate,from:pos,to:text.length});catalog.set(id,ranges);
+  }
+ }
+ function resolve(record){
+  const field=document.getElementById(record.field);
+  if(!field||field.value!==GEN[record.field])return {status:"manual",offset:null};
+  const found=candidates(record.field,record.anchor);
+  return found.length===1?{status:"placed",offset:found[0]}:{status:found.length?"ambiguous":"unplaced",offset:null};
+ }
+ function list(id){return [...records.values()].filter(r=>id===undefined||r.field===id).map(r=>({...clone(r),...resolve(r)}))}
+ function transaction(fn){snap();const result=fn();warnMark();for(const b of document.querySelectorAll(".btn.cpd[data-c]"))if(copyValue(b.dataset.c)!==b._cv){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}snap();return result}
+ function add(id,offset,text){if(!valid(id)||typeof text!=="string"||!text.trim())return null;return transaction(()=>{const uid="own-"+(++sequence);records.set(uid,{id:uid,field:id,anchor:anchorAt(id,offset),text});return uid})}
+ function edit(uid,text){if(!records.has(uid)||typeof text!=="string"||!text.trim())return false;return transaction(()=>{records.get(uid).text=text;return true})}
+ function place(uid,offset){const r=records.get(uid);if(!r)return false;const a=anchorAt(r.field,offset);if(!a)return false;return transaction(()=>{r.anchor=a;return true})}
+ function remove(uid){if(!records.has(uid))return false;return transaction(()=>records.delete(uid))}
+ function blocked(id){return list(id).some(x=>x.status!=="placed")}
+ function copyValue(id){
+  const field=document.getElementById(id),raw=field?.value||"",items=list(id);
+  if(items.some(x=>x.status!=="placed"))return null;
+  if(!items.length)return raw;
+  let result="",last=0;
+  for(const r of items.sort((a,b)=>a.offset-b.offset)){
+   const part=raw.slice(last,r.offset);result+=part;
+   if(result&&!/\s$/.test(result)&&!/^\s/.test(r.text))result+=" ";
+   result+=r.text;
+   if(!/\s$/.test(result)&&raw[r.offset]&&!/\s/.test(raw[r.offset]))result+=" ";
+   last=r.offset;
+  }return result+raw.slice(last);
+ }
+ const newSource=()=>"source-"+(++sourceSeq);
+ const snapshot=()=>({sequence,sourceSeq,records:clone([...records.values()])});
+ function restore(state){records.clear();sequence=state?.sequence||0;sourceSeq=state?.sourceSeq||0;for(const r of state?.records||[])if(valid(r.field))records.set(r.id,clone(r))}
+ function reset(){restore(null);catalog.clear()}
+ function fragments(id){return clone(catalog.get(id)||[])}
+ // Full-field Ctrl+C observes the same architecture as the existing Copy button.
+ // Partial native selections remain native; unresolved fields never leave the app.
+ document.addEventListener("copy",event=>{
+  const field=event.target,id=field?.id;if(!valid(id)||!records.size||!list(id).length)return;
+  const composed=copyValue(id);
+  if(composed===null){event.preventDefault();return}
+  if(field.selectionStart===0&&field.selectionEnd===field.value.length){event.preventDefault();event.clipboardData?.setData("text/plain",composed)}
+ });
+ return {publish,add,edit,place,remove,list,blocked,copyValue,snapshot,restore,reset,fragments,newSource};
+})();

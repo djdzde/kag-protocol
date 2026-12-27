@@ -2,11 +2,11 @@ let TAB="in";const TY={in:0,out:0};
 function setTab(m){if(m==TAB)return;TY[TAB]=window.scrollY||0;TAB=m;document.body.classList.toggle("mOut",m=="out");$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab==m));fit();try{window.scrollTo(0,TY[m])}catch(_){ERR(_)}}
 const HIST=[];let UNDOING=0,MISS=[];
 const flds=()=>$$("main input:not(.nofl),main select:not(.nofl),main textarea:not(.nofl)");
-function snap(){if(UNDOING)return;const vals=flds().map(e=>e.type=="checkbox"?e.checked:e.value),sig=JSON.stringify(vals)+JSON.stringify($$(".ent:not(.bap)").map(e=>[e.dataset.seq,...[".eb",".eq"].map(q=>!!($(q,e)?.dataset.u||$(q,e)?.hasAttribute("data-pressure-manual")))]))+JSON.stringify($$(".bifb").map(b=>{const e=$(".kk",b);return [!!e.dataset.m,!!e.dataset.autoPhys,b.dataset.cellBalloon||""]}))+JSON.stringify($$(".srow .dxc").map(c=>[c.dataset.ent,c.dataset.dxLocation||"",!!c.dataset.dxInvalid]))+($(".draft14")?.dataset.model||"")+"|"+$$("main .hid").length+"|"+$$("main .ent,main .bifb").length,top=HIST[HIST.length-1];
-if(!(top&&top.sig===sig)){{const html=$("main").innerHTML,h0=HIST.find(x=>x.html===html);HIST.push({sig,vals,html:h0?h0.html:html,seq:SEQ,syns:JSON.stringify(SYNS),ssig:SYNSIG})}if(HIST.length>40)HIST.shift()}$("#undo").disabled=HIST.length<2}
+function snap(){if(UNDOING)return;const own=OwnText.snapshot(),vals=flds().map(e=>e.type=="checkbox"?e.checked:e.value),sig=JSON.stringify(own)+JSON.stringify(vals)+JSON.stringify($$(".ent:not(.bap)").map(e=>[e.dataset.seq,...[".eb",".eq"].map(q=>!!($(q,e)?.dataset.u||$(q,e)?.hasAttribute("data-pressure-manual")))]))+JSON.stringify($$(".bifb").map(b=>{const e=$(".kk",b);return [!!e.dataset.m,!!e.dataset.autoPhys,b.dataset.cellBalloon||""]}))+JSON.stringify($$(".srow .dxc").map(c=>[c.dataset.ent,c.dataset.dxLocation||"",!!c.dataset.dxInvalid]))+($(".draft14")?.dataset.model||"")+"|"+$$("main .hid").length+"|"+$$("main .ent,main .bifb").length,top=HIST[HIST.length-1];
+if(!(top&&top.sig===sig)){{const html=$("main").innerHTML,h0=HIST.find(x=>x.html===html);HIST.push({sig,vals,html:h0?h0.html:html,seq:SEQ,syns:JSON.stringify(SYNS),ssig:SYNSIG,own})}if(HIST.length>40)HIST.shift()}$("#undo").disabled=HIST.length<2}
 function undo(){window.BFCHX?.();Disclosure.settle();window.BFQUICKCLOSE?.();bfCancelScroll();if(HIST.length<2)return;KAG_ACCESS_EDITOR.hidePopover();$("#evpop.ivpop")?.remove();HIST.pop();const h=HIST[HIST.length-1],y=window.scrollY||0,oy=$(".out").scrollTop;UNDOING=1;
 try{$("main").innerHTML=h.html;flds().forEach((e,i)=>{if(e.type=="checkbox")e.checked=!!h.vals[i];else e.value=h.vals[i]});
-SEQ=h.seq;for(const k in SYNS)delete SYNS[k];Object.assign(SYNS,JSON.parse(h.syns));SYNSIG=h.ssig;relist();upd(1)}finally{UNDOING=0}if(window.CNTPAINT)CNTPAINT();
+SEQ=h.seq;OwnText.restore(h.own);for(const k in SYNS)delete SYNS[k];Object.assign(SYNS,JSON.parse(h.syns));SYNSIG=h.ssig;relist();upd(1)}finally{UNDOING=0}if(window.CNTPAINT)CNTPAINT();
 $("#undo").disabled=HIST.length<2;try{window.scrollTo(0,y);$(".out").scrollTop=oy}catch(_){ERR(_)}}
 window.MVAL=kd=>{const f=kd=="ФРК";return $$("#arts .row").some(r=>!r.classList.contains("hid")&&!r.hidden&&$(f?".fr":".mr",r)&&$(f?".fr":".mr",r).checked&&(physReadings(r)?.some(x=>x.kind===kd)??($(f?".fv":".mv",r).value.trim()!=="")))||(on("stent")&&$$(".srow:not(.hid) .bifb .bfv").some(i=>i.value.trim()!==""&&(on("frk")?"ФРК":"МРК")==kd&&!(i.closest(".bfrc")||{}).hidden))||(on("stent")&&$$(".srow:not(.hid) .ent .fcc").some(c=>$(".fck",c).value==kd&&$(".fcv",c).value.trim()!==""))};
 function reqMark(){$$(".req").forEach(e=>e.classList.remove("req"));const bad=[],m=(e,c)=>{if(e&&c){e.classList.add("req");bad.push(e)}},em=e=>!!e&&e.value.trim()==="";
@@ -199,6 +199,7 @@ if(on("stent"))$$(".srow:not(.hid) .ent .fcc").forEach(c=>{const f=$(".fcv",c),k
 {const r=row("pka");if(vis("pka")&&$(".stn",r).checked&&$(".str",r)&&$(".str",r).checked&&!$$(".ss",r)[2].checked)add($(".strb",r),`ПКА: ранее установленный стент с переходом в ${$(".strb",r).value} должен захватывать дистальную треть ПКА — отметьте Д`)}
 if(on("stent")){const h1=num($("#hep").value),h2=num($("#hep2").value);if(!isNaN(h1)&&!isNaN(h2)&&h2<h1)add($("#hep2"),`Суммарная гепаринизация (${$("#hep2").value} тыс. ЕД) меньше дозы, введённой при КАГ (${$("#hep").value} тыс. ЕД)`)}}catch(_){ERR(_)}
 $$(".srow:not(.hid) .dxc[data-dx-invalid]").forEach(c=>add($(".dxloc",c),"Диссекция: выбранная локализация больше не соответствует маршруту или порядку стентов — уточните её заново"));
+for(const id of ["o1","o2","o3","o4","o5","o6"])if(OwnText.blocked(id))w.push({e:$("#"+id),t:"Свой текст («"+($("#"+id).closest(".card")?.querySelector("h2")?.firstChild?.textContent?.trim()||id)+"»): есть вставки без однозначной привязки. Копирование этого поля недоступно."});
 let newStale=false;
 for(const [id,copy] of copiedTexts){
  if(id==="o5"&&!GEN.o5){
@@ -206,7 +207,7 @@ for(const [id,copy] of copiedTexts){
   continue;
  }
  const field=$("#"+id);
- const stale=field.value!==copy.text||!!field.dataset.d&&GEN[id]!==copy.generated&&field.value!==GEN[id];
+ const stale=OwnText.copyValue(id)!==copy.text||!!field.dataset.d&&GEN[id]!==copy.generated&&field.value!==GEN[id];
  if(stale){
   if(!copy.stale)newStale=true;
   w.push({e:field,t:copyWarnings[id],copied:true});

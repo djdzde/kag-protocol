@@ -165,7 +165,7 @@ const NK=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const newCase=()=>({key:NK(),common:{last:"",rev:0,pending:Promise.resolve()},personal:{last:"",rev:0,pending:Promise.resolve()}});let current=newCase();
 const r0=window.RESET;if(r0)window.RESET=(...a)=>{const x=r0(...a);current=newCase();return x};
 document.addEventListener("click",e=>{
- const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||b.disabled||rcaExportPending()||(!personalSelected()&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
+ const b=e.target.closest&&e.target.closest(".btn[data-c]");if(!b||b.disabled||OwnText.blocked(b.dataset.c)||rcaExportPending()||(!personalSelected()&&ls.g(K_OFF)=="1")||!window.STATC||!window.STATF)return;
  const target=on("st2")&&on("stent")?"o2":"o3";
  if(b.dataset.c!==target||b.closest("[hidden]")||!b.getClientRects().length||!G_(target).value?.trim())return;
  if(personalSelected()&&!personalActive()){toast(restoring?"Личная статистика: восстановление…":"Личная статистика: введите код");return}

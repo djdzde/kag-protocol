@@ -110,7 +110,7 @@ function restoreAccessGuideEditor(){
 function copyOutput(button){
  const id=button.dataset.c,field=$("#"+id);
  if(id==="o2")finishCellEdit();
- const text=field.value,generated=GEN[id];
+ const raw=field.value,text=OwnText.copyValue(id),generated=GEN[id];if(text===null)return;
  const request=copyRequests.get(id)||{started:0,confirmed:0};
  copyRequests.set(id,request);
  const attempt=++request.started;
@@ -123,7 +123,7 @@ function copyOutput(button){
    if(!unreconciled)copiedTexts.set(id,{text,generated,stale:last?.stale});
    warnMark();
   }
-  if(button.isConnected&&field.value===text){
+  if(button.isConnected&&OwnText.copyValue(id)===text){
    button.dataset.o=button.dataset.o||button.textContent;
    button.textContent="Скопировано ✓";
    button.classList.add("cpd");
@@ -131,14 +131,19 @@ function copyOutput(button){
   }
  };
  const fallback=()=>{
-  if(copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==text)return;
+  if(copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==raw||OwnText.copyValue(id)!==text)return;
   const active=document.activeElement;
   let copied=false;
+  let holder=null;
   try{
-   field.select();
-   copied=field.selectionStart===0&&field.selectionEnd===text.length&&document.execCommand("copy")===true;
+   // Native fallback must export the same composed value, even if an old
+   // browser cannot supply writable ClipboardEvent.clipboardData.
+   const target=text===raw?field:(holder=document.createElement("textarea"));
+   if(holder){holder.value=text;holder.readOnly=true;holder.style.cssText="position:fixed;left:0;top:0;opacity:0;pointer-events:none";holder.setAttribute("aria-hidden","true");document.body.append(holder);holder.focus()}
+   target.select();
+   copied=target.selectionStart===0&&target.selectionEnd===text.length&&document.execCommand("copy")===true;
   }catch(e){ERR(e)}
-  finally{if(active&&active!==field)active.focus()}
+  finally{holder?.remove();if(active&&active!==field)active.focus()}
   if(copied)confirmed();
  };
  field.select();
@@ -385,7 +390,7 @@ if(t.id=="rst"){disarmPciClear();if(t.dataset.arm){$$(".draft14").forEach(box=>b
 if(t.id=="cfgm")$("#cfgdd").hidden=!$("#cfgdd").hidden;else if(!t.closest("#cfgdd"))$("#cfgdd").hidden=true;
 if(t.matches(".mo")){const r=t.closest(".row");t.setAttribute("aria-expanded",String(r.classList.toggle("open")));if(r.dataset.k==="tr"&&!r.classList.contains("grow"))syncLeftMainMenu(r,true)}
 if(t.id=="allnorm"){$$("#arts .row").forEach(r=>{if(!r.classList.contains("hid")&&!r.hidden&&!r.dataset.st)$(".nrm",r).checked=true});upd()}
-if(t.dataset.c){if(t.disabled||rcaCopyBlocked(t.dataset.c))return;copyOutput(t);
+if(t.dataset.c){if(t.disabled||rcaCopyBlocked(t.dataset.c)||OwnText.blocked(t.dataset.c))return;copyOutput(t);
 const x=$("#"+t.dataset.c);
 const bs=$$(".out .btn[data-c]").filter(b=>getComputedStyle(b.closest(".card")).display!="none"),n=bs[bs.indexOf(t)+1];if(n){n.focus();try{n.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){ERR(_)}}else{try{x.setSelectionRange(0,0)}catch(_){ERR(_)}t.focus()}}});
 document.addEventListener("keydown",e=>{const t=e.target;if(!(t.matches&&t.matches(".sg .v"))||!(e.key==" "||e.key=="Enter"||e.key=="Tab")||e.shiftKey)return;const code=qnorm(t.value);
