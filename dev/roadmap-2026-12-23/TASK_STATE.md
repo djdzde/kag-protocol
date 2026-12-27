@@ -125,3 +125,7 @@ Astra independent GO on `e8acc1a0b9d9b4f039e4d9355d5b94540902d883`, reply dbb5cd
 
 ### 2026-12-27 19:44 MSK — 8B ACCEPTED, independent Astra GO
 Astra reviewed exact `cbd15e47` vs `b6e41aa6` and confirmed Chromium disclosures, rapid reversal/nesting, no residual spacers or scroll jump, Undo/RESET/reduced motion, wizard sizing and tour, copy parity, access menu anchoring and strict CSP; no reproducible P0/P1. Four queued owner points remain. Sol now executes those four only, then Astra targeted review. No release.
+
+
+### 2026-12-27 19:56 MSK — four owner follow-ups candidate; Astra pending
+Exact `71b6f03ac65564d08918de7d63df58b7227e2174`, tree `4102f91d0486535a739a30062cfcf4416807abd0`; offline `test-builds/KAG_v4.38_batch8_followup_offline.html`, SHA256 `1436bf50210feab57437a65b9a0e30c5cbcf4be74e34ceaebf60f1b58fda20e8`. Report `batch8-followup/REPORT.md`: actual both sides correct KAG/PCI + size/site/metrics/copy; single 480ms quick highlight; new card 230ms plus focus/scroll; reproduced K jerk and synchronized header+body 200ms with in-flight keyboard reversal, preserved K data/warnings/CSP. All targeted tests PASS, independent Astra review pending. Email attempt not confirmed; user informed. After GO proceed 9A. No release.
