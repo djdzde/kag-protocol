@@ -100,10 +100,38 @@ function rememberBifFailure(e){
  // A previously selected role is not the wizard's initial no-auto placeholder.
  // Require an exact route for automatic replacement; later explicit deselection wins.
  delete b.dataset["bfNoAuto"+role];b.dataset["bfReplace"+role]="1";
- e.dataset.bfBreak=JSON.stringify({group:b.dataset.seq,role,bm,bs,tech,pre:$(".bpb",b).value,pressure:$(".bpq",b).value,pre2:$(".bpre2on",b)?.checked?$(".bpb2",b).value:"",pressure2:$(".bpq2",b)?.value||""});
+ const pre=$(".bpb",b).value,pressure=$(".bpq",b).value,second=$(".bpre2on",b)?.checked;
+ const pre2=second?$(".bpb2",b).value:"",pressure2=$(".bpq2",b)?.value||"";
+ // Freeze the actual preparation at the failed attempt. Cell dilation in T/TAP
+ // may have its own explicit structured override. Otherwise choose the largest
+ // entered preparation BK, keeping its pressure paired; ties use the second.
+ const cell=role==="side"&&["T","tt"].includes(tech)&&($(".bprv",b)?.checked||$$(".ent:not(.bap)").some(x=>x!==e&&$(".ebf",x)?.checked&&bfOfE(x)===b&&(x.dataset.bfPickRole==="main"||bfPickInfo(b,"main",x).exact)));
+ const saved=cellOverride(b),active=window.pciCellTokens?.ranges.some(x=>x.seq===b.dataset.seq&&x.key===saved.key);
+ const d1_=PRESSURES.normDia(pre),d2_=PRESSURES.normDia(pre2);
+ const useSecond=second&&d2_&&(!d1_||Number(d2_.replace(",","."))>=Number(d1_.replace(",",".")));
+ const repeatSource=cell&&active&&(saved.d||saved.p)?[saved.d||pre,saved.p||pressure]:useSecond?[pre2,pressure2]:[pre,pressure];
+ e.dataset.bfBreak=JSON.stringify({group:b.dataset.seq,role,bm,bs,tech,pre,pressure,pre2,pressure2,repeatSource});
  const post=$(".g-post",e);if(!$(".repeat-zone",post))post.insertAdjacentHTML("beforeend",`<div class="repeat-zone"><label class="cap repeat-toggle" title="Повторная дилатация после поломки стента. Нативное русло или ячейка стента определяются автоматически">Повторная дилатация <input class="repeat-on" type="checkbox" aria-label="Повторная дилатация после поломки стента" title="Повторная дилатация после поломки стента. Нативное русло или ячейка стента определяются автоматически"><span aria-hidden="true"></span></label><div class="repeat-fields"><span class="u"><input class="rdb" inputmode="decimal" title="Диаметр БК повторной дилатации" placeholder="–"><i>мм</i></span><span class="u"><input class="rdp atm" inputmode="decimal" title="Давление повторной дилатации" placeholder="–"><i>атм</i></span></div></div>`);
 }
-window.BRK=(e,on)=>{if(!e)return;if(on)rememberBifFailure(e);e.classList.toggle("ent",!on);e.classList.toggle("bent",on);if(on){const c=dxOf(e);if(c)c.remove();const f=$(".fcc",e);if(f)f.remove();const gz_=$(".gzc",e);if(gz_)gz_.remove();if(!$(".btag",e))$(".ea",e).insertAdjacentHTML("afterend",'<span class="btag">стент поломан</span>')}else{const g=$(".btag",e);if(g)g.remove();const old=e.dataset.bfBreak?JSON.parse(e.dataset.bfBreak):null;if(old&&$$(".ent:not(.bap)").some(x=>x!==e&&x.dataset.bfx===old.group&&x.dataset.bfPickRole===old.role&&$(".ebf",x).checked)){ $(".ebf",e).checked=false;delete e.dataset.bfx;delete e.dataset.bfPickRole;delete e.dataset.bfSideConfirmed;delete e.dataset.bfPickTransition;delete e.dataset.bfside; }delete e.dataset.bfBreak;$(".repeat-zone",e)?.remove()}$$(".g-post input:not(.rdb):not(.rdp):not(.repeat-on),.epp",e).forEach(x=>x.tabIndex=on?-1:0);upd()};
+// Initialize once, on deliberate activation; subsequent toggle/edit/Undo is case-local.
+document.addEventListener("change",event=>{
+ const t=event.target;
+ if(!t.matches?.(".repeat-on")||!t.checked)return;
+ const zone=t.closest(".repeat-zone"),entry=t.closest(".bent");
+ if(!entry||zone.dataset.initialized)return;
+ zone.dataset.initialized="1";
+ const info=JSON.parse(entry.dataset.bfBreak||"{}");
+ const [d,p]=info.repeatSource||[info.pre||"",info.pressure||""];
+ $(".rdb",zone).value=PRESSURES.normDia(d||"");
+ $(".rdp",zone).value=PRESSURES.normalize(p||"");
+},true);
+document.addEventListener("change",event=>{
+ const t=event.target;if(!t.matches?.(".rdb,.rdp"))return;
+ const value=t.matches(".rdb")?PRESSURES.normDia(t.value):PRESSURES.normalize(t.value);
+ if(value)t.value=value;
+},true);
+const brokenMesh=()=>`<div class="broken-mesh" role="img" aria-label="Деформированный стент, не имплантирован" title="Деформированный стент, не имплантирован"><svg viewBox="0 0 116 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8L42 8 53 13 63 8 75 4 109 9M5 29L42 29 53 23 64 29 75 32 109 28M5 8L5 29M109 9L109 28"/><path d="M5 8L16 29 27 8 38 29 48 10 53 23 63 8 64 29 75 4 86 30 97 7 109 28M5 29L16 8 27 29 38 8 46 27 53 13 61 24 65 7 75 32 86 5 97 29 109 9"/></g></svg><span>не имплантирован</span></div>`;
+window.BRK=(e,on)=>{if(!e)return;if(on)rememberBifFailure(e);e.classList.toggle("ent",!on);e.classList.toggle("bent",on);if(on){if(!$(".broken-mesh",e))$(".er2",e).insertAdjacentHTML("beforeend",brokenMesh());const c=dxOf(e);if(c)c.remove();const f=$(".fcc",e);if(f)f.remove();const gz_=$(".gzc",e);if(gz_)gz_.remove();if(!$(".btag",e))$(".ea",e).insertAdjacentHTML("afterend",'<span class="btag">стент поломан</span>')}else{$(".broken-mesh",e)?.remove();const g=$(".btag",e);if(g)g.remove();const old=e.dataset.bfBreak?JSON.parse(e.dataset.bfBreak):null;if(old&&$$(".ent:not(.bap)").some(x=>x!==e&&x.dataset.bfx===old.group&&x.dataset.bfPickRole===old.role&&$(".ebf",x).checked)){ $(".ebf",e).checked=false;delete e.dataset.bfx;delete e.dataset.bfPickRole;delete e.dataset.bfSideConfirmed;delete e.dataset.bfPickTransition;delete e.dataset.bfside; }delete e.dataset.bfBreak;$(".repeat-zone",e)?.remove()}$$(".g-post input:not(.rdb):not(.rdp):not(.repeat-on),.epp",e).forEach(x=>x.tabIndex=on?-1:0);upd()};
 window.FCT=(e,on)=>{if(!e)return;const f=$(".fcc",e);if(!on){if(f)f.remove();upd();return}if(f)return;$(".er2",e).insertAdjacentHTML("afterend",`<div class="fcc"><b>Контроль</b><select class="fck" tabindex="-1"><option value="МРК">МРК<option value="ФРК">ФРК</select><input class="fcv" inputmode="decimal" maxlength="4" placeholder="0,95" title="значение после стентирования"><span class="fcg"></span><label class="c fsw"><input type="checkbox" class="fcon" tabindex="-1"><span></span>в протокол</label><button class="sm fcx" type="button" tabindex="-1" title="убрать контроль">✕</button></div>`);fcPaint();upd();const v=$(".fcv",e);if(v)v.focus()};
 window.GZT=(e,on)=>{if(!e)return;const f=$(".gzc",e);if(!on){if(f)f.remove();upd();return}if(f)return;$(".er2",e).insertAdjacentHTML("afterend",`<div class="gzc"><b>Гайд-экстензор</b><select class="gzm" tabindex="-1" title="модель гайд-экстензора"><option>Guidezilla<option>GuideLiner<option>Telescope</select><span class="gzh">стент позиционирован с помощью гайд-экстензора</span><button class="sm gzx" type="button" tabindex="-1" title="убрать гайд-экстензор">✕</button></div>`);upd()};
 document.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest(".gzx");if(x){x.closest(".gzc").remove();upd()}});document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches(".gzm"))upd()});

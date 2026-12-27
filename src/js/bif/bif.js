@@ -148,6 +148,17 @@ function bifFill(b){if(!b||b.dataset.bfPick||$(".bt",b).value=="prov")return;con
 const bm=$(".bm",b).value,pv_=!!($(".bprv",b)&&$(".bprv",b).checked),ks=pv_?[$(".bs2",b).value]:[$(".bs2",b).value,TRM(bm)?TB(bm):bm];
 if(PTY(bm)&&!pv_){const sr=$(`.srow[data-k=${TB(bm)}]`);if(sr&&!sr.classList.contains("hid")){const c=$$(".ent:not(.bap)",sr).filter(e=>!$(".ebf",e).checked);while(mem().length<2&&c.length)own(c.shift())}return}
 for(const k of ks){if(mem().length>=(pv_?1:2))break;const sr=$(`.srow[data-k=${k}]`);if(!sr||sr.classList.contains("hid")||!bfCands(k).includes(b)||mem().some(e=>e.closest(".srow")===sr))continue;const cs_=$$(".ent:not(.bap)",sr).filter(e=>!$(".ebf",e).checked),c=pv_&&cs_.find(e=>$(".eo2",e)&&$(".eo2",e).checked)||cs_[0];if(c)own(c)}}
+// Label the physical implant's chosen route, not the role to which it may be assigned.
+function bfPhysicalRouteName(e){
+ const k=e.closest(".srow").dataset.k,toggle=$(k==="tr"?".tr1":".etx",e),target=$(k==="tr"?".trs":".exb",e)?.value;
+ const gb=$$(".egb",e).map(x=>x.checked),es=$$(".es",e).flatMap((x,i)=>x.checked?[SG[i]]:[]).join("–");
+ const seg=gb[0]?"граница П/С":gb[1]?"граница С/Д":es;
+ const start=$(".ean",e)?.checked?"анастомоз":[$(".eo2",e)?.checked?"от устья":"",seg].filter(Boolean).join(", ");
+ const label=(k,segment)=>(k==="tr"?"Ствол ЛКА":BNm(k))+(segment?" ("+segment+")":"");
+ const dest=$(k==="tr"?".trt":".ext",e)?.selectedOptions[0]?.textContent.trim();
+ if(unresolvedRcaTransition(e))return label(k,start)+" · переход требует уточнения";
+ return toggle?.checked&&target&&ag(target)?label(k,start)+" → "+label(target,dest):label(k,start);
+}
 function bfPickInfo(b,role,e){
  const bm=$(".bm",b).value,side=$(".bs2",b).value,route=TRM(bm);
  const rowKey=e.closest(".srow").dataset.k;
@@ -218,8 +229,6 @@ function bfPickSync(b){
    const slot=document.createElement("span");
    slot.className="bf-pick";
    slot.innerHTML=`<select data-bf-pick="${role}" aria-label="Стент ${label} ветви"></select><button type="button" class="sm">+ Стент</button>`;
-   const select=$("select",slot);
-   $("button",slot).onclick=()=>{select.value="__new";select.dispatchEvent(new Event("change",{bubbles:true}))};
    $(branch,group).closest(".br").after(slot);
   }
  }
@@ -264,12 +273,10 @@ function bfPickSync(b){
    if(e!==selected&&$(".ebf",e).checked)continue;
    const {exact,canSet,target}=bfPickInfo(b,role,e);
    if(!exact&&!canSet)continue;
-   const segment=[...$$(".es,.egb",e)].filter(i=>i.checked).map(i=>i.closest("label")?.textContent.trim()||i.title).filter(Boolean).join(", ");
-   const k=e.closest(".srow").dataset.k;
-const number=$(".enum",e)?.textContent.trim()||e.dataset.on;
+   const number=$(".enum",e)?.textContent.trim()||e.dataset.on;
    const size=$(".ez",e).value.trim();
-   const option=new Option([number?"№ "+number:"",BNm(k),segment,size,canSet?"с переходом в "+BNm(target):""].filter(Boolean).join(" · "),e.dataset.seq);
-   option.label=number?"№ "+number:BNm(k);
+   const option=new Option([number?"№ "+number:"",bfPhysicalRouteName(e),size,canSet?"с переходом в "+BNm(target):""].filter(Boolean).join(" · "),e.dataset.seq);
+   option.label=selected===e&&number?"№ "+number:option.textContent;
    options.push(option);
   }
   addButton.hidden=!!selected||options.length>1;
@@ -278,6 +285,28 @@ const number=$(".enum",e)?.textContent.trim()||e.dataset.on;
   select.value=selected?.dataset.seq||"";
  }
 }
+// A compact closed picker has its full option descriptions when opened.
+function bfFullPickerLabels(select){
+ for(const option of select.options)if(/^\d+$/.test(option.value))option.label=option.textContent;
+}
+for(const type of ["pointerdown","focusin","keydown"])document.addEventListener(type,event=>{
+ const select=event.target;
+ if(select.matches?.("select[data-bf-pick]"))bfFullPickerLabels(select);
+},true);
+document.addEventListener("focusout",event=>{
+ const select=event.target;if(!select.matches?.("select[data-bf-pick]"))return;
+ const option=select.selectedOptions[0],number=option?.textContent.match(/^№ \d+/)?.[0];
+ if(number)option.label=number;
+},true);
+// Saved/Undo-restored cards use delegated actions, never lost element-bound listeners.
+document.addEventListener("click",e=>{
+ const button=e.target.closest?.(".bf-pick button");
+ if(!button||button.hidden||button.disabled)return;
+ const select=$("[data-bf-pick]",button.parentNode);
+ if(!select||select.disabled||![...select.options].some(o=>o.value==="__new"))return;
+ select.value="__new";
+ select.dispatchEvent(new Event("change",{bubbles:true}));
+});
 document.addEventListener("change",e=>{
  const select=e.target;
  if(!select.matches?.("[data-bf-pick]"))return;
@@ -288,10 +317,11 @@ document.addEventListener("change",e=>{
   const route=$(".bm",b).value;
   const key=role==="main"?TB(route):$(".bs2",b).value;
   const targetRow=$(`.srow[data-k="${key}"]`);
-  if(targetRow){
+  if(targetRow&&arteryAvailable(key)){
    $("#stent").checked=true;
+   const before=new Set($$(".ent",targetRow));
    addSt(targetRow,"0");
-   next=$$(".ent",targetRow).at(-1);
+   next=$$(".ent",targetRow).find(x=>!before.has(x));
    if(next)next.dataset.bfauto="1";
   }
   if(!next){bfPickSync(b);return}

@@ -580,3 +580,28 @@ dialog.dualA[open]{height:fit-content}
 
 #bfch [data-focus-palette="1"][data-focus-role=main]{--focus-ink:#3979ad}
 #bfch [data-focus-palette="1"][data-focus-role=side]{--focus-ink:#854000}
+
+/* Saved ordinary bifurcation: compact headings, actual warning only, responsive
+   diagram on the right. Leave collapsed/dual headers and guide tours untouched. */
+.bifb[data-bf-pick]:not(.fold14).line>.bhd{
+ display:grid!important;
+ grid-template-columns:94px 26px minmax(0,1fr) minmax(124px,28%);
+ grid-template-rows:auto auto auto;
+ align-items:center!important;
+ padding:7px 10px!important;
+ gap:5px 8px;
+}
+.bifb[data-bf-pick]:not(.fold14).line>.bhd>.bt0{grid-area:1/1}
+.bifb[data-bf-pick]:not(.fold14).line>.bhd>.kt-help{grid-area:1/2}
+.bifb[data-bf-pick]:not(.fold14).line>.bhd>.bt{grid-area:1/3/2/4;max-width:212px!important}
+.bifb[data-bf-pick]:not(.fold14).line>.bhd>.bfg{grid-area:2/1/3/4;max-width:100%!important;min-width:0;gap:4px 12px}
+.bifb[data-bf-pick]:not(.fold14).line>.bhd>.mini11{grid-area:2/4/4/5;width:100%;max-width:260px;justify-self:end;align-self:center;min-width:0}
+.bifb[data-bf-pick]:not(.fold14).line>.bhd>.bf-edit{grid-area:3/1/4/4;justify-self:start}
+.bifb[data-bf-pick]:not(.fold14).line>.bhd>.bifKissMissing[hidden]{display:none!important}
+.bifb[data-bf-pick]:not(.fold14).line>.bhd>.bifKissMissing:not([hidden]){grid-area:4/1/5/-1;min-height:0;animation:bifHeaderReveal .18s ease-out}
+.bifb[data-bf-pick]:not(.fold14).line>.bhd>:is(.bxd,.foldButton14){top:7px!important;bottom:auto;margin:0}
+.bifb[data-bf-pick]:not(.fold14).line .bf-pick:has(button[hidden]){grid-template-rows:28px}
+.bifb[data-bf-pick]:not(.fold14).line .bf-pick button[hidden]{display:none!important}
+.bifb[data-bf-pick]:not(.fold14).line .bf-pick button:not([hidden]){animation:bifHeaderReveal .18s ease-out}
+@keyframes bifHeaderReveal{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.bifb[data-bf-pick] .bifKissMissing,.bifb[data-bf-pick] .bf-pick button{animation:none!important}}

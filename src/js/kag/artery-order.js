@@ -581,7 +581,8 @@ function wizard(b,tech){
    btn.classList.add("wiz-stent-line");
    const key=role+":"+e.dataset.seq;
    const size=draft[key]?.size??(chosen[role]?.el===e?chosen[role].size:undefined)??$(".ez",e).value;
-   btn.dataset.summary=[ag(e.closest(".srow").dataset.k).n,locS(e),$(".en",e).selectedOptions[0]?.textContent,wizardStentSize(size)?size:"Указать размер",$(".epp",e).value?$(".epp",e).value+" атм":"",info.canSet?"с переходом в "+ag(info.target).n:""].filter(Boolean).join(" · ");
+   const physical=bfPhysicalRouteName(e);
+   btn.dataset.summary=[$(".enum",e).textContent.trim()?name:"",physical,wizardStentSize(size)?size:"Указать размер",$(".en",e).selectedOptions[0]?.textContent,$(".epp",e).value?$(".epp",e).value+" атм":"",info.canSet?"с переходом в "+ag(info.target).n:""].filter(Boolean).join(" · ");
    btn.textContent=btn.dataset.summary;
    btn.dataset.seq=e.dataset.seq;
    btn.onclick=()=>{

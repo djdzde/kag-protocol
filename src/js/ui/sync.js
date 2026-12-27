@@ -71,15 +71,17 @@ try{const nb={};let n=0;stBlocks().forEach(x=>{if(x.f||x.ev||x.pd||x.iv)return;x
 {const T={i:"ОИМбпST",s:"ОКСспST",b:"ОКСбпST",n:"нестабильная стенокардия"},pr=["КАГ"];if(on("stent"))pr.push("стентирование");if(on("frk"))pr.push("ФРК");if(on("mrk"))pr.push("МРК");if(on("ivus"))pr.push("ВСУЗИ");if(on("oct"))pr.push("ОКТ");
 syncUiProp($("#mode"),"textContent",(on("st2")?(($("#nkg")||{}).checked&&on("stent")?"Только ЧКВ · ":"Один протокол · "):"")+(on("oks")?T[$("#oksT").value]:on("str")?"плановая, стресс-тест +":"плановая")+" · "+(on("st2")&&($("#nkg")||{}).checked&&on("stent")?pr.filter(x=>x!="КАГ"):pr).join(" + "));window.KMODEPAINT?.();const css=document.documentElement.style,h=Math.round($(".topc").getBoundingClientRect().height||0)+"px";if(css.getPropertyValue("--hh")!==h)css.setProperty("--hh",h)}
 stRows();
-// Implant numbering is finalized by stRows; synchronize the selector label only,
-// without assigning membership after the text model has already been generated.
-$$(".bifb [data-bf-pick]").forEach(select=>{if(!select.value)return;const e=$(`.ent:not(.bap)[data-seq="${select.value}"]`),o=select.selectedOptions[0],n=e&&$(".enum",e)?.textContent.trim();if(o&&n&&o.label!=="№ "+n)o.label="№ "+n;});
+// Implant numbering is finalized by stRows; synchronize text and the compact
+// selected label only, without mutating membership or the generated text model.
 if(!on('stent')||!$('.draft14'))window.clearDualRibbon?.();
 for(const sel of $$("select[data-bf-pick]")){
  for(const opt of sel.options){
   if(!/^\d+$/.test(opt.value))continue;
-  const num=$('.ent[data-seq="'+opt.value+'"] .enum')?.textContent;
-  if(num&&opt.label!=="№ "+num){opt.label="№ "+num;opt.textContent=opt.label+" · "+opt.textContent.replace(/^№ \d+ · /,"")}
+  const num=$('.ent[data-seq="'+opt.value+'"] .enum')?.textContent.trim();
+  if(!num)continue;
+  const full="№ "+num+" · "+opt.textContent.replace(/^№ \d+ · /,"");
+  if(opt.textContent!==full)opt.textContent=full;
+  opt.label=opt.selected?"№ "+num:full;
  }
 }
 capFix();{const s2_=on("st2")&&on("stent");syncUiProp($("#tabs [data-tab=out]"),"textContent","Тексты · "+(on("stent")?(s2_?4:5):2));for(const id of ["#o1","#o3"])syncUiProp($(id).closest(".card"),"hidden",s2_);const h_=$("#o2").closest(".card").querySelector("h2");if(h_&&h_.firstChild){const tx_=s2_&&!($("#nkg")||{}).checked?"Протокол КАГ и операции":"Протокол стентирования";if(h_.firstChild.textContent!==tx_)h_.firstChild.textContent=tx_}}
