@@ -1,0 +1,64 @@
+name: Publish KAG 4.39
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-kag-v439.yml']
+permissions:
+  contents: write
+concurrency:
+  group: kag-release-v439
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'djdzde/kag-protocol'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify the accepted R5, publish and verify exact artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          YANDEX_DISK_TOKEN: ${{ secrets.YANDEX_DISK_TOKEN }}
+          EXPECTED_NEW: 06e61e4a8e85066b4dca97e678b47561de2c845392e3fe6fd424def3133d214b
+          EXPECTED_OLD: aa830fe1eddc53a38e6993eab7e67a471671f589e79efb5d14a9a419b671591f
+          OLD_TAG: 2290077e60b08303419014fd3b59e15e3f2d3e06
+          BASE: 2c6a44b9a0cdaf4cc63cd5aaa0e89b2edee9ceda
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 2 --branch main "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git diff --name-only "$BASE" HEAD | sort | tr '\n' ' ')" = '.github/kag-439/mirror.py .github/workflows/publish-kag-v439.yml src/changelog.txt src/html/version-panel.html '
+          test "$(cat version.txt)" = "4.38"
+          printf '%s  %s\n' "$EXPECTED_OLD" KAG.html | sha256sum --check
+          test "$(git ls-remote origin refs/tags/v4.38 | cut -f1)" = "$OLD_TAG"
+          if git ls-remote --exit-code origin refs/tags/v4.39 >/dev/null; then exit 1; else test "$?" -eq 2; fi
+          gh release download v4.38 -R "$GITHUB_REPOSITORY" -p KAG_v4.38.html -O "$RUNNER_TEMP/old.html"
+          printf '%s  %s\n' "$EXPECTED_OLD" "$RUNNER_TEMP/old.html" | sha256sum --check
+          printf '%s  %s\n' '4228f1575978ee856320c85d2d644357aa30ec92ddc65c551539341ef49d6e5c' test-builds/KAG_v4.38_integrated_r5_offline.html | sha256sum --check
+          printf '%s  %s\n' '86bc4b95d7c19cff586b7bbdd531ec739e87d113c71ef51e622e3d6be7f0b329' src/changelog.txt | sha256sum --check
+          printf '%s  %s\n' 'ba8a9025c1cf169caf99613c00aad90c6f8acdca84461310279a67667051475c' src/html/version-panel.html | sha256sum --check
+          node build.js "$RUNNER_TEMP/KAG_v4.39.html"
+          printf '%s  %s\n' "$EXPECTED_NEW" "$RUNNER_TEMP/KAG_v4.39.html" | sha256sum --check
+          python3 .github/kag-439/mirror.py preflight
+          cp "$RUNNER_TEMP/KAG_v4.39.html" KAG.html
+          printf '4.39\n' > version.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add KAG.html version.txt
+          test "$(git diff --cached --name-only | sort | tr '\n' ' ')" = 'KAG.html version.txt '
+          git commit -m "Выпуск КАГ и ЧКВ 4.39"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git push origin HEAD:refs/tags/v4.39
+          awk '/^4\.39 — /{f=1;next} /^4\.38 — /{f=0} f' src/changelog.txt > "$RUNNER_TEMP/notes.md"
+          gh release create v4.39 "$RUNNER_TEMP/KAG_v4.39.html" -R "$GITHUB_REPOSITORY" --verify-tag --title "КАГ и ЧКВ 4.39" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          export RELEASE_JSON="$RUNNER_TEMP/release.json" RELEASE_HTML="$RUNNER_TEMP/published.html"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v4.39" > "$RELEASE_JSON"
+          gh release download v4.39 -R "$GITHUB_REPOSITORY" -p KAG_v4.39.html -O "$RELEASE_HTML"
+          cmp KAG.html "$RELEASE_HTML"
+          python3 .github/kag-439/mirror.py
+          git push origin HEAD:refs/heads/main
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
+          test "$(git ls-remote origin refs/tags/v4.39 | cut -f1)" = "$(git rev-parse HEAD)"
