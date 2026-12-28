@@ -53,6 +53,14 @@
 
 **Источники для Astra:** [Yamanaka/Hobbs, 126 595 КАГ](https://pubmed.ncbi.nlm.nih.gov/2208265/); [ангиографическая серия 16 573](https://pubmed.ncbi.nlm.nih.gov/23940436/); [ACC/AHA ACHD 2025, § 4.5](https://www.jacc.org/doi/10.1016/j.jacc.2025.09.006); [SCCT 2026, анатомическая терминология КТ](https://www.journalofcardiovascularct.com/article/S1934-5925%2826%2900480-6/fulltext); российские клинические случаи [аномальной ОВ](https://www.mediasphera.ru/issues/kardiologiya-i-serdechno-sosudistaya-khirurgiya/2015/1/121996-638520150114) и [ПМЖВ от легочного ствола](https://www.mediasphera.ru/issues/kardiologiya-i-serdechno-sosudistaya-khirurgiya/2018/4/1199663852018041083). 
 
+### Промпт для Astra 6.3 (отложен до работы над пунктом 03)
+
+> Перед отправкой уточнить актуальный commit main, если появились последующие изменения. Промпт относится только к предварительному анализу; реализация не разрешена.
+
+```text
+Astra 6.3, pre-implementation clinical and technical review ONLY. Repository djdzde/kag-protocol, main @ ee721320def67e955ab3802c65031cc50a2eb3d8. Read dev/roadmap-2026-12-28/ROADMAP.md, item 03. Analyze coronary anomalies using primary literature and propose exact Russian KAG and conclusion wording for every origin/ostium/course combination. Owner requirement: course blank by default; omit ALL course text and warnings when blank. Never infer course, occlusion or absent artery from origin/nonvisualization. Distinguish separate/common ostia, origin from another coronary artery, high origin, single coronary artery, pulmonary origin, confirmed vs suspected courses. Preserve clinical terminology, existing stenosis logic, actual catheterization target, anatomy, bifurcation and SYNTAX consistency. Flag ambiguous combinations and propose validation rules. No code changes, no release.
+```
+
 ## Порядок работы
 
 1. Сначала закрыть текущий релиз и независимую проверку.
