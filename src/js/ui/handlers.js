@@ -320,7 +320,7 @@ if(t.id=="qr")t.classList.toggle("big");else $("#qr").classList.remove("big");
 if(t.id=="addt")$("#addpop").hidden=!$("#addpop").hidden;else if((!t.closest("#addpop")||t.matches("#addpop,#addpop .apl,#addpop .apl>.l"))&&!t.matches("[data-add]"))$("#addpop").hidden=true;else if(t.matches("#addpop [data-add]")&&!(e.ctrlKey||e.metaKey)){$("#addpop").hidden=true;const r_=row(t.dataset.add);if(r_&&!r_.classList.contains("hid"))try{r_.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){ERR(_)}}
 if(t.id=="qhb"){const p=$("#qhp");p.hidden=!p.hidden;t.setAttribute("aria-expanded",String(!p.hidden))}
 if(t.id=="undo")undo();
-if(t.id=="miss"&&MISS[0]){if(TAB=="out")setTab("in");const e=MISS[0];try{e.scrollIntoView({block:"center"})}catch(_){ERR(_)}if(e.focus)e.focus()}
+if(t.id=="miss"&&MISS[0])window.BFFOCUSMISS?.(MISS[0]);
 if(t.dataset.tab)setTab(t.dataset.tab);
 if(t.closest("#synh")&&t.id!="synauto"){const w=$("#synp .synw");w.hidden=!w.hidden;$("#synar").textContent=w.hidden?"▸":"▾"}
 if(t.id=="synauto"){delete $("#syn").dataset.t;upd()}

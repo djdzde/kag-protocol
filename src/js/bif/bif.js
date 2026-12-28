@@ -63,6 +63,22 @@ function markCellReuse(input,on){
  }
 }
 const KFINAL=["k1","k1p","k2","k2p"],KINTER=["ki1","ki1p","ki2","ki2p"];
+const DK_KISS_REQUIRED="Для техники DK-crush необходимо выполнить киссинг.";
+const CRUSH_BALLOON="БК для сминания";
+function kissRequirements(tech,plan,on,split){
+ if(!on&&tech==="dk"&&plan?.count)return {fields:[],message:DK_KISS_REQUIRED};
+ if(on&&plan?.count)return {fields:[...(split&&plan.count===2?KINTER:[]),...KFINAL]};
+ return {fields:plan?.crush?["k1"]:[]};
+}
+const kissFieldValid=(f,value)=>(f.endsWith("p")?PRESSURES.normalize:PRESSURES.normDia)(value);
+function savedKissIssues(b){
+ if(quickKissPending(b))return {targets:quickKissMissing(b),message:""};
+ const tech=$(".bt",b).value,kk=$(".kk",b),plan=b.kissPlan;
+ const {fields,message}=kissRequirements(tech,plan,kk.checked,$(".ksep",b).checked);
+ if(message)return {targets:[kk],message};
+ const targets=fields.filter(f=>!kissFieldValid(f,$("."+f,b).value)).map(f=>$("."+f,b));
+ return {targets,message:!kk.checked&&targets.length?"Укажите диаметр БК для сминания.":""};
+}
 const kissRoute=b=>{const m=$(".bm",b).value;return [TRM(m)?TRK(m):m,$(".bs2",b).value]};
 const kissLabels=b=>{const m=$(".bm",b).value,s=$(".bs2",b).value;return [TRM(m)?(TB(m)==="tr"?"ствол ЛКА":BNm(TB(m)))+"-"+BNm(TRK(m)):ag(m)?BNm(m):"",ag(s)?BNm(s):""]};
 function kissRemap(values,oldRoute,route){
@@ -87,9 +103,10 @@ function paintKissLabels(b){
  const labels=kissLabels(b);
  for(const line of $$("[data-kiss-role]",b)){
   const i=+line.dataset.kissRole,label=labels[i],stage=line.dataset.kissStage==="inter"?"Промежуточный киссинг":$(".ksep",b).checked?"Финальный киссинг":"Киссинг";
-  const name=$(".bk",line);if(name.textContent!==label)name.textContent=label;
+  const crushOnly=b.kissPlan?.crush&&$(".bt",b).value==="crush"&&!$(".kk",b).checked&&i===0&&line.dataset.kissStage==="final";
+  const name=$(".bk",line),caption=crushOnly?CRUSH_BALLOON:label;if(name.textContent!==caption)name.textContent=caption;
   for(const [j,input] of $$("input",line).entries()){
-   const hint=stage+" · "+label+(j?", давление, атм":", диаметр БК, мм");
+   const hint=crushOnly&&!j?CRUSH_BALLOON+", диаметр, мм":stage+" · "+label+(j?", давление, атм":", диаметр БК, мм");
    if(input.getAttribute("aria-label")!==hint)input.setAttribute("aria-label",hint);const title=[hint,input.getAttribute("aria-description")].filter(Boolean).join(" · ");if(input.title!==title)input.title=title;
   }
  }
@@ -116,7 +133,15 @@ function syncKissState(root,plan,flag,kk,read){
  return split;
 }
 function paintSavedKiss(b,plan){
- const flag=$(".ksep",b),kk=$(".kk",b).checked,root=$(".kc",b);
+ const toggle=$(".kk",b),flag=$(".ksep",b),kk=toggle.checked,root=$(".kc",b),tech=$(".bt",b).value;
+ b.kissPlan=plan;
+ root.classList.toggle("crush-only",!kk&&tech==="crush"&&!!plan?.crush);
+ const message=kissRequirements(tech,plan,kk,false).message;
+ const note=$(".kiss-required-note",root);
+ note.id="dk-kiss-"+b.dataset.seq;
+ note.hidden=!message;
+ note.textContent=message||"";
+ if(message)toggle.setAttribute("aria-describedby",note.id);else toggle.removeAttribute("aria-describedby");
  if(!syncKissState(root,plan,flag.checked,kk,f=>$("."+f,b))&&flag.checked){
   flag.checked=false;for(const f of KINTER)$("."+f,b).value="";
  }
@@ -136,7 +161,7 @@ function savedKissRow(i,inter=false){
 }
 function addBif(k,explicit=false){if(!arteryAvailable(k))return;const sr=$(`.srow[data-k=${k}]`),d=document.createElement("div");d.className="bifb line";d.dataset.src=k;d.dataset.seq=++SEQ;if(explicit)d.dataset.bfPick="1";
 d.innerHTML=`<div class="bhd"><b class="l bt0">Бифуркация</b><button type="button" class="sm bf-edit">Изменить</button><button type="button" class="sm kt-help" data-kt-tour="bif" aria-label="Как заполнить бифуркацию" title="Как заполнить бифуркацию">?</button><b class="bnm"></b><select class="bt" tabindex="-1">${BTO().map(v=>`<option value="${v}">${BTL[v]}`).join("")}</select><span class="bfg"><span class="bf"><span class="l lbm">осн.</span><span class="br"><select class="bm" tabindex="-1">${bfOpt(BFO[k].m)}</select><button class="bw wm bwa" type="button" hidden data-bfadd="m" tabindex="-1">+ стент</button></span><label class="c swc bpv" hidden title="в основной ветви — ранее установленный стент: боковая ветвь отходит от стентированного участка, новый стент только в боковую"><input type="checkbox" class="bprv" tabindex="-1">ранее уст. стент</label></span><span class="bf"><span class="l lbs">бок.</span><span class="br"><select class="bs2" tabindex="-1">${bfOpt(BFO[k].s||BFO[k].m)}</select><button class="bw ws bwa" type="button" hidden data-bfadd="s" tabindex="-1">+ стент</button></span></span></span><span class="bsp"></span><input class="bord" placeholder="порядок" tabindex="-1" hidden><button class="sm bxd" data-delbf="1" tabindex="-1" title="убрать бифуркацию">✕</button></div>
-<div class="bb4"><div class="bc bpre"><input class="bpre2on" type="checkbox" hidden><span class="bh3">Предилатация ${bfPre2Button(true,'aria-expanded="false"')}${bfPre2Button(false)}</span><div class="brw"><span class="u"><input class="bpb" value="2,0" title="баллон предилатации бифуркации, мм"><i>мм</i></span><span class="u"><input class="bpq atm" value="12" tabindex="-1" title="давление предилатации, атм"><i>атм</i></span></div><div class="bpre2-reveal"><div><div class="brw bpre2-row"><span class="u"><input class="bpb2" inputmode="decimal" placeholder="–" title="Второй БК предилатации, мм" aria-label="Второй БК предилатации, мм"><i>мм</i></span><span class="u"><input class="bpq2 atm" inputmode="decimal" value="12" title="Давление второго БК предилатации, атм" aria-label="Давление второго БК предилатации, атм"><i>атм</i></span></div></div></div></div><div class="bc kc"><input type="checkbox" class="ksep" hidden><span class="bh3">«Киссинг» ${cb("kk","","ksw").replace('type="checkbox"','type="checkbox" checked')}${kissPlus()}</span><div class="kiss-reveal"><div><div class="kiss-stage">Промежуточный ${kissRemove()}</div>${savedKissRow(0,true)}${savedKissRow(1,true)}<div class="kiss-stage kiss-final-caption">Финальный</div></div></div>${savedKissRow(0)}${savedKissRow(1)}<span class="kno">не выполнялся</span></div><div class="bc"><span class="bh3">ПОТ</span><div class="brw"><span class="bnc">NC</span><span class="u"><input class="pb" title="баллон NC для проксимальной оптимизации, мм"><i>мм</i></span><span class="u"><input class="pp atm" value="12" tabindex="-1" title="давление, атм"><i>атм</i></span></div></div></div><div class="bfrc" hidden><span class="bh3 bfrl">ФРК бок.</span><span class="u"><input class="bfv" inputmode="decimal" title="ФРК/МРК боковой ветви после стента основной ветви"></span><span class="bfs_"></span></div>`;
+<div class="bb4"><div class="bc bpre"><input class="bpre2on" type="checkbox" hidden><span class="bh3">Предилатация ${bfPre2Button(true,'aria-expanded="false"')}${bfPre2Button(false)}</span><div class="brw"><span class="u"><input class="bpb" value="2,0" title="баллон предилатации бифуркации, мм"><i>мм</i></span><span class="u"><input class="bpq atm" value="12" tabindex="-1" title="давление предилатации, атм"><i>атм</i></span></div><div class="bpre2-reveal"><div><div class="brw bpre2-row"><span class="u"><input class="bpb2" inputmode="decimal" placeholder="–" title="Второй БК предилатации, мм" aria-label="Второй БК предилатации, мм"><i>мм</i></span><span class="u"><input class="bpq2 atm" inputmode="decimal" value="12" title="Давление второго БК предилатации, атм" aria-label="Давление второго БК предилатации, атм"><i>атм</i></span></div></div></div></div><div class="bc kc"><input type="checkbox" class="ksep" hidden><span class="bh3">«Киссинг» ${cb("kk","","ksw").replace('type="checkbox"','type="checkbox" role="switch" aria-label="Киссинг" checked')}${kissPlus()}</span><div class="kiss-reveal"><div><div class="kiss-stage">Промежуточный ${kissRemove()}</div>${savedKissRow(0,true)}${savedKissRow(1,true)}<div class="kiss-stage kiss-final-caption">Финальный</div></div></div>${savedKissRow(0)}${savedKissRow(1)}<span class="kno">не выполнялся</span><span class="kiss-required-note" hidden></span></div><div class="bc"><span class="bh3">ПОТ</span><div class="brw"><span class="bnc">NC</span><span class="u"><input class="pb" title="баллон NC для проксимальной оптимизации, мм"><i>мм</i></span><span class="u"><input class="pp atm" value="12" tabindex="-1" title="давление, атм"><i>атм</i></span></div></div></div><div class="bfrc" hidden><span class="bh3 bfrl">ФРК бок.</span><span class="u"><input class="bfv" inputmode="decimal" title="ФРК/МРК боковой ветви после стента основной ветви"></span><span class="bfs_"></span></div>`;
 PRESSURES.apply(d);$(".bfs",sr).append(d);const t0=$(".srow[data-k=tr] .trs"),bm0=k=="tr"?"tr-"+(t0?t0.value:"pm"):k=="pka"?"pka-zmzhv":k;$(".bm",d).value=bm0;$(".bs2",d).value=sideFor(k,bm0);if(!explicit)$$(".ebf",sr).forEach(x=>x.checked=true);return d}
 function bifPrev(C,ent){const M=PAR[C];if(!M||!BFO[M])return null;const msr=$(`.srow[data-k=${M}]`);if(!msr)return null;let b=$$(".bifb").find(x=>x.dataset.src==M&&$(".bs2",x).value==C);if(!b){addBif(M);b=$$(`.bifb[data-src=${M}]`,msr).pop()}if(!b)return null;
 const sr=$(`.srow[data-k=${C}]`),es=sr?$$(".ent:not(.bap)",sr):[],e=ent||es.find(x=>$(".eo2",x)&&$(".eo2",x).checked&&!$(".ebf",x).checked)||es.find(x=>!$(".ebf",x).checked);es.forEach(x=>{if(x!==e&&$(".ebf",x).checked&&bfOfE(x)===b)$(".ebf",x).checked=false});if(e){e.dataset.bfx=b.dataset.seq;$(".ebf",e).checked=true}

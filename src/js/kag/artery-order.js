@@ -234,27 +234,36 @@ STENT_MINI.sceneEngine.renderBif=BIF_SCENE.render;
 function diagram(b,tech){return BIF_SCENE.render(b,tech,{template:true}).html}
 function bfChoiceDiagram(b,tech){return diagram(b,tech)}
 window.bifArt=diagram;
+function focusMissingField(field){
+ if(!field?.isConnected)return;
+ if(TAB==="out")setTab("in");
+ const card=field.closest(".bifb");
+ if(card){card.classList.remove("fold14");$(".foldButton14",card)?.setAttribute("aria-expanded","true")}
+ const target=field.closest(".ksw")||field;
+ bfCancelScroll();bfHoverUntil=performance.now()+250;
+ try{target.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"})}catch(_){ERR(_)}
+ if(field.getClientRects().length&&getComputedStyle(field).visibility==="visible")field.focus({preventScroll:true});
+}
+window.BFFOCUSMISS=focusMissingField;
 window.bifMini=(b,nums)=>{
  const head=$(".bhd",b),tech=$(".bt",b).value,side=$(".bs2",b).value;
  let fold=$('.foldButton14',head);
  if(!fold){fold=document.createElement('button');fold.className='foldButton14';head.append(fold)}
  fold.setAttribute('aria-expanded',String(!b.classList.contains('fold14')));
  const field=q=>$(q,b)?.value||'';
- fold.textContent=[$('.bm',b).selectedOptions[0]?.text+' / '+$('.bs2',b).selectedOptions[0]?.text,BTL[tech],nums.map(x=>'№ '+x[0]).join(', '),field('.k1')&&'Киссинг '+d1(field('.k1'))+' / '+d1(field('.k2')),field('.pb')&&'ПОТ '+d1(field('.pb'))].filter(Boolean).join(' · ');
+ fold.textContent=[$('.bm',b).selectedOptions[0]?.text+' / '+$('.bs2',b).selectedOptions[0]?.text,BTL[tech],nums.map(x=>'№ '+x[0]).join(', '),$('.kk',b).checked&&field('.k1')&&'Киссинг '+d1(field('.k1'))+' / '+d1(field('.k2')),field('.pb')&&'ПОТ '+d1(field('.pb'))].filter(Boolean).join(' · ');
  let missing=$('.bifKissMissing',head);
  if(!missing){
   missing=document.createElement('button');missing.type='button';missing.className='bifKissMissing';
   head.append(missing);
   missing.onclick=e=>{
    e.stopPropagation();
-   b.classList.remove('fold14');fold.setAttribute('aria-expanded','true');
-   const field=quickKissPending(b)?quickKissMissing(b)[0]:[...($(".ksep",b).checked?KINTER:[]),...KFINAL].map(f=>$("."+f,b)).find(el=>el&&!el.value.trim());
-   field?.focus();
+   focusMissingField(savedKissIssues(b).targets[0]);
   };
  }
- const missingCount=quickKissPending(b)?quickKissMissing(b).length:$('.kk',b)?.checked?[...($(".ksep",b).checked?KINTER:[]),...KFINAL].filter(f=>!field('.'+f).trim()).length:0;
+ const {targets,message}=savedKissIssues(b),missingCount=targets.length;
  missing.hidden=!missingCount;
- missing.textContent=missingCount?'Киссинг: не заполнено '+missingCount+' '+(missingCount===1?'поле':'поля'):'';
+ missing.textContent=message||(missingCount?'Киссинг: не заполнено '+missingCount+' '+(missingCount===1?'поле':'поля'):'');
  const drawing=BIF_SCENE.render(b,tech,{nums});
  let el=$(".mini11",head);
  if(!el){el=document.createElement("span");el.className="mini11";$(".bt",head).after(el)}
@@ -605,14 +614,20 @@ function wizard(b,tech){
     input.classList.toggle("req",params.bpre2on&&!(name==="bpb2"?bfPre2Size:bfPre2Pressure)(input.value));
    }
    const kissRoot=$(".kiss-wizard",body),read=f=>$("[name="+f+"]",body);
-   for(const f of KFINAL)read(f).disabled=!params.kk&&!(["crush","dk"].includes(tech)&&f.startsWith("k1"));
+   const crushOnly=!params.kk&&tech==="crush"&&!!kissPlan?.crush;
+   kissRoot.classList.toggle("crush-only",crushOnly);
+   for(const f of KFINAL)read(f).disabled=!params.kk&&!(crushOnly&&f==="k1");
+   const crushRow=read("k1").closest(".ball11"),crushLabel=$("b",crushRow);
+   crushLabel.textContent=crushOnly?CRUSH_BALLOON:kLabels[0];
+   read("k1p").hidden=crushOnly;read("k2").closest(".ball11").hidden=crushOnly;
    const split=syncKissState(kissRoot,kissPlan,params.ksep,params.kk,read);
    if(!split&&params.ksep){params.ksep=false;read("ksep").checked=false;for(const f of KINTER)read(f).value=params[f]=""}
+   const required=kissRequirements(tech,kissPlan,params.kk,split).fields;
    for(const f of [...KFINAL,...KINTER]){
-    const intermediate=KINTER.includes(f),enabled=intermediate?split:params.kk;
-    const hint=(intermediate?"Промежуточный киссинг":split?"Финальный киссинг":"Киссинг")+" · "+(f.includes("1")?kLabels[0]:kLabels[1])+(f.endsWith("p")?", давление, атм":", диаметр БК, мм");
+    const intermediate=KINTER.includes(f);
+    const hint=crushOnly&&f==="k1"?CRUSH_BALLOON+", диаметр, мм":(intermediate?"Промежуточный киссинг":split?"Финальный киссинг":"Киссинг")+" · "+(f.includes("1")?kLabels[0]:kLabels[1])+(f.endsWith("p")?", давление, атм":", диаметр БК, мм");
     const input=read(f);input.title=[hint,input.getAttribute("aria-description")].filter(Boolean).join(" · ");input.setAttribute("aria-label",hint);
-    if(intermediate||split)input.classList.toggle("req",enabled&&!input.value.trim());
+    if(intermediate||split||crushOnly)input.classList.toggle("req",required.includes(f)&&!kissFieldValid(f,input.value));
    }
   }
   for(const el of $$("input",body)){
@@ -648,8 +663,24 @@ function wizard(b,tech){
   const target=edit?.live||b;
   const g=chosen.side?.el&&bfSideGeometry(b,chosen.side.el,"side");
   if(g&&chosen.side.sideConfirmed!==g.signature&&!bfSideClin(b,chosen.side.el)){if(g.tech==="T"){index=roles.indexOf("side");show();return}else chosen.side.sideConfirmed=g.signature}
+  const message=$(".wiz-edit-message",body);
+  const say=text=>{$(".dil13",body).append(message);message.textContent=text;message.hidden=false};
+  function showInvalid(input,text){
+   say(text);
+   input.closest(".ball11").after(message);
+   input.setAttribute("aria-invalid","true");input.setAttribute("aria-describedby",message.id);input.classList.add("req");
+   input.focus({preventScroll:true});input.scrollIntoView({block:"nearest"});message.scrollIntoView({block:"nearest"});
+  }
+  const rule=kissRequirements(tech,lastPlanNumbers?.kiss,params.kk,params.ksep);
+  if(rule.message){showInvalid($("[name=kk]",body),rule.message);return}
+  for(const f of rule.fields){
+   const input=$("[name="+f+"]",body);
+   if(!kissFieldValid(f,params[f])){
+    showInvalid(input,(params[f].trim()?"Проверьте ":"Укажите ")+input.getAttribute("aria-label")+".");
+    return;
+   }
+  }
   if(edit){
-   const message=$(".wiz-edit-message",body),say=text=>{$(".dil13",body).append(message);message.textContent=text;message.hidden=false};
    if(edit.saving)return;
    try{
     if(!target.isConnected||bfEditConfig(target).some((v,i)=>v!==edit.config[i])||
@@ -671,22 +702,12 @@ function wizard(b,tech){
     const mandatory=new Set(params.bpre2on?["bpb","bpq","bpb2","bpq2"]:[]);
     if(params.bpb.trim())mandatory.add("bpq");
     if(params.pb.trim())mandatory.add("pp");
-    if(params.kk)for(const f of [...KFINAL,...(params.ksep?KINTER:[])])mandatory.add(f);
-    if(tech==="crush"||tech==="dk")for(const f of KFINAL.slice(0,2))mandatory.add(f);
     const labelOf={bpb:"диаметр БК предилатации",bpq:"давление предилатации",bpb2:"диаметр второго БК предилатации",bpq2:"давление второго БК предилатации",pb:"диаметр БК ПОТ",pp:"давление ПОТ"};
-    for(const f of ["bpb","bpq","bpb2","bpq2",...KINTER,...KFINAL,"pb","pp"]){
+    for(const f of ["bpb","bpq","bpb2","bpq2","pb","pp"]){
      const input=$("[name="+f+"]",body);
-     if(input.disabled||["bpb2","bpq2"].includes(f)&&!params.bpre2on||KINTER.includes(f)&&(!params.kk||!params.ksep))continue;
-     const n=["bpb","bpb2","k1","k2","ki1","ki2","pb"].includes(f)?PRESSURES.normDia:PRESSURES.normalize;
-     const v=params[f].trim();
-     if((v||mandatory.has(f))&&!n(v)){
-      const name=labelOf[f]||(f.endsWith("p")?"давление ":"диаметр БК ")+(KINTER.includes(f)?"промежуточного ":"финального ")+"киссинга · "+kissLabels(b)[f.includes("1")?0:1];
-      say((v?"Проверьте ":"Укажите ")+name+".");
-      input.closest(".ball11").after(message);
-      input.setAttribute("aria-invalid","true");input.setAttribute("aria-describedby",message.id);input.classList.add("req");
-      input.focus({preventScroll:true});input.scrollIntoView({block:"nearest"});message.scrollIntoView({block:"nearest"});
-      return;
-     }
+     if(input.disabled||["bpb2","bpq2"].includes(f)&&!params.bpre2on)continue;
+     const n=["bpb","bpb2","pb"].includes(f)?PRESSURES.normDia:PRESSURES.normalize,v=params[f].trim();
+     if((v||mandatory.has(f))&&!n(v)){showInvalid(input,(v?"Проверьте ":"Укажите ")+labelOf[f]+".");return}
     }
     const snapshot=bfEditCaseSnapshot(),seq=SEQ,hist=HIST.slice(),copies=[...copiedTexts].map(([id,v])=>[id,{...v}]),
      syn=JSON.parse(JSON.stringify(SYNS)),synsig=SYNSIG,oldCatalog=LS.stent;
@@ -1060,7 +1081,8 @@ function quickCommit(e,choice){
  b.dataset.quickProvisional="1";
  if(params.kk){
   b.dataset.quickKissingAuto="1";
-  for(const f of KFINAL)params[f]="";
+  params.k1=params.k2="";
+  params.k1p=params.k2p="12";
  }
  applyBifPlan(b,choices,true,{roles,keys,route:choice.route,params,edit:null,kissTouched:true,isTransition:()=>TRM(choice.route),setStart:()=>{},endInput:x=>$(choice.source==="tr"?".trt":".ext",x),endKeys:["0","1","2"],routeCard:b});
  b.classList.add("fold14");closeQuick();upd();

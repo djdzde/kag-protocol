@@ -1,0 +1,2 @@
+PASS two collapsed groups, OUT→IN global and card-local navigation, toggle then intermediate/final focus, no mutation, native Copy
+PASS Crush OFF standalone diameter only with unchanged output and Undo; DK-crush Create draft stops/focuses until K complete

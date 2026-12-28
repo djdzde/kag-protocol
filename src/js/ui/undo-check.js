@@ -9,7 +9,7 @@ try{$("main").innerHTML=h.html;flds().forEach((e,i)=>{if(e.type=="checkbox")e.ch
 SEQ=h.seq;OwnText.restore(h.own);for(const k in SYNS)delete SYNS[k];Object.assign(SYNS,JSON.parse(h.syns));SYNSIG=h.ssig;relist();upd(1)}finally{UNDOING=0}if(window.CNTPAINT)CNTPAINT();
 $("#undo").disabled=HIST.length<2;try{window.scrollTo(0,y);$(".out").scrollTop=oy}catch(_){ERR(_)}}
 window.MVAL=kd=>{const f=kd=="ФРК";return $$("#arts .row").some(r=>!r.classList.contains("hid")&&!r.hidden&&$(f?".fr":".mr",r)&&$(f?".fr":".mr",r).checked&&(physReadings(r)?.some(x=>x.kind===kd)??($(f?".fv":".mv",r).value.trim()!=="")))||(on("stent")&&$$(".srow:not(.hid) .bifb .bfv").some(i=>i.value.trim()!==""&&(on("frk")?"ФРК":"МРК")==kd&&!(i.closest(".bfrc")||{}).hidden))||(on("stent")&&$$(".srow:not(.hid) .ent .fcc").some(c=>$(".fck",c).value==kd&&$(".fcv",c).value.trim()!==""))};
-function reqMark(){$$(".req").forEach(e=>e.classList.remove("req"));const bad=[],m=(e,c)=>{if(e&&c){e.classList.add("req");bad.push(e)}},em=e=>!!e&&e.value.trim()==="";
+function reqMark(){$$(".req").forEach(e=>e.classList.remove("req"));const bad=[],m=(e,c)=>{if(e&&c&&!bad.includes(e)){e.classList.add("req");bad.push(e)}},em=e=>!!e&&e.value.trim()==="";
 if(on("stent"))$$(".ent.recan .rc-sub").forEach(f=>{const e=f.closest(".ent");m(f,!recanSites(e.closest(".srow").dataset.k).includes(Number($(".rc-seg",e).value)))});
 if(on("stent"))$$(".srow:not(.hid) .ent.bap.kiss .kiss-grid input").forEach(e=>m(e,em(e)));
 $$(".row").forEach(r=>{if(r.classList.contains("hid")||r.hidden)return;const c=q=>$(q,r),k=q=>!!(c(q)&&c(q).checked);
@@ -31,7 +31,7 @@ if(on("stent"))for(const flag of $$(".srow:not(.hid) .bpre2on:checked")){
  const first=$(".bpb",g),p=$(".bpq",g);m(first,em(first));m(p,em(p));
 }
 $$(".srow:not(.hid) .ent:not(.bap)").forEach(e=>m($(".ez",e),$(".ez",e).value.replace(/\D/g,"").length<3));
-$$(".srow:not(.hid) .bifb").forEach(b=>{if(quickKissPending(b))quickKissMissing(b).forEach(e=>m(e,e.matches(".atm")||!em(e)));const kk=$(".kk",b).checked,t=$(".bt",b).value;m($(".k1",b),(kk||t=="crush"||t=="dk")&&em($(".k1",b)));m($(".k2",b),kk&&em($(".k2",b)));if(kk&&$(".ksep",b).checked)for(const f of [...KINTER,...KFINAL])m($("."+f,b),em($("."+f,b)))});
+$$(".srow:not(.hid) .bifb").forEach(b=>savedKissIssues(b).targets.forEach(e=>m(e,true)));
 $$(".srow:not(.hid) .bifb").forEach(b=>{const bmv=$(".bm",b).value,mtv=TRM(bmv)?TRK(bmv):bmv,bsv=$(".bs2",b).value,tech=$(".bt",b).value,mem=$$(".srow:not(.hid) .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b);
 const tg=e=>{const special=bfSideGeometry(b,e,e.dataset.bfPickRole);if(special)return bfSideClin(b,e)?special.side:"";const k=e.closest(".srow").dataset.k;return TRM(bmv)&&k==TB(bmv)?(k=="tr"?$(".trs",e).value:$(".etx",e).checked?$(".exb",e).value:k):k=="tr"?"tr":k},pv_=!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),nm0=mem.filter(e=>tg(e)==mtv).length,nm=nm0+(pv_?1:0),ns=mem.filter(e=>tg(e)==bsv).length,oth=mem.length-nm0-ns,ml=mem.length+(pv_?1:0);{const wm=$(".wm",b),ws=$(".ws",b);if(!b.dataset.bfPick){if(wm)bfLegacyRoleControls(b,"main",wm,nm===0);if(ws)bfLegacyRoleControls(b,"side",ws,tech!=="prov"&&ns===0)}}
 const bad2=tech=="prov"?(ns>0||oth>0||nm>1):(ml>2||oth>0||nm>1||ns>1),one=tech!="prov"&&ml==1&&!bad2;
