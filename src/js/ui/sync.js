@@ -9,11 +9,11 @@ function syncOccCopy(names,pci,combined){
   const b=$(`[data-c=${id}]`),note=$(`#occ-copy-${id}`);
   const routeBlocked=rcaCopyBlocked(id,pending);
   const ostiumBlocked=missingOstium&&id==="o2";
-  const kissBlocked=quickKissCopyBlocked(id);
-  const blocked=routeBlocked||ostiumBlocked||kissBlocked||!!msg&&!pci&&(id==="o1"||id==="o3"||id==="o2"&&combined);
+  const quickRouteBlocked=quickProvisionalRouteBlocked(id),sizeBlocked=quickProvisionalSizeBlocked(id),kissBlocked=quickKissCopyBlocked(id);
+  const blocked=routeBlocked||ostiumBlocked||quickRouteBlocked||sizeBlocked||kissBlocked||!!msg&&!pci&&(id==="o1"||id==="o3"||id==="o2"&&combined);
   syncUiProp(b,"disabled",blocked);
   syncUiProp(note,"hidden",!blocked);
-  syncUiProp(note,"textContent",routeBlocked?RCA_TRANSITION_NOTICE:ostiumBlocked?OSTIUM_NOTICE:kissBlocked?QUICK_KISS_NOTICE:blocked?msg:"");
+  syncUiProp(note,"textContent",routeBlocked?RCA_TRANSITION_NOTICE:ostiumBlocked?OSTIUM_NOTICE:quickRouteBlocked?QUICK_ROUTE_NOTICE:sizeBlocked?QUICK_SIZE_NOTICE:kissBlocked?QUICK_KISS_NOTICE:blocked?msg:"");
   if(blocked){
    if(b.getAttribute("aria-describedby")!==note.id)b.setAttribute("aria-describedby",note.id);
    if(b.classList.contains("cpd")){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}
@@ -39,7 +39,7 @@ $$("[data-branch-add]").forEach(b=>{
 $$("#adda [data-add]").forEach(b=>{const h=row(b.dataset.add).classList.contains("hid");b.classList.toggle("onb",!h);b.title=h?"показать артерию":"спрятать артерию"});
 $("#cat2").hidden=!on("c2on");$("#strw").hidden=on("oks");
 $("#syn").hidden=!on("synon");$("#synp").hidden=!on("synon");
-$$(".ent").forEach(en=>{const x=$(".etx",en);if(!x)return;const sb=$(".exb",en),st=$(".ext",en),ib=$(".ebf",en).checked&&!!bfOfE(en),pb=(()=>{const kk=en.closest(".srow").dataset.k,bb=ib&&bfOfE(en);if(!bb)return false;const v=$(".bm",bb).value;return TRM(v)&&TB(v)==kk&&x.checked})();x.closest("label").hidden=false;x.closest("label").classList.toggle("bfoff",ib);sb.hidden=false;sb.classList.toggle("vh",!x.checked);sb.classList.toggle("bfoff",ib);st.hidden=false;st.classList.toggle("vh",!x.checked&&!pb);st.classList.toggle("bfoff",ib&&!pb);if(en.closest(".srow").dataset.k==="pka"){syncRcaTransition(en,x,sb,st);for(const o of sb.options)syncUiProp(o,"textContent",BNm(o.value))}else{[...sb.options].forEach(o=>{syncUiProp(o,"hidden",!vis(o.value));syncUiProp(o,"textContent",BNm(o.value))});if(sb.selectedOptions[0]&&sb.selectedOptions[0].hidden){const f=[...sb.options].find(o=>!o.hidden);if(f)sb.value=f.value}}});$$(".ent").forEach(en=>{
+$$(".ent").forEach(en=>{const x=$(".etx",en);if(!x)return;const sb=$(".exb",en),st=$(".ext",en),ib=$(".ebf",en).checked&&!!bfOfE(en),pb=(()=>{const kk=en.closest(".srow").dataset.k,bb=ib&&bfOfE(en);if(!bb)return false;const v=$(".bm",bb).value;return TRM(v)&&TB(v)==kk&&x.checked})();x.closest("label").hidden=false;x.closest("label").classList.toggle("bfoff",ib);sb.hidden=false;sb.classList.toggle("vh",!x.checked);sb.classList.toggle("bfoff",ib);st.hidden=false;st.classList.toggle("vh",!x.checked&&!pb);st.classList.toggle("bfoff",ib&&!pb);if(en.closest(".srow").dataset.k==="pka"){syncRcaTransition(en,x,sb,st);for(const o of sb.options)syncUiProp(o,"textContent",BNm(o.value))}else{[...sb.options].forEach(o=>{syncUiProp(o,"hidden",!vis(o.value));syncUiProp(o,"textContent",BNm(o.value))});const dest=transitionDefault(en,sb,ib&&quickProvisionalGroup(bfOfE(en)));if(dest&&sb.value!==dest)sb.value=dest}});$$(".ent").forEach(en=>{
  const c=$(".ebf",en),l=c?.closest("label");if(!l)return;
  const cs=bfCands(en.closest(".srow").dataset.k),b=c.checked?bfOfE(en):null;
  const state=!b?window.BFQUICKSTATE?.(en):null,active=!!b&&$(".bt",b).value==="prov";

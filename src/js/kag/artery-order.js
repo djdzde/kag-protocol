@@ -497,14 +497,16 @@ function applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTo
   target.dataset.kissRoute=JSON.stringify(kissRoute(routeCard));
   return ids;
  }
-function bifPlanValid(card,roles,choices,keys,exactOnly=false){
+function bifPlanValid(card,roles,choices,keys,exactOnly=false,quickExisting=false){
+ // Only the existing single implant selected by Quick Provisional may be unfinished.
+ const quick=quickExisting&&exactOnly&&roles.length===1&&roles[0]==="main"&&$(".bt",card).value==="prov";
  const chosen=roles.map(role=>choices[role]?.el).filter(Boolean);
  return new Set(chosen).size===chosen.length&&roles.every(role=>{
   const c=choices[role];if(!c)return false;
   if(!c.el)return !exactOnly&&!!$('.srow[data-k="'+keys[role]+'"]')&&!!wizardStentSize(c.size);
-  if(!c.el.isConnected||!wizardStentSize(c.size??$(".ez",c.el).value))return false;
+  if(!c.el.isConnected||!quick&&!wizardStentSize(c.size??$(".ez",c.el).value))return false;
   const info=bfPickInfo(card,role,c.el);
-  return info.exact||!exactOnly&&info.canSet;
+  return info.exact||(!exactOnly||quick)&&info.canSet;
  });
 }
 function bfEditCatalogOptions(names){
@@ -1054,15 +1056,22 @@ function quickOptions(e){
  if(!e?.isConnected||!e.matches(".ent:not(.bap):not(.recan):not([data-dual-role])")||e.closest(".srow")?.classList.contains("hid"))return [];
  const source=e.closest(".srow").dataset.k,base=BFO[source];
  if(!base||!arteryAvailable(source)||$(".ebf",e)?.checked||e.dataset.bfx||unresolvedRcaTransition(e))return [];
- const loc=bfFailureLocation(e),route=loc.transition?source+"-"+loc.target:source;
- if(!base.m.includes(route)||!arteryAvailable(loc.transition?loc.target:source)||loc.transition&&!vis(loc.target))return [];
- const sides=source==="tr"||source==="pka"?[sideFor(source,route)]:TRM(route)?[source]:(base.s||[]).filter(k=>k!==source);
+ const loc=bfFailureLocation(e),branch=$(source==="tr"?".trs":".exb",e);
+ if(!branch)return [];
+ const dest=transitionDefault(e,branch,true);
+ // Native LM/RCA Provisional always has an actual transition. For LAD/LCx
+ // an ordinary straight implant stays straight: the selected branch is side.
+ const crossover=loc.transition||source==="tr"||source==="pka";
+ const route=crossover?source+"-"+dest:source;
+ if(!dest||!base.m.includes(route)||!arteryAvailable(dest)||!vis(dest))return [];
+ const side=source==="tr"||source==="pka"?sideFor(source,route):crossover?source:dest;
  const used=new Set($$(".bifb").map(b=>quickJunction(b.dataset.src,$(".bm",b).value,$(".bs2",b).value)));
- return sides.filter(side=>side&&vis(side)&&arteryAvailable(side)&&!used.has(quickJunction(source,route,side))).map(side=>({source,route,side}));
+ if(!side||!base.s.includes(side)||!arteryAvailable(side)||!vis(side)||used.has(quickJunction(source,route,side)))return [];
+ return [{source,route,side}];
 }
 window.BFQUICKSTATE=e=>{
  const source=e?.closest(".srow")?.dataset.k,choices=quickOptions(e);
- return {show:!!BFO[source],choices,reason:!choices.length?"Нет доступной бифуркации для выбранной локализации стента":!wizardStentSize($(".ez",e)?.value)?"Сначала укажите размер стента":""};
+ return {show:!!BFO[source],choices,reason:!choices.length?"Нет доступной бифуркации для выбранной локализации стента":""};
 };
 let quickPopup=null,quickEntry=null;
 function closeQuick(focus=false){
@@ -1077,8 +1086,9 @@ function quickCommit(e,choice){
  $(".bm",b).value=choice.route;$(".bs2",b).value=choice.side;$(".bt",b).value="prov";
  const roles=["main"],keys={main:choice.source,side:choice.side},choices={main:{el:e}},params={kk:QuickKissing.preferred(),bpre2on:false,ksep:false};
  for(const f of ["bpb","bpq","bpb2","bpq2",...KFINAL,...KINTER,"pb","pp"])params[f]=$("."+f,b).value;
- if(!bifPlanValid(b,roles,choices,keys,true)){b.remove();SEQ=seq;closeQuick(true);return false}
+ if(!bifPlanValid(b,roles,choices,keys,true,true)){b.remove();SEQ=seq;closeQuick(true);return false}
  b.dataset.quickProvisional="1";
+ b.dataset.bfNoAutomain="1";
  if(params.kk){
   b.dataset.quickKissingAuto="1";
   params.k1=params.k2="";

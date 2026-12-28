@@ -110,7 +110,7 @@ function restoreAccessGuideEditor(){
 function copyOutput(button,trusted){
  const id=button.dataset.c,field=$("#"+id);
  if(id==="o2")finishCellEdit();
- if(quickKissCopyBlocked(id))return;
+ if(quickProvisionalCopyBlocked(id))return;
  const raw=field.value,text=OwnText.copyValue(id),generated=GEN[id],ownEvidence=OwnText.copyEvidence(id);if(text===null)return;
  const request=copyRequests.get(id)||{started:0,confirmed:0};
  copyRequests.set(id,request);
@@ -129,7 +129,7 @@ function copyOutput(button,trusted){
  };
  const fallback=()=>{
   // A pending automatic K may produce the same text as K OFF; validate again before writing.
-  if(quickKissCopyBlocked(id)||copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==raw||OwnText.copyValue(id)!==text)return;
+  if(quickProvisionalCopyBlocked(id)||copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==raw||OwnText.copyValue(id)!==text)return;
   const active=document.activeElement;
   let copied=false;
   let holder=null;

@@ -30,12 +30,12 @@ if(on("stent"))for(const flag of $$(".srow:not(.hid) .bpre2on:checked")){
  m(diam,!bfPre2Size(diam.value));m(pressure,!bfPre2Pressure(pressure.value));
  const first=$(".bpb",g),p=$(".bpq",g);m(first,em(first));m(p,em(p));
 }
-$$(".srow:not(.hid) .ent:not(.bap)").forEach(e=>m($(".ez",e),$(".ez",e).value.replace(/\D/g,"").length<3));
+$$(".srow:not(.hid) .ent:not(.bap)").forEach(e=>m($(".ez",e),$(".ez",e).value.replace(/\D/g,"").length<3||quickDraftMember(e)));
 $$(".srow:not(.hid) .bifb").forEach(b=>savedKissIssues(b).targets.forEach(e=>m(e,true)));
 $$(".srow:not(.hid) .bifb").forEach(b=>{const bmv=$(".bm",b).value,mtv=TRM(bmv)?TRK(bmv):bmv,bsv=$(".bs2",b).value,tech=$(".bt",b).value,mem=$$(".srow:not(.hid) .ent").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b);
 const tg=e=>{const special=bfSideGeometry(b,e,e.dataset.bfPickRole);if(special)return bfSideClin(b,e)?special.side:"";const k=e.closest(".srow").dataset.k;return TRM(bmv)&&k==TB(bmv)?(k=="tr"?$(".trs",e).value:$(".etx",e).checked?$(".exb",e).value:k):k=="tr"?"tr":k},pv_=!!($(".bprv",b)&&$(".bprv",b).checked&&!$(".bpv",b).hidden),nm0=mem.filter(e=>tg(e)==mtv).length,nm=nm0+(pv_?1:0),ns=mem.filter(e=>tg(e)==bsv).length,oth=mem.length-nm0-ns,ml=mem.length+(pv_?1:0);{const wm=$(".wm",b),ws=$(".ws",b);if(!b.dataset.bfPick){if(wm)bfLegacyRoleControls(b,"main",wm,nm===0);if(ws)bfLegacyRoleControls(b,"side",ws,tech!=="prov"&&ns===0)}}
 const bad2=tech=="prov"?(ns>0||oth>0||nm>1):(ml>2||oth>0||nm>1||ns>1),one=tech!="prov"&&ml==1&&!bad2;
-if(bad2){m(b,true);mem.forEach(e=>m(e,true));b.title="Стенты бифуркации не соответствуют выбранной технике: нужен один стент в основной и один в боковой ветви"}else if(one||!mem.length){m(b,true);b.title=mem.length?"Для этой техники нужен второй стент бифуркации"+($(".bpv",b).hidden?"":" (или отметьте «ранее уст. стент», если основная ветвь стентирована ранее)"):"В бифуркацию не включён ни один стент"}else b.title=""});
+if(bad2){m(b,true);mem.forEach(e=>m(e,true));b.title="Стенты бифуркации не соответствуют выбранной технике: нужен один стент в основной и один в боковой ветви"}else if(one||!mem.length){m(b,true);b.title=mem.length?"Для этой техники нужен второй стент бифуркации"+($(".bpv",b).hidden?"":" (или отметьте «ранее уст. стент», если основная ветвь стентирована ранее)"):"В бифуркацию не включён ни один стент"}else b.title="";if(quickProvisionalRouteInvalid(b)){m(b,true);b.title=QUICK_ROUTE_NOTICE}});
 m($("#cat2"),on("c2on")&&em($("#cat2")))}
 m($("#dom"),vis("zmo")&&$("#dom").value=="п");
 $$("#dtray .dxc").forEach(x=>{x.classList.add("req");bad.push(x)});MISS=bad;const b=$("#miss");b.hidden=!bad.length;b.textContent="не заполнено: "+bad.length;warnMark()}

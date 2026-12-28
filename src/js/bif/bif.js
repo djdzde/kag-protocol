@@ -173,8 +173,8 @@ function bfDissolve(b){
  if(!b?.isConnected)return false;
  const members=$$(".srow .ent,.srow .bent").filter(e=>e.dataset.bfx===b.dataset.seq||!e.dataset.bfx&&!b.dataset.bfPick&&$(".ebf",e)?.checked&&bfOfE(e)===b);
  for(const e of members){
-  // A dissolved group leaves the actual physical implant route intact.
-  delete e.dataset.bfPickTransition;delete e.dataset.bfauto;delete e.dataset.bfKeepFailedRoute;
+  // Keep explicit physical routes; restore a route imposed solely by Quick Provisional.
+  if(b.dataset.quickProvisional!=="1")delete e.dataset.bfPickTransition;delete e.dataset.bfauto;delete e.dataset.bfKeepFailedRoute;
   bfPickClear(e);
  }
  b.remove();upd();return true;
@@ -537,7 +537,7 @@ for(const type of ["input","change"])document.addEventListener(type,e=>{
 },true);
 const bfKeepRoute=(b,e)=>e.dataset.bfKeepFailedRoute===JSON.stringify([b.dataset.seq,$(".bm",b).value,$(".bs2",b).value,$(".bt",b).value]);
 function autoBif(){$$(".bifb").forEach(b=>{const src=b.dataset.src,bm=$(".bm",b),bs=$(".bs2",b),cu=$(".bt",b).value=="cul";$(".lbm",b).textContent=cu?"1-й стент":"осн.";$(".lbs",b).textContent=cu?"2-й стент":"бок.";{const nm=$(".bnm",b);if(nm){const o_=$(".bm",b).selectedOptions[0],sd=$(".bs2",b).value;nm.textContent=(o_?o_.textContent:"")+(sd?" / "+BNm(sd):"")}}
-[bm,bs].forEach(sel=>{[...sel.options].forEach(o=>{const kk=TRM(o.value)?TRK(o.value):o.value;o.hidden=!(vis(kk)||ohid(kk))});if(sel.selectedOptions[0]&&sel.selectedOptions[0].hidden){const f=[...sel.options].find(o=>!o.hidden);if(f)sel.value=f.value}});
+[bm,bs].forEach(sel=>{[...sel.options].forEach(o=>{const kk=TRM(o.value)?TRK(o.value):o.value;o.hidden=!(vis(kk)||ohid(kk))});if(!quickProvisionalGroup(b)&&sel.selectedOptions[0]&&sel.selectedOptions[0].hidden){const f=[...sel.options].find(o=>!o.hidden);if(f)sel.value=f.value}});
 if((TRM(bm.value)?TRK(bm.value):bm.value)==bs.value){const pm_=b.dataset.pm,ps_=b.dataset.ps,mk=TRM(bm.value)?TRK(bm.value):bm.value;
 if(pm_&&ps_&&mk!==pm_){const o=[...bs.options].find(o=>o.value==pm_&&!o.hidden);if(o)bs.value=pm_}
 else if(pm_&&ps_&&bs.value!==ps_){const o=[...bm.options].find(o=>!o.hidden&&(TRM(o.value)?TRK(o.value):o.value)==ps_);if(o)bm.value=o.value}}

@@ -38,6 +38,14 @@ const RCA_TRANSITION_NOTICE="ПКА: уточните переход стент�
 function rcaDestinationEligible(k){
  return XB.pka.includes(k)&&$("#dom").value!=="л"&&!!row(k)&&(vis(k)||OZ(k));
 }
+// The ordinary transition selector and quick Provisional share its selected
+// valid branch (or the first eligible option when no valid selection exists).
+function transitionDefault(e,branch,preserveInvalid=false){
+ const source=e.closest(".srow").dataset.k,toggle=$(source==="tr"?".tr1":".etx",e);
+ const available=opt=>source==="pka"?rcaDestinationEligible(opt.value):arteryAvailable(opt.value)&&vis(opt.value);
+ const options=[...branch.options].filter(available);
+ return options.some(o=>o.value===branch.value)?branch.value:preserveInvalid&&toggle?.checked?"":options[0]?.value||"";
+}
 function unresolvedRcaTransition(e){
  return e?.closest(".srow")?.dataset.k==="pka"&&e.matches(".ent:not(.bap):not(.recan)")&&
   $(".etx",e)?.checked&&!rcaDestinationEligible($(".exb",e)?.value);
@@ -54,6 +62,7 @@ function rcaCopyBlocked(id,pending=rcaExportPending()){
 }
 function syncRcaTransition(e,toggle,branch,third){
  const eligible=[...branch.options].filter(o=>rcaDestinationEligible(o.value));
+ if(!toggle.checked){const dest=transitionDefault(e,branch);if(dest&&branch.value!==dest)branch.value=dest}
  const pending=unresolvedRcaTransition(e);
  for(const o of branch.options)syncUiProp(o,"hidden",!eligible.includes(o));
  syncUiProp(toggle,"disabled",!eligible.length);

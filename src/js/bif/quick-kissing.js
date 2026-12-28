@@ -63,3 +63,41 @@ function quickKissCopyBlocked(id){
   (!separateOstia()||!lmBifurcation(b))&&quickKissPending(b));
 }
 const QUICK_KISS_NOTICE="Укажите диаметры и давление для киссинга или выключите его.";
+
+// Saved quick Provisional may exist before its physical implant has a valid
+// size. Keep the card editable, but never narrate/export it as completed.
+function quickProvisionalGroup(b){
+ return b?.dataset.quickProvisional==="1"&&$(".bt",b).value==="prov";
+}
+function quickDraftMember(e){
+ if(!e?.dataset.bfx||!$(".ebf",e)?.checked||e.classList.contains("bap"))return false;
+ const b=bfOfE(e);
+ return b?.dataset.seq===e.dataset.bfx&&quickProvisionalGroup(b)&&!wizardStentSize($(".ez",e).value);
+}
+function quickProvisionalIncomplete(b){
+ if(!quickProvisionalGroup(b))return false;
+ const members=$$(".srow:not(.hid) .ent").filter(e=>e.dataset.bfx===b.dataset.seq&&$(".ebf",e)?.checked);
+ return members.some(quickDraftMember);
+}
+function quickProvisionalSizeBlocked(id){
+ if(!on("stent")||!(id==="o1"?on("st2"):/^o[2-6]$/.test(id)))return false;
+ return $$(".srow:not(.hid) .bifb[data-quick-provisional]").some(b=>
+  (!separateOstia()||!lmBifurcation(b))&&quickProvisionalIncomplete(b));
+}
+function quickProvisionalRouteInvalid(b){
+ if(!quickProvisionalGroup(b))return false;
+ const main=$(".bm",b).value,side=$(".bs2",b).value,source=b.dataset.src;
+ const has=k=>!!k&&arteryAvailable(k)&&(source==="pka"?rcaDestinationEligible(k):vis(k)||ohid(k));
+ return !has(TRM(main)?TRK(main):main)||!has(side);
+}
+function quickPendingMember(e){
+ return quickDraftMember(e)||!!e?.dataset.bfx&&$(".ebf",e)?.checked&&
+  bfOfE(e)?.dataset.seq===e.dataset.bfx&&quickProvisionalRouteInvalid(bfOfE(e));
+}
+function quickProvisionalRouteBlocked(id){
+ if(!on("stent")||!(id==="o1"?on("st2"):/^o[2-6]$/.test(id)))return false;
+ return $$(".srow:not(.hid) .bifb[data-quick-provisional]").some(quickProvisionalRouteInvalid);
+}
+function quickProvisionalCopyBlocked(id){return quickProvisionalRouteBlocked(id)||quickProvisionalSizeBlocked(id)||quickKissCopyBlocked(id)}
+const QUICK_ROUTE_NOTICE="Ветвь Provisional недоступна. Уточните бифуркацию через «Изменить» или снимите Provisional.";
+const QUICK_SIZE_NOTICE="Укажите размер стента бифуркации или снимите Provisional.";
