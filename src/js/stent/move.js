@@ -72,11 +72,11 @@ if(on("ivus"))P("ВСУЗИ");if(on("oct"))P("ОКТ");
 if(count>0)P("стентирование");
 if(on("stent")&&window.bifPre2Count)P("бифуркаций с двумя БК предилатации: "+window.bifPre2Count);
 if(on("stent")){const E_=STCOUNT();if(E_.some(e=>e.k.startsWith("g_")))P("стент в шунт");if(E_.some(e=>e.k=="tr"))P("стент в ствол ЛКА");
-$$(".srow:not(.hid) .bifb").forEach(b=>{P("бифуркация");const t=$(".bt",b).value;P("бифуркация: "+(BTL[t]||t));if($(".kk",b)&&$(".kk",b).checked)P("киссинг");if($(".pb",b)&&$(".pb",b).value.trim())P("ПОТ");const fv=$(".bfv",b);if(fv&&fv.value.trim()&&!$(".bfrc",b).hidden)P("ФРК/МРК боковой ветви")});
-if($$(".srow:not(.hid) .dxc").length)P("диссекция");if($$(".srow:not(.hid) .bent").length)P("стент поломан");if($$(".srow:not(.hid) .gzc").length)P("гайд-экстензор");const ballots=$$(".srow:not(.hid) .ent.bap:not(.recan)").filter(e=>!e.hidden&&!e.closest(".hid"));
+statBifs(E_).forEach(b=>{P("бифуркация");const t=$(".bt",b).value;P("бифуркация: "+(BTL[t]||t));if($(".kk",b)&&$(".kk",b).checked&&(!quickProvisionalGroup(b)||!quickKissMissing(b).length))P("киссинг");if($(".pb",b)&&$(".pb",b).value.trim())P("ПОТ");const fv=$(".bfv",b);if(fv&&fv.value.trim()&&!$(".bfrc",b).hidden)P("ФРК/МРК боковой ветви")});
+if($$(".srow:not(.hid) .dxc").length)P("диссекция");if($$(".srow:not(.hid) .bent").length)P("стент поломан");if($$(".srow:not(.hid) .gzc").some(x=>!quickPendingMember(x.closest(".ent"))))P("гайд-экстензор");const ballots=$$(".srow:not(.hid) .ent.bap:not(.recan)").filter(e=>!e.hidden&&!e.closest(".hid"));
 if(ballots.length)P("баллонная ангиопластика");if(ballots.some(e=>!e.classList.contains("kiss")&&$(".bap-cut",e)?.checked))P("режущий БК");
 const attempts=$$(".srow:not(.hid) .ent.recan").filter(e=>!e.hidden&&!e.closest(".hid"));
-if(attempts.length)P("попытка реканализации");if(attempts.some(e=>$(".rc-sub",e)?.checked))P("попытка реканализации: субинтимальный ход");if($$(".srow:not(.hid) .fcc .fcv").some(x=>x.value.trim()))P("контроль ФРК/МРК после стента");
+if(attempts.length)P("попытка реканализации");if(attempts.some(e=>$(".rc-sub",e)?.checked))P("попытка реканализации: субинтимальный ход");if($$(".srow:not(.hid) .fcc .fcv").some(x=>x.value.trim()&&!quickPendingMember(x.closest(".ent"))))P("контроль ФРК/МРК после стента");
 $$(".srow:not(.hid) .acs").forEach(a=>{if(a.hidden)return;const bg=$(".bug",a),th=$(".thr2",a);if(bg&&bg.value)P("бужирование");if(th&&th.value)P("тромбаспирация");if($(".gp",a).checked)P("IIb/IIIa")});
 if((window.FFRL||[]).length)P("ФРК/МРК при стентировании");
 const exchanges=pciAccessPlan().exchanges;
@@ -87,7 +87,12 @@ $$("#evts .evt").forEach(d=>{const t=d.dataset.t,g=c=>(($("."+c,d)||{}).value||"
 const statStentSize=z=>{const v=String(z||"").trim();if(!/^\d{3,5}$/.test(v)&&!/^\d+(?:[.,]\d+)?\s*[xхXХ*×]\s*\d+$/.test(v))return false;
  const m=zs(v).match(/^(\d+(?:,\d+)?) × (\d+)$/);if(!m)return false;
  const d=Number(m[1].replace(",",".")),l=Number(m[2]);return Number.isFinite(d)&&d>0&&Number.isFinite(l)&&l>0};
-const STCOUNT=()=>on("stent")?sl().filter(e=>!e.bap&&!e.recan&&e.el&&!e.el.hidden&&!e.el.closest(".hid")&&statStentSize(e.z)):[];
+const STCOUNT=()=>on("stent")?sl().filter(e=>!e.bap&&!e.recan&&e.el&&!e.el.hidden&&!e.el.closest(".hid")&&statStentSize(e.z)&&!quickPendingMember(e.el)):[];
+// Both common and personal snapshots must count the same completed quick
+// group and physical implant even when an independent KAG copy is allowed.
+const statBifs=implants=>$$(".srow:not(.hid) .bifb").filter(b=>!quickProvisionalGroup(b)||
+ (!quickProvisionalIncomplete(b)&&!quickProvisionalRouteInvalid(b)&&
+  implants.some(e=>e.el.dataset.bfx===b.dataset.seq&&$(".ebf",e.el)?.checked&&bfOfE(e.el)===b)));
 const STPAP=()=>on("stent")?$$("#evts .evt[data-t=pf]").filter(d=>($(".t_pap",d)||{}).value=="1"&&row(($(".evk",d)||{}).value)):[];
 window.STATF=()=>{const c=[],P=x=>{if(x&&!c.includes(x))c.push(x)},SN=k=>k.startsWith("g_")?"шунт":k=="tr"?"ствол ЛКА":ANV[k]?ANV[k][0][0]:((ag(k)||{}).n||k),E_=STCOUNT(),pps=STPAP();
 const segments=["П","С","Д"],add=(k,places)=>{if(!k||!ag(k))return;const name=SN(k);P("стент: "+name);if(places.length)P("стент сегмент: "+name+" · "+[...new Set(places)].join("/"))};
@@ -108,6 +113,6 @@ E_.forEach(e=>{
 });
 pps.forEach(d=>{const k=$(".evk",d).value,loc=($(".pfi",d)||{}).value;add(k,loc==="t"?["терм. отделы"]:[segments[loc]].filter(Boolean))});
 if(!on("stent"))return c;
-const ix=k=>{const i=A.findIndex(a=>a.k==k);return i<0?99:i};$$(".srow:not(.hid) .bifb").forEach(b=>{const m=($(".bm",b)||{}).value||"",sd=($(".bs2",b)||{}).value||"";if(!m||!sd)return;const ps=m.split("-");if(ps.length>1){const br=[ps[ps.length-1],sd].sort((x,y)=>ix(x)-ix(y));P("бифуркация "+SN(ps[0])+" ("+br.map(SN).join("/")+")")}else P("бифуркация "+SN(m)+"/"+SN(sd))});return c};
+const ix=k=>{const i=A.findIndex(a=>a.k==k);return i<0?99:i};statBifs(E_).forEach(b=>{const m=($(".bm",b)||{}).value||"",sd=($(".bs2",b)||{}).value||"";if(!m||!sd)return;const ps=m.split("-");if(ps.length>1){const br=[ps[ps.length-1],sd].sort((x,y)=>ix(x)-ix(y));P("бифуркация "+SN(ps[0])+" ("+br.map(SN).join("/")+")")}else P("бифуркация "+SN(m)+"/"+SN(sd))});return c};
 window.SQADD=(r,after)=>{const d=$(".sqd",r),gk=r.dataset.k.slice(2);if(gRightTarget()===gk||!d||$$(".sqr",d).length>=2)return null;d.insertAdjacentHTML("beforeend",'<div class="sqr"><span class="l sqfr"></span><select class="sqk" tabindex="-1" title="следующая мишень шунта"></select><span class="sg sqs"><span class="l" title="межанастомозный сегмент">сегмент</span><input class="sqv" inputmode="numeric" maxlength="3" placeholder="%" title="стеноз межанастомозного сегмента, %"><span class="l">анаст.</span><input class="sqav" inputmode="numeric" maxlength="3" placeholder="%" title="стеноз анастомоза с этой артерией, %"></span><label class="c"><input type="checkbox" class="sqo" tabindex="-1">окклюзия сегмента</label><button class="sm sqm" type="button" tabindex="-1" title="ещё одна мишень (до 3)">+ мишень</button><button class="sm sqx" type="button" tabindex="-1" title="убрать мишень">✕</button></div>');
 const x=$$(".sqr",d).pop();SQSYNC(r,gk);const sk=$(".sqk",x),used=$$(".sqk",d).filter(y=>y!==sk).map(y=>y.value).concat(gk),pv=$$(".sqr",d).length>1?$(".sqk",$$(".sqr",d)[0]).value:gk,ia=A.findIndex(a=>a.k==pv),sy=ag(pv).sys,nx=[...sk.options].map(o=>o.value).find(k=>!used.includes(k)&&A.findIndex(a=>a.k==k)>ia&&ag(k).sys==sy);if(nx)sk.value=nx;SQSYNC(r,gk);return x};
