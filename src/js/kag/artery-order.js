@@ -318,7 +318,7 @@ function bfEditDraftParams(edit,b,key){
   route=kissRoute(b),prior=edit.kissRoute,common=route.every(v=>prior.includes(v)),
   sameParent=TB(m)===TB(om);
  const vals=Object.fromEntries(bfEditFields.map(f=>[f,$("."+f,old).value]));
- const params={...vals,kk:$(".kk",old).checked,bpre2on:$(".bpre2on",old).checked,ksep:$(".ksep",old).checked};
+ const params={...vals,kissAuto:kissAutoState(old),kk:$(".kk",old).checked,bpre2on:$(".bpre2on",old).checked,ksep:$(".ksep",old).checked};
  // Predilatation describes both selected branches; keep the two original
  // pairs for the same junction even when branch roles/technique change.
  if(!common){params.bpb=params.bpb2="";params.bpq=PRESSURES.get("bifPre")||"12";params.bpq2="12";params.bpre2on=false}
@@ -329,10 +329,10 @@ function bfEditDraftParams(edit,b,key){
  // parameters when that technique has no separate intermediate kissing.
  // A crush-only first balloon with kissing OFF is not a transferable K pair.
  const crush=x=>x==="crush"||x==="dk";
- if(!params.kk&&crush(ot)&&(!crush(t)||m!==om||s!==os)){params.k1="";params.k1p=PRESSURES.get("kissMain")||"12"}
- kissRemap(params,prior,route);
+ if(!params.kk&&crush(ot)&&(!crush(t)||m!==om||s!==os)){params.k1="";delete params.kissAuto.k1;params.k1p=PRESSURES.get("kissMain")||"12"}
+ kissRemap(params,prior,route);kissAutoRemap(params.kissAuto,prior,route);
  route.forEach((v,i)=>{if(!prior.includes(v))params[i===0?"k1p":"k2p"]=PRESSURES.get(i===0?"kissMain":"kissSide")||"12"});
- if(!params.kk&&crush(t)&&(!crush(ot)||m!==om||s!==os)){params.k1="";params.k1p=PRESSURES.get("kissMain")||"12"}
+ if(!params.kk&&crush(t)&&(!crush(ot)||m!==om||s!==os)){params.k1="";delete params.kissAuto.k1;params.k1p=PRESSURES.get("kissMain")||"12"}
  edit.parameters.set(key,params);
  return params;
 }
@@ -489,11 +489,13 @@ function applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTo
    }
   }
   for(const [field,value] of Object.entries(params)){
+   if(field==="kissAuto")continue;
    const el=$("."+field,target);
    if(field==="kk"){if(kissTouched||edit&&el.checked!==value){el.dataset.m="1";delete el.dataset.autoPhys}el.checked=value}
    else if(field==="bpre2on"||field==="ksep")el.checked=value;
    else el.value=["bpb","bpb2","k1","k2","ki1","ki2","pb"].includes(field)&&value?d1(value):value;
   }
+  if(params.kissAuto)kissAutoStore(target,params.kissAuto);
   target.dataset.kissRoute=JSON.stringify(kissRoute(routeCard));
   return ids;
  }
@@ -557,7 +559,7 @@ function wizard(b,tech){
   e.dataset.m="1";
  }
  const titles=roles.map(r=>r==="main"?"Основная ветвь":"Боковая ветвь").concat("Дилатация");
- const params=edit?bfEditDraftParams(edit,b,key):{kk:$(".kk",b).checked,bpre2on:$(".bpre2on",b).checked,ksep:$(".ksep",b).checked};
+ const params=edit?bfEditDraftParams(edit,b,key):{kissAuto:kissAutoState(b),kk:$(".kk",b).checked,bpre2on:$(".bpre2on",b).checked,ksep:$(".ksep",b).checked};
  let kissTouched=!!staged.kissTouched;
  if(!edit)for(const field of bfEditFields)params[field]=$("."+field,b).value;
 
@@ -572,6 +574,12 @@ function wizard(b,tech){
    <button class="create11">${edit?"Сохранить бифуркацию":"Создать бифуркацию"}</button>${edit?'<small class="wiz-rebuild-note">Будут заменены только стенты этой бифуркации.</small>':""}<p id="wiz-edit-message" class="wiz-edit-message" role="status" hidden></p></div>`;
   const svg=$("svg",map);
   const cell=lastPlanNumbers?.cell,kissPlan=lastPlanNumbers?.kiss;
+  // The chosen physical devices are fixed at this step. Only a change to
+  // preparation can change the evidence; typing a kissing diameter or
+  // pressure must not rerun an expensive full surgical PLAN simulation.
+  const sourceSignature=()=>JSON.stringify([params.bpb,params.bpq,params.bpre2on,params.bpb2,params.bpq2]);
+  let sourceKey=sourceSignature(),sourceEvidence=lastPlanNumbers?.kissSources;
+
   let stage="pre";
   const dil=$(".dil13",body),diameterNames=new Set(["bpb","bpb2","ki1","ki2","k1","k2","pb"]),isDiameter=e=>e.matches("input")&&diameterNames.has(e.name);
   // Diameter-first Tab path stays local to step 3. Other controls remain
@@ -623,7 +631,17 @@ function wizard(b,tech){
    crushLabel.textContent=crushOnly?CRUSH_BALLOON:kLabels[0];
    read("k1p").hidden=crushOnly;read("k2").closest(".ball11").hidden=crushOnly;
    const split=syncKissState(kissRoot,kissPlan,params.ksep,params.kk,read);
-   if(!split&&params.ksep){params.ksep=false;read("ksep").checked=false;for(const f of KINTER)read(f).value=params[f]=""}
+   if(!split&&params.ksep){params.ksep=false;read("ksep").checked=false;kissAutoForgetInter(params.kissAuto);for(const f of KINTER)read(f).value=params[f]=""}
+   // Use actual planned physical members and structured prep from the same
+   // clinical PLAN simulation as the preview, not visual role labels.
+   const prepKey=sourceSignature();
+   if(params.kk&&prepKey!==sourceKey){sourceEvidence=plannedNumbers(chosen)?.kissSources;sourceKey=prepKey}
+   const evidence=sourceEvidence,rr=kissRoute(b);
+   for(const f of KDIAM){
+    const active=params.kk&&kissPlan?.count&&(!f.startsWith("ki")||split),input=read(f);
+    if(active)kissAutoField(params.kissAuto,f,input,kissAutoProposal(evidence,tech,f,rr),d=>{input.value=params[f]=d});
+    else input.classList.remove("kiss-source-stale");
+   }
    const required=kissRequirements(tech,kissPlan,params.kk,split).fields;
    for(const f of [...KFINAL,...KINTER]){
     const intermediate=KINTER.includes(f);
@@ -635,7 +653,7 @@ function wizard(b,tech){
   for(const el of $$("input",body)){
    const field=el.name;
    if(el.type==="checkbox")el.checked=!!params[field];else el.value=params[field];
-   el.oninput=()=>{if(el.hasAttribute("aria-invalid")){el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");el.classList.remove("req");const message=$(".wiz-edit-message",body);if(message)message.hidden=true}if(field==="kk"){kissTouched=true;if(edit)staged.kissTouched=true}params[field]=el.type==="checkbox"?el.checked:el.value;sync()};
+   el.oninput=()=>{if(el.hasAttribute("aria-invalid")){el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");el.classList.remove("req");const message=$(".wiz-edit-message",body);if(message)message.hidden=true}if(KDIAM.includes(field))kissAutoManual(params.kissAuto,field);if(field==="kk"){kissTouched=true;if(edit)staged.kissTouched=true;if(!el.checked&&tech==="crush"&&params.kissAuto.k1?.mode==="auto"){params.k1="";$('[name="k1"]',body).value="";delete params.kissAuto.k1}}params[field]=el.type==="checkbox"?el.checked:el.value;sync()};
   }
   for(const button of $$(".bpre2-add,.bpre2-remove",body))button.onclick=()=>{
    const show=button.classList.contains("bpre2-add");
@@ -648,7 +666,8 @@ function wizard(b,tech){
    event.preventDefault();
    const show=button.classList.contains("kiss-add");
    $("[name=ksep]",body).checked=params.ksep=show;
-   KINTER.forEach((f,i)=>{$("[name="+f+"]",body).value=params[f]=show?params[KFINAL[i]]:""});
+   kissAutoForgetInter(params.kissAuto);
+   KINTER.forEach((f,i)=>{$("[name="+f+"]",body).value=params[f]=show&&f.endsWith("p")?params[KFINAL[i]]:""});
    sync();
    (show?$("[name=ki1]",body):$(".kiss-add",body)).focus({preventScroll:true});
   };
@@ -751,7 +770,7 @@ function wizard(b,tech){
  let lastPlanKey,lastPlanNumbers;
  function plannedNumbers(choices){
   const signature=JSON.stringify([roles.map(role=>{
-   const c=choices[role];return [c?.el?.dataset.seq,c?.loc,c?.end,c?.sideConfirmed];
+   const c=choices[role];return [c?.el?.dataset.seq,c?.loc,c?.end,c?.size,c?.sideConfirmed];
   }),params]);
   if(signature===lastPlanKey)return lastPlanNumbers;
   lastPlanKey=signature;
@@ -761,7 +780,7 @@ function wizard(b,tech){
  function simulatePlan(choices,strict=false){
   const snapshot=bfEditCaseSnapshot(),seq=SEQ,oldView=GMV,oldSemantic=SEM,oldPublished=window.SEM,oldGenerated={...GEN};
   const oldAS=AS,oldSF=SF,oldEffects=window.GFX,oldCatalog=LS.stent;
-  const fx=[],numbers=new Map(),cells=new Map(),kisses=new Map(),seqOf=x=>x?.dataset.seq,result={};
+  const fx=[],numbers=new Map(),cells=new Map(),kisses=new Map(),kissSources=new Map(),seqOf=x=>x?.dataset.seq,result={};
   try{
    GMV=snapshot;window.GFX=fx;
    if(edit?.catalog)LS.stent=edit.catalog;
@@ -776,7 +795,7 @@ function wizard(b,tech){
    if(side)plan.side.sideConfirmed=side.signature;
    const ids=edit?bfEditMutation(target,b,edit,plan,roles,applyPlan,strict):applyPlan(target,plan,true);
    const dissectionPlans=new Map();
-   genT(fx,{focus:""},numbers,cells,kisses,dissectionPlans);
+   genT(fx,{focus:""},numbers,cells,kisses,dissectionPlans,kissSources);
    if(strict&&[...dissectionPlans].some(([c,ctx])=>{
     const loc=c.dataset.dxLocation;
     return ctx.invalid&&loc&&/^edge:|^ostium:/.test(loc)&&
@@ -788,7 +807,7 @@ function wizard(b,tech){
     result.models=STENT_MINI.sceneEngine.dataModels();
     result.entries=Object.fromEntries(roles.map(role=>[role,{el:implant(ids[role])}]));
    }
-   result.cell=cells.get(target.dataset.seq);result.kiss=kisses.get(target.dataset.seq);
+   result.cell=cells.get(target.dataset.seq);result.kiss=kisses.get(target.dataset.seq);result.kissSources=kissSources.get(target.dataset.seq);
    result.all=Object.fromEntries(numbers);
    for(const role of roles){
     result[role]=numbers.get(ids[role]);
@@ -1095,9 +1114,9 @@ function quickCommit(e,choice){
   params.k1p=params.k2p="12";
  }
  applyBifPlan(b,choices,true,{roles,keys,route:choice.route,params,edit:null,kissTouched:true,isTransition:()=>TRM(choice.route),setStart:()=>{},endInput:x=>$(choice.source==="tr"?".trt":".ext",x),endKeys:["0","1","2"],routeCard:b});
- b.classList.add("fold14");closeQuick();upd();
- // Keep the new saved card visible/recognizable without opening a second modal.
- Disclosure.flashQuick(b);
+ if(!params.kk)b.classList.add("fold14");else b.classList.remove("fold14");closeQuick();upd();
+ // Learned ON gets attention only at the procedure fields, not the whole card.
+ Disclosure.flashQuick(params.kk?$(".kc",b):b,params.kk);
  return true;
 }
 window.BFQUICKSTART=e=>{

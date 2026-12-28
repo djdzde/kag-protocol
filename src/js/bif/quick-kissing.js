@@ -55,11 +55,11 @@ function quickKissMissing(b){
   .filter(([input,normal])=>!normal(input.value)).map(([input])=>input);
 }
 function quickKissPending(b){
- return b.dataset.quickKissingAuto==="1"&&$(".bt",b).value==="prov"&&quickKissMissing(b).length>0;
+ return quickProvisionalGroup(b)&&quickKissMissing(b).length>0;
 }
 function quickKissCopyBlocked(id){
  if(!on("stent")||!(id==="o1"?on("st2"):/^o[2-6]$/.test(id)))return false;
- return $$(".srow:not(.hid) .bifb[data-quick-kissing-auto]").some(b=>
+ return $$(".srow:not(.hid) .bifb[data-quick-provisional]").some(b=>
   (!separateOstia()||!lmBifurcation(b))&&quickKissPending(b));
 }
 const QUICK_KISS_NOTICE="Укажите диаметры и давление для киссинга или выключите его.";

@@ -195,11 +195,11 @@ const Disclosure=(()=>{
   if(h<1)return;
   startTogether([[entry,play(entry,{...hframe(0),marginTop:"0px",opacity:.35},{...hframe(h),marginTop:margin,opacity:1},230,true)]]);
  }
- function flashQuick(entry){
+ function flashQuick(entry,learnedKiss=false){
   if(!allowed()||!visible(entry))return;
   quickFlashes.get(entry)?.cancel();
   const base=getComputedStyle(entry).boxShadow;
-  const a=entry.animate([{boxShadow:base},{boxShadow:"0 0 0 3px var(--warn),0 0 10px 2px color-mix(in srgb,var(--warn) 38%,transparent)"},{boxShadow:base}],{duration:480,easing:"ease-in-out",iterations:1});
+  const a=entry.animate([{boxShadow:base},{boxShadow:learnedKiss?"0 0 0 2px color-mix(in srgb,var(--warn) 60%,transparent),0 0 9px 2px color-mix(in srgb,var(--warn) 25%,transparent)":"0 0 0 3px var(--warn),0 0 10px 2px color-mix(in srgb,var(--warn) 38%,transparent)"},{boxShadow:base}],{duration:480,easing:"ease-in-out",iterations:learnedKiss?2:1});
   a.pause();a.currentTime=0;quickFlashes.set(entry,a);
   requestAnimationFrame(()=>{if(quickFlashes.get(entry)===a){a.play();a.startTime=performance.now()}});
   a.onfinish=()=>{if(quickFlashes.get(entry)===a){quickFlashes.delete(entry);a.cancel()}};

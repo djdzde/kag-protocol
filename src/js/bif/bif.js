@@ -63,6 +63,100 @@ function markCellReuse(input,on){
  }
 }
 const KFINAL=["k1","k1p","k2","k2p"],KINTER=["ki1","ki1p","ki2","ki2p"];
+// Per-stage, per-anatomical-branch editable suggestions.  A source fingerprint
+// belongs to a physical implant / an actual structured predilatation step,
+// never to the displayed number, order, a POT or a cell-dilation diameter.
+const KDIAM=["k1","k2","ki1","ki2"];
+const kissAutoState=b=>{try{return JSON.parse(b.dataset.kissAuto||"{}")}catch(_){return {}}};
+const kissAutoStore=(b,state)=>{const raw=JSON.stringify(state);if(b.dataset.kissAuto!==raw)b.dataset.kissAuto=raw};
+function kissAutoRemap(state,old,route){
+ if(!old||old.every((k,i)=>k===route[i]))return;
+ const prev={...state};
+ for(const f of KDIAM)delete state[f];
+ for(const pair of [["k1","k2"],["ki1","ki2"]])route.forEach((k,i)=>{const j=old.indexOf(k);if(j>=0&&prev[pair[j]])state[pair[i]]=prev[pair[j]]});
+}
+function kissAutoProposal(evidence,tech,f,route){
+ const ev=evidence||{},side=f.endsWith("2"),inter=f.startsWith("ki"),key=route[side?1:0];
+ const stent=items=>{
+  if(items?.length!==1)return null;
+  const item=items[0],size=wizardStentSize(item.z),d=size&&PRESSURES.normDia(size.split(" × ")[0]);
+  return d?{d,source:JSON.stringify(["stent",key,item.id,size])}:null;
+ };
+ if(!side)return stent(ev.main);
+ if(!inter&&tech!=="prov"){
+  const source=stent(ev.side);if(source)return source;
+ }else{
+  const valid=(ev.pre||[]).filter(x=>x.branch===key&&PRESSURES.normDia(x.d));
+  if(valid.length){
+   const mx=Math.max(...valid.map(x=>+PRESSURES.normDia(x.d).replace(",",".")));
+   const sources=valid.filter(x=>+PRESSURES.normDia(x.d).replace(",",".")===mx);
+   return {d:PRESSURES.normDia(sources[0].d),source:JSON.stringify(["pre",key,...new Set(sources.map(x=>x.source).sort())])};
+  }
+ }
+ return {d:"2,0",source:JSON.stringify(["fallback",key])};
+}
+function kissAutoManual(state,f){state[f]={mode:"manual"}}
+function kissAutoForgetInter(state){delete state.ki1;delete state.ki2}
+function kissAutoField(state,f,input,proposal,write){
+ let rec=state[f];
+ // Pre-existing values (including structured legacy cases) are user values.
+ if(!rec&&input.value.trim()){kissAutoManual(state,f);rec=state[f]}
+ if(rec?.mode==="auto"&&input.value.trim()!==rec.value){kissAutoManual(state,f);rec=state[f]}
+ let changed=false;
+ if(!rec&&!input.value.trim()&&proposal){
+  write(proposal.d);state[f]=rec={mode:"auto",source:proposal.source,value:proposal.d};changed=true;
+ }
+ const stale=rec?.mode==="auto"&&(!proposal||proposal.source!==rec.source);
+ input.classList.toggle("kiss-source-stale",!!stale);
+ const hint=input.getAttribute("aria-description")||"",msg="Источник изменился. Проверьте диаметр БК.";
+ const clean=hint.split(" · ").filter(x=>x&&x!==msg);
+ if(stale)clean.push(msg);
+ if(clean.length)input.setAttribute("aria-description",clean.join(" · "));else input.removeAttribute("aria-description");
+ return changed;
+}
+function applySavedKissAuto(b,evidence,plan){
+ const state=kissAutoState(b),tech=$(".bt",b).value,kk=$(".kk",b).checked,split=kk&&$(".ksep",b).checked&&plan?.count===2,route=kissRoute(b);
+ let changed=false;
+ for(const f of KDIAM){
+  const input=$("."+f,b),active=kk&&(plan?.count||quickProvisionalGroup(b))&&(!f.startsWith("ki")||split);
+  if(!active){input.classList.remove("kiss-source-stale");continue}
+  changed=kissAutoField(state,f,input,kissAutoProposal(evidence,tech,f,route),d=>{input.value=d})||changed;
+ }
+ kissAutoStore(b,state);return changed;
+}
+// Real user input, including a deliberate clear, wins over any suggestion.
+document.addEventListener("input",e=>{
+ const t=e.target,b=t.closest?.(".bifb");if(!b)return;
+ const f=KDIAM.find(k=>t.classList?.contains(k));if(!f)return;
+ const state=kissAutoState(b);kissAutoManual(state,f);kissAutoStore(b,state);
+},true);
+// Normalize the saved token before the existing change snapshot.  Otherwise
+// Undo after a later clear can resurrect the pre-blur shorthand, not the
+// accepted displayed value.  A same-value manual edit still gets provenance.
+document.addEventListener("change",e=>{
+ const t=e.target,b=t.closest?.(".bifb"),f=KDIAM.find(k=>t.classList?.contains(k));
+ if(!b||!f)return;
+ const v=t.value.trim();if(/^\d{1,3}$/.test(v)||/^\d+\.\d+$/.test(v))t.value=d1(v);
+ const state=kissAutoState(b);kissAutoManual(state,f);kissAutoStore(b,state);
+},true);
+document.addEventListener("focusout",e=>{const t=e.target;if(t.closest?.(".bifb")&&KDIAM.some(k=>t.classList?.contains(k)))snap()});
+// Crush with kissing OFF still needs a separately specified smearing BK.
+document.addEventListener("change",e=>{
+ const t=e.target,b=t.closest?.(".bifb");if(!b||!t.matches(".kk")||t.checked||$(".bt",b).value!=="crush")return;
+ const state=kissAutoState(b);
+ if(state.k1?.mode==="auto"){$(".k1",b).value="";delete state.k1;kissAutoStore(b,state)}
+},true);
+const kissDiameterSelector=".bifb input:is(.bpb,.bpb2,.k1,.k2,.ki1,.ki2,.pb),#bfch .dil13 input:is([name=bpb],[name=bpb2],[name=k1],[name=k2],[name=ki1],[name=ki2],[name=pb])";
+document.addEventListener("click",e=>{
+ const t=e.target;if(!t.matches?.(kissDiameterSelector)||t.disabled)return;
+ t.select();requestAnimationFrame(()=>{if(document.activeElement===t)t.select()});
+},true);
+document.addEventListener("keydown",e=>{
+ const t=e.target,b=t.closest?.(".bifb");if(!b||!t.matches?.(kissDiameterSelector)||e.key!=="Tab"||e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+ const all=$$(kissDiameterSelector,b).filter(x=>!x.disabled&&x.tabIndex>=0&&!x.closest("[hidden],[inert]")&&(!x.closest(".bpre2-reveal")||$(".bpre2on",b).checked)&&(!x.closest(".kiss-reveal")||$(".ksep",b).checked&&$(".kk",b).checked)&&x.getClientRects().length&&getComputedStyle(x).visibility==="visible");
+ const i=all.indexOf(t),next=all[i+(e.shiftKey?-1:1)];if(i<0||!next)return;
+ e.preventDefault();next.focus({preventScroll:true});next.select();
+},true);
 const DK_KISS_REQUIRED="Для техники DK-crush необходимо выполнить киссинг.";
 const CRUSH_BALLOON="БК для сминания";
 function kissRequirements(tech,plan,on,split){
@@ -93,7 +187,7 @@ function syncKissRoutes(){
   const route=kissRoute(b),old=b.dataset.kissRoute?JSON.parse(b.dataset.kissRoute):null,values={};
   if(old&&!old.every((k,i)=>k===route[i])){
    for(const f of [...KFINAL,...KINTER])values[f]=$("."+f,b).value;
-   kissRemap(values,old,route);
+   kissRemap(values,old,route);const state=kissAutoState(b);kissAutoRemap(state,old,route);kissAutoStore(b,state);
    for(const [f,v] of Object.entries(values))$("."+f,b).value=v;
   }
   if(b.dataset.kissRoute!==JSON.stringify(route))b.dataset.kissRoute=JSON.stringify(route);
@@ -143,7 +237,7 @@ function paintSavedKiss(b,plan){
  note.textContent=message||"";
  if(message)toggle.setAttribute("aria-describedby",note.id);else toggle.removeAttribute("aria-describedby");
  if(!syncKissState(root,plan,flag.checked,kk,f=>$("."+f,b))&&flag.checked){
-  flag.checked=false;for(const f of KINTER)$("."+f,b).value="";
+  flag.checked=false;for(const f of KINTER)$("."+f,b).value="";const state=kissAutoState(b);kissAutoForgetInter(state);kissAutoStore(b,state);
  }
  paintKissLabels(b);
 }
@@ -151,7 +245,8 @@ document.addEventListener("click",event=>{
  const button=event.target.closest(".bifb .kiss-add,.bifb .kiss-remove");if(!button)return;
  const b=button.closest(".bifb"),flag=$(".ksep",b),show=button.classList.contains("kiss-add");
  flag.checked=show;
- KINTER.forEach((key,i)=>{$("."+key,b).value=show?$("."+KFINAL[i],b).value:""});
+ const state=kissAutoState(b);kissAutoForgetInter(state);kissAutoStore(b,state);
+ KINTER.forEach((key,i)=>{$("."+key,b).value=show&&key.endsWith("p")?$("."+KFINAL[i],b).value:""});
  upd();
  (show?$(".ki1",b):$(".kiss-add",b)).focus({preventScroll:true});
 });

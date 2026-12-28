@@ -40,8 +40,17 @@ function ffrItems(){
 }
 /* этап 3: gen() = сборка текста genT() + применение записей в страницу (FX) после неё */
 function gen(){const FX=[];window.GFX=FX;try{window.MDLON=1;prepareModelRows();MEL=modelElementMap;const M=MODEL(),els=MEL;MEL=null;window.MDLON=0;GM=M;GMV=MVIEW(M,els);try{genT(FX,M)}catch(e){/* запасной путь: если модели чего-то не хватило — собрать текст по странице, как до этапа 3 */ERR(e);FX.length=0;GM=null;GMV=null;window.GENFB=(window.GENFB||0)+1;genT(FX,M)}}finally{if(SEM)SEM.byRow=null;window.SEM=SEM;GM=null;GMV=null;MEL=null;window.MDLON=0;window.GFX=null;window.GFXAPPLY=1;try{FX.forEach(f=>f())}finally{window.GFXAPPLY=0}}}
-function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections){
- const cellPlans=new Map(),cellRanges=[],kissPlans=new Map();
+function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections,plannedKissSources){
+ const cellPlans=new Map(),cellRanges=[],kissPlans=new Map(),kissSources=plannedKissSources||new Map();
+ const kissSourceOf=seq=>{if(!kissSources.has(seq))kissSources.set(seq,{main:[],side:[],pre:[]});return kissSources.get(seq)};
+ // Legacy relationship is acceptable only when there is exactly one
+ // eligible group. A stale/ambiguous physical link supplies no diameter.
+ const kissOwned=(e,b)=>{const el=e.el;if(!el||!$(".ebf",el)?.checked)return false;
+  const id=el.dataset.bfx;if(id)return id===b.dataset.seq;
+  return bfCands(el.closest(".srow").dataset.k).length===1&&bfOfE(el)===b;
+ };
+
+
  FX.push(()=>{
   window.pciCellTokens={text:GEN.o2||"",ranges:cellRanges};
   for(const card of $$(".bifb")){
@@ -50,7 +59,11 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections)
    const d=$(".bpb",card),p=$(".bpq",card);
    markCellReuse(d,state?.d&&d.value.trim());
    markCellReuse(p,state?.p&&d.value.trim()&&p.value.trim());
-   paintSavedKiss(card,kissPlans.get(card.dataset.seq));
+   const plan=kissPlans.get(card.dataset.seq);
+   paintSavedKiss(card,plan);
+   if(on("stent")&&applySavedKissAuto(card,kissSources.get(card.dataset.seq),plan))window.KISS_AUTOFILL_CHANGED=true;
+   paintKissLabels(card);
+
   }
  });
  // The settings follow the coronary basin, not the current catheter/ostium.
@@ -366,7 +379,29 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization){
   // При встречном порядке двух БК нельзя объединить все их применения в одну запись.
   const step=(ordered.find(x=>!later.has(x.steps[0].key))||ordered[0]).steps[0];
   const batch=active.filter(x=>x.steps[0].key===step.key);
-  sequence.push({step,...preTarget(batch.map(x=>x.e),onlyRecanalized,afterRecanalization)});
+  const target=preTarget(batch.map(x=>x.e),onlyRecanalized,afterRecanalization);
+  sequence.push({step,...target});
+  // Record only actual group participants in this structured predilatation
+  // step. Even if the clinical phrase merges neighboring implants, their
+  // balloons cannot become the source of another group's side kissing.
+  const actualSites=JSON.parse(target.site),groups=uniq(batch.map(x=>inB(x.e)).filter(i=>i>=0));
+  for(const bi of groups){
+   const Bf=B[bi],key=Bf.el.dataset.seq,side=Bf.bs;
+   if(!actualSites.some(([k,ix])=>k===side&&ix.length))continue;
+   const own=batch.map(x=>x.e).filter(e=>{
+    if(inB(e)!==bi||!kissOwned(e,Bf.el))return false;
+    const former=pbOf(e);
+    if(former===e)return true;
+    const f=former.bfFailure;
+    return f&&String(f.group)===String(key)&&f.bm===Bf.bm&&f.bs===Bf.bs&&f.tech===Bf.tech&&Object.keys(cvr(former)).includes(side);
+   });
+   if(!own.length)continue;
+   const sites=JSON.parse(preTarget(own,onlyRecanalized,afterRecanalization).site);
+   if(!sites.some(([k,ix])=>k===side&&ix.length))continue;
+   const d=PRESSURES.normDia(step.d);
+   if(d)kissSourceOf(key).pre.push({branch:side,d,source:JSON.stringify([d,step.p,!!step.twice,own.map(e=>[e.sq,pbOf(e).sq]).sort(),sites])});
+  }
+
   batch.forEach(x=>x.steps.shift());
  }
  const text=[];
@@ -807,6 +842,12 @@ if(!Bf){const L=u.L;
 if(!preDone[sys]){const L_=L.filter(e=>!PDs.has(e));L_.forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",L_),preT(L_))}else{const rm=L.filter(e=>!PDs.has(e));if(rm.length){rm.forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",rm),preT(rm))}}L.forEach(e=>{(u.inj||[]).filter(q=>!q.dn&&q.key<LK(e)).sort((a,b)=>a.key-b.key).forEach(q=>{q.dn=1;CURS="pd";writePlacedPD(q.pd,sys)});CURS="s"+e.sq;const ld=dxLead(e),x=stT(e);if(ld){CURS="dx";ownPush("dissection:"+dxIdentity(e),ld.trimEnd());CURS="s"+e.sq;ownPush("implant:"+implantIdentity(e),lcF(x))}else ownPush("implant:"+implantIdentity(e),x)});{const hasW=X_=>X_.some(e=>e.db||e.db2);if(PPD&&hasW(PPD.L)&&hasW(L)&&L.some(e=>e.ovl&&e.ovp&&PPD.L.includes(e.ovp))){const M_=PPD.L.concat(L);t[PPD.i]="";ownPush(ownedDevices("post",M_),post(M_,1));PPD={L:M_,i:t.length-1}}else{L.forEach(e=>{if(e.el){FX.push(()=>{const E_=RL(e.el);E_.classList.remove("pb2off");const r_=E_.querySelector(".pb2");if(r_)r_.title=""})}});{const b0=post(L);ownPush(ownedDevices("post",L),L.some(e=>e.db2)&&(L.some(e=>e.ovl)||!L.some(e=>e.db))?postAll(L):post2(L,b0)||b0)}PPD={L,i:t.length-1}}}
 return}
 const S=u.L.filter(e=>isSide(e,Bf)),M=u.L.filter(e=>!S.includes(e));let c=0;
+const kSource=kissSourceOf(Bf.el.dataset.seq),physical=(entries,role)=>entries.filter(e=>!e.fail&&!e.bap&&!e.recan).map(e=>{
+ const el=e.el,declared=el?.dataset.bfPickRole,owned=kissOwned(e,Bf.el)&&(!declared||declared===role);
+ return {id:String(e.sq),z:owned?e.z:""};
+});
+kSource.main=physical(M,"main");kSource.side=physical(S,"side");
+
 const unmatched=u.L.flatMap(e=>e.bfAttempts||[]).sort((a,b)=>a.sq-b.sq),failedM=unmatched.filter(b=>b.bfFailure.role==="main"),failedS=unmatched.filter(b=>b.bfFailure.role==="side"),incompleteFailure=unmatched.length>0;
 
 const lab=Bf.prv?null:{tt:"Т-стентирование",rtt:"обр. Т-стентирование",T:"TAP-стентирование",rT:"обр. TAP-стентирование",crush:"crush-стентирование",dk:"DK-crush-стентирование",cul:"culotte-стентирование"}[tech];
