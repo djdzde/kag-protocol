@@ -1,0 +1,13 @@
+PASS exact R3 bypass closed: full/partial merged native Copy and Cut; no clipboard change, learning or usage.
+PASS affected o3 merged native copy blocked; no stale-copy baseline.
+PASS affected o4 merged native copy blocked; no stale-copy baseline.
+PASS affected o5 merged native copy blocked; no stale-copy baseline.
+PASS affected o6 merged native copy blocked; no stale-copy baseline.
+PASS standalone KAG full and partial copy unaffected.
+PASS combined KAG+PCI merged copy blocked.
+PASS K OFF restores full/partial native copies; no vote from native export.
+PASS late native fallback independently rechecks quick-K guard when raw/composed clipboard text is unchanged.
+PASS four valid values restore real button and merged native clipboard parity; trusted button learns and own text retained.
+PASS valid button fallback still exports the actual composed value.
+PASS valid merged full copies retain actual stale-copy baseline and reconciliation.
+PASS strict CSP, zero HTTP requests and page errors.

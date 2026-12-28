@@ -128,7 +128,8 @@ function copyOutput(button,trusted){
   }
  };
  const fallback=()=>{
-  if(copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==raw||OwnText.copyValue(id)!==text)return;
+  // A pending automatic K may produce the same text as K OFF; validate again before writing.
+  if(quickKissCopyBlocked(id)||copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==raw||OwnText.copyValue(id)!==text)return;
   const active=document.activeElement;
   let copied=false;
   let holder=null;
