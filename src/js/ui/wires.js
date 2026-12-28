@@ -1,53 +1,138 @@
-/* 4.25: переключатель «проводник» 1-2-3 показывает правду.
-   В паузе ввода (0,2 с после последнего обновления) текст протокола собирается для каждого варианта
-   (genT по той же модели, без записи на страницу; on("w2"/"w3") подменяется через WOVR).
-   Выделяется вариант, который на самом деле в тексте; варианты с тем же текстом — бледные, щелчок по ним не действует.
-   Страница не пересобирается: если выделение меняется, текст не меняется по построению. */
+/* One existing clinical generator, independently probed for each enabled basin.
+   Simulations change only its requested count, never the procedure or saved preferences. */
+const wirePrefSelector=b=>b==="R"?"#wirePrefR":"#wirePref";
+const wireBasin=sys=>sys==="R"?"R":sys==="L"||isLeftOstium(sys)?"L":sys?.startsWith("G")?ag(sys.slice(1))?.sys:null;
+const wireClinical=new WeakMap();
 let WIRET=0,WIREG=0;
-/* в паузе — по частям: модель, затем каждый вариант отдельной задачей, чтобы ввод мог вклиниться; новое обновление отменяет сравнение */
-function WIRESCHED(){clearTimeout(WIRET);const g=++WIREG;if(window._ETR||document.querySelector('.draft14')&&on('stent'))return;WIRET=setTimeout(()=>WIREA(g),200)}
-function WIREA(g){const w=$("#wrw");if(g!==WIREG)return;if(!w||w.hidden){WIRECMP();return}
- if(w.dataset.choice==="0"){WIRECMP();return}
- const tri=!$("#wireTriple").hidden,ns=tri?[1,2,3]:[1,2],cur=on("w3")?3:on("w2")?2:1,order=ns.filter(x=>x!==cur).concat(cur),T={},SL=window.WIRESL=[];let M=null,els=null;
- const idle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:500}):setTimeout(f,0));
- const step=i=>idle(()=>{if(g!==WIREG)return;const t0=performance.now();try{
-  if(i<0){window.MDLON=1;prepareModelRows();MEL=modelElementMap;M=MODEL();els=MEL;MEL=null;window.MDLON=0}
-  else{const n=order[i],sG=Object.assign({},GEN),sS=window.SEM;window.WOVR=n;const FX=[];window.GFX=FX;GM=M;GMV=MVIEW(M,els);
-   try{genT(FX,M);T[n]=GEN.o2||""}finally{if(SEM)SEM.byRow=null;GM=null;GMV=null;window.GFX=null;window.WOVR=0;
-    if(n!==cur){for(const k in GEN)delete GEN[k];Object.assign(GEN,sG);window.SEM=sS;SEM=sS}}}
- }catch(e){ERR(e);window.WOVR=0;window.MDLON=0;MEL=null;return}finally{SL.push(performance.now()-t0)}
-  if(i+1<order.length)step(i+1);else WIREAPPLY(T,cur,ns)});
- step(-1)}
-function WIREDRY(){const T={};const w=$("#wrw");if(!w||w.hidden)return null;const tri=!$("#wireTriple").hidden,ns=tri?[1,2,3]:[1,2];
- const sG=Object.assign({},GEN),sS=window.SEM,cur=on("w3")?3:on("w2")?2:1;
- if(w.dataset.choice==="0"){for(const n of ns)T[n]=GEN.o2||"";return{T,cur,ns}}
- try{window.MDLON=1;prepareModelRows();MEL=modelElementMap;const M=MODEL(),els=MEL;MEL=null;window.MDLON=0;
-  for(const n of ns.filter(x=>x!==cur).concat(cur)){window.WOVR=n;const FX=[];window.GFX=FX;GM=M;GMV=MVIEW(M,els);try{genT(FX,M);T[n]=GEN.o2||""}finally{if(SEM)SEM.byRow=null;GM=null;GMV=null;window.GFX=null}}}
- finally{window.WOVR=0;MEL=null;window.MDLON=0;for(const k in GEN)delete GEN[k];Object.assign(GEN,sG);window.SEM=sS;SEM=sS}
- return{T,cur,ns}}
-function WIRECMP(){const r=WIREDRY();if(!r){WIREAPPLY(null);return null}return WIREAPPLY(r.T,r.cur,r.ns)}
-function WIREAPPLY(T,cur,ns){const w=$("#wrw"),tri=$("#wireTriple"),sp=w?$$(".wrg>span",w):[],bt=tri?$$("button",tri):[];
- const clr=()=>{sp.concat(bt).forEach(x=>{x.classList.remove("wpale");if(x.dataset.wt){x.title=x.dataset.wt;delete x.dataset.wt}});if(w){delete w.dataset.pale;delete w.dataset.fixed}};
- if(!T){clr();return null}
- const minimum=Number(w?.dataset.minimum)||1;
- const eq=ns.filter(n=>T[n]===T[cur]&&n>=minimum);let show=Math.max(cur,minimum),pale=ns.filter(n=>n<minimum);
- if(eq.length>1){const real=/третий проводник/i.test(T[cur])?3:/второй проводник/i.test(T[cur])?2:1;show=minimum>1?Math.min(...eq):eq.includes(real)?real:Math.max(...eq);pale=pale.concat(eq.filter(n=>n!==show))}
- clr();
- if(show!==cur){$("#w2").checked=show>=2;$("#w3").checked=show===3;
-  const n=show;if(tri&&!tri.hidden)bt.forEach(b=>{const p=String(+b.dataset.wire===n);if(b.getAttribute("aria-pressed")!==p)b.setAttribute("aria-pressed",p)})}
- const tip=n=>"не меняет текст: проводников и так "+show;
- pale.forEach(n=>{const el=tri&&!tri.hidden?bt.find(b=>+b.dataset.wire===n):sp[n-1];if(el){el.classList.add("wpale");el.dataset.wt=el.title||"";el.title=tip(n)}});
- if(w){
-  w.dataset.pale=pale.join(",");
-  const fixed=ns.every(n=>n===show||pale.includes(n));
-  w.toggleAttribute("data-fixed",fixed);
-  $("#w2").disabled=fixed||minimum>=2;
-  $(".wrg",w).setAttribute("aria-disabled",String($("#w2").disabled));
-  bt.forEach(b=>b.disabled=fixed||pale.includes(+b.dataset.wire));
+function WIREPROJECT(profile,basins,clinical){
+ const root=$("#wrw"),dual=$("#wireDual");if(!root||!dual)return;
+ const mixed=basins.length===2,primary=basins[0]||"L";
+ syncUiProp(root,"hidden",!on("stent"));syncUiProp(dual,"hidden",!mixed);root.toggleAttribute("data-dual",mixed);
+ if(root.hidden)return;
+ if(mixed){
+  delete root.dataset.fixed;delete root.dataset.pale;
+  for(const scope of $$(".wire-basin",dual)){
+   const b=scope.dataset.basin;wireClinical.set(scope,clinical[b].join(" "));WIREPARAM(scope,b,profile[b]);
+  }
+ }else WIREPARAM(root,primary,profile[primary]);
+}
+function WIREPARAM(scope,basin,{minimum,limit,effective,choice}){
+ const allow=choice&&minimum<limit,key=[basin,minimum,limit,effective,allow].join(":");
+ if(scope.dataset.wireKey!==key){WIRERESET(scope);scope.dataset.wireKey=key}
+ Object.assign(scope.dataset,{basin,minimum,limit,effective,choice:allow?"1":"0"});
+ const {legacy,tri,buttons}=WIRECONTROLS(scope);
+ if(legacy)syncUiProp(tri,"hidden",limit!==3);
+ else buttons.find(x=>x.dataset.wire==="3").hidden=limit!==3;
+ if(!allow)WIREAPPLY(WIREJOB(scope));
+ else if(!scope.hasAttribute("data-pale"))WIREPAINT(scope,effective,minimum===1?[]:minimum===2?[1]:[1,2],false);
+}
+function WIRECONTROLS(scope){
+ const legacy=scope.id==="wrw",tri=legacy?$("#wireTriple",scope):$(".wire-three",scope);
+ return{legacy,tri,buttons:$$("button",tri),labels:legacy?$$(".wrg>span",scope):[]};
+}
+function WIRERESET(scope){
+ const {buttons,labels}=WIRECONTROLS(scope);
+ for(const x of labels.concat(buttons)){x.classList.remove("wpale");if("wt" in x.dataset){if(x.dataset.wt)x.title=x.dataset.wt;else x.removeAttribute("title");delete x.dataset.wt}}
+ delete scope.dataset.pale;delete scope.dataset.fixed;
+}
+function WIREPAINT(scope,show,pale,fixed){
+ const {legacy,buttons,labels}=WIRECONTROLS(scope);
+ if(legacy){
+  const w2=$("#w2");w2.checked=show>=2;$("#w3").checked=show===3;
+  w2.disabled=fixed||Number(scope.dataset.minimum)>=2;
+  $(".wrg",scope).setAttribute("aria-disabled",String(w2.disabled));
  }
- return{show,pale,cur,diff:ns.filter(n=>T[n]!==T[show])}}
-/* щелчок по бледному варианту не действует — показать почему */
-document.addEventListener("mousedown",e=>{const t=e.target,w=$("#wrw");if(!w||!w.dataset.pale||!t.closest)return;const pale=w.dataset.pale.split(",").filter(Boolean).map(Number);if(!pale.length)return;
- const b=t.closest("#wireTriple button"),lab=t.closest("#wrw .wrg");let n=0;if(b)n=+b.dataset.wire;else if(lab){const two=on("w2");n=two?1:2}
- if(n&&pale.includes(n)){e.preventDefault();e.stopImmediatePropagation();try{$$(".oktoast.optdis").forEach(x=>x.remove());const m=document.createElement("div");m.className="oktoast optdis";m.textContent="«"+n+"» не меняет текст — проводников и так "+(on("w3")?3:on("w2")?2:1);document.body.append(m);setTimeout(()=>m.remove(),3500)}catch(_){ERR(_)}}},true);
-document.addEventListener("click",e=>{const t=e.target,w=$("#wrw");if(!w||!w.dataset.pale||!t.closest)return;const pale=w.dataset.pale.split(",").filter(Boolean).map(Number);const b=t.closest("#wireTriple button"),lab=t.closest("#wrw .wrg");let n=0;if(b)n=+b.dataset.wire;else if(lab)n=on("w2")?1:2;if(n&&pale.includes(n)){e.preventDefault();e.stopImmediatePropagation()}},true);
+ for(const b of buttons){const n=Number(b.dataset.wire);b.disabled=fixed||pale.includes(n);b.setAttribute("aria-pressed",String(n===show))}
+ const tip="не меняет текст: проводников и так "+show;
+ pale.forEach(n=>{const el=legacy&&scope.dataset.limit!=="3"?labels[n-1]:buttons[n-1];if(el){el.classList.add("wpale");el.dataset.wt=el.title||"";el.title=tip}});
+ scope.dataset.displayed=String(show);
+ scope.toggleAttribute("data-fixed",fixed);
+}
+function WIREJOB(scope){
+ const {basin,limit,effective,choice}=scope.dataset,ns=limit==="3"?[1,2,3]:[1,2],cur=+effective||1;
+ const T={[cur]:GEN.o2||""};if(choice!=="1")for(const n of ns)T[n]=T[cur];
+ return{scope,basin,ns,cur,choice:choice==="1",T};
+}
+function WIREJOBS(){
+ const root=$("#wrw");
+ return !root||root.hidden?[]:(root.hasAttribute("data-dual")?$$(".wire-basin",root):[root]).map(WIREJOB);
+}
+function WIREMODEL(){
+ try{window.MDLON=1;prepareModelRows();MEL=modelElementMap;return[MODEL(),MEL]}
+ finally{MEL=null;window.MDLON=0}
+}
+function WIREPROBE(job,n,M,els){
+ const sG=Object.assign({},GEN),sS=SEM,sW=window.WOVR,sFX=window.GFX,sGM=GM,sGMV=GMV,FX=[];
+ const override={basin:job.basin,count:n};
+ try{
+  window.WOVR=override;window.GFX=FX;GM=M;GMV=MVIEW(M,els);genT(FX,M);
+  job.T[n]=GEN.o2||"";
+ }finally{
+  if(SEM)SEM.byRow=null;GM=sGM;GMV=sGMV;window.GFX=sFX;window.WOVR=sW;
+  for(const k in GEN)delete GEN[k];Object.assign(GEN,sG);window.SEM=SEM=sS;
+ }
+}
+function WIREAPPLY({scope,ns,cur,T}){
+ const minimum=Number(scope.dataset.minimum)||1;
+ const eq=ns.filter(n=>T[n]===T[cur]&&n>=minimum);let show=Math.max(cur,minimum),pale=ns.filter(n=>n<minimum);
+ if(eq.length>1){
+  const text=scope.id==="wrw"?T[cur]:wireClinical.get(scope)||"";
+  const real=/третий проводник/i.test(text)?3:/второй проводник/i.test(text)?2:1;
+  show=minimum>1?Math.min(...eq):eq.includes(real)?real:Math.max(...eq);
+  pale=pale.concat(eq.filter(n=>n!==show));
+ }
+ WIRERESET(scope);scope.dataset.pale=pale.join(",");
+ WIREPAINT(scope,show,pale,ns.every(n=>n===show||pale.includes(n)));
+ return{show,pale,cur,diff:ns.filter(n=>T[n]!==T[show])};
+}
+function WIRESCHED(){
+ clearTimeout(WIRET);const g=++WIREG;
+ if(window._ETR||$(".draft14")&&on("stent"))return;
+ WIRET=setTimeout(()=>WIREA(g),200);
+}
+function WIREA(g){
+ if(g!==WIREG)return;
+ const jobs=WIREJOBS().filter(job=>job.choice);
+ if(!jobs.length)return;
+ const steps=jobs.flatMap(job=>job.ns.filter(n=>n!==job.cur).map(n=>[job,n])),SL=window.WIRESL=[];
+ let model;
+ const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:500}):setTimeout(f,0);
+ const step=i=>idle(()=>{
+  if(g!==WIREG)return;
+  const t0=performance.now();
+  try{if(i<0)model=WIREMODEL();else{const [job,n]=steps[i];WIREPROBE(job,n,...model)}}
+  catch(e){ERR(e);return}finally{SL.push(performance.now()-t0)}
+  if(i+1<steps.length)step(i+1);else jobs.forEach(job=>{if(job.scope.isConnected)WIREAPPLY(job)});
+ });
+ step(-1);
+}
+function WIREDRY(){
+ const jobs=WIREJOBS();if(!jobs.length)return null;
+ if(jobs.some(j=>j.choice)){
+  const model=WIREMODEL();
+  jobs.forEach(job=>{if(job.choice)job.ns.filter(n=>n!==job.cur).forEach(n=>WIREPROBE(job,n,...model))});
+ }
+ return jobs.length===1?jobs[0]:jobs;
+}
+function WIRECMP(){const r=WIREDRY();return !r?null:Array.isArray(r)?r.map(WIREAPPLY):WIREAPPLY(r)}
+function WIRECHOICE(control,n){
+ const root=$("#wrw"),scope=control.closest(".wire-basin")||root;
+ if(root.hidden||scope.dataset.basin==null||scope===root&&root.hasAttribute("data-dual"))return false;
+ if(n<(Number(scope.dataset.minimum)||1)||n>(Number(scope.dataset.limit)||2)||scope.hasAttribute("data-fixed")||(scope.dataset.pale||"").split(",").includes(String(n)))return false;
+ $(wirePrefSelector(scope.dataset.basin)).value=String(n);
+ return true;
+}
+function WIREBLOCK(e){
+ const root=$("#wrw"),b=e.target.closest?.("#wrw button[data-wire]"),lab=e.target.closest?.("#wrw .wrg");
+ if(!b&&!lab)return;
+ const scope=b?.closest(".wire-basin")||root,n=b?+b.dataset.wire:on("w2")?1:2;
+ if(!(scope.dataset.pale||"").split(",").includes(String(n)))return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.type==="mousedown")try{
+  $$(".oktoast.optdis").forEach(x=>x.remove());const m=document.createElement("div");m.className="oktoast optdis";
+  m.textContent="«"+n+"» не меняет текст: проводников и так "+scope.dataset.displayed;
+  document.body.append(m);setTimeout(()=>m.remove(),3500);
+ }catch(err){ERR(err)}
+}
+document.addEventListener("mousedown",WIREBLOCK,true);
+document.addEventListener("click",WIREBLOCK,true);

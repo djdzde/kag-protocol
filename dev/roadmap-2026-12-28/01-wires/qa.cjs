@@ -52,7 +52,8 @@ async function snapshot(p,name){
  console.log('PASS',name);
  return text;
 }
-async function run(b,name,play){const p=await open(b,file);await p.emulateMedia({reducedMotion:'reduce'});try{await play(p)}catch(e){e.message=name+': '+e.message;throw e}finally{await p.close()}}
+const selected=name=>(!process.env.MATCH||new RegExp(process.env.MATCH).test(name))&&(!process.env.SHARD||(process.env.SHARD==="core"?!/^(?:pm-dv|pka-zbv)-/.test(name):name.startsWith(process.env.SHARD+"-")));
+async function run(b,name,play){if(!selected(name))return;const p=await open(b,file);await p.emulateMedia({reducedMotion:'reduce'});try{await play(p)}catch(e){e.message=name+': '+e.message;throw e}finally{await p.close()}}
 async function setEvent(p,t,k){await p.evaluate(({t,k})=>{EVADD(t,k);upd()},{t,k})}
 async function physiology(p,k,kind){await p.evaluate(({k,kind})=>{const mode=kind==='fr'?'frk':'mrk',v=kind==='fr'?'.fv':'.mv';$('#'+mode).checked=true;$('.'+kind,row(k)).checked=true;$(v,row(k)).value='0,76';upd()},{k,kind})}
 async function artery3(p,keys){for(const k of keys)await add(p,k)}
@@ -116,6 +117,6 @@ if(require.main===module)(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||await require('@sparticuz/chromium').executablePath(),args:['--no-sandbox','--disable-dev-shm-usage']});
  try{await (extra?extraCases:main)(browser);assert.deepEqual(errors,[])}finally{await browser.close()}
  if(baseline)fs.writeFileSync(goldenPath,JSON.stringify(result,null,2)+'\n');
- else assert.deepEqual(Object.keys(result),Object.keys(expected));
+ else assert.deepEqual(Object.keys(result),Object.keys(expected).filter(selected));
  console.log(Object.keys(result).length,'released clipboard/state fixtures',baseline?'frozen':'exactly matched');
 })().catch(e=>{console.error(e);process.exit(1)});

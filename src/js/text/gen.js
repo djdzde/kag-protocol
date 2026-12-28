@@ -53,35 +53,17 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections)
    paintSavedKiss(card,kissPlans.get(card.dataset.seq));
   }
  });
- let wireChoice=false,wireLimit=2,wireMinimum=1,wireEffective=1;
- // Requested mode belongs to the case; the displayed checkboxes are projections only.
- const wireRequested=window.WOVR||Number($("#wirePref").value)||1;
- const wireControl=$("#wrw");
- if(wireControl)FX.push(()=>{
-  const control=RL(wireControl);
-  syncUiProp(control,"hidden",!on("stent"));
-  const uiChoice=wireChoice&&wireMinimum<wireLimit;
-  const oldChoice=control.dataset.choice;
-  control.dataset.choice=uiChoice?"1":"0";
-  if(uiChoice&&oldChoice!=="1"){delete control.dataset.fixed;delete control.dataset.pale}
-  control.dataset.minimum=String(wireMinimum);
-  $("#w2").checked=wireEffective>=2;
-  $("#w3").checked=wireEffective===3;
-  $("#w2").disabled=wireMinimum>=2||!uiChoice;
-  const triple=control.querySelector("#wireTriple");
-  if(triple){
-   syncUiProp(triple,"hidden",wireLimit!==3);
-   if(wireLimit===3){
-    const n=on("w3")?3:on("w2")?2:1;
-    triple.querySelectorAll("button").forEach(b=>{
-     b.disabled=Number(b.dataset.wire)<wireMinimum||!uiChoice;
-     const pressed=String(Number(b.dataset.wire)===n);
-     if(b.getAttribute("aria-pressed")!==pressed)b.setAttribute("aria-pressed",pressed);
-    });
-   }
-  }
-  if(!uiChoice&&!control.hidden)WIRECMP();
- });AS=null;SEM=SEMB();const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&M.focus!=="syn"?SYT:sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hepDose=num(SEM.op.hep),hep=Number.isFinite(hepDose)&&hepDose>0?SEM.op.hep:"",EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
+ // The settings follow the coronary basin, not the current catheter/ostium.
+ const wireOverride=window.WOVR;
+ const wirePrefs=Object.fromEntries(["L","R"].map(b=>[b,{
+  choice:false,limit:2,minimum:1,effective:1,
+  requested:(typeof wireOverride==="number"?wireOverride:wireOverride?.basin===b?wireOverride.count:0)||Number($(wirePrefSelector(b)).value)||1
+ }]));
+ let wireBasins=[];
+ const wireText={L:[],R:[]};
+ const wireFor=sys=>wirePrefs[wireBasin(sys)||wireBasins[0]||"L"];
+ FX.push(()=>WIREPROJECT(wirePrefs,wireBasins,wireText));
+ AS=null;SEM=SEMB();const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&M.focus!=="syn"?SYT:sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hepDose=num(SEM.op.hep),hep=Number.isFinite(hepDose)&&hepDose>0?SEM.op.hep:"",EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
 const B=SEM.bif.map(x=>Object.assign({},x)),inB=e=>{if(!e.bf)return-1;const b=bfOfE(e.el);return b?B.findIndex(x=>x.el===b):-1},fem=!on("male"),oks=on("oks");
  // Semantic annotation is written only through FX for the real generation,
  // never by a hypothetical wizard-plan simulation. Text is never altered.
@@ -648,7 +630,13 @@ const needOf=u=>{if(u.L[0]?.recan)return [];if(u.bi>=0){const Bf=B[u.bi];return[
 ivKeys=u=>u.bi>=0?(TRM(B[u.bi].bm)?[TB(B[u.bi].bm),TRK(B[u.bi].bm)]:[B[u.bi].bm]).concat(B[u.bi].bs):u.L.flatMap(e=>e.tr1?[e.k,e.tb]:e.xt?[e.k,e.xb]:[e.k]),
 preIVKeys=u=>{const keys=ivKeys(u);if(u.bi<0)return keys;const bf=B[u.bi],side=bf.bs;if(bf.tech!=="prov"||bf.prv||TB(bf.bm)==="tr")return keys;const o=R(row(side));if(!o||o.occ||o.th||o.rs||o.v.some(v=>v!=null&&Number(v)>0))return keys;const independent=units.some(other=>other!==u&&!other.bap&&other.bi!==u.bi&&ivKeys(other).includes(side));return independent?keys:keys.filter(k=>k!==side)},
 preDone={},trunkSys={},PDs=new Set(EXPD.flatMap(g=>g.pd)),ancOf=w=>{const o=[w];let x=w;while(PAR[x]){x=PAR[x];o.push(x)}const a=ag(w);if(a&&!w.startsWith("g_")){if(!separate&&a.sys=="L"&&w!="tr")o.push("tr");if(a.sys=="R"&&w!="pka")o.push("pka")}return o},reach=k=>[...wired].some(w=>ancOf(w).includes(k)),aOrd=a=>a.slice().sort((x,y)=>{const f=k=>{const i=A.findIndex(q=>q.k==(k.startsWith("g_")?k.slice(2):k));return(k.startsWith("g_")?100:0)+i};return f(x)-f(y)});
-wireMinimum=Math.max(1,...units.map(u=>u.bi>=0&&B[u.bi].tech==="prov"?1:Math.min(3,needOf(u).length)));
+// Only steps which can actually use a coronary wire expose a basin.
+wireBasins=uniq(C2.filter(u=>u.L?.length||u.ffr?.length||u.ev?.k&&["ra","ta"].includes(u.ev.t)).map(u=>wireBasin(SYc(u))).filter(Boolean));
+for(const u of units){
+ const w=wireFor(sysOf(u));
+ const minimum=u.bi>=0&&B[u.bi].tech==="prov"?1:Math.min(3,needOf(u).length);
+ w.minimum=Math.max(w.minimum,minimum);
+}
 units.forEach(u=>{if(u.bi>=0?TB(B[u.bi].bm)=="tr"&&TRM(B[u.bi].bm):u.L.some(e=>e.k=="tr"))trunkSys[sysOf(u)]=1});
 const JS={};uniq(units.map(sysOf)).forEach(sy=>{const U=units.filter(x=>sysOf(x)==sy);JS[sy]=!!trunkSys[sy]||(U.some(x=>x.bi>=0)&&uniq(U.flatMap(needOf)).length<=2)});
 // Compare guidewire movements in both modes while traversing the existing timeline once.
@@ -676,10 +664,14 @@ const orderedTargets=(u,ui,stentsOnly=false)=>{
  }
  return result;
 };
-wireLimit=wireMinimum===3||C2.some((u,i)=>u.L&&orderedTargets(u,i,true).length>=3)?3:2;
-if(wireLimit===3)wireChoice=true;
-wireEffective=Math.max(wireMinimum,Math.min(wireLimit,wireRequested));
-const wireCount=wireEffective,W2=wireCount>=2;
+C2.forEach((u,i)=>{
+ if(u.L&&orderedTargets(u,i,true).length>=3)wireFor(SYc(u)).limit=3;
+});
+for(const w of Object.values(wirePrefs)){
+ if(w.minimum===3)w.limit=3;
+ if(w.limit===3)w.choice=true;
+ w.effective=Math.max(w.minimum,Math.min(w.limit,w.requested));
+}
 const PDQ={},flushPD=s_=>{const q=PDQ[s_];if(!q||!q.length)return;PDQ[s_]=[];q.forEach(g=>writePlacedPD(g,s_))};const body=(u,ui)=>{
 const attempt=u.L[0];
 if(attempt.recan){
@@ -696,7 +688,7 @@ if(attempt.recan){
  done.push(attempt);prevSys=sys;catSys=sys;started=1;
  return
 }
-const sys=sysOf(u),k0=u.L[0].k,Bf=u.bi>=0?B[u.bi]:null,G=c=>$(c,Bf.el).value,bm=Bf?Bf.bm:"",bs=Bf?Bf.bs:"",tech=Bf?Bf.tech:"";
+const sys=sysOf(u),wire=wireFor(sys),wireCount=wire.effective,W2=wireCount>=2,k0=u.L[0].k,Bf=u.bi>=0?B[u.bi]:null,G=c=>$(c,Bf.el).value,bm=Bf?Bf.bm:"",bs=Bf?Bf.bs:"",tech=Bf?Bf.tech:"";
 const tb_=TRM(bm)?TB(bm):"",NOM=()=>tb_=="tr"?"ствол "+tgn("L"):sh(tb_),INL=()=>tb_=="tr"?"в стволе "+tgn("L"):"в "+sh(tb_);
 const inv=!TRM(bm)&&PAR[bm]==bs,IV=inv&&["tt","rtt","T","rT"].includes(tech);
 const ml=()=>TRM(bm)?sh(tb_)+" – "+sh(TRK(bm)):sh(bm),sd_=()=>sh(bs);
@@ -723,11 +715,11 @@ const withProtection=(base,kept,capacity)=>{
 const need=W2?withProtection(plannedWithParent,wired,wireCount):planned;
 const comparison=!W2?withProtection(plannedWithParent,alternateWires,2):planned;
 const step=wireStep(wired,W2||isKiss,need,reset,cch,wireCount===3?3:2),other=wireStep(alternateWires,!W2,comparison,reset,cch);
-if(ostialParent||protect&&!planned.includes(protect)&&new Set([...allN,...planned,protect]).size<=Math.max(2,wireCount))wireChoice=true;
-if(!isKiss&&targets.length>required.length&&targets.length>=2)wireChoice=true;
+if(ostialParent||protect&&!planned.includes(protect)&&new Set([...allN,...planned,protect]).size<=Math.max(2,wireCount))wire.choice=true;
+if(!isKiss&&targets.length>required.length&&targets.length>=2)wire.choice=true;
 wired=step.kept;alternateWires=other.kept;
 const miss=step.missing,W2n=step.second;
-if(miss.join("|")!==other.missing.join("|")||W2n!==other.second)wireChoice=true;
+if(miss.join("|")!==other.missing.join("|")||W2n!==other.second)wire.choice=true;
 comparison.forEach(k=>alternateWires.add(k));
 const crossing=u.L.flatMap(e=>(e.ocHits||[]).map(hit=>({e,...hit})));
 const wireHit=crossing.find(x=>x.e.support)||crossing.find(x=>x.o.ot==="c");
@@ -983,14 +975,14 @@ if(L.some(x=>x.readings)){
 else if(L.length==1){const x=L[0];t.push(cap(`${pre}проводник для измерения давления проведен в дистальный отдел ${sh(WK_[0])}, выполнено измерение ${MS(x.kind)} за областью ${zl(x)} – ${x.v}${sg(x)}.`))}
 else{const kinds=uniq(L.map(x=>x.kind)),ds=j(WK_.map(k=>sh(k)));t.push(cap(`${pre}проводник для измерения давления ${WK_.length>1?"поочерёдно проведен в дистальные отделы":"проведен в дистальный отдел"} ${ds}, выполнено измерение ${j(kinds.map(MS))} за областью стенозов: ${L.map(x=>`${NML(x.k)} – ${x.v}${sg(x)}`).join(", ")}.`))}
 if(cc){wired=new Set();WV=new Set()}else if(pwK)wired.delete(pwK);if(cc)alternateWires.clear();else if(pwK)alternateWires.delete(pwK);pwK=WK_[WK_.length-1];wired.add(pwK);alternateWires.add(pwK);L.forEach(x=>{if(x.el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(x.el).dataset.so=so_})}});catSys=s0;started=1};
-/* 4.21: ротор в стволе — RotaWire проводится в ветвь: выбор в карточке (rwb), иначе ветвь ближайшего стента из ствола, иначе ПМЖВ (ОВ при окклюзии ПМЖВ) */const RWA_={};FX.push(()=>{window.RWA=RWA_});const RWB_=(x,g)=>{const v=x.g?x.g("rwb"):"";let a=null;const i=C2.indexOf(g);for(const u of C2.slice(i+1)){if(u.ev||u.pd||u.ffr||SYc(u)!=g.sys)continue;if(ivKeys(u).includes("tr")){a=needOf(u).find(z=>z=="pm"||z=="ov");if(a)break}}a=a||(R(row("pm")).occ?"ov":"pm");RWA_[x.id]=a;return v=="pm"||v=="ov"?v:a};const ebody=g=>{const x=g.ev,k=x.k,s0=g.sys;if(x.t=="ta"){const cc=s0!=catSys;let pre="";let wE=(()=>{const r_=row(k);if(r_&&!k.startsWith("g_")){const o=R(r_),ix=[0,1,2].filter(i=>o.occ&&o.oc[i]);if(o.occ&&(o.ocs||o.ocx))return`проводник 0,014\u0022 проведен через окклюзию в стенте в дистальный отдел ${sh(k)}`;if(ix.length)return`проводник 0,014\u0022 проведен через окклюзию ${sp(ix,k)} ${sh(k)} в дистальный отдел артерии`}return`проводник 0,014\u0022 проведен в дистальный отдел ${sh(k)}`})();
+/* 4.21: ротор в стволе — RotaWire проводится в ветвь: выбор в карточке (rwb), иначе ветвь ближайшего стента из ствола, иначе ПМЖВ (ОВ при окклюзии ПМЖВ) */const RWA_={};FX.push(()=>{window.RWA=RWA_});const RWB_=(x,g)=>{const v=x.g?x.g("rwb"):"";let a=null;const i=C2.indexOf(g);for(const u of C2.slice(i+1)){if(u.ev||u.pd||u.ffr||SYc(u)!=g.sys)continue;if(ivKeys(u).includes("tr")){a=needOf(u).find(z=>z=="pm"||z=="ov");if(a)break}}a=a||(R(row("pm")).occ?"ov":"pm");RWA_[x.id]=a;return v=="pm"||v=="ov"?v:a};const ebody=g=>{const x=g.ev,k=x.k,s0=g.sys,wire=wireFor(s0),W2=wire.effective>=2;if(x.t=="ta"){const cc=s0!=catSys;let pre="";let wE=(()=>{const r_=row(k);if(r_&&!k.startsWith("g_")){const o=R(r_),ix=[0,1,2].filter(i=>o.occ&&o.oc[i]);if(o.occ&&(o.ocs||o.ocx))return`проводник 0,014\u0022 проведен через окклюзию в стенте в дистальный отдел ${sh(k)}`;if(ix.length)return`проводник 0,014\u0022 проведен через окклюзию ${sp(ix,k)} ${sh(k)} в дистальный отдел артерии`}return`проводник 0,014\u0022 проведен в дистальный отдел ${sh(k)}`})();
 const rs_=!stSys.has(s0)||cc,aN_=JS[s0]?uniq(units.filter(z=>sysOf(z)==s0).flatMap(needOf)):[],w2_=rs_&&aN_.length==2&&aN_.includes(k)&&!wired.has(k)?aN_.find(z=>z!=k):null;if(!cc&&started){
  const needsWire=!wired.has(k),otherNeeds=!alternateWires.has(k);
- if(needsWire!==otherNeeds||needsWire&&!WV.has(k)&&!w2_&&(W2?wired.size:alternateWires.size))wireChoice=true;
+ if(needsWire!==otherNeeds||needsWire&&!WV.has(k)&&!w2_&&(W2?wired.size:alternateWires.size))wire.choice=true;
 }
 if(w2_){wE=`первый ${wE}, второй проводник 0,014\u0022 проведен в дистальный отдел ${sh(w2_)}`;wired.add(w2_);stSys.add(s0);PPS[s0]=1}
 if(!started)pre=omitStartGuide?cap(wE)+".":`${VIA_} катетер ${sz}F ${cat1} установлен в устье ${initialPciOstium(s0)}, ${wE}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен в устье ${procedureSystemName(s0)}, ${wE}.`;else if(!wired.has(k))pre=`Далее, ${RW_(k)?`проводник 0,014\u0022 повторно проведен в дистальный отдел ${sh(k)}`:W2&&wired.size&&!WV.has(k)?wE.replace(/^проводник 0,014/,"второй проводник 0,014"):wE}.`;
-if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k);if(w2_)alternateWires.add(w2_);t.push(pre);if(cc||!started){wired=new Set();WV=new Set()}else if(!W2&&!w2_)wired=new Set();WS(k);if(w2_)WS(w2_)}started=1;catSys=s0;if(x.prim&&ACS[k]&&ACS[k].bg&&oks){t.push(bgTxt(k,ACS[k]));BGM[k]=1}{const de_=DEAD[x.id],tx=taTxt(x,de_);t.push(tx);EVTXT[x.id]=tx;if(de_)EVTXT[de_.id]=tx;if(x.g&&x.g("tae"))EMB[s0]=x.g("tae")}}else if(x.t=="ra"){const rk=k=="tr"?RWB_(x,g):k,cc=s0!=catSys,wn=`проводник ${x.g("raw")=="e"?"RotaWire Extra Support":"RotaWire Floppy"}`;let pre="";if(!started)pre=omitStartGuide?`${cap(wn)} проведен в дистальный отдел ${sh(rk)}.`:`${VIA_} катетер ${sz}F ${cat1} установлен в устье ${initialPciOstium(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен в устье ${procedureSystemName(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(!wired.has(rk))pre=`Далее, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else pre=`Проводник заменен на ${wn.slice(10)}.`;if(!cc&&started&&wired.has(rk)!==alternateWires.has(rk))wireChoice=true;if(cc||!started)alternateWires.clear();alternateWires.add(rk);t.push(pre);if(cc||!started)wired=new Set();wired.add(rk);started=1;catSys=s0;const tx=REP(x,raTxt(x));t.push(tx);EVTXT[x.id]=pre+" "+tx}else if(x.t=="pf"){const tx=REP(x,pfTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ca"){const tx=REP(x,caTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ac"){
+if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k);if(w2_)alternateWires.add(w2_);t.push(pre);if(cc||!started){wired=new Set();WV=new Set()}else if(!W2&&!w2_)wired=new Set();WS(k);if(w2_)WS(w2_)}started=1;catSys=s0;if(x.prim&&ACS[k]&&ACS[k].bg&&oks){t.push(bgTxt(k,ACS[k]));BGM[k]=1}{const de_=DEAD[x.id],tx=taTxt(x,de_);t.push(tx);EVTXT[x.id]=tx;if(de_)EVTXT[de_.id]=tx;if(x.g&&x.g("tae"))EMB[s0]=x.g("tae")}}else if(x.t=="ra"){const rk=k=="tr"?RWB_(x,g):k,cc=s0!=catSys,wn=`проводник ${x.g("raw")=="e"?"RotaWire Extra Support":"RotaWire Floppy"}`;let pre="";if(!started)pre=omitStartGuide?`${cap(wn)} проведен в дистальный отдел ${sh(rk)}.`:`${VIA_} катетер ${sz}F ${cat1} установлен в устье ${initialPciOstium(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен в устье ${procedureSystemName(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(!wired.has(rk))pre=`Далее, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else pre=`Проводник заменен на ${wn.slice(10)}.`;if(!cc&&started&&wired.has(rk)!==alternateWires.has(rk))wire.choice=true;if(cc||!started)alternateWires.clear();alternateWires.add(rk);t.push(pre);if(cc||!started)wired=new Set();wired.add(rk);started=1;catSys=s0;const tx=REP(x,raTxt(x));t.push(tx);EVTXT[x.id]=pre+" "+tx}else if(x.t=="pf"){const tx=REP(x,pfTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ca"){const tx=REP(x,caTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ac"){
  if(!unresolvedAccessOstium(x.d)){
  const replacesInitial=x.g("adx")==="r"&&(x.g("ara")===""||+x.g("ara")===lastKagSite.site);
  if(extraKag&&!started&&!replacesInitial){
@@ -999,10 +991,11 @@ if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k)
  }
  const tx=acTxt(x);t.push(tx);EVTXT[x.id]=tx.replace(/\u2063/g,"")}
 }else if(x.t=="nr"){const tx=REP(x,nrTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="de"){EMB[procedureSystem(x.k)]="y";if(DEPD[x.id])deB(x);else{const tx=REP(x,deTxt(x));t.push(tx);EVTXT[x.id]=tx}}else if(x.d&&x.d.dataset.nrof&&EVL.some(z=>z.id==x.d.dataset.nrof&&z.t=="de")){const de_=EVL.find(z=>z.id==x.d.dataset.nrof);EVTXT[x.id]=EVTXT[de_.id]||""}else{const tx=gpTxt(x,!started);t.push(tx);EVTXT[x.id]=tx}if(x.el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(x.el).dataset.so=so_})}};
-const ENDX=new Set();C2.forEach((u,ci)=>{OWNSCOPE=unitIdentity(u);const s=SYc(u),nx=C2[ci+1];if(!u.ev)ENDX.delete(s);if(u.pd){CURS="pd";if(started&&catSys==s&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))!==u.pd.every(e=>[...alternateWires].some(w=>ancOf(w).includes(e.tr1?e.tb:e.k))))wireChoice=true;if(started&&catSys==s&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))){writePlacedPD(u.pd,s)}else(PDQ[s]=PDQ[s]||[]).push(u.pd);return}CURS=u.ffr?"f":u.ev?u.ev.t:u.bap?"bap":u.bi>=0?"b"+u.bi:"s"+u.L[0].sq;if(u.ffr)fbody(u);else if(u.ev)ebody(u);else{body(u,ci);CURS="iv";if(!JS[s]&&!u.bap)t.push(ivc(uniq(ivKeys(u)),u.L.length+(u.X||[]).length));CURS="f";{const FCs=u.L.concat(u.X||[]).filter(e=>e.fc).sort((a,b)=>(a.on||0)-(b.on||0)),KD=[];FCs.forEach(e=>{const g=KD.find(z=>z.kd==e.fc.kd);if(g)g.L.push(e);else KD.push({kd:e.fc.kd,L:[e]})});KD.forEach(G=>{const nm=G.kd=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),kkOf=e=>e.tr1?e.tb:e.xt?e.xb:e.k,pwOf=kk=>FF.some(x=>x.k==kk)||B.some(b=>b.bfr&&b.bs==kk),R_=f=>f.on&&f.g!=null?(f.g?"оптимальный":"субоптимальный")+" результат":"";
+const ENDX=new Set();C2.forEach((u,ci)=>{OWNSCOPE=unitIdentity(u);const s=SYc(u),nx=C2[ci+1],record=wireBasins.length===2&&!wireOverride?wireText[wireBasin(s)]:null,at=t.length;try{if(!u.ev)ENDX.delete(s);if(u.pd){CURS="pd";if(started&&catSys==s&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))!==u.pd.every(e=>[...alternateWires].some(w=>ancOf(w).includes(e.tr1?e.tb:e.k))))wireFor(s).choice=true;if(started&&catSys==s&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))){writePlacedPD(u.pd,s)}else(PDQ[s]=PDQ[s]||[]).push(u.pd);return}CURS=u.ffr?"f":u.ev?u.ev.t:u.bap?"bap":u.bi>=0?"b"+u.bi:"s"+u.L[0].sq;if(u.ffr)fbody(u);else if(u.ev)ebody(u);else{body(u,ci);CURS="iv";if(!JS[s]&&!u.bap)t.push(ivc(uniq(ivKeys(u)),u.L.length+(u.X||[]).length));CURS="f";{const FCs=u.L.concat(u.X||[]).filter(e=>e.fc).sort((a,b)=>(a.on||0)-(b.on||0)),KD=[];FCs.forEach(e=>{const g=KD.find(z=>z.kd==e.fc.kd);if(g)g.L.push(e);else KD.push({kd:e.fc.kd,L:[e]})});KD.forEach(G=>{const nm=G.kd=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),kkOf=e=>e.tr1?e.tb:e.xt?e.xb:e.k,pwOf=kk=>FF.some(x=>x.k==kk)||B.some(b=>b.bfr&&b.bs==kk),R_=f=>f.on&&f.g!=null?(f.g?"оптимальный":"субоптимальный")+" результат":"";
 if(G.L.length==1){const e=G.L[0],f=e.fc,kk=kkOf(e);t.push(`${pwOf(kk)?"Выполнено":`Проводник для измерения давления проведен в дистальный отдел ${sh(kk)}, выполнено`} контрольное измерение ${nm} после стентирования – ${f.v}${R_(f)?" ("+R_(f)+")":""}.`);return}
 const ks=G.L.map(kkOf),np=ks.filter(k=>!pwOf(k)),rs=[...new Set(G.L.map(e=>R_(e.fc)))],one=rs.length==1;t.push(`${np.length?`Проводник для измерения давления ${np.length>1?"поочерёдно проведен в дистальные отделы "+j(np.map(sh)):"проведен в дистальный отдел "+sh(np[0])}, выполнено`:"Выполнено"} контрольное измерение ${nm} после стентирования (${G.L.map(e=>`${sh(kkOf(e))} – ${e.fc.v}${!one&&R_(e.fc)?", "+R_(e.fc):""}`).join(one?", ":"; ")}${one&&rs[0]?"; "+rs[0]:""}).`)})}}
-CURS=null;OWNSCOPE=null;if((!nx||SYc(nx)!=s)&&!ENDX.has(s))endSys(s);else if(!u.ffr&&nx?.ffr&&!C2.slice(ci+1).some(x=>!x.ffr&&SYc(x)==s)){const U=units.filter(x=>sysOf(x)==s),n_=U.filter(x=>!x.bap).reduce((a,x)=>a+x.L.length+(x.X||[]).length,0);if(JS[s]&&n_)CURS="iv";if(JS[s]&&n_)t.push(ivc(aOrd(uniq(U.filter(x=>!x.bap).flatMap(ivKeys))),n_));CURS=null;if(n_)t.push(`Позиционирование и раскрытие ${PLF(n_,"стента","стентов")} адекватное.`);posD[s]=1}});OWNSCOPE=null;Object.keys(PDQ).forEach(flushPD);
+CURS=null;OWNSCOPE=null;if((!nx||SYc(nx)!=s)&&!ENDX.has(s))endSys(s);else if(!u.ffr&&nx?.ffr&&!C2.slice(ci+1).some(x=>!x.ffr&&SYc(x)==s)){const U=units.filter(x=>sysOf(x)==s),n_=U.filter(x=>!x.bap).reduce((a,x)=>a+x.L.length+(x.X||[]).length,0);if(JS[s]&&n_)CURS="iv";if(JS[s]&&n_)t.push(ivc(aOrd(uniq(U.filter(x=>!x.bap).flatMap(ivKeys))),n_));CURS=null;if(n_)t.push(`Позиционирование и раскрытие ${PLF(n_,"стента","стентов")} адекватное.`);posD[s]=1}}finally{if(record)record.push(...t.slice(at))}});
+OWNSCOPE=null;Object.keys(PDQ).forEach(flushPD);
 // A treated interanastomotic site can be the only lesion in a sequential graft.
 const seqHasLesion=(k,min=1)=>k.startsWith("g_")&&!!(SQ(k.slice(2))?.L.some(x=>x.oc||x.sv>=min||x.av>=min));
 const E0=EA.filter(e=>!(dxR(e)&&!(()=>{try{const r_=row(e.k);if(!r_)return false;const o_=R(r_);return o_.v.some(v=>v!=null&&v>=70)||!!o_.occ||!!o_.th||seqHasLesion(e.k,70)}catch(_){return false}})())&&!(e.bap&&(()=>{const r_=row(e.k);if(!r_)return false;const o_=R(r_);return !LES(o_).length&&!isOc(o_)&&!(e.k.startsWith("g_")&&!isNaN(o_.va))&&!seqHasLesion(e.k)})())),keys=uniq([...(E0.length?E0:EA)].sort((a,b)=>hscore(a)-hscore(b)).map(e=>e.k));
