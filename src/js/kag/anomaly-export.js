@@ -1,0 +1,88 @@
+// The visible Copy controls and native clipboard events use this same
+// decision. A clinical preview or manually filled field is not route proof.
+const ClinicalExport=(()=>{
+ const ids=["o1","o2","o3","o4","o5","o6"];
+ const diagnostic=id=>id==="o1"||id==="o3";
+ const field=id=>$("#"+id);
+ const diagnosisMode=()=>on("stent")&&on("st2")?(on("nkg")?"pci":"combined"):"separate";
+ const scope=()=>JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent")]);
+ const guarded=()=>KAGAnatomy.hasRecords()||pendingActualOstium();
+ let proof=null,staged=null,generation=0,signature=null,legacy={occ:[],pciOnly:false,combined:false};
+ function start(){staged=null;proof=null}
+ function stage(data,occ,pciOnly,combined){
+  staged=data&&{...data,scope:scope()};
+  legacy={occ,pciOnly,combined};
+ }
+ function finish(success){
+  proof=success?staged:null;staged=null;
+  const next=guarded()?JSON.stringify([scope(),proof,ids.map(id=>GEN[id])]):null;
+  // Incidental redraws such as focus changes are not a new export revision.
+  if(next!==signature){signature=next;generation++}
+ }
+ function occNotice(names){
+  return names?.length?names.join(", ")+": укажите локализацию окклюзии или снимите отметку.":"";
+ }
+ function historical(id,native){
+  if(unresolvedActualAccessCopyBlocked(id))return ANOMALY_ACCESS_NOTICE;
+  if(!native&&rcaCopyBlocked(id))return RCA_TRANSITION_NOTICE;
+  if(!native&&on("stent")&&id==="o2"&&$$("#evts .evt[data-t=ac]").some(unresolvedAccessOstium))return accessOstiumNotice();
+  if(quickProvisionalRouteBlocked(id))return QUICK_ROUTE_NOTICE;
+  if(quickProvisionalSizeBlocked(id))return QUICK_SIZE_NOTICE;
+  if(quickKissCopyBlocked(id))return QUICK_KISS_NOTICE;
+  if(!native&&!legacy.pciOnly&&(diagnostic(id)||id==="o2"&&legacy.combined))return occNotice(legacy.occ);
+  return "";
+ }
+ const incomplete="Заполните отмеченные обязательные поля, чтобы скопировать протокол.";
+ const unverified="Текст не проверен для текущей анатомии. Уточните данные в конструкторе.";
+ const review="Сверьте ручной текст с текущими данными конструктора.";
+ const own="Уточните привязку вставок «Свой текст» в этом поле.";
+ const onlyDiagnostic="Переключите режим на «Два протокола», чтобы скопировать отдельно КАГ или заключение.";
+ const missingDiag=e=>e?.closest?.("#arts .row")||e===field("dom")||e?.querySelector?.("#frk,#mrk");
+ function reason(id,{native=false}={}){
+  if(!ids.includes(id))return unverified;
+  const f=field(id),protect=guarded();
+  const needsReview=!!f?.dataset.anomalyManual&&f.classList.contains("manual-text-conflict");
+  if(!protect)return needsReview?review:historical(id,native);
+  const isDiag=diagnostic(id),mode=diagnosisMode(),combined=id==="o2"&&mode==="combined";
+  if(!proof||proof.scope!==scope()||!proof.valid)return unverified;
+  if(isDiag&&mode!=="separate")return onlyDiagnostic;
+  if(!isDiag&&proof.rare)return KAG_RARE_PCI_NOTICE+(mode!=="separate"?" "+onlyDiagnostic:" Скопируйте КАГ или заключение отдельно.");
+  const requiresRoute=!isDiag||proof.pciReferences.includes(id);
+  if(requiresRoute){
+   if(pendingActualOstium())return ANOMALY_ACCESS_NOTICE;
+   if(proof.routeIssue)return proof.routeIssue;
+   const earlier=historical(id,false);if(earlier)return earlier;
+   // Required device/balloon/event fields and missing PCI work cannot be
+   // bypassed with a manual text, even when the preview appears complete.
+   if(!proof.procedure||!on("stent"))return "Не подтверждён маршрут ЧКВ. Уточните устье и данные вмешательства.";
+   if(MISS.some(e=>!missingDiag(e)))return incomplete;
+  }
+  if(isDiag||combined||id==="o5"){
+   const occ=occNotice(proof.occ);if(occ)return occ;
+   if(proof.findings||MISS.some(missingDiag))return "Уточните отмеченные находки в КАГ перед копированием.";
+   if((id==="o3"||id==="o5")&&proof.missingSyntax)return "Укажите балл SYNTAX или снимите отметку SYNTAX.";
+  }
+  if(!GEN[id]?.trim()||/_{3,}/.test(GEN[id]))return incomplete;
+  if(!f?.value.trim())return "В этом поле нет текста для копирования.";
+  if(OwnText.blocked(id))return own;
+  return needsReview?review:"";
+ }
+
+ // Include comparison markup (including marked spans) and all ranges of
+ // a cross-column or cross-field selection. Do not copy any blocked part.
+ const columns="#manual-text-compare [data-manual-text-field] :is(.manual-text-old,.manual-text-new)";
+ const sources=".out textarea:is(#o1,#o2,#o3,#o4,#o5,#o6),.out [data-own-content],.out [data-own-field],"+columns;
+ const idOf=node=>node.id&&ids.includes(node.id)?node.id:node.dataset.ownContent||node.dataset.ownField||node.closest("[data-manual-text-field]")?.dataset.manualTextField;
+ function guardSelection(event){
+  const strict=guarded()||ids.some(id=>field(id)?.dataset.anomalyManual);
+  if(!strict)return;
+  const near=event.target instanceof Element?event.target.closest(sources):null;
+  const selection=document.getSelection(),ranges=selection&&!selection.isCollapsed?Array.from({length:selection.rangeCount},(_,i)=>selection.getRangeAt(i)):[];
+  const involved=new Set(near?[idOf(near)]:[]);
+  if(ranges.length)for(const node of $$(sources))if(ranges.some(r=>r.intersectsNode(node)))involved.add(idOf(node));
+  if(![...involved].some(id=>ids.includes(id)&&reason(id,{native:true})))return;
+  event.preventDefault();event.stopImmediatePropagation();
+ }
+ for(const evt of ["copy","cut","dragstart"])document.addEventListener(evt,guardSelection,true);
+ return {ids,start,stage,finish,reason,generation:()=>generation,guarded};
+})();

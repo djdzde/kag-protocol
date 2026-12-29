@@ -28,6 +28,7 @@
   "js/kag/anatomy.js",
   "js/kag/anomaly-topology.js",
   "js/kag/anomaly-text.js",
+  "js/kag/anomaly-export.js",
   "js/kag/anomaly-ui.js",
   "js/kag/access.js",
   "js/text/recs.js",

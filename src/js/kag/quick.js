@@ -139,6 +139,8 @@ const manualTextReview=(()=>{
   for(const id of ids){
    const field=$("#"+id);
    const generated=GEN[id]?.trim();
+   if(!field.dataset.d)delete field.dataset.anomalyManual;
+   else if(ClinicalExport.guarded())field.dataset.anomalyManual="1";
    if(UNDOING||!field.dataset.d)baselines.delete(field);
    if(field.dataset.d&&(!baselines.has(field)||generated===field.value.trim()))baselines.set(field,generated);
    const changed=field.dataset.d&&generated!==baselines.get(field);
@@ -163,6 +165,7 @@ const manualTextReview=(()=>{
  }
 
  function edited(field){
+  if(field.dataset.d&&ClinicalExport.guarded())field.dataset.anomalyManual="1";
   if(field.dataset.d&&!baselines.has(field))baselines.set(field,GEN[field.id]?.trim());
   if(pending.includes(field))update();
  }
@@ -178,7 +181,7 @@ const manualTextReview=(()=>{
   pending=[];
   dialog.close();
   comparison.replaceChildren();
-  if(replace)upd();
+  if(replace)upd();else if(ClinicalExport.guarded()||fields.some(f=>f.dataset.anomalyManual))syncClinicalCopy();
  }
 
  compare.addEventListener("click",()=>render(comparison.hidden,comparison.hidden));

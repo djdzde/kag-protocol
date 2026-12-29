@@ -109,16 +109,18 @@ function restoreAccessGuideEditor(){
 }
 function copyOutput(button,trusted){
  const id=button.dataset.c,field=$("#"+id);
- if(KAGAnatomy.hasRecords()||unresolvedActualAccessCopyBlocked(id))return;
+ if(!field||ClinicalExport.reason(id))return;
  if(id==="o2")finishCellEdit();
- if(quickProvisionalCopyBlocked(id))return;
+ if(ClinicalExport.reason(id))return;
  const raw=field.value,text=OwnText.copyValue(id),generated=GEN[id],ownEvidence=OwnText.copyEvidence(id);if(text===null)return;
  const request=copyRequests.get(id)||{started:0,confirmed:0};
  copyRequests.set(id,request);
+ const generation=ClinicalExport.generation(),revision=ClinicalExport.guarded()?CASE_REV:null;
+ const eligible=()=>generation===ClinicalExport.generation()&&(revision===null||revision===CASE_REV)&&!ClinicalExport.reason(id);
  const attempt=++request.started,session=window.CNT_CAPTURE_COPY?.(id,true);
  const kissing=text.trim()?QuickKissing.capture(field,trusted):null;
  const confirmed=()=>{
-  if(KAGAnatomy.hasRecords()||unresolvedActualAccessCopyBlocked(id)||copyRequests.get(id)!==request||attempt<=request.confirmed)return;
+  if(!eligible()||copyRequests.get(id)!==request||attempt<=request.confirmed)return;
   request.confirmed=attempt;
   OwnText.rememberCopy(id,ownEvidence);confirmOutputCopy(id,field,text,generated);if(attempt===request.started){QuickKissing.confirm(kissing);window.CNT_OWN_COPY?.(session)}
   if(button.isConnected&&OwnText.copyValue(id)===text){
@@ -128,9 +130,10 @@ function copyOutput(button,trusted){
    button._cv=text;
   }
  };
+ const current=()=>eligible()&&copyRequests.get(id)===request&&request.started===attempt&&field.isConnected&&field.value===raw&&OwnText.copyValue(id)===text;
  const fallback=()=>{
   // A pending automatic K may produce the same text as K OFF; validate again before writing.
-  if(KAGAnatomy.hasRecords()||unresolvedActualAccessCopyBlocked(id)||quickProvisionalCopyBlocked(id)||copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==raw||OwnText.copyValue(id)!==text)return;
+  if(!current())return;
   const active=document.activeElement;
   let copied=false;
   let holder=null;
@@ -140,12 +143,13 @@ function copyOutput(button,trusted){
    const target=holder=document.createElement("textarea");
    if(holder){holder.value=text;holder.readOnly=true;holder.style.cssText="position:fixed;left:0;top:0;opacity:0;pointer-events:none";holder.setAttribute("aria-hidden","true");document.body.append(holder);holder.focus()}
    target.select();
-   copied=target.selectionStart===0&&target.selectionEnd===text.length&&document.execCommand("copy")===true;
+   copied=current()&&target.selectionStart===0&&target.selectionEnd===text.length&&document.execCommand("copy")===true;
   }catch(e){ERR(e)}
   finally{holder?.remove();if(active&&active!==field)active.focus()}
   if(copied)confirmed();
  };
  field.select();
+ if(!current())return;
  try{navigator.clipboard.writeText(text).then(confirmed,fallback)}catch(_){fallback()}
 }
 
@@ -242,6 +246,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[id
   if(!t.dataset.d&&!rememberRecHours(t,GEN[t.id]))t.dataset.d=1;
   manualTextReview.edited(t);
   warnMark();
+  if(ClinicalExport.guarded()||t.dataset.anomalyManual){syncClinicalCopy();fit()}
   return;
 }if(t.id=="dep"||t.id=="cat"||t.id=="cat2"||t.id=="syn")t.dataset.t=1;if(t.dataset.sid)(SYNS[t.dataset.sid]=SYNS[t.dataset.sid]||{})[t.dataset.sk]=t.type=="checkbox"?t.checked:t.value;if(t.classList.contains("cl1"))$("#cl").dataset.t=1;
 if(!kissSourcePending(t)&&t.matches(".eb,.eq,.edb,.edp")){const en=t.closest(".ent"),c=t.classList[0];t.dataset.u=1;balloonRecipients(en,c).forEach(x=>{$("."+c,x).value=t.value})}
@@ -263,7 +268,11 @@ if(!(t.type=="checkbox"||t.tagName=="SELECT")){
 }
 if(t.matches(".sg .v")&&/^\d\d$/.test(t.value)){flash(t);clearTimeout(t._adv);t._adv=setTimeout(()=>{if(document.activeElement!==t||!/^\d\d$/.test(t.value))return;const vs=$$(".v,.va",t.closest(".row")),n=vs[vs.indexOf(t)+1];if(n){KB=true;n.focus()}},700)}});
 const FM={".brg":".brv",".fr":".fv",".mr":".mv",".md":".m",".rs":".rv",".thr":".tv",".ost":".v",".cabg":".gtp",".ocs":".ocsg",".ocx":".ocxg",".timi":".tms"};
-document.addEventListener("change",e=>{const t=e.target;if(kissSourcePending(t))return;if(t.dataset.sid)(SYNS[t.dataset.sid]=SYNS[t.dataset.sid]||{})[t.dataset.sk]=t.type=="checkbox"?t.checked:t.value;
+document.addEventListener("change",e=>{const t=e.target;if(kissSourcePending(t))return;
+// A manual output edit is not a constructor change. Preserve the button's
+// location while it receives the click that commits the textarea edit.
+if(t.matches(".out textarea[id^=o]")&&(ClinicalExport.guarded()||t.dataset.anomalyManual)){snap();return}
+if(t.dataset.sid)(SYNS[t.dataset.sid]=SYNS[t.dataset.sid]||{})[t.dataset.sk]=t.type=="checkbox"?t.checked:t.value;
 if(t.id==="w2"){WIRECHOICE(t,t.checked?2:1);$("#w3").checked=false;}
 if(t.id=="oks"){depDef();defCol()}
 if((t.id=="ivus"||t.id=="oct")&&t.checked)$("#stent").checked=true;

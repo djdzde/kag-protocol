@@ -52,7 +52,7 @@ const OwnText=(()=>{
   return found.length===1?{status:"placed",offset:found[0]}:{status:found.length?"ambiguous":"unplaced",offset:null};
  }
  function list(id){return [...records.values()].filter(r=>id===undefined||r.field===id).map(r=>({...clone(r),...resolve(r)}))}
- function transaction(fn){snap();const result=fn();warnMark();for(const b of document.querySelectorAll(".btn.cpd[data-c]"))if(copyValue(b.dataset.c)!==b._cv){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}snap();return result}
+ function transaction(fn){snap();const result=fn();warnMark();if(ClinicalExport.guarded())syncClinicalCopy();for(const b of document.querySelectorAll(".btn.cpd[data-c]"))if(copyValue(b.dataset.c)!==b._cv){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}snap();return result}
  function add(id,offset,text){if(!valid(id)||typeof text!=="string"||!text.trim())return null;return transaction(()=>{const uid="own-"+(++sequence);records.set(uid,{id:uid,field:id,anchor:anchorAt(id,offset),text});return uid})}
  function edit(uid,text){if(!records.has(uid)||typeof text!=="string"||!text.trim())return false;return transaction(()=>{records.get(uid).text=text;return true})}
  function place(uid,offset){const r=records.get(uid);if(!r)return false;const a=anchorAt(r.field,offset);if(!a)return false;return transaction(()=>{r.anchor=a;if(a.kind===protocolEnd){records.delete(uid);records.set(uid,r)}return true})}

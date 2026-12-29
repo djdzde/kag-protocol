@@ -1,22 +1,14 @@
 // Не трогаем узлы, когда представление уже совпадает с рассчитанным.
 function syncUiProp(el,key,value){if(el[key]!==value)el[key]=value}
 function syncOverlapControls(){try{const EN=$$(".srow:not(.hid) .ent"),tg=e=>{const k=e.closest(".srow").dataset.k,x=$(".tr1",e),y=$(".etx",e),t=[k];if(x&&x.checked&&$(".trs",e))t.push($(".trs",e).value);if(y&&y.checked&&$(".exb",e)&&!unresolvedRcaTransition(e))t.push($(".exb",e).value);return t};const TG=EN.map(tg);EN.forEach((e,i)=>{const d=$(".dc:has(.ov)",e);if(!d)return;const mine=TG[i],has=EN.some((f,j)=>j!==i&&TG[j].some(k=>mine.includes(k)));d.classList.toggle("ovh",!has)})}catch(_){ERR(_)}}
-function syncOccCopy(names,pci,combined){
- const msg=names.length?names.join(", ")+": укажите локализацию окклюзии или снимите отметку.":"";
- const pending=rcaExportPending();
- const anomalyPreview=KAGAnatomy.hasRecords();
- const rareProcedure=anomalyPreview&&KAGAnatomy.descriptiveOnly()&&on("stent");
+function syncClinicalCopy(){
  KAG_ANOMALY_UI.sync();
- const missingOstium=on("stent")&&$$("#evts .evt[data-t=ac]").some(unresolvedAccessOstium);
- for(const id of ["o1","o2","o3","o4","o5","o6"]){
+ for(const id of ClinicalExport.ids){
   const b=$(`[data-c=${id}]`),note=$(`#occ-copy-${id}`);
-  const routeBlocked=rcaCopyBlocked(id,pending);
-  const ostiumBlocked=missingOstium&&id==="o2";
-  const quickRouteBlocked=quickProvisionalRouteBlocked(id),sizeBlocked=quickProvisionalSizeBlocked(id),kissBlocked=quickKissCopyBlocked(id);
-  const blocked=anomalyPreview||routeBlocked||ostiumBlocked||quickRouteBlocked||sizeBlocked||kissBlocked||!!msg&&!pci&&(id==="o1"||id==="o3"||id==="o2"&&combined);
+  const message=ClinicalExport.reason(id),blocked=!!message;
   syncUiProp(b,"disabled",blocked);
   syncUiProp(note,"hidden",!blocked);
-  syncUiProp(note,"textContent",anomalyPreview?(rareProcedure&&["o2","o4","o5","o6"].includes(id)?KAG_RARE_PCI_NOTICE+" ":id==="o2"&&window.anomalyRouteIssue?window.anomalyRouteIssue+" ":"")+KAG_ANOMALY_PREVIEW_NOTICE:routeBlocked?RCA_TRANSITION_NOTICE:ostiumBlocked?accessOstiumNotice():quickRouteBlocked?QUICK_ROUTE_NOTICE:sizeBlocked?QUICK_SIZE_NOTICE:kissBlocked?QUICK_KISS_NOTICE:blocked?msg:"");
+  syncUiProp(note,"textContent",message);
   if(blocked){
    if(b.getAttribute("aria-describedby")!==note.id)b.setAttribute("aria-describedby",note.id);
    if(b.classList.contains("cpd")){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}

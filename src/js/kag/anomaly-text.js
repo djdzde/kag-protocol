@@ -7,7 +7,6 @@ const KAG_ANOMALY_COURSES={
  "prepulmonic":["Препульмональный","препульмональным"],
  "transseptal":["Транссептальный","транссептальным"]
 };
-const KAG_ANOMALY_PREVIEW_NOTICE="Предпросмотр аномалий: копирование недоступно, пока не проверена связанная логика КАГ и ЧКВ.";
 const KAG_RARE_PCI_NOTICE="Для этой редкой аномалии поддерживается описание КАГ. Автоматическое описание ЧКВ недоступно.";
 const kagOstiumName=k=>k==="tr"?"ствола ЛКА":kagAnomalyName(k);
 const kagOstiumMembers=o=>o.arteries.slice().sort((a,b)=>a==="pka"?-1:b==="pka"?1:0);
