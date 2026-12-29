@@ -36,13 +36,13 @@ out.push({k:kiss?kiss.pair.artery:s.dataset.k,kiss,recan:e.classList.contains("r
 /* Stage 1: a hidden diagnostic row and an ineligible RCA destination are distinct. */
 const RCA_TRANSITION_NOTICE="ПКА: уточните переход стента. Выбранная ветвь недоступна при текущей анатомии.";
 function rcaDestinationEligible(k){
- return XB.pka.includes(k)&&$("#dom").value!=="л"&&!!row(k)&&(vis(k)||OZ(k));
+ return XB.pka.includes(k)&&anatomyTransitionCompatible("pka",k)&&$("#dom").value!=="л"&&!!row(k)&&(vis(k)||OZ(k));
 }
 // The ordinary transition selector and quick Provisional share its selected
 // valid branch (or the first eligible option when no valid selection exists).
 function transitionDefault(e,branch,preserveInvalid=false){
  const source=e.closest(".srow").dataset.k,toggle=$(source==="tr"?".tr1":".etx",e);
- const available=opt=>source==="pka"?rcaDestinationEligible(opt.value):arteryAvailable(opt.value)&&vis(opt.value);
+ const available=opt=>source==="pka"?rcaDestinationEligible(opt.value):arteryAvailable(opt.value)&&anatomyTransitionCompatible(source,opt.value)&&vis(opt.value);
  const options=[...branch.options].filter(available);
  return options.some(o=>o.value===branch.value)?branch.value:preserveInvalid&&toggle?.checked?"":options[0]?.value||"";
 }

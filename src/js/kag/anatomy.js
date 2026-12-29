@@ -155,6 +155,13 @@ const KAGAnatomy=(()=>{
     if(val?.startsWith("O:"))result.push({kind:"explicit-ostium",id:String(id||""),artery:null,ostium:val});
    }
   }
+  // The diagnostic LM bifurcation implies that both daughters exist at
+  // this junction. A saved old stent only asserts its selected transition.
+  const stem=row("tr");
+  if(!separateOstia()&&$(".bif",stem)?.checked)
+   for(const k of ["pm","ov"])transition("diagnostic-bifurcation","tr","tr",k);
+  if($(".stn",stem)?.checked&&$(".str",stem)?.checked)
+   transition("old-stent-crossover","tr","tr",anatomyOldTransitionTarget("tr",$(".strb",stem).value));
   // Protect existing findings, including hidden ones. Ignore the same default
   // control toggles as the native separate-ostia conflict check.
   for(const k of ["tr","ima"]){
@@ -192,8 +199,8 @@ const KAGAnatomy=(()=>{
   const changes=JSON.stringify(next.records)!==JSON.stringify(current);
   if(!changes)return {...next,changes,conflicts:[],affected:[],occlusionChanges:[]};
   const {conflicts,affected}=impact(before,next,dependencies());
-  const occluded=A.map(a=>a.k).filter(k=>$(".occ",row(k))?.checked);
-  const dependency=(state,k)=>state.arteries[k].path.slice(0,-1).filter(x=>occluded.includes(x));
+  const occlusion=anomalyOcclusionInputs();
+  const dependency=(state,k)=>anomalyOcclusionRelation(state,k,occlusion).blocked;
   const occlusionChanges=Object.keys(next.arteries).flatMap(k=>{
    const from=dependency(before,k),to=dependency(next,k);
    return JSON.stringify(from)===JSON.stringify(to)?[]:[{artery:k,from,to}];

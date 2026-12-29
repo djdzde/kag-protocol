@@ -222,6 +222,7 @@ const BIF_SCENE=(()=>{
    balloon("pot","M"+coord(x-19,y)+"H"+(x-5))+'</g>';
  }
  function render(card,tech,opts={}){
+  if(!anatomyForkCompatible(card.dataset.src,$(".bm",card).value,$(".bs2",card).value))return {html:"",key:"unavailable-anatomy"};
   const {t,scene,participants,labels}=assemble(card,tech,opts),layout=E.layoutScene(scene);
   const caption=(opts.template?"Схема техники · ":"Схема бифуркации · ")+BTL[tech];
   return {html:E.renderSceneSVG(scene,layout,null,"kag-bif-"+(++serial),
@@ -701,6 +702,7 @@ function wizard(b,tech){
     return;
    }
   }
+  if(!anatomyForkCompatible(b.dataset.src,route,keys.side)){say(ANATOMY_FORK_NOTICE);return}
   if(edit){
    if(edit.saving)return;
    try{
@@ -1074,7 +1076,7 @@ const quickJunction=(src,route,side)=>src==="tr"||src==="pka"?src:src+":"+(TRM(r
 function quickOptions(e){
  if(!e?.isConnected||!e.matches(".ent:not(.bap):not(.recan):not([data-dual-role])")||e.closest(".srow")?.classList.contains("hid"))return [];
  const source=e.closest(".srow").dataset.k,base=BFO[source];
- if(!base||!arteryAvailable(source)||$(".ebf",e)?.checked||e.dataset.bfx||unresolvedRcaTransition(e))return [];
+ if(!base||!anatomyCreateFork(source)||$(".ebf",e)?.checked||e.dataset.bfx||unresolvedRcaTransition(e))return [];
  const loc=bfFailureLocation(e),branch=$(source==="tr"?".trs":".exb",e);
  if(!branch)return [];
  const dest=transitionDefault(e,branch,true);
@@ -1085,7 +1087,7 @@ function quickOptions(e){
  if(!dest||!base.m.includes(route)||!arteryAvailable(dest)||!vis(dest))return [];
  const side=source==="tr"||source==="pka"?sideFor(source,route):crossover?source:dest;
  const used=new Set($$(".bifb").map(b=>quickJunction(b.dataset.src,$(".bm",b).value,$(".bs2",b).value)));
- if(!side||!base.s.includes(side)||!arteryAvailable(side)||!vis(side)||used.has(quickJunction(source,route,side)))return [];
+ if(!side||!base.s.includes(side)||!anatomyForkCompatible(source,route,side)||!arteryAvailable(side)||!vis(side)||used.has(quickJunction(source,route,side)))return [];
  return [{source,route,side}];
 }
 window.BFQUICKSTATE=e=>{

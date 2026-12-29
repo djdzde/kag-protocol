@@ -77,7 +77,7 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections,
  const wireText={L:[],R:[]};
  const wireFor=sys=>wirePrefs[wireBasin(sys)||wireBasins[0]||"L"];
  FX.push(()=>WIREPROJECT(wirePrefs,wireBasins,wireText));
- AS=null;SEM=SEMB();const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&M.focus!=="syn"?SYT:sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hepDose=num(SEM.op.hep),hep=Number.isFinite(hepDose)&&hepDose>0?SEM.op.hep:"",EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
+ AS=null;SEM=SEMB();const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&(M.focus!=="syn"||SYT===null)?SYT??"":sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hepDose=num(SEM.op.hep),hep=Number.isFinite(hepDose)&&hepDose>0?SEM.op.hep:"",EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
 const B=SEM.bif.map(x=>Object.assign({},x)),inB=e=>{if(!e.bf)return-1;const b=bfOfE(e.el);return b?B.findIndex(x=>x.el===b):-1},fem=!on("male"),oks=on("oks");
  // Semantic annotation is written only through FX for the real generation,
  // never by a hypothetical wizard-plan simulation. Text is never altered.
@@ -703,12 +703,12 @@ preDone={},trunkSys={},PDs=new Set(EXPD.flatMap(g=>g.pd)),ancOf=w=>{if(anomalous
 // This staged preview cannot describe a procedure whose access/transition
 // topology is still unknown. Existing records stay editable and export stays blocked.
 if(anomalous){
- const through=(from,to)=>from===to||anomalyGraph.arteries[to]?.parent===from;
+ const through=(from,to)=>from===to||anatomyTransitionCompatible(from,to);
  const unresolved=C2.find(u=>(u.L?.length||u.ffr?.length||u.ev?.k&&["ra","ta"].includes(u.ev.t))&&!entryOf(SYc(u)));
  const mismatch=units.some(u=>{
   if(u.bi>=0){
    const b=B[u.bi],from=b.el.dataset.src;
-   if([b.bm,b.bs].filter(Boolean).some(k=>!through(from,TRM(k)?TRK(k):k)))return true;
+   if(!anatomyForkCompatible(from,b.bm,b.bs))return true;
   }
   return u.L.some(e=>!e.k.startsWith("g_")&&(
    e.tr1&&!through(e.k,e.tb)||e.xt&&e.xb&&!through(e.k,e.xb)||e.kiss?.paths.some(([parent,child])=>!through(parent,child))||
@@ -717,10 +717,24 @@ if(anomalous){
  });
  const rotor=SEM.ev.some(x=>x.t==="ra"&&x.k==="tr"&&(!lmDefault()||x.g("rwb")&&!lmWireTargets().includes(x.g("rwb"))));
  const access=SEM.ev.some(x=>x.t==="ac"&&unresolvedAccessOstium(x.d));
+ // Do not assume passage across an upstream RCA occlusion when a new
+ // dependent coronary branch is treated. This layout does not record the
+ // access route through an occlusion separately from the implant.
+ const inputs=anomalyOcclusionInputs();
+ const risk=k=>{
+  if(!k||k.startsWith("g_")||RVG(k))return false;
+  const path=anomalyGraph.arteries[k]?.path;
+  if(path?.[0]!=="pka"||anomalyGraph.arteries[path[1]]?.origin!=="coronary")return false;
+  const r=anomalyOcclusionRelation(anomalyGraph,k,inputs);
+  return r.blocked.includes("pka")||r.uncertain.includes("pka");
+ };
+ const riskPci=C2.some(u=>u.L?.length&&ivKeys(u).some(risk)||u.ffr?.some(f=>risk(f.k))||
+  ["ra","ta","de","pf","nr"].includes(u.ev?.t)&&risk(u.ev.k));
  if(unresolved)anomalyRouteIssue="Уточните устье артерии вмешательства в разделе «Аномалии коронарных артерий».";
  else if(access)anomalyRouteIssue=ANOMALY_ACCESS_NOTICE;
  else if(mismatch||rotor||document.querySelector(".draft14"))
-  anomalyRouteIssue="Выбранный сосудистый маршрут не соответствует указанной анатомии. Уточните вмешательство.";
+  anomalyRouteIssue=ANATOMY_ROUTE_NOTICE;
+ else if(riskPci)anomalyRouteIssue=ANATOMY_OCCLUSION_NOTICE;
 }
 // An unresolved event must not acquire an implicit native LKA when the last
 // anomaly is removed. Retain the staged PCI guard until explicit resolution.

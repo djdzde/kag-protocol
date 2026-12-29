@@ -14,7 +14,10 @@ function EAL(e,sr){const q_=c=>{const x=$(c,e);return x&&x.checked},v_=c=>{const
 /* Presentation-only geometry. All axial stations are schematic, never mm. */
 const STENT_MINI=(()=>{
  const W=190,H=74,END=6;
- const parent=k=>k==="pm"||k==="ov"?arteryAvailable("tr")?"tr":"":PAR[k]||"";
+ // No diagram template models the cross-system origin of an LAD/LCx
+ // directly from proximal RCA. Depict its supported local scene, never the
+ // native LM or an invented junction at the distal RCA fork.
+ const parent=k=>{const p=coronaryParent(k);return p==="pka"&&(k==="pm"||k==="ov")?"":p};
  const terminal=k=>k==="tr"||k==="pka";
  const available=k=>XB.pka.includes(k)?rcaDestinationEligible(k):!!row(k)&&(vis(k)||OZ(k));
  const name=k=>k.startsWith("g_")?graftUiName(k.slice(2)):BNm(k);
@@ -176,12 +179,12 @@ const STENT_MINI=(()=>{
   for(const k of used){
    const p=parent(k);
    if(p&&used.has(p)&&terminal(p))
-    for(const s of (p==="tr"?["pm","ov"]:["zbv","zmzhv"]))if(available(s))used.add(s);
+    for(const s of (p==="tr"?["pm","ov"]:["zbv","zmzhv"]))if(available(s)&&parent(s)===p)used.add(s);
   }
   // Ordinary local forks depict only actual required branches and route context.
   // LM/RCA terminal forks keep their established anatomy; visible diagnostic
   // siblings alone are never evidence of another local implant or junction.
-  if(fixedStem&&!["pm","ov"].includes(fixedStem))for(const k of branchFamily(fixedStem))if(available(k))used.add(k);
+  if(fixedStem&&!["pm","ov"].includes(fixedStem))for(const k of branchFamily(fixedStem))if(available(k)&&anatomyTransitionCompatible(fixedStem,k))used.add(k);
   const nodes=[...used].sort().map(k=>({k,name:name(k),children:[],at:null,limit:END}));
   const byKey=new Map(nodes.map(n=>[n.k,n]));
   const roots=[];
@@ -761,7 +764,7 @@ const STENT_MINI=(()=>{
  const roleInk=(role,index=0)=>palettes[index===1?1:0][role];
  function roleOf(m,b){return m.card.dataset.bfPickRole||(m.route.at(-1).artery===b.main?"main":"side")}
  function dataModels(cards=$$(".srow .ent")){
-  const bifs=(SEM.bif||[]).map(b=>{
+  const bifs=(SEM.bif||[]).filter(b=>anatomyForkCompatible(b.el.dataset.src,b.bm,b.bs)).map(b=>{
    const el=RL(b.el),main=TRM(b.bm)?TRK(b.bm):b.bm;
    const stem=TRM(b.bm)?TB(b.bm):parent(main)===b.bs?b.bs:main,branch=main===stem?b.bs:main;
    return {id:el?.dataset.seq,palette:paletteIndex(el),members:(el?.dataset.mem||"").split(","),stem,branch,main,side:b.bs,tech:b.tech||$(".bt",el)?.value,el,

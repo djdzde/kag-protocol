@@ -92,7 +92,7 @@ function quickProvisionalRouteInvalid(b){
  if(!quickProvisionalGroup(b))return false;
  const main=$(".bm",b).value,side=$(".bs2",b).value,source=b.dataset.src;
  const has=k=>!!k&&arteryAvailable(k)&&(source==="pka"?rcaDestinationEligible(k):vis(k)||ohid(k));
- return !has(TRM(main)?TRK(main):main)||!has(side);
+ return !anatomyForkCompatible(source,main,side)||!has(TRM(main)?TRK(main):main)||!has(side);
 }
 function quickPendingMember(e){
  return quickDraftMember(e)||!!e?.dataset.bfx&&$(".ebf",e)?.checked&&

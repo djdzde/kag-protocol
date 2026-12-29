@@ -26,6 +26,7 @@
   "js/stent/list.js",
   "js/kag/left-main.js",
   "js/kag/anatomy.js",
+  "js/kag/anomaly-topology.js",
   "js/kag/anomaly-text.js",
   "js/kag/anomaly-ui.js",
   "js/kag/access.js",

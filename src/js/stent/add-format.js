@@ -5,17 +5,30 @@ const KISS_PAIRS=[
  {key:"pka", artery:"pka", paths:[["pka","zmzhv"],["pka","zbv"]]},
  {key:"ov", artery:"ov", paths:[["ov","ov"],["ov","vtk"]]}
 ];
+const kissFamilyAvailable=p=>p.paths.every(([from,to])=>from===to||anatomyTransitionCompatible(from,to))&&
+ (!KAGAnatomy.hasRecords()||p.artery!=="pka"||!leftDominance());
 const kissPathName=([parent,target],local=false)=>{
  const main=parent==="tr"?(local?"стволе ЛКА":"ствол ЛКА"):BNm(parent);
  return parent===target?main:main+"–"+BNm(target);
 };
+function kissLocalFamily(k){
+ return KISS_PAIRS.find(p=>p.artery===k)||KISS_PAIRS.find(p=>p.paths.some(x=>x[1]===k));
+}
+function syncAnomalyKissBap(e){
+ const b=$(".kiss-toggle",e);if(!b)return;
+ const local=kissLocalFamily(e.closest(".srow").dataset.k);
+ const blocked=KAGAnatomy.hasRecords()&&local&&!kissFamilyAvailable(local)&&!e.classList.contains("kiss");
+ b.disabled=!!blocked;
+ b.title=blocked?ANATOMY_FORK_NOTICE:"Переключить БАП / киссинг-дилатацию";
+}
 function kissFamily(k){
- return KISS_PAIRS.find(p=>p.artery===k)||KISS_PAIRS.find(p=>p.paths.some(x=>x[1]===k))||KISS_PAIRS[0];
+ const available=KISS_PAIRS.filter(kissFamilyAvailable);
+ return available.find(p=>p.artery===k)||available.find(p=>p.paths.some(x=>x[1]===k))||available[0]||KISS_PAIRS[0];
 }
 function kissHeader(k){
  const pair=kissFamily(k);
  const labels={pm:BNm("pm")+" / "+BNm("dv"),tr:"Ствол ЛКА",pka:"Дистальная "+BNm("pka"),ov:BNm("ov")+" / "+BNm("vtk")};
- const options=KISS_PAIRS.map(p=>`<option value="${p.key}"${p===pair?" selected":""}>${labels[p.key]}`).join("");
+ const options=KISS_PAIRS.map(p=>`<option value="${p.key}"${p===pair?" selected":""}${kissFamilyAvailable(p)?"":" hidden disabled"}>${labels[p.key]}`).join("");
  return `<div class="kiss-controls">
  <select class="kiss-pair" aria-label="Бифуркация">${options}</select>
  <button class="sm kiss-swap" type="button" title="Поменять основную и боковую ветви">⇅</button>
@@ -35,7 +48,10 @@ function kissInfo(e){
  return {pair,paths};
 }
 function kissPaint(e){
- const {paths}=kissInfo(e);
+ const info=kissInfo(e),active=KAGAnatomy.hasRecords();
+ const sel=$(".kiss-pair",e);
+ for(const o of sel.options)o.disabled=o.hidden=active&&!kissFamilyAvailable(KISS_PAIRS.find(p=>p.key===o.value));
+ const {paths}=info;
  paths.forEach((path,i)=>{
   syncUiProp($(".kiss-path"+(i+1),e),"textContent",kissPathName(path));
   syncUiProp($(".ks"+(i+1),e),"disabled",path[0]!==path[1]);
@@ -49,8 +65,11 @@ function kissPrepare(e){
 function KISSUI(e,enabled){
  kissPrepare(e);
  const was=e.classList.contains("kiss");
+ syncAnomalyKissBap(e);
+ if(enabled&&!was&&$(".kiss-toggle",e).disabled)return;
  if(enabled&&!e.dataset.kissReady){
   const k=e.closest(".srow").dataset.k,pr=kissFamily(k);
+  if(KAGAnatomy.hasRecords())$(".kiss-pair",e).value=pr.key;
   if(pr.paths[0][1]!==k&&pr.paths[1][1]===k)e.dataset.kissSwap="1";
   const third=$$(".es",e).findIndex(x=>x.checked);
   if(third>=0)$(".ks1",e).value=String(third);
@@ -102,6 +121,11 @@ if(loc=="o"||loc=="0")$$(".es",d)[0].checked=true;else if(loc=="1"||loc=="2")$$(
 else{const o=R(row(s.dataset.k)),ls=LES(o),rs=$$(".ent",s);
 if(rs.length==1)ls.forEach(i=>$$(".es",d)[i].checked=true);if(s.dataset.k.startsWith("g_")&&!isNaN(o.va)&&!ls.length)$(".ean",d).checked=true;
 else if(ls.length>=2&&!rs.some(x=>x.dataset.m)){rs.forEach((x,n)=>{$$(".es,.egb",x).forEach(c=>c.checked=false);const g=ls[ls.length-1-n];if(g!=null)$$(".es",x)[g].checked=true})}}
+if(s.dataset.k==="tr"&&KAGAnatomy.hasRecords()){
+ const branches=lmWireTargets();
+ if(branches.length)$(".trs",d).value=branches[0];
+ else $(".tr1",d).checked=false;
+}
 PRESSURES.apply(d);BAL.forEach(c=>{const m=sysEnts(d).find(x=>x!==d&&!("cutPre" in x.dataset&&["eb","eq"].includes(c))&&$("."+c,x).dataset.u);if(m)$("."+c,d).value=kissSourceValue($("."+c,m))});bifFill(blkOf(s.dataset.k))}
 
 /* 3.8: «✎ изменить список…» в списке стентов; размер «3028» → «3,0 × 28» после ввода */
