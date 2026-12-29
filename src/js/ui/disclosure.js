@@ -9,7 +9,7 @@ const Disclosure=(()=>{
  const rect=e=>visible(e)?e.getBoundingClientRect():null;
  const scale=e=>e.currentCSSZoom||1;
  function cancel(e){const a=active.get(e);if(a){active.delete(e);a.cancel()}if(kissGhosts.delete(e))e.remove()}
- function settle(){if(frame)cancelAnimationFrame(frame);frame=0;pending=pressed=null;for(const e of active.keys())cancel(e);for(const e of kissGhosts.keys())cancel(e);for(const a of quickFlashes.values())a.cancel();quickFlashes.clear()}
+ function settle(){window.LargeModalShade?.settle();if(frame)cancelAnimationFrame(frame);frame=0;pending=pressed=null;for(const e of active.keys())cancel(e);for(const e of kissGhosts.keys())cancel(e);for(const a of quickFlashes.values())a.cancel();quickFlashes.clear()}
  function play(el,from,to,ms=duration,hold=false,frames=null){
   if(!el?.isConnected)return;
   cancel(el);
