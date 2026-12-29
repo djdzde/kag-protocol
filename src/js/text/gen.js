@@ -282,7 +282,7 @@ const routeOf=k=>{
  const g=anomalous&&RVG(k);
  return g?"G"+g:procedureSystem(k);
 };
-const guideSize=(size,model)=>size+"F"+(!anomalous||model?" "+model:"");
+const guideSize=(size,model,explicit=anomalous)=>size+"F"+(!explicit||model?" "+model:"");
 const defaultGuide=sys=>anomalous?"":defCat(sys);
 const initialPlacement=sys=>{
  if(anomalous)return procedurePlacement(sys);
@@ -525,21 +525,21 @@ FX.push(()=>{window.EVL=RLZ(EVL);window.EVBY=RLZ(EVBY)});let TAN=0;const NRF={};
 const REPN={},REP=(x,tx)=>{const key=x.t+"|"+(x.t=="ca"?"":x.k),n=REPN[key]=(REPN[key]||0)+1;if(n<2)return tx;if(x.t=="ra")return tx.replace(/^Выполнена ротационная/,"Повторно выполнена ротационная");if(x.t=="nr")return tx.replace(/^На ангиограмме отмечается/,"На ангиограмме повторно отмечается");if(x.t=="de")return tx.replace(/^На ангиограмме отмечаются/,"На ангиограмме повторно отмечаются");if(x.t=="pf")return tx.replace(/^На ангиограмме визуализируется перфорация/,"На ангиограмме визуализируется повторная перфорация");if(x.t=="ca")return tx.replace(/^На мониторе – фибрилляция/,"На мониторе – повторная фибрилляция").replace(/^Отмечается остановка/,"Повторно отмечается остановка");return tx};
 const PLR=(n,a,b,c)=>{n=Math.abs(n)%100;const n1=n%10;return n>10&&n<20?c:n1>1&&n1<5?b:n1==1?a:c},EVTXT={};FX.push(()=>{window.EVTXT=EVTXT});
 const pfTxt=x=>{const g=x.g,k=x.k,tm=g("pfi")=="t",ix=[+g("pfi")||0],E_={"1":"I","2":"II","3":"III","3cs":"III-CS"}[g("pfe")]||"II",F=v=>String(v).replace(".",","),mm=v=>/^\d{2}$/.test(v)?v[0]+","+v[1]:F(v);let r=`На ангиограмме визуализируется перфорация ${tm?`терминального отдела ${sh(k)} проводником`:`${sh(k)} ${spS(ix,k)}`} (тип ${E_} по Ellis).`;const P=[];if(g("t_inf")=="1"){const b=g("v_infb"),pp=g("v_infp"),tt=g("v_inft");P.push(`выполнена длительная инфляция ${b?bk()+" "+mm(b)+" мм":"баллонного катетера"} в зоне перфорации${pp?` давлением ${F(pp)} атм`:""}${tt?` в течение ${F(tt)} мин`:""}`)}if(g("t_prot")=="1"){const v=g("v_prot");P.push(`введен протамина сульфат${v?" "+F(v)+" мг":""}`)}if(P.length)r+=" "+P.join(", ").replace(/^./,c=>c.toUpperCase())+".";if(g("t_pap")=="1"){const z=g("v_papz"),pp=g("v_papp");r+=` Покрытый стент Papyrus${z?" "+zs(z)+" мм":""} имплантирован ${tm?"в дистальной трети":spS(ix,k)} ${sh(k)}${pp?` давлением ${F(pp)} атм`:""}.`}const M=[];if(g("t_emb")=="1"){const v=g("v_emb");M.push(`микроэмболами${v?" "+F(v)+" мкм":""}`)}if(g("t_coil")=="1"){const v=g("v_coil");M.push(`спиралями${v?" "+mm(v)+" мм":""}`)}if(M.length)r+=` Выполнена эмболизация ${tm?"терминального отдела":"зоны перфорации"} ${sh(k)} ${M.join(" и ")}.`;r+={keep:" На ангиограмме сохраняется экстравазация контрастного вещества.",less:" На ангиограмме отмечается уменьшение экстравазации контрастного вещества.",min:" На ангиограмме сохраняется минимальная экстравазация контрастного вещества."}[g("pfr")]||" На ангиограмме экстравазации контрастного вещества нет.";NRANY=true;x.keep=g("pfr")=="keep";return r};
-const activateAccessGuide=(basin,guide,size)=>{
- accessGuides.set(entryOf(basin),{guide,size});
+const activateAccessGuide=(basin,guide,size,explicit)=>{
+ accessGuides.set(entryOf(basin),{guide,size,explicit});
  started=1;catSys=basin;prevSys=basin;
  wired.clear();WV.clear();alternateWires.clear();pwK=null;
 };
-const acTxt=x=>{const g=x.g;
+const acTxt=x=>{const g=x.g,explicit=anomalous||recordedActualAccess(x.d);
 /* 4.18 (п. 28): замена интродьюсера. «Выполнена замена интродьюсера в правой лучевой артерии на 7F. Проводниковый катетер 7F EBU 4,0 установлен в устье ЛКА.»
    Заменили в основном доступе — дальше гайды пишутся новым размером. */
-if(g("adx")=="r"){const ia=g("ara")!==""?+g("ara"):lastKagSite.site,ra=AC[ia]||AC[1],rf=g("arf")||"7",gf=g("adgf")||rf,ro=accessOstium(g("ado")),rc=g("adc")||defaultGuide(ro);if(ia===lastKagSite.site)sz=gf;const st0=started;/* перед заменой — контрольная ангиография текущей системы (катетер извлекается) */if(st0&&catSys&&!ENDX.has(catSys)){endSys(catSys);ENDX.add(catSys)}activateAccessGuide(ro,rc,gf);return`${st0?"Далее выполнена":"Выполнена"} замена интродьюсера в ${ra[1].replace(" в области анатомической «табакерки»","")} на ${rf}F. Проводниковый катетер ${guideSize(gf,rc)} установлен ${procedurePlacement(ro)}.\u2063`}
-const a=AC[+g("ada")]||AC[1],f=g("adf")||sz,o=accessOstium(g("ado")),ct=g("adc")||defaultGuide(o),bl=g("adm")=="b",an2=accessAnesthesia(a);
+if(g("adx")=="r"){const ia=g("ara")!==""?+g("ara"):lastKagSite.site,ra=AC[ia]||AC[1],rf=g("arf")||"7",gf=g("adgf")||rf,ro=accessOstium(g("ado")),rc=g("adc")||(explicit?"":defaultGuide(ro));if(ia===lastKagSite.site)sz=gf;const st0=started;/* перед заменой — контрольная ангиография текущей системы (катетер извлекается) */if(st0&&catSys&&!ENDX.has(catSys)){endSys(catSys);ENDX.add(catSys)}activateAccessGuide(ro,rc,gf,explicit);return`${st0?"Далее выполнена":"Выполнена"} замена интродьюсера в ${ra[1].replace(" в области анатомической «табакерки»","")} на ${rf}F. Проводниковый катетер ${guideSize(gf,rc,explicit)} установлен ${procedurePlacement(ro)}.\u2063`}
+const a=AC[+g("ada")]||AC[1],f=g("adf")||sz,o=accessOstium(g("ado")),ct=g("adc")||(explicit?"":defaultGuide(o)),bl=g("adm")=="b",an2=accessAnesthesia(a);
 if(started&&!sameEntry(catSys,o)&&stSys.has(catSys)&&!ENDX.has(catSys)){
  endSys(catSys);
  ENDX.add(catSys);
 }
-activateAccessGuide(o,ct,f);const pun=`под местной анестезией ${an2} выполнена пункция ${a[1]}, установлен интродьюсер ${f}F, проводниковый катетер ${guideSize(f,ct)} установлен ${procedurePlacement(o)}`;if(g("adm")=="sp"&&lastKagSite.a[2]==="r")return`В связи с выраженным спазмом ${accessVessel(lastKagSite.a)}, для улучшения управления инструментами, выполнена пункция ${a[1]} под местной анестезией ${an2}, установлен интродьюсер ${f}F. Проводниковый катетер ${guideSize(f,ct)} установлен ${procedurePlacement(o)}.\u2063`;if(!bl)return`Для усиления поддержки инструментов выполнена пункция ${a[1]} под местной анестезией ${an2}, установлен интродьюсер ${f}F. Проводниковый катетер ${guideSize(f,ct)} установлен ${procedurePlacement(o)}.\u2063`;let r=`Для навигации в постокклюзионном русле, с целью выполнения билатерального контрастирования, ${pun}.`;{const tk=anomalous?anomalyCollateralTarget(o)?.dataset.k:$$("#arts .row").filter(q=>!q.hidden&&!q.classList.contains("hid")&&R(q).occ&&procedureSystem(q.dataset.k)!==o).map(q=>q.dataset.k)[0];if(g("adl")=="1"&&tk)r+=` Дистальное русло ${sh(tk)} заполняется по коллатералям из ${o=="L"?"ЛКА":o=="R"?"ПКА":procedureSystemName(o)}.`}return r};
+activateAccessGuide(o,ct,f,explicit);const pun=`под местной анестезией ${an2} выполнена пункция ${a[1]}, установлен интродьюсер ${f}F, проводниковый катетер ${guideSize(f,ct,explicit)} установлен ${procedurePlacement(o)}`;if(g("adm")=="sp"&&lastKagSite.a[2]==="r")return`В связи с выраженным спазмом ${accessVessel(lastKagSite.a)}, для улучшения управления инструментами, выполнена пункция ${a[1]} под местной анестезией ${an2}, установлен интродьюсер ${f}F. Проводниковый катетер ${guideSize(f,ct,explicit)} установлен ${procedurePlacement(o)}.\u2063`;if(!bl)return`Для усиления поддержки инструментов выполнена пункция ${a[1]} под местной анестезией ${an2}, установлен интродьюсер ${f}F. Проводниковый катетер ${guideSize(f,ct,explicit)} установлен ${procedurePlacement(o)}.\u2063`;let r=`Для навигации в постокклюзионном русле, с целью выполнения билатерального контрастирования, ${pun}.`;{const tk=anomalous?anomalyCollateralTarget(o)?.dataset.k:$$("#arts .row").filter(q=>!q.hidden&&!q.classList.contains("hid")&&R(q).occ&&procedureSystem(q.dataset.k)!==o).map(q=>q.dataset.k)[0];if(g("adl")=="1"&&tk)r+=` Дистальное русло ${sh(tk)} заполняется по коллатералям из ${o=="L"?"ЛКА":o=="R"?"ПКА":procedureSystemName(o)}.`}return r};
 const caTxt=x=>{
  const g=x.g;
  NRANY=true;
@@ -569,7 +569,7 @@ if(extraKag||chronologic){
 }
 const guideAt=basin=>{
  const known=accessGuides.get(entryOf(basin));
- if(known)return guideSize(known.size,known.guide);
+ if(known)return guideSize(known.size,known.guide,known.explicit);
  const guide=(accessGuides.size||chronologic)&&sameEntry(basin,initialPciBasin)?cat1:on("c2on")&&sameEntry(basin,s1_)?c2v:defaultGuide(basin);
  return guideSize(sz,guide);
 };
@@ -722,6 +722,9 @@ if(anomalous){
  else if(mismatch||rotor||document.querySelector(".draft14"))
   anomalyRouteIssue="Выбранный сосудистый маршрут не соответствует указанной анатомии. Уточните вмешательство.";
 }
+// An unresolved event must not acquire an implicit native LKA when the last
+// anomaly is removed. Retain the staged PCI guard until explicit resolution.
+if(pendingActualOstium()&&!anomalyRouteIssue)anomalyRouteIssue=ANOMALY_ACCESS_NOTICE;
 // Only steps which can actually use a coronary wire expose a basin.
 wireBasins=uniq(C2.filter(u=>u.L?.length||u.ffr?.length||u.ev?.k&&["ra","ta"].includes(u.ev.t)).map(u=>wireBasin(SYc(u))).filter(Boolean));
 for(const u of units){
@@ -1042,14 +1045,20 @@ function writeIV(ks,sys,bap,defaultAfter,after,anchors){
  CURS=c;
 }
 const dualPostIV=[];
-const posD={},endSys=s=>{CURS=null;const U=units.filter(x=>sysOf(x)==s),all=U.flatMap(x=>x.L.concat(x.X||[])).filter(e=>!separate||done.includes(e)),EL=all.filter(e=>!e.recan),ES=EL.filter(e=>!e.bap),failed=all.filter(e=>e.recan);
+const performedSteps=[],closedThrough=new Map();
+const performedPass=s=>performedSteps.slice(closedThrough.get(s)||0).filter(u=>SYc(u)===s);
+const controlUnits=s=>anomalous?performedPass(s).filter(u=>u.L?.length):units.filter(x=>sysOf(x)==s);
+const posD={},endSys=s=>{CURS=null;
+ const pass=anomalous?performedPass(s):null,U=controlUnits(s);
+ if(anomalous){if(!pass.length)return;closedThrough.set(s,performedSteps.length)}
+ const all=U.flatMap(x=>x.L.concat(x.X||[])).filter(e=>!chronologic||done.includes(e)),EL=all.filter(e=>!e.recan),ES=EL.filter(e=>!e.bap&&(!anomalous||!e.fail)),failed=all.filter(e=>e.recan);
 if(failed.length&&!EL.length){
- const complication=EVs.some(x=>["pf","de","nr"].includes(x.t)&&failed.some(e=>e.k===x.k));
+ const complication=(anomalous?performedSteps.map(u=>u.ev).filter(Boolean):EVs).some(x=>["pf","de","nr"].includes(x.t)&&failed.some(e=>e.k===x.k));
  if(!complication&&!DXB[s]&&EMB[s]!=="y")t.push("На контрольной ангиограмме признаков диссекции и экстравазации не выявлено.");
  return
 }
 if(!U.length||posD[s]&&!failed.length){
- const targets=anomalous&&anomalyProcedureKey(s)?uniq(C2.filter(u=>SYc(u)===s).flatMap(u=>u.ffr?u.ffr.map(x=>x.k):u.ev?.k?[u.ev.k]:u.L?ivKeys(u):[])):[];
+ const targets=anomalous&&anomalyProcedureKey(s)?uniq(pass.flatMap(u=>u.ffr?u.ffr.map(x=>x.k):u.ev?.k?[u.ev.k]:u.L?ivKeys(u):[])):[];
  t.push(`На контрольной ангиограмме коронарный кровоток в бассейне ${targets.length?j(targets.map(sh)):procedureSystemName(s)} TIMI ${RMN[NRF[s]==null?3:NRF[s]]}${CTLX(s)}`);return}const ks=uniq(EL.flatMap(e=>e.tr1?[e.k,e.tb]:e.xt?[e.k,e.xb]:[e.k])).sort((a,b)=>RK[a]-RK[b]);
 if(JS[s]&&ES.length){CURS="iv"}if(JS[s]&&ES.length){const keys=aOrd(uniq(U.filter(x=>!x.bap).flatMap(ivKeys))),described=ivc(keys,ES.length);t.push(described);if(IM&&described)dualPostIV.push({sys:s,keys,text:described});}CURS=null;
 const ocx=A.some(a=>routeOf(a.k)===s&&vis(a.k)&&!ks.includes(a.k)&&isOc(R(row(a.k)))),kx=uniq(ks.flatMap(k=>k=="tr"?(EL.some(e=>e.k=="tr"&&e.tr1)?[]:lmWireTargets().filter(b=>!(R(row(b)).occ))):[k])).sort((a,b)=>RK[a]-RK[b]);
@@ -1093,10 +1102,10 @@ if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k)
  }
  const tx=acTxt(x);t.push(tx);EVTXT[x.id]=tx.replace(/\u2063/g,"")}
 }else if(x.t=="nr"){const tx=REP(x,nrTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="de"){EMB[routeOf(x.k)]="y";if(DEPD[x.id])deB(x);else{const tx=REP(x,deTxt(x));t.push(tx);EVTXT[x.id]=tx}}else if(x.d&&x.d.dataset.nrof&&EVL.some(z=>z.id==x.d.dataset.nrof&&z.t=="de")){const de_=EVL.find(z=>z.id==x.d.dataset.nrof);EVTXT[x.id]=EVTXT[de_.id]||""}else{const tx=gpTxt(x,!started);t.push(tx);EVTXT[x.id]=tx}if(x.el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(x.el).dataset.so=so_})}};
-const ENDX=new Set();C2.forEach((u,ci)=>{OWNSCOPE=unitIdentity(u);const s=SYc(u),nx=C2[ci+1],record=wireBasins.length===2&&!wireOverride?wireText[wireBasin(s)]:null,at=t.length;try{if(!u.ev)ENDX.delete(s);if(u.pd){CURS="pd";if(started&&sameEntry(catSys,s)&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))!==u.pd.every(e=>[...alternateWires].some(w=>ancOf(w).includes(e.tr1?e.tb:e.k))))wireFor(s).choice=true;if(started&&sameEntry(catSys,s)&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))){writePlacedPD(u.pd,s)}else(PDQ[s]=PDQ[s]||[]).push(u.pd);return}CURS=u.ffr?"f":u.ev?u.ev.t:u.bap?"bap":u.bi>=0?"b"+u.bi:"s"+u.L[0].sq;if(u.ffr)fbody(u);else if(u.ev)ebody(u);else{body(u,ci);CURS="iv";if(!JS[s]&&!u.bap)t.push(ivc(uniq(ivKeys(u)),u.L.length+(u.X||[]).length));CURS="f";{const FCs=u.L.concat(u.X||[]).filter(e=>e.fc).sort((a,b)=>(a.on||0)-(b.on||0)),KD=[];FCs.forEach(e=>{const g=KD.find(z=>z.kd==e.fc.kd);if(g)g.L.push(e);else KD.push({kd:e.fc.kd,L:[e]})});KD.forEach(G=>{const nm=G.kd=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),kkOf=e=>e.tr1?e.tb:e.xt?e.xb:e.k,pwOf=kk=>FF.some(x=>x.k==kk)||B.some(b=>b.bfr&&b.bs==kk),R_=f=>f.on&&f.g!=null?(f.g?"оптимальный":"субоптимальный")+" результат":"";
+const ENDX=new Set();C2.forEach((u,ci)=>{OWNSCOPE=unitIdentity(u);const s=SYc(u),nx=C2[ci+1],record=wireBasins.length===2&&!wireOverride?wireText[wireBasin(s)]:null,at=t.length;try{if(!u.ev)ENDX.delete(s);if(u.pd){CURS="pd";if(started&&sameEntry(catSys,s)&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))!==u.pd.every(e=>[...alternateWires].some(w=>ancOf(w).includes(e.tr1?e.tb:e.k))))wireFor(s).choice=true;if(started&&sameEntry(catSys,s)&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))){writePlacedPD(u.pd,s)}else(PDQ[s]=PDQ[s]||[]).push(u.pd);return}CURS=u.ffr?"f":u.ev?u.ev.t:u.bap?"bap":u.bi>=0?"b"+u.bi:"s"+u.L[0].sq;if(u.ffr)fbody(u);else if(u.ev)ebody(u);else{if(anomalous)delete posD[s];body(u,ci);CURS="iv";if(!JS[s]&&!u.bap)t.push(ivc(uniq(ivKeys(u)),u.L.length+(u.X||[]).length));CURS="f";{const FCs=u.L.concat(u.X||[]).filter(e=>e.fc).sort((a,b)=>(a.on||0)-(b.on||0)),KD=[];FCs.forEach(e=>{const g=KD.find(z=>z.kd==e.fc.kd);if(g)g.L.push(e);else KD.push({kd:e.fc.kd,L:[e]})});KD.forEach(G=>{const nm=G.kd=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),kkOf=e=>e.tr1?e.tb:e.xt?e.xb:e.k,pwOf=kk=>FF.some(x=>x.k==kk)||B.some(b=>b.bfr&&b.bs==kk),R_=f=>f.on&&f.g!=null?(f.g?"оптимальный":"субоптимальный")+" результат":"";
 if(G.L.length==1){const e=G.L[0],f=e.fc,kk=kkOf(e);t.push(`${pwOf(kk)?"Выполнено":`Проводник для измерения давления проведен в дистальный отдел ${sh(kk)}, выполнено`} контрольное измерение ${nm} после стентирования – ${f.v}${R_(f)?" ("+R_(f)+")":""}.`);return}
 const ks=G.L.map(kkOf),np=ks.filter(k=>!pwOf(k)),rs=[...new Set(G.L.map(e=>R_(e.fc)))],one=rs.length==1;t.push(`${np.length?`Проводник для измерения давления ${np.length>1?"поочерёдно проведен в дистальные отделы "+j(np.map(sh)):"проведен в дистальный отдел "+sh(np[0])}, выполнено`:"Выполнено"} контрольное измерение ${nm} после стентирования (${G.L.map(e=>`${sh(kkOf(e))} – ${e.fc.v}${!one&&R_(e.fc)?", "+R_(e.fc):""}`).join(one?", ":"; ")}${one&&rs[0]?"; "+rs[0]:""}).`)})}}
-CURS=null;OWNSCOPE=null;if((!nx||SYc(nx)!=s)&&!ENDX.has(s))endSys(s);else if(!u.ffr&&nx?.ffr&&!C2.slice(ci+1).some(x=>!x.ffr&&SYc(x)==s)){const U=units.filter(x=>sysOf(x)==s),n_=U.filter(x=>!x.bap).reduce((a,x)=>a+x.L.length+(x.X||[]).length,0);if(JS[s]&&n_)CURS="iv";if(JS[s]&&n_)t.push(ivc(aOrd(uniq(U.filter(x=>!x.bap).flatMap(ivKeys))),n_));CURS=null;if(n_)t.push(`Позиционирование и раскрытие ${PLF(n_,"стента","стентов")} адекватное.`);posD[s]=1}}finally{if(record)record.push(...t.slice(at))}});
+if(anomalous)performedSteps.push(u);CURS=null;OWNSCOPE=null;if((!nx||SYc(nx)!=s)&&!ENDX.has(s))endSys(s);else if(!u.ffr&&nx?.ffr&&!C2.slice(ci+1).some(x=>!x.ffr&&SYc(x)==s)){const U=controlUnits(s),n_=anomalous?U.flatMap(x=>x.L.concat(x.X||[])).filter(e=>!e.bap&&!e.fail&&!e.recan&&done.includes(e)).length:U.filter(x=>!x.bap).reduce((a,x)=>a+x.L.length+(x.X||[]).length,0);if(JS[s]&&n_)CURS="iv";if(JS[s]&&n_)t.push(ivc(aOrd(uniq(U.filter(x=>!x.bap).flatMap(ivKeys))),n_));CURS=null;if(n_)t.push(`Позиционирование и раскрытие ${PLF(n_,"стента","стентов")} адекватное.`);posD[s]=1}}finally{if(record)record.push(...t.slice(at))}});
 OWNSCOPE=null;Object.keys(PDQ).forEach(flushPD);
 // A treated interanastomotic site can be the only lesion in a sequential graft.
 const seqHasLesion=(k,min=1)=>k.startsWith("g_")&&!!(SQ(k.slice(2))?.L.some(x=>x.oc||x.sv>=min||x.av>=min));

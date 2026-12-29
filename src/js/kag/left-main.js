@@ -98,7 +98,11 @@ function procedureSystem(k){
  const origin=PAR[k]||k;
  return origin==="pm"?"LP":origin==="ov"?"LC":"L";
 }
+// An access created while anatomy is anomalous needs explicit ostium identity.
+const UNRESOLVED_ACTUAL_OSTIUM="__actual_ostium_unselected";
+const recordedActualAccess=event=>event?.dataset.t==="ac"&&event.dataset.actualOstium==="1";
 function accessOstium(key){
+ if(key===UNRESOLVED_ACTUAL_OSTIUM)return "";
  if(KAGAnatomy.hasRecords())return KAGAnatomy.accessKey(key,KAGAnatomy.live());
  if(key?.startsWith("O:")){
   const native=KAGAnatomy.ostia().find(o=>o.key===key)?.arteries[0];
@@ -144,9 +148,12 @@ function anomalyCollateralTarget(key){
 }
 function unresolvedAccessOstium(event){
  if(event?.dataset.t!=="ac")return false;
- const k=accessOstium($(".ado",event).value);
+ const raw=$(".ado",event).value,k=accessOstium(raw);
+ if(raw===UNRESOLVED_ACTUAL_OSTIUM||recordedActualAccess(event)&&!k)return true;
  return KAGAnatomy.hasRecords()?!k:separateOstia()&&k==="L";
 }
 const OSTIUM_NOTICE="Выберите устье ПМЖВ или ОВ в событии доступа ЧКВ";
 const ANOMALY_ACCESS_NOTICE="Укажите фактически катетеризированное устье в событии доступа ЧКВ.";
-const accessOstiumNotice=()=>KAGAnatomy.hasRecords()?ANOMALY_ACCESS_NOTICE:OSTIUM_NOTICE;
+const pendingActualOstium=()=>on("stent")&&$$("#evts .evt[data-t=ac]").some(e=>(recordedActualAccess(e)||$(".ado",e).value===UNRESOLVED_ACTUAL_OSTIUM)&&unresolvedAccessOstium(e));
+const unresolvedActualAccessCopyBlocked=id=>id==="o2"&&pendingActualOstium();
+const accessOstiumNotice=event=>KAGAnatomy.hasRecords()||recordedActualAccess(event)||pendingActualOstium()?ANOMALY_ACCESS_NOTICE:OSTIUM_NOTICE;

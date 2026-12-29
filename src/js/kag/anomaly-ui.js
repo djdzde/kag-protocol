@@ -154,10 +154,11 @@ const KAG_ANOMALY_UI=(()=>{
  });
  form.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();save()});
  // Capture native shortcuts and the browser context-menu entries before OwnText
- // can populate clipboardData. Ordinary anatomy never enters this branch.
- const selector=".out textarea:is(#o1,#o2,#o3,#o4,#o5,#o6),.out [data-own-content],.out [data-own-field]";
+ // can populate clipboardData. Also protect a pending actual access after anatomy removal.
+ const allOutputs=".out textarea:is(#o1,#o2,#o3,#o4,#o5,#o6),.out [data-own-content],.out [data-own-field]",pciOutput='.out textarea#o2,.out [data-own-content="o2"],.out [data-own-field="o2"]';
  const blockNative=e=>{
-  if(!KAGAnatomy.hasRecords())return;
+  const selector=KAGAnatomy.hasRecords()?allOutputs:unresolvedActualAccessCopyBlocked("o2")?pciOutput:"";
+  if(!selector)return;
   const target=e.target,field=target instanceof Element&&target.closest(selector),sel=document.getSelection();
   const ranges=sel&&!sel.isCollapsed&&Array.from({length:sel.rangeCount},(_,i)=>sel.getRangeAt(i));
   if(!field&&!(ranges&&ranges.some(r=>$$(selector).some(n=>r.intersectsNode(n)))))return;

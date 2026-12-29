@@ -56,7 +56,8 @@ else if(t_=="ac"){
  const ia=kagExtraAccesses().length?choices.find(site=>!used.includes(site))??choices[0]:choices[0];
  const oc=$$("#arts .row").filter(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ).map(r=>ag(r.dataset.k).sys).filter(x=>x==="L"||x==="R");
  const last=$$(".srow:not(.hid) .ent:not(.bap)").at(-1), sys=last?procedureSystem(last.closest(".srow").dataset.k):"L";
- const goal=oc.length?"b":"s", basin=KAGAnatomy.hasRecords()?"":goal==="b"?(oc[0]==="L"?"R":"L"):sys;
+ const anomalous=KAGAnatomy.hasRecords();if(anomalous)d.dataset.actualOstium="1";
+ const goal=oc.length?"b":"s", basin=anomalous?UNRESOLVED_ACTUAL_OSTIUM:goal==="b"?(oc[0]==="L"?"R":"L"):sys;
  d.innerHTML=`<input class="evo"><input class="ada" value="${ia}"><input class="adf" value="${esc_(initial.size||"6")}"><input class="adm" value="${goal}"><input class="adc"><input class="ado" value="${basin}"><input class="adom"><input class="adl" value="${KAGAnatomy.hasRecords()?"":"1"}"><input class="ads" value="${!kagExtraAccesses().length&&on("as")?"1":""}"><input class="adx" value=""><input class="ara" value="${initial.site}"><input class="arf" value="7"><input class="adgf" value="">`;
 }
 else if(t_=="nr"){const le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),k0=k||(le?le.closest(".srow").dataset.k:"pm");d.innerHTML=`<input class="evo"><input class="evk"><input class="nrk" value="sf"><input class="nrm" value="1"><input class="nrr" value="3">`+NRD.map(x=>`<input class="d_${x[0]}"><input class="v_${x[0]}" value="${x[3]}">`).join("");$(".evk",d).value=k0}
@@ -70,20 +71,20 @@ let h="";if(["pf","ca","ra","nr","ac","ta","gp","de"].includes(x.t)){const d=x.d
 if(x.t=="pf")b=SEC("Локализация",`<div class="e2r">${ART}${SG("pfi",[["0","П"],["1","С"],["2","Д"],["t","терм. отделы"]])}</div>`)+SEC(`Ellis <button class="eli" tabindex="-1" title="классификация Ellis — нажмите">ⓘ</button>`,SG("pfe",[["1","I"],["2","II"],["3","III"],["3cs","III-CS"]],"full"))+SEC("Лечение",`<div class="e2tb">${CK("t_inf","Инфляция БК",[IN("v_infb","мм",0,"t_inf"),IN("v_infp","атм",0,"t_inf"),IN("v_inft","мин",0,"t_inf")])}${CK("t_prot","Протамин",[IN("v_prot","мг",0,"t_prot")])}${CK("t_pap","Papyrus",[IN("v_papz","мм",0,"t_pap"),IN("v_papp","атм",0,"t_pap")])}${CK("t_emb","Микроэмболы",[IN("v_emb","мкм",0,"t_emb")])}${CK("t_coil","Спирали",[IN("v_coil","мм",0,"t_coil")])}</div>`)+SEC("Экстравазация на контроле",SG("pfr",[["ok","нет"],["less","уменьшилась"],["min","минимальная"],["keep","сохраняется"]],"full"));
 else if(x.t=="ca")b=SEC("Механизм",SG("cam",[["as","остановка сердца"],["vf","ФЖ"]],"full"))+SEC("Массаж сердца",`<label class="e2sw"><input type="checkbox" role="switch" data-nf="calucas"${g("calucas")=="1"?" checked":""}><span aria-hidden="true"></span>LUCAS</label>`)+SEC("Исход",`<label class="e2sw"><input type="checkbox" data-nf="cas"${g("cas")=="1"?" checked":""}><span></span>синусовый ритм восстановлен</label>`);
 else if(x.t=="ac"){
- const a=AC[+g("ada")]||AC[1],anomalous=KAGAnatomy.hasRecords(),basin=anomalous?g("ado"):g("ado")||"L";
+ const a=AC[+g("ada")]||AC[1],anomalous=KAGAnatomy.hasRecords(),actual=anomalous||recordedActualAccess(d),basin=actual?g("ado"):g("ado")||"L";
  const graftBasins=grafts().map(q=>["G"+q.k,BNm("g_"+q.k)]);
- const collateral=anomalous?anomalyCollateralTarget(basin):$$("#arts .row").find(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ&&ag(r.dataset.k).sys!==basin);
+ const collateral=actual?anomalyCollateralTarget(basin):$$("#arts .row").find(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ&&ag(r.dataset.k).sys!==basin);
  const installed=pciAccessPlan().before.get(d.dataset.seq)||[];
  const options=(cur,sites=ACO())=>accessOptions({current:cur,allowed:sites});
  const mode=`<div class="e2s">${SG("adx",[["","дополнительный доступ"],["r","замена интродьюсера"]],"full acx")}</div>`;
  const left=separateOstia()?Object.entries(LEFT_OSTIA).map(([key,k])=>[key,AN(k)]):[["L","ЛКА"]];
  const entries=anomalous?KAGAnatomy.ostia().map(o=>[o.key,kagOstiumLabel(o)]).concat(graftBasins):null;
  const entryPills=entries&&`<div class="kag-pci-ostia">${entries.map(([value,label])=>`<button type="button" class="sm${basin===value?" on":""}" data-nk="ado" data-nv="${esc_(value)}" aria-pressed="${basin===value}">${esc_(label)}</button>`).join("")}</div>`;
- const target=SEC(anomalous||separateOstia()?"Устье":"Бассейн",(entryPills||SG("ado",left.concat([["R","ПКА"]],graftBasins)))
-  +(unresolvedAccessOstium(d)?`<div class="hint">${accessOstiumNotice()}</div>`:""));
- const defaultGuide=anomalous?"":defCat(basin);
+ const target=SEC(actual||separateOstia()?"Устье":"Бассейн",(entryPills||SG("ado",left.concat([["R","ПКА"]],graftBasins)))
+  +(unresolvedAccessOstium(d)?`<div class="hint">${accessOstiumNotice(d)}</div>`:""));
+ const defaultGuide=actual?"":defCat(basin);
  const guide=(f="")=>SEC("Проводниковый катетер",`<div class="e2r">
-  <label class="e2f" style="width:150px"><input data-nf="adc" list="catl" autocomplete="off" aria-label="Проводниковый катетер" value="${esc_(g("adc")||defaultGuide)}" placeholder="${esc_(anomalous?"Модель":defaultGuide)}"></label>
+  <label class="e2f" style="width:150px"><input data-nf="adc" list="catl" autocomplete="off" aria-label="Проводниковый катетер" value="${esc_(g("adc")||defaultGuide)}" placeholder="${esc_(actual?"Модель":defaultGuide)}"></label>
   <button type="button" class="sm" data-ed="cat" title="Изменить список проводниковых катетеров" aria-label="Изменить список проводниковых катетеров">✎</button>${f}</div>`);
  if(g("adx")==="r"){
   const rf=g("arf")||"7", current=g("ara")||kagAccesses().at(-1).site;
@@ -193,7 +194,7 @@ if(D.nk==="ado"){
  if(!manual){manual=document.createElement("input");manual.className="adom";x.d.append(manual)}
  manual.value="1";
 }
-if(D.nk==="adm"&&!KAGAnatomy.hasRecords()&&!$(".adom",x.d)?.value){const oc=$$("#arts .row").filter(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ).map(r=>ag(r.dataset.k).sys).filter(z=>z=="L"||z=="R"),le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),ls=le?procedureSystem(le.closest(".srow").dataset.k):"L";$(".ado",x.d).value=D.nv=="b"?(oc.length?(oc[0]=="L"?"R":"L"):(ls.startsWith("L")?"R":"L")):ls}});
+if(D.nk==="adm"&&!KAGAnatomy.hasRecords()&&!recordedActualAccess(x.d)&&!$(".adom",x.d)?.value){const oc=$$("#arts .row").filter(r=>!r.hidden&&!r.classList.contains("hid")&&R(r).occ).map(r=>ag(r.dataset.k).sys).filter(z=>z=="L"||z=="R"),le=$$(".srow:not(.hid) .ent:not(.bap)").pop(),ls=le?procedureSystem(le.closest(".srow").dataset.k):"L";$(".ado",x.d).value=D.nv=="b"?(oc.length?(oc[0]=="L"?"R":"L"):(ls.startsWith("L")?"R":"L")):ls}});
 if(D.nm!=null)ch(x=>{const h_=$("."+D.nm,x.d);let a=(h_.value||"").split(",").filter(Boolean);a=a.includes(D.nv)?a.filter(v=>v!=D.nv):a.concat(D.nv);if(!a.length)a=[D.nv];h_.value=a.sort().join(",")});
 if(D.evtx!=null)ch(()=>{LS.evtx=LS.evtx==1?0:1;try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}});
 if(D.nrr!=null)ch(x=>{$(".nrr",x.d).value=D.nrr});
