@@ -724,19 +724,22 @@ if(anomalous){
  const risk=k=>{
   // A graft that makes a diagnostic row visible is not PCI through that
   // graft. Only an explicit graft procedure bypasses the native route check.
-  if(!k||k.startsWith("g_"))return false;
-  const path=anomalyGraph.arteries[k]?.path;
-  if(path?.[0]!=="pka"||anomalyGraph.arteries[path[1]]?.origin!=="coronary")return false;
+  if(!k||k.startsWith("g_"))return "";
   const r=anomalyOcclusionRelation(anomalyGraph,k,inputs);
-  return r.blocked.includes("pka")||r.uncertain.includes("pka");
+  if(r.blocked.length&&RVG(k)){
+   return r.blocked.includes("tr")?"Уточните путь к артерии вмешательства относительно окклюзии ствола ЛКА.":ANATOMY_OCCLUSION_NOTICE;
+  }
+  const path=anomalyGraph.arteries[k]?.path;
+  if(path?.[0]!=="pka"||anomalyGraph.arteries[path[1]]?.origin!=="coronary")return "";
+  return r.blocked.includes("pka")||r.uncertain.includes("pka")?ANATOMY_OCCLUSION_NOTICE:"";
  };
- const riskPci=C2.some(u=>u.L?.length&&ivKeys(u).some(risk)||u.ffr?.some(f=>risk(f.k))||
-  ["ra","ta","de","pf","nr"].includes(u.ev?.t)&&risk(u.ev.k));
+ const riskPci=C2.flatMap(u=>[...(u.L?.length?ivKeys(u):[]),...(u.ffr||[]).map(f=>f.k),
+  ...(["ra","ta","de","pf","nr"].includes(u.ev?.t)?[u.ev.k]:[])]).map(risk).find(Boolean);
  if(unresolved)anomalyRouteIssue="Уточните устье артерии вмешательства в разделе «Аномалии коронарных артерий».";
  else if(access)anomalyRouteIssue=ANOMALY_ACCESS_NOTICE;
  else if(mismatch||rotor||document.querySelector(".draft14"))
   anomalyRouteIssue=ANATOMY_ROUTE_NOTICE;
- else if(riskPci)anomalyRouteIssue=ANATOMY_OCCLUSION_NOTICE;
+ else if(riskPci)anomalyRouteIssue=riskPci;
 }
 // An unresolved event must not acquire an implicit native LKA when the last
 // anomaly is removed. Retain the staged PCI guard until explicit resolution.

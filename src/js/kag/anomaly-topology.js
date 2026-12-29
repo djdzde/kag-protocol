@@ -77,19 +77,25 @@ const hiddenByRightDominance=k=>leftDominance()&&rcaTerminalKeys.includes(k);
 // manually hidden optional branches and native Undo snapshots are not reset.
 function syncAnomalyOcclusions(){
  const editor=$("#arts"),active=KAGAnatomy.hasRecords(),projected=editor.dataset.anomalyOcclusion==="1";
- if(!active&&!projected)return;
+ if(!active&&!projected)return null;
+ const restored=new Set();
  const tr=row("tr"),pka=row("pka");
  const reveal=k=>{if(!hiddenByRightDominance(k))row(k)?.classList.remove("hid")};
  if(active&&!projected){
-  for(const k of [...splitSaved(tr.dataset.hk),...splitSaved(pka.dataset.hk)])reveal(k);
+  for(const k of [...splitSaved(tr.dataset.hk),...splitSaved(pka.dataset.hk)]){
+   reveal(k);restored.add(k);
+  }
   delete tr.dataset.hk;delete pka.dataset.hk;
   editor.dataset.anomalyOcclusion="1";
  }
  const graph=active?KAGAnatomy.live():null,inputs=active?anomalyOcclusionInputs():null;
  for(const {k} of A){
   const r=row(k),owned=r.dataset.anomalyOccluded==="1",blocked=active&&anomalyOcclusionRelation(graph,k,inputs).blocked.length>0;
-  if(!blocked&&owned){delete r.dataset.anomalyOccluded;reveal(k)}
-  if(blocked&&!r.dataset.rv&&(owned||!r.classList.contains("hid"))){
+  if(!blocked&&owned){
+   delete r.dataset.anomalyOccluded;reveal(k);restored.add(k);
+  }
+  // An old diagnostic graft marker need not still describe the live route.
+  if(blocked&&!(r.dataset.rv&&RVG(k))&&(owned||!r.classList.contains("hid"))){
    r.dataset.anomalyOccluded="1";r.classList.add("hid");
   }
  }
@@ -107,6 +113,14 @@ function syncAnomalyOcclusions(){
    for(const k of rcaTerminalKeys)row(k).classList.add("hid");
   }
  }
+ return restored;
+}
+// The restoration owner is independent of diagnostic type. Also preserve
+// new findings entered in a row temporarily revealed by its graft.
+function anomalyDiagnosticEntered(r){
+ return $$(".v",r).some(x=>x.value.trim()!=="")||
+  $$(".occ,.stn,.unev,.nrm,.ost,.lng,.bif,.bt,.dia,.tor,.ane,.ect,.wk,.thr,.timi,.fr,.mr,.brg,.fst,.mlt,.gdi,.gdm,.gstr",r).some(x=>x.checked)||
+  !!fistulaRecords(r).length;
 }
 function syncAnomalyDominance(){
  const pka=row("pka"),left=leftDominance();
