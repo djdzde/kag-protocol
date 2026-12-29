@@ -30,7 +30,7 @@ async function nativeClip(p,value="",paste=false){
  await p.bringToFront();
  await p.evaluate(v=>{getSelection()?.removeAllRanges();const t=document.createElement("textarea");t.id="synthetic-rare-clip";t.value=v;t.style.cssText="position:fixed;top:0;left:0;z-index:9999";document.body.append(t);t.focus();t.select()},value);
  await p.keyboard.press(paste?"Control+v":"Control+c");
- return p.evaluate(()=>{const t=$("#synthetic-rare-clip"),v=t.value;t.remove();return v});
+ return p.evaluate(()=>{const t=document.getElementById("synthetic-rare-clip"),v=t.value;t.remove();return v});
 }
 async function fixture(browser,html){
  const ctx=await browser.newContext({viewport:{width:1600,height:1000},reducedMotion:"reduce"});
@@ -263,11 +263,13 @@ function futureEligibility({field,mode="separate",rare,diagnosticComplete=true,v
   await addStent(p,"pm");const card=p.locator('.srow[data-k=pm] .ent').last();await card.locator("label:has(>.ebf)").click();const bf=p.locator(".bifb").last();await bf.waitFor();const beforeB=await state(p);
   if(await bf.evaluate(e=>e.classList.contains("fold14")))await bf.locator(".foldButton14").click();
   const expanded=await state(p);await bf.locator("[data-kt-tour=bif]").click();await p.locator("#kt-host").waitFor();await f.locator("#kt-title").waitFor({timeout:30000});
-  for(let i=0;i<9;i++){
-   await f.locator("#kt-mark").waitFor();await p.waitForTimeout(130);
-   if(i===3){assert.equal(await f.locator("#kt-title").textContent(),"Выберите именно нужную ветвь");assert.match(await f.locator("#kt-body").textContent(),/поддерживаемые реальные развилки/);await f.locator('#bfch [data-bfch-t=cul]').waitFor();await shot(p,"tour-bif-anatomy")}
+  const titles=["Быстрое провизорное стентирование","Киссинг только по факту","Добавьте киссинг, если выполнен","Выберите именно нужную ветвь","Заполните новый стент","Второй баллон предилатации","Отдельный промежуточный киссинг","Редактирование карточки","Сверьте описание"];
+  for(let i=0;i<titles.length;i++){
+   await f.locator("#kt-title").getByText(titles[i],{exact:true}).or(f.locator("#kt-title").filter({hasText:titles[i]})).first().waitFor({timeout:20000});
+   await f.locator("#kt-mark").waitFor();await p.waitForTimeout(100);
+   if(i===3){assert.equal(await f.locator("#kt-title").textContent(),titles[i]);assert.match(await f.locator("#kt-body").textContent(),/поддерживаемые реальные развилки/);await f.locator('#bfch [data-bfch-t=cul]').waitFor();await shot(p,"tour-bif-anatomy")}
    console.log("TOUR bif",i+1,await f.locator("#kt-title").textContent());
-   await f.locator("#kt-next").press("Enter",{timeout:20000}).catch(e=>{if(i!==8)throw e});
+   await f.locator("#kt-next").click({timeout:25000});
   }
   await p.locator("#kt-host").waitFor({state:"detached"});assert.deepEqual(await state(p),expanded);assert.deepEqual(expanded.entries,beforeB.entries);
  });
