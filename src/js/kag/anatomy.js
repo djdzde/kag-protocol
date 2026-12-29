@@ -124,7 +124,7 @@ const KAGAnatomy=(()=>{
   for(const d of $$("#evts .evt")){
    const id=d.dataset.seq;
    item("event",id,$(".evk",d)?.value);
-   if(d.dataset.t==="ac"&&$(".adx",d)?.value!=="r"){
+   if(d.dataset.t==="ac"){
     const k=entryKeys[$(".ado",d)?.value];
     if(k)item("access",id,k);
    }
