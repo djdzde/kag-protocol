@@ -1094,3 +1094,14 @@ html[data-large-modal-shade~="bfch"] #bfch,
 html[data-large-modal-shade~="pzmod"] #pzmod,
 html[data-large-modal-shade~="clw"] #clw:has(#clb.how){background:transparent}
 html[data-large-modal-shade] #mod.stent-editor{background:transparent}
+
+/* Own Text placement UI is transient and excluded from case snapshots/copy. */
+.out>.own-placement-hint{position:sticky;top:var(--own-placement-top,0px);z-index:6;flex:none;gap:8px;margin:0;padding:5px 8px;background:var(--card);border:1px solid var(--bd);border-radius:8px;line-height:1.35}
+.own-placement-hint>.own-icon{flex:none}
+.own-content>.own-end-target{display:none}
+.own-content:is(.own-placing,.own-dragging)>.own-end-target{display:block;position:relative;cursor:crosshair;margin-top:3px;padding:0 6px;min-height:1lh;border:1px dashed var(--bd);border-radius:5px;color:var(--mut);user-select:none}
+.own-end-target::after{content:"С нового абзаца в конце";font-size:.86em;pointer-events:none}
+.own-end-target:hover{border-color:var(--acc);background:var(--acc2)}
+.own-template-edit>.own-template-name{width:100%;max-width:100%;box-sizing:border-box}
+.own-template-save-row>.own-template-name{width:auto;flex:1 1 16ch;box-sizing:border-box}
+.own-template-save-row>.sm{flex:none}

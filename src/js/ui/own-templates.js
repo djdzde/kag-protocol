@@ -64,7 +64,7 @@ window.OwnTemplatesUI=(()=>{
  function closeMenu(focus=false){if(!menu)return;menu.remove();menu=null;trigger?.removeAttribute("aria-expanded");if(focus)trigger?.focus({preventScroll:true})}
  function closeManager(){const d=manager;if(!d)return;manager=null;d.remove();trigger?.focus({preventScroll:true})}
  function close(){closeMenu();closeManager()}
- function nameInput(value=""){const n=node("input","own-template-name");n.type="text";n.value=value;n.placeholder="Название шаблона";n.setAttribute("aria-label","Название шаблона");n.addEventListener("focus",()=>n.select());n.addEventListener("input",stop);n.addEventListener("change",stop);return n}
+ function nameInput(value=""){const n=node("input","own-template-name");n.type="text";n.value=value;n.placeholder="Название шаблона";n.setAttribute("aria-label","Название шаблона");const select=()=>n.select();n.addEventListener("focus",select);n.addEventListener("click",select);n.addEventListener("input",stop);n.addEventListener("change",stop);return n}
  function message(){const n=node("div","own-template-msg");n.setAttribute("role","status");return n}
  function savePanel(input,actions){
   const box=node("div","own-template-save nrn");box.hidden=true;

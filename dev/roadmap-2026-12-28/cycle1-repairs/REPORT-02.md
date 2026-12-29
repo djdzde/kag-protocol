@@ -1,0 +1,22 @@
+# Cycle I correction 02 — Own Text and template placement
+
+Exact parent: `4c49cd126e885cb1ca845b493c662ee0b38adccc` (correction 05). Owner authorized 02/05/09, Astra 6.3 preliminary GO `1950ddef-2c30-5be3-b480-77bc42a249ad`. This commit contains only 02.
+
+## Change and reproduced cause
+
+- The accepted base rejects blank space immediately to the right of a real, wrapped output line. An actual Chromium fixture at «не выявлено.» produced no caret there, though the semantic punctuation boundary was valid. Placement/drag now use the same rendered-row Range geometry, with the blue caret after the actual last glyph, including punctuation. Hit tests within visible text still use the nearest safe word boundary on that row; no cross-line guessing, splitting numbers, or insertion before attached punctuation.
+- An explicit «С нового абзаца в конце» row is visible only during placement/drag. Click or drop there, or use End then Enter, to store a field-local `protocolEnd` anchor. It follows regeneration, preserves the note UID, and repeated appends/drag-to-end follow insertion order. Separators are composed once for both preview and plain clipboard without altering literal note text, the clinical source or original textarea. Manual locks, hidden-field retention, unresolved ordinary anchors, Undo and RESET remain separate.
+- A single sticky «Выберите место вставки текста» bar stays at the visible start of the right-hand pane when scrolling, including high-zoom partial pane clipping. Cancel and Esc clear it; a blocked plus announces the reason and pulses once under ordinary motion, without animation under reduced motion. Neither this bar nor the append affordance is included in clinical text, clipboard or case history.
+- The manager's editable name now takes full width and the save-panel field uses the available row width with adaptive wrapping. Selecting the input with the mouse (including an already focused name) selects the full value. Universal catalogue, storage, receiver and telemetry code are unchanged.
+
+## Exact offline candidate and evidence
+
+`KAG_4.40_C1_02_owntext_v2_test.html`: 2,251,449 bytes; SHA-256 `529686b9bcf5f651963bac6d2c1017420e7b55897259c7ba5bbfb832160b9741`; Library `libfile_e1838b87c2988191bbe0732aa9a971ee`. Rebuild with `node dev/roadmap-2026-12-28/02-templates/build-offline.cjs /absolute/candidate.html`. Production `KAG.html` SHA-256 remains `06e61e4a8e85066b4dca97e678b47561de2c845392e3fe6fd424def3133d214b`.
+
+Set `KAG`, `QA_OUT`, `NODE_PATH` (Playwright), optionally `CHROMIUM`. Run `node dev/roadmap-2026-12-28/cycle1-repairs/owntext-placement.cjs`; `ONLY=ui` or `ONLY=layout` isolates the suites. Run `REPRO=1` against the accepted 05 HTML to reproduce. No actual patient data or real network receivers.
+
+- Exact candidate: real pointer hover/click after an actual period and soft-wrapped row, real drag to punctuation and to new paragraph with UID/order checks. All six result fields export exact plain paragraph text via both Copy button and trusted Ctrl+C; generated clinical source unchanged for each. Regeneration after a clinical input change retains semantic append; manual edit blocks export, rebuild restores; real Ctrl+X protected, Undo, mode, Clear PCI and RESET pass. Placement UI excluded from snapshots. No external traffic or page errors.
+- Exact candidate: **16/16** screenshot and bounds matrix (1920×1080/1366×768 × 100/110/125/150% root zoom × light/dark). Checked name input edit width and whole-value click selection, sticky hint visible across scroll, actual caret on end target, cancel. Also real motion/reduced-motion, blocked action cue and template persistence.
+- Supplementary regression runs on the initial candidate with the same placement/model and name changes (before sticky offset refinement): native template selection in second bifurcation, anchor loss/Undo, native fallback clipboard, six existing template placements, management and settings transfer pass. Preliminary retained-9B run had a shared-executor 7.5 s fixture click timeout while doing setup, before any Own Text assertions; extended-timeout run on exact candidate is separate evidence. Retained 05 is separately verified at its exact parent and rerun during 02. Do not equate any in-progress supplementary suite with an independent GO.
+
+Only isolated cycle-I branch updated; no integration, production, version, changelog, pressure or anomaly change. Independent Astra acceptance and physical Windows acceptance remain pending.

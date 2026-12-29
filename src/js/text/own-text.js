@@ -2,7 +2,7 @@
 // GEN and the editable textareas remain independent; only the copy value is composed.
 const OwnText=(()=>{
  const fields=["o1","o2","o3","o4","o5","o6"],records=new Map(),catalog=new Map(),copied=new Map();let sequence=0,sourceSeq=0;
- const clone=x=>JSON.parse(JSON.stringify(x));
+ const protocolEnd="protocolEnd",clone=x=>JSON.parse(JSON.stringify(x));
  const valid=id=>fields.includes(id);
  const tokenize=s=>[...s.matchAll(/\d+(?:[.,]\d+)?|[\p{L}\p{M}]+|[^\s]/gu)].map(m=>({v:/^\d/.test(m[0])?"#":m[0].toLocaleLowerCase("ru"),start:m.index,end:m.index+m[0].length}));
  const context=(tokens,i)=>({left:tokens.slice(Math.max(0,i-6),i).map(t=>t.v),right:tokens.slice(i,i+6).map(t=>t.v),start:i===0,end:i===tokens.length});
@@ -20,7 +20,8 @@ const OwnText=(()=>{
   }return matches;
  }
  function anchorAt(id,offset){
-  const text=GEN[id]||"";if(!Number.isInteger(offset)||offset<0||offset>text.length||!text)return null;
+  const text=GEN[id]||"";if(offset===protocolEnd)return valid(id)&&text.trim()?{kind:protocolEnd}:null;
+  if(!Number.isInteger(offset)||offset<0||offset>text.length||!text)return null;
   let ranges=(catalog.get(id)||[]).filter(f=>f.from<=offset&&offset<=f.to);
   // Whitespace-only gaps never own a note. At a sentence end prefer the
   // preceding semantically annotated fragment; otherwise require uniqueness.
@@ -46,6 +47,7 @@ const OwnText=(()=>{
  function resolve(record){
   const field=document.getElementById(record.field);
   if(!field||field.value!==GEN[record.field])return {status:"manual",offset:null};
+  if(record.anchor?.kind===protocolEnd)return field.value.trim()?{status:"placed",offset:field.value.length}:{status:"unplaced",offset:null};
   const found=candidates(record.field,record.anchor);
   return found.length===1?{status:"placed",offset:found[0]}:{status:found.length?"ambiguous":"unplaced",offset:null};
  }
@@ -53,7 +55,7 @@ const OwnText=(()=>{
  function transaction(fn){snap();const result=fn();warnMark();for(const b of document.querySelectorAll(".btn.cpd[data-c]"))if(copyValue(b.dataset.c)!==b._cv){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}snap();return result}
  function add(id,offset,text){if(!valid(id)||typeof text!=="string"||!text.trim())return null;return transaction(()=>{const uid="own-"+(++sequence);records.set(uid,{id:uid,field:id,anchor:anchorAt(id,offset),text});return uid})}
  function edit(uid,text){if(!records.has(uid)||typeof text!=="string"||!text.trim())return false;return transaction(()=>{records.get(uid).text=text;return true})}
- function place(uid,offset){const r=records.get(uid);if(!r)return false;const a=anchorAt(r.field,offset);if(!a)return false;return transaction(()=>{r.anchor=a;return true})}
+ function place(uid,offset){const r=records.get(uid);if(!r)return false;const a=anchorAt(r.field,offset);if(!a)return false;return transaction(()=>{r.anchor=a;if(a.kind===protocolEnd){records.delete(uid);records.set(uid,r)}return true})}
  function remove(uid){if(!records.has(uid))return false;return transaction(()=>records.delete(uid))}
  function blocked(id){return list(id).some(x=>x.status!=="placed")}
  // One composition function supplies both plain clipboard and the visual spans.
@@ -61,14 +63,22 @@ const OwnText=(()=>{
   const field=document.getElementById(id),raw=field?.value||"",items=list(id).filter(x=>x.status==="placed");
   const result=[];let last=0,end="";
   const push=(text,base=null,note=null)=>{if(text){result.push({text,base,note});end=text.at(-1)}};
-  for(const r of items.sort((a,b)=>a.offset-b.offset)){
+  for(const r of items.filter(x=>x.anchor.kind!==protocolEnd).sort((a,b)=>a.offset-b.offset)){
    push(raw.slice(last,r.offset),last);
    if(end&&!/\s/.test(end)&&!/^\s/.test(r.text))push(" ");
    push(r.text,null,r.id);
    if(end&&!/\s/.test(end)&&raw[r.offset]&&!/\s/.test(raw[r.offset]))push(" ");
    last=r.offset;
   }
-  push(raw.slice(last),last);return result;
+  push(raw.slice(last),last);
+  for(const r of items.filter(x=>x.anchor.kind===protocolEnd)){
+   // Keep literal note text, adding only the missing paragraph breaks.
+   const before=result.at(-1)?.text.match(/\s*$/u)?.[0]||"",after=r.text.match(/^\s*/u)?.[0]||"";
+   const breaks=(before+after).match(/\n/g)?.length||0;
+   if(end)push("\n".repeat(Math.max(0,2-breaks)));
+   push(r.text,null,r.id);
+  }
+  return result;
  }
  function copyValue(id){return blocked(id)?null:parts(id).map(p=>p.text).join("")}
  // Only actual successful full exports count, and only the currently valid
@@ -108,5 +118,5 @@ const OwnText=(()=>{
   // event supplied the complete clipboard value after them.
   nativeConfirmed(id,field,composed);
  });
- return {publish,add,edit,place,remove,list,blocked,copyValue,parts,snapshot,restore,reset,fragments,newSource,canPlace:(id,at)=>!!anchorAt(id,at),copyEvidence,rememberCopy,used,nativeConfirmed};
+ return {protocolEnd,publish,add,edit,place,remove,list,blocked,copyValue,parts,snapshot,restore,reset,fragments,newSource,canPlace:(id,at)=>!!anchorAt(id,at),copyEvidence,rememberCopy,used,nativeConfirmed};
 })();
