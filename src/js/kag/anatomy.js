@@ -170,13 +170,15 @@ const KAGAnatomy=(()=>{
   });
   return {...next,ok:!conflicts.length,changes,conflicts,affected,occlusionChanges};
  }
- function apply(records){
+ function apply(records,project){
   const plan=assess(records);
   if(!plan.ok||!plan.changes)return plan;
   if(UNDOING||$("#bfch")||$(".draft14,.bifb[data-bf-create-draft]"))return {ok:false,errors:[{code:"case-draft-open",artery:null}]};
   snap();
   current=copy(plan.records);
-  snap();
+  // 03.2 writes its generated preview before the final native snapshot so
+  // a later operation cannot create a redundant output-only Undo step.
+  try{project?.()}finally{snap()}
   return plan;
  }
  // Only native case restoration may bypass conflict assessment. The document

@@ -1,0 +1,146 @@
+// Popover draft is intentionally outside main/native undo. Only KAGAnatomy may commit it.
+const KAG_ANOMALY_UI=(()=>{
+ const menu=$("#kag-anomaly-editor"),form=$("form",menu),records=$(".kag-anomaly-records",menu),notice=$("#kag-anomaly-error");
+ const trigger=()=>$("#kag-anomaly-toggle"),blank=()=>({artery:"",origin:"",ostium:"",course:"",heightMm:""});
+ const companion={tr:"pka",pm:"pka",ov:"pka",pka:"tr"}, left=k=>k!=="pka";
+ let draft=[],index=0;
+ const options=(select,list,value)=>{select.replaceChildren(...list.map(([id,label])=>new Option(label,id)));select.value=value};
+ const hide=()=>{if(menu.matches(":popover-open"))menu.hidePopover()};
+ function place(){
+  if(!menu.matches(":popover-open"))return;
+  const anchor=$("#dom").getBoundingClientRect(),box=menu.getBoundingClientRect(),edge=8;
+  menu.style.left=Math.max(edge,Math.min(anchor.right-box.width,innerWidth-box.width-edge))+"px";
+  menu.style.top=Math.max(edge,Math.min(anchor.bottom+7,innerHeight-box.height-edge))+"px";
+ }
+ function sync(){
+  const active=KAGAnatomy.hasRecords(),b=trigger();
+  b.classList.toggle("anomaly-saved",active);
+  b.setAttribute("aria-expanded",String(menu.matches(":popover-open")));
+  place();
+ }
+ function message(text="",field=null){
+  notice.hidden=!text;notice.textContent=text;
+  for(const el of form.elements)el.removeAttribute("aria-invalid");
+  if(field){field.setAttribute("aria-invalid","true");field.focus()}
+  else if(text)notice.focus({preventScroll:true});
+  place();
+ }
+ function render(){
+  records.hidden=!draft.length||draft.length===1&&!KAGAnatomy.hasRecords();
+  records.replaceChildren(...draft.map((r,i)=>{
+   const wrap=document.createElement("span"),edit=document.createElement("button"),remove=document.createElement("button");
+   wrap.className="kag-anomaly-record";edit.type=remove.type="button";edit.className="sm"+(i===index?" on":"");remove.className="sm";
+   const name=kagAnomalyName(r.artery)||"Новая аномалия";
+   edit.textContent=name;edit.dataset.anomalyEdit=i;edit.setAttribute("aria-pressed",String(i===index));
+   remove.textContent="×";remove.dataset.anomalyRemove=i;remove.setAttribute("aria-label","Удалить аномалию: "+name);
+   wrap.append(edit,remove);return wrap;
+  }));
+  const r=draft[index],f=form.elements;
+  $(".kag-anomaly-fields",menu).hidden=!r;
+  $("[data-anomaly-add]",menu).disabled=draft.length>=4;
+  if(!r)return place();
+  options(f.artery,[["","Не указана"],...Object.keys(KAG_ANOMALY_NAMES).map(k=>[k,kagAnomalyName(k)])],r.artery);
+  const a=r.artery,origins=[["","Не указано"]];
+  if(a){
+   origins.push(left(a)?["right-sinus","Правый синус Вальсальвы"]:["left-sinus","Левый синус Вальсальвы"]);
+   if(a==="ov"||a==="pm")origins.push(["coronary",a==="ov"?"Проксимальный отдел ПКА":"ПКА"]);
+   origins.push(["high-takeoff","Высокое отхождение"],["ascending-aorta","Восходящая аорта"]);
+  }
+  options(f.origin,origins,r.origin);f.origin.disabled=!a;
+  const ostia=r.origin.endsWith("-sinus")||r.origin==="ascending-aorta";
+  options(f.ostium,ostia?[["","Не указано"],["separate","Отдельное"],...(r.origin.endsWith("-sinus")?[["common",a==="pka"?"Общее со стволом ЛКА":"Общее с ПКА"]]:[])]:[["","Не применимо"]],r.ostium);
+  f.ostium.disabled=!ostia;
+  options(f.course,[["","Не указан"],...Object.entries(KAG_ANOMALY_COURSES).map(([v,s])=>[v,s[0]])],r.course);f.course.disabled=!a;
+  f.heightMm.closest("label").hidden=r.origin!=="ascending-aorta";f.heightMm.value=r.heightMm??"";
+  place();
+ }
+ const errors={
+  "duplicate-origin":"Для этой артерии уже задано отхождение.",
+  "legacy-separate-conflict":"Конфликт с отметкой «Отдельными устьями» в карточке ствола ЛКА.",
+  "common-ostium-conflict":"Общее устье не согласуется с указанным отхождением второй артерии.",
+  "unresolved-lm-branches":"Обе ветви описаны отдельно; указанное отхождение ствола ЛКА нужно уточнить.",
+  "invalid-height":"Укажите высоту положительным числом или оставьте поле пустым.",
+  "case-draft-open":"Сначала завершите редактирование бифуркации.",
+  "changed-access":"Меняется устье, выбранное для доступа ЧКВ.",
+  "broken-route":"Меняется уже заданный сосудистый маршрут.",
+  "unresolved-vessel":"Нельзя определить сосуд для уже заполненных данных.",
+  "unresolved-implant-ostium":"Нельзя определить устье для уже добавленного стента."
+ };
+ function save(){
+  const list=[];
+  for(const [i,r] of draft.entries()){
+   if(!r.artery&&!r.origin&&!r.course&&!r.ostium&&!r.heightMm)continue;
+   if(!r.artery||!r.origin){index=i;render();message(!r.artery?"Выберите артерию.":"Укажите отхождение артерии.",form.elements[!r.artery?"artery":"origin"]);return}
+   const item={artery:r.artery,origin:r.origin,ostium:r.ostium,course:r.course};
+   if(r.ostium==="common")item.commonWith=companion[r.artery];
+   if(r.origin==="coronary"){item.parent="pka";if(r.artery==="ov")item.segment="proximal"}
+   if(r.origin==="ascending-aorta"&&String(r.heightMm??"").trim()){
+    const v=String(r.heightMm).trim();
+    if(!/^\d+(?:[,.]\d+)?$/.test(v)||!Number.isFinite(Number(v.replace(",",".")))||Number(v.replace(",","."))<=0){
+     index=i;render();message(errors["invalid-height"],form.elements.heightMm);return;
+    }
+    item.heightMm=Number(v.replace(",","."));
+   }
+   list.push(item);
+  }
+  const plan=KAGAnatomy.apply(list,()=>{hide();upd(1)});
+  if(!plan.ok){
+   const problem=(plan.errors||plan.conflicts)[0],name=kagAnomalyName(problem?.artery),prefix=name?name+": ":"";
+   message(prefix+(errors[problem?.code]||"Эта комбинация пока не поддерживается.")+(plan.conflicts?.length?" Данные не изменены.":""));
+   return;
+  }
+  hide();trigger().focus({preventScroll:true});
+
+ }
+ menu.addEventListener("beforetoggle",e=>{
+  trigger().setAttribute("aria-expanded",String(e.newState==="open"));
+  if(e.newState==="open"){
+   draft=KAGAnatomy.snapshot();if(!draft.length)draft.push(blank());
+   index=0;message();render();
+  }else{draft=[];index=0}
+ });
+ menu.addEventListener("toggle",place);
+ window.addEventListener("resize",place);
+ window.addEventListener("scroll",e=>{if(!menu.contains(e.target))place()},true);
+ menu.addEventListener("input",e=>{
+  e.stopPropagation();
+  if(e.target.name==="heightMm"&&draft[index]){draft[index].heightMm=e.target.value;message()}
+ });
+ menu.addEventListener("change",e=>{
+  e.stopPropagation();
+  const r=draft[index],key=e.target.name;if(!r||!["artery","origin","ostium","course"].includes(key))return;
+  const v=e.target.value;if(r[key]===v)return;r[key]=v;
+  if(key==="artery"){r.origin="";r.ostium="";r.course="";r.heightMm=""}
+  if(key==="origin"){r.ostium="";r.heightMm=""}
+  message();render();
+ });
+ menu.addEventListener("click",e=>{
+  const target=e.target.closest("button");if(!target)return;
+  if(target.hasAttribute("data-anomaly-add")){
+   if(draft.length>=4)return;
+   if(draft[index]&&!draft[index].artery){form.elements.artery.focus();return}
+   draft.push(blank());index=draft.length-1;message();render();form.elements.artery.focus();
+  }else if(target.dataset.anomalyEdit!==undefined){
+   index=Number(target.dataset.anomalyEdit);message();render();$("[data-anomaly-edit='"+index+"']",menu)?.focus();
+  }else if(target.dataset.anomalyRemove!==undefined){
+   const removed=Number(target.dataset.anomalyRemove);draft.splice(removed,1);
+   index=Math.min(draft.length-1,index-(removed<index?1:0));message();render();
+   ($("[data-anomaly-edit='"+index+"']",menu)||$("[data-anomaly-add]",menu)).focus();
+  }else if(target.hasAttribute("data-anomaly-cancel")){
+   hide();trigger().focus({preventScroll:true});
+  }
+ });
+ form.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();save()});
+ // Capture native shortcuts and the browser context-menu entries before OwnText
+ // can populate clipboardData. Ordinary anatomy never enters this branch.
+ const selector=".out textarea:is(#o1,#o2,#o3,#o4,#o5,#o6),.out [data-own-content],.out [data-own-field]";
+ const blockNative=e=>{
+  if(!KAGAnatomy.hasRecords())return;
+  const target=e.target,field=target instanceof Element&&target.closest(selector),sel=document.getSelection();
+  const ranges=sel&&!sel.isCollapsed&&Array.from({length:sel.rangeCount},(_,i)=>sel.getRangeAt(i));
+  if(!field&&!(ranges&&ranges.some(r=>$$(selector).some(n=>r.intersectsNode(n)))))return;
+  e.preventDefault();e.stopImmediatePropagation();
+ };
+ for(const name of ["copy","cut"])document.addEventListener(name,blockNative,true);
+ return {sync,hide};
+})();

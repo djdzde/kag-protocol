@@ -109,6 +109,7 @@ function restoreAccessGuideEditor(){
 }
 function copyOutput(button,trusted){
  const id=button.dataset.c,field=$("#"+id);
+ if(KAGAnatomy.hasRecords())return;
  if(id==="o2")finishCellEdit();
  if(quickProvisionalCopyBlocked(id))return;
  const raw=field.value,text=OwnText.copyValue(id),generated=GEN[id],ownEvidence=OwnText.copyEvidence(id);if(text===null)return;
@@ -117,7 +118,7 @@ function copyOutput(button,trusted){
  const attempt=++request.started,session=window.CNT_CAPTURE_COPY?.(id,true);
  const kissing=text.trim()?QuickKissing.capture(field,trusted):null;
  const confirmed=()=>{
-  if(copyRequests.get(id)!==request||attempt<=request.confirmed)return;
+  if(KAGAnatomy.hasRecords()||copyRequests.get(id)!==request||attempt<=request.confirmed)return;
   request.confirmed=attempt;
   OwnText.rememberCopy(id,ownEvidence);confirmOutputCopy(id,field,text,generated);if(attempt===request.started){QuickKissing.confirm(kissing);window.CNT_OWN_COPY?.(session)}
   if(button.isConnected&&OwnText.copyValue(id)===text){
@@ -129,7 +130,7 @@ function copyOutput(button,trusted){
  };
  const fallback=()=>{
   // A pending automatic K may produce the same text as K OFF; validate again before writing.
-  if(quickProvisionalCopyBlocked(id)||copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==raw||OwnText.copyValue(id)!==text)return;
+  if(KAGAnatomy.hasRecords()||quickProvisionalCopyBlocked(id)||copyRequests.get(id)!==request||request.started!==attempt||!field.isConnected||field.value!==raw||OwnText.copyValue(id)!==text)return;
   const active=document.activeElement;
   let copied=false;
   let holder=null;
