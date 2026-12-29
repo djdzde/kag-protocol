@@ -6,5 +6,5 @@ if(out===path.join(root,"KAG.html"))throw Error("Do not overwrite production KAG
 execFileSync(process.execPath,[path.join(root,"build.js"),out],{stdio:"inherit"});
 const html=fs.readFileSync(out,"utf8")
  .replace("<head>",'<head><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'">')
- .replace(/<title>[^<]*<\/title>/,"<title>ТЕСТ · аномалии 03.4 · КАГ 4.40</title>");
+ .replace(/<title>[^<]*<\/title>/,"<title>ТЕСТ · аномалии 03.5 · КАГ 4.40</title>");
 fs.writeFileSync(out,html);

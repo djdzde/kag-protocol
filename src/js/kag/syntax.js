@@ -6,7 +6,8 @@ const bal=x=>{if(isNaN(x))return"баллов";if(x%1)return"балла";return 
 const SYNTAX_ANATOMY_NOTICE="Автоматический расчёт недоступен для этой анатомии. Укажите SYNTAX Score вручную.";
 function anatomySyntaxUnavailable(){
  if(!KAGAnatomy.hasRecords())return false;
- const a=KAGAnatomy.live().arteries;
+ const {arteries:a,diagnosticOnly}=KAGAnatomy.live();
+ if(diagnosticOnly)return true;
  // Native segment weights presume the native LM daughter topology and
  // distinguish the ostial lesions of the two independent roots. A relocated
  // but known separate root does not otherwise change the segment weights.

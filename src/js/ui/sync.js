@@ -5,6 +5,7 @@ function syncOccCopy(names,pci,combined){
  const msg=names.length?names.join(", ")+": укажите локализацию окклюзии или снимите отметку.":"";
  const pending=rcaExportPending();
  const anomalyPreview=KAGAnatomy.hasRecords();
+ const rareProcedure=anomalyPreview&&KAGAnatomy.descriptiveOnly()&&on("stent");
  KAG_ANOMALY_UI.sync();
  const missingOstium=on("stent")&&$$("#evts .evt[data-t=ac]").some(unresolvedAccessOstium);
  for(const id of ["o1","o2","o3","o4","o5","o6"]){
@@ -15,7 +16,7 @@ function syncOccCopy(names,pci,combined){
   const blocked=anomalyPreview||routeBlocked||ostiumBlocked||quickRouteBlocked||sizeBlocked||kissBlocked||!!msg&&!pci&&(id==="o1"||id==="o3"||id==="o2"&&combined);
   syncUiProp(b,"disabled",blocked);
   syncUiProp(note,"hidden",!blocked);
-  syncUiProp(note,"textContent",anomalyPreview?(id==="o2"&&window.anomalyRouteIssue?window.anomalyRouteIssue+" ":"")+KAG_ANOMALY_PREVIEW_NOTICE:routeBlocked?RCA_TRANSITION_NOTICE:ostiumBlocked?accessOstiumNotice():quickRouteBlocked?QUICK_ROUTE_NOTICE:sizeBlocked?QUICK_SIZE_NOTICE:kissBlocked?QUICK_KISS_NOTICE:blocked?msg:"");
+  syncUiProp(note,"textContent",anomalyPreview?(rareProcedure&&["o2","o4","o5","o6"].includes(id)?KAG_RARE_PCI_NOTICE+" ":id==="o2"&&window.anomalyRouteIssue?window.anomalyRouteIssue+" ":"")+KAG_ANOMALY_PREVIEW_NOTICE:routeBlocked?RCA_TRANSITION_NOTICE:ostiumBlocked?accessOstiumNotice():quickRouteBlocked?QUICK_ROUTE_NOTICE:sizeBlocked?QUICK_SIZE_NOTICE:kissBlocked?QUICK_KISS_NOTICE:blocked?msg:"");
   if(blocked){
    if(b.getAttribute("aria-describedby")!==note.id)b.setAttribute("aria-describedby",note.id);
    if(b.classList.contains("cpd")){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}

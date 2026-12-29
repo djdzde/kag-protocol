@@ -1146,6 +1146,7 @@ html[data-large-modal-shade] #mod.stent-editor{background:transparent}
 .kag-catheterized-pills{display:flex;flex-wrap:wrap;gap:.28em}
 .kag-catheterized-pills .sm{white-space:normal;text-align:left;overflow-wrap:anywhere}
 .kag-pci-ostia{display:flex;flex-wrap:wrap;gap:.3em}
+.kag-rare-note{margin:0}
 #kag-anomaly-error{margin:0;padding:0 .86em .5em;color:var(--hi);font-size:.9em}
 #kag-anomaly-editor .e2ft{padding:.45em .86em;gap:.4em;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 #kag-anomaly-editor [data-anomaly-add]{margin-right:auto}

@@ -1,11 +1,13 @@
 // Case-local coronary topology and observed diagnostic access. No shared catalogs are mutated.
 const KAGAnatomy=(()=>{
- const allowedFields=new Set(["artery","origin","ostium","commonWith","parent","segment","course","heightMm"]);
+ const allowedFields=new Set(["artery","origin","ostium","commonWith","parent","segment","course","heightMm","branches"]);
  const main=new Set(["tr","pm","ov","pka"]);
  const courses=new Set(["","retroaortic","interarterial","prepulmonic","transseptal"]);
  const sinus={tr:"right-sinus",pm:"right-sinus",ov:"right-sinus",pka:"left-sinus"};
  const companion={tr:"pka",pm:"pka",ov:"pka",pka:"tr"};
- const copy=records=>records.map(r=>({...r}));
+ const isDescriptive=r=>r.artery==="single"||r.origin==="pulmonary-trunk"||r.origin==="rare-coronary";
+ const copy=records=>records.map(r=>r.branches?{...r,branches:r.branches.slice()}:{...r});
+ const branchOrder=["tr","pm","ov","pka"];
  let current=[], catheterized=[], cached=null;
  function describe(records,{separate=false}={}){
   const failed=(code,artery=null)=>({ok:false,errors:[{code,artery}]});
@@ -14,16 +16,25 @@ const KAGAnatomy=(()=>{
   for(const entry of records){
    if(!entry||typeof entry!=="object"||Array.isArray(entry)||!Object.hasOwn(entry,"artery")||!Object.hasOwn(entry,"origin")||Reflect.ownKeys(entry).some(k=>!allowedFields.has(k)))return failed("invalid-record");
    const {artery,origin,ostium="",commonWith="",parent="",segment="",course="",heightMm=null}={...entry};
-   if(!main.has(artery))return failed("unsupported-artery");
+   if(!main.has(artery)&&artery!=="single")return failed("unsupported-artery");
    if(by.has(artery))return failed("duplicate-origin",artery);
    if([origin,ostium,commonWith,parent,segment,course].some(x=>typeof x!=="string"))return failed("invalid-record",artery);
    if(!courses.has(course))return failed("unsupported-course",artery);
    if(parent===artery||commonWith===artery)return failed("self-reference",artery);
    const item={artery,origin,ostium,commonWith,parent,segment,course,heightMm};
+   if(artery==="single"){
+    const b=Object.hasOwn(entry,"branches")?entry.branches:[];
+    if(!Array.isArray(b)||b.length>4||b.some(k=>!main.has(k))||new Set(b).size!==b.length||
+      b.includes("tr")&&(b.includes("pm")||b.includes("ov")))return failed("single-branch-conflict",artery);
+    item.branches=branchOrder.filter(k=>b.includes(k));
+   }else if(Object.hasOwn(entry,"branches"))return failed("invalid-record",artery);
    normalized.push(item);by.set(artery,item);
   }
-  // Reject cyclic reports even if a member would also be deferred by the 03A whitelist.
-  const link=k=>{const r=by.get(k);return r?r.origin==="coronary"?r.parent:null:!separate&&(k==="pm"||k==="ov")?"tr":null};
+  const single=by.get("single"),diagnosticOnly=normalized.some(isDescriptive);
+  if(single&&(separate||normalized.length!==1))return failed("single-origin-conflict","single");
+  // Check reported facts for cycles even when an unusual route is not
+  // exposed to the procedural model.
+  const link=k=>{const r=by.get(k);return r?["coronary","rare-coronary"].includes(r.origin)?r.parent:null:!separate&&(k==="pm"||k==="ov")?"tr":null};
   for(const k of main){
    const seen=new Set();
    for(let p=k;p;p=link(p)){if(seen.has(p))return failed("cyclic-origin",k);seen.add(p)}
@@ -32,7 +43,15 @@ const KAGAnatomy=(()=>{
   for(const r of normalized){
    const {artery,origin,ostium,commonWith,parent,segment,heightMm}=r;
    if(separate&&(artery==="tr"||artery==="pm"||artery==="ov"||commonWith==="tr"))return failed("legacy-separate-conflict",artery);
-   if(origin==="coronary"){
+   if(artery==="single"){
+    if(!["left-sinus","right-sinus"].includes(origin)||ostium||commonWith||parent||segment||heightMm!==null)
+     return failed("invalid-single-origin",artery);
+   }else if(origin==="pulmonary-trunk"){
+    if(ostium||commonWith||parent||segment||heightMm!==null)return failed("incompatible-ostium",artery);
+   }else if(origin==="rare-coronary"){
+    if(!((artery==="pka"&&["pm","ov"].includes(parent))||(artery==="tr"&&parent==="pka"))||ostium||commonWith||segment||heightMm!==null)
+     return failed("deferred-coronary-route",artery);
+   }else if(origin==="coronary"){
     if(!((artery==="ov"&&parent==="pka"&&segment==="proximal")||(artery==="pm"&&parent==="pka"&&segment==="")))return failed("deferred-coronary-route",artery);
     if(ostium||commonWith)return failed("incompatible-ostium",artery);
    }else if(parent||segment)return failed("incompatible-parent",artery);
@@ -48,11 +67,11 @@ const KAGAnatomy=(()=>{
 
   // Both independent left branches do not tell us that a residual LM exists OR
   // is absent. Do not expose an LM access path from that lack of evidence.
-  const lmUnresolved=!separate&&link("pm")!=="tr"&&link("ov")!=="tr";
+  const lmUnresolved=!single&&!separate&&link("pm")!=="tr"&&link("ov")!=="tr";
   if(lmUnresolved&&by.has("tr"))return failed("unresolved-lm-branches","tr");
   const blocked=k=>((k==="tr"||k==="ima")&&(separate||lmUnresolved));
   const roots=new Map();
-  const nativeSite={tr:"left-sinus",pka:"right-sinus",...(separate?{pm:"left-sinus",ov:"left-sinus"}:{})};
+  const nativeSite=single?{}:{tr:"left-sinus",pka:"right-sinus",...(separate?{pm:"left-sinus",ov:"left-sinus"}:{})};
   const ostiumFor=(arteries,site,type)=>({id:type+":"+arteries.join("+"),type,site,arteries});
   for(const [k,site] of Object.entries(nativeSite))if(!by.has(k)&&!blocked(k))roots.set(k,ostiumFor([k],site,separate&&(k==="pm"||k==="ov")?"separate":"native"));
   for(const r of normalized)if(r.ostium==="separate")roots.set(r.artery,ostiumFor([r.artery],r.origin,"separate"));
@@ -69,7 +88,10 @@ const KAGAnatomy=(()=>{
   const arteries={};
   for(const a of A){
    const k=a.k,r=by.get(k),status=blocked(k)?separate?"not-applicable":"unresolved":"mapped";
-   const parent=status!=="mapped"?null:r?r.origin==="coronary"?r.parent:null:separate&&(k==="pm"||k==="ov")?null:parents[k]??null;
+   // An identified rare origin is descriptive, not a modeled PCI access.
+   // In the single-origin case only recorded branches belong in its text;
+   // do not fabricate any of the usual proximal relationships in the graph.
+   const parent=single||status!=="mapped"?null:r?r.origin==="coronary"?r.parent:null:separate&&(k==="pm"||k==="ov")?null:parents[k]??null;
    arteries[k]={artery:k,nativeSystem:a.sys,status,parent,root:null,ostium:null,path:[],origin:r?.origin??null,course:r?.course??""};
   }
   for(const a of Object.values(arteries)){
@@ -79,7 +101,7 @@ const KAGAnatomy=(()=>{
    const ostium=roots.get(a.root);
    if(ostium)a.ostium={...ostium,arteries:[...ostium.arteries]};
   }
-  return {ok:true,records:normalized,arteries};
+  return {ok:true,records:normalized,arteries,diagnosticOnly};
  }
  function live(){
   const separate=separateOstia();
@@ -160,6 +182,10 @@ const KAGAnatomy=(()=>{
   const stem=row("tr");
   if(!separateOstia()&&$(".bif",stem)?.checked)
    for(const k of ["pm","ov"])transition("diagnostic-bifurcation","tr","tr",k);
+  // A declared native RCA fork can likewise not acquire fabricated
+  // daughters in a single-origin descriptive-only state.
+  if($(".bif",row("pka"))?.checked)
+   for(const k of ["zbv","zmzhv"])transition("diagnostic-bifurcation","pka","pka",k);
   if($(".stn",stem)?.checked&&$(".str",stem)?.checked)
    transition("old-stent-crossover","tr","tr",anatomyOldTransitionTarget("tr",$(".strb",stem).value));
   // Protect existing findings, including hidden ones. Ignore the same default
@@ -198,7 +224,12 @@ const KAGAnatomy=(()=>{
   if(!before.ok)return before;
   const changes=JSON.stringify(next.records)!==JSON.stringify(current);
   if(!changes)return {...next,changes,conflicts:[],affected:[],occlusionChanges:[]};
-  const {conflicts,affected}=impact(before,next,dependencies());
+  const refs=dependencies(),{conflicts,affected}=impact(before,next,refs);
+  if(next.diagnosticOnly&&!before.diagnosticOnly){
+   const dep=refs.find(d=>!["diagnostic-bifurcation","finding","old-stent-crossover"].includes(d.kind));
+   // An access event with no selected ostium still represents a PCI step.
+   if(dep||$("#evts .evt"))conflicts.unshift({code:"descriptive-pci-conflict",kind:dep?.kind||"event",id:dep?.id||"",artery:dep?.artery||null});
+  }
   const occlusion=anomalyOcclusionInputs();
   const dependency=(state,k)=>anomalyOcclusionRelation(state,k,occlusion).blocked;
   const occlusionChanges=Object.keys(next.arteries).flatMap(k=>{
@@ -238,5 +269,5 @@ const KAGAnatomy=(()=>{
  }
  function pruneCatheterized(){catheterized=keptOstia(catheterized,live())}
  return Object.freeze({describe,live,assess,apply,restore,checkSeparate,ostia,ostiumKey,accessKey,pruneCatheterized,
-  snapshot:()=>copy(current),hasRecords:()=>current.length>0,catheterized:()=>catheterized.slice()});
+  snapshot:()=>copy(current),hasRecords:()=>current.length>0,descriptiveOnly:()=>live().diagnosticOnly===true,catheterized:()=>catheterized.slice()});
 })();

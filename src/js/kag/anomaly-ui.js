@@ -3,18 +3,24 @@ const KAG_ANOMALY_UI=(()=>{
  const menu=$("#kag-anomaly-editor"),form=$("form",menu),records=$(".kag-anomaly-records",menu),notice=$("#kag-anomaly-error");
  const trigger=()=>$("#kag-anomaly-toggle"),blank=()=>({artery:"",origin:"",ostium:"",course:"",heightMm:""});
  const companion={tr:"pka",pm:"pka",ov:"pka",pka:"tr"}, left=k=>k!=="pka";
- const catheterized=$(".kag-catheterized",menu),pills=$(".kag-catheterized-pills",menu);
+ const catheterized=$(".kag-catheterized:not(.kag-single-branches)",menu),pills=$(".kag-catheterized-pills",catheterized);
+ const singleBranches=$(".kag-single-branches",menu),singlePills=$(".kag-catheterized-pills",singleBranches);
+ const rareOrigins={"rare-pm":"pm","rare-ov":"ov","rare-pka":"pka"};
+ const toDraft=r=>r.origin==="rare-coronary"?{...r,origin:"rare-"+r.parent}:{...r};
  let draft=[],selected=new Set(),index=0;
  function toRecord(r){
   const item={artery:r.artery,origin:r.origin,ostium:r.ostium,course:r.course};
   if(r.ostium==="common")item.commonWith=companion[r.artery];
   if(r.origin==="coronary"){item.parent="pka";if(r.artery==="ov")item.segment="proximal"}
+  if(Object.hasOwn(rareOrigins,r.origin)){item.origin="rare-coronary";item.parent=rareOrigins[r.origin]}
+  if(r.artery==="single")item.branches=r.branches||[];
   return item;
  }
  function renderCatheterized(){
   const items=draft.filter(r=>r.artery&&r.origin).map(toRecord);
   const graph=KAGAnatomy.describe(items,{separate:separateOstia()});
   const options=graph.ok&&items.length?KAGAnatomy.ostia(graph):[];
+  $(".kag-rare-note",menu).hidden=!graph.diagnosticOnly;
   catheterized.hidden=!options.length;
   pills.replaceChildren(...options.map(o=>{
    const b=document.createElement("button"),on=selected.has(o.key);
@@ -57,25 +63,39 @@ const KAG_ANOMALY_UI=(()=>{
   }));
   const r=draft[index],f=form.elements;
   $(".kag-anomaly-fields",menu).hidden=!r;
-  $("[data-anomaly-add]",menu).disabled=draft.length>=4;
+  singleBranches.hidden=r?.artery!=="single";
+  singlePills.replaceChildren(...(r?.artery==="single"?Object.keys(KAG_ANOMALY_NAMES).map(k=>{
+   const b=document.createElement("button"),on=(r.branches||[]).includes(k);
+   b.type="button";b.className="sm"+(on?" on":"");b.dataset.singleBranch=k;
+   b.textContent=kagAnomalyName(k);b.setAttribute("aria-pressed",String(on));
+   return b;
+  }):[]));
+  $("[data-anomaly-add]",menu).disabled=draft.length>=4||draft.some(x=>x.artery==="single");
   if(!r)return place();
-  options(f.artery,[["","Не указана"],...Object.keys(KAG_ANOMALY_NAMES).map(k=>[k,kagAnomalyName(k)])],r.artery);
+  options(f.artery,[["","Не указана"],...Object.keys(KAG_ANOMALY_NAMES).map(k=>[k,kagAnomalyName(k)]),["single",kagAnomalyName("single")]],r.artery);
   const a=r.artery,origins=[["","Не указано"]];
-  if(a){
+  if(a==="single")origins.push(["left-sinus","Левый синус Вальсальвы"],["right-sinus","Правый синус Вальсальвы"]);
+  else if(a){
    origins.push(left(a)?["right-sinus","Правый синус Вальсальвы"]:["left-sinus","Левый синус Вальсальвы"]);
    if(a==="ov"||a==="pm")origins.push(["coronary",a==="ov"?"Проксимальный отдел ПКА":"ПКА"]);
-   origins.push(["high-takeoff","Высокое отхождение"],["ascending-aorta","Восходящая аорта"]);
+   origins.push(["high-takeoff","Высокое отхождение"],["ascending-aorta","Восходящая аорта"],["pulmonary-trunk","Лёгочный ствол"]);
+   if(a==="pka")origins.push(["rare-pm",kagAnomalyName("pm")],["rare-ov",kagAnomalyName("ov")]);
+   if(a==="tr")origins.push(["rare-pka",kagAnomalyName("pka")]);
   }
   options(f.origin,origins,r.origin);f.origin.disabled=!a;
-  const ostia=r.origin.endsWith("-sinus")||r.origin==="ascending-aorta";
+  const ostia=a!=="single"&&(r.origin.endsWith("-sinus")||r.origin==="ascending-aorta");
   options(f.ostium,ostia?[["","Не указано"],["separate","Отдельное"],...(r.origin.endsWith("-sinus")?[["common",a==="pka"?"Общее со стволом ЛКА":"Общее с ПКА"]]:[])]:[["","Не применимо"]],r.ostium);
-  f.ostium.disabled=!ostia;
+  f.ostium.disabled=!ostia;f.ostium.closest("label").hidden=a==="single";
   options(f.course,[["","Не указан"],...Object.entries(KAG_ANOMALY_COURSES).map(([v,s])=>[v,s[0]])],r.course);f.course.disabled=!a;
   f.heightMm.closest("label").hidden=r.origin!=="ascending-aorta";f.heightMm.value=r.heightMm??"";
   place();
  }
  const errors={
   "duplicate-origin":"Для этой артерии уже задано отхождение.",
+  "single-origin-conflict":"Единую коронарную артерию описывают отдельно, без других записей об отхождении или отметки «Отдельными устьями».",
+  "single-branch-conflict":"Укажите только подтверждённые отхождения: ствол ЛКА либо его отдельные ветви.",
+  "invalid-single-origin":"Укажите левый или правый синус Вальсальвы.",
+  "descriptive-pci-conflict":"Этот вариант доступен только для описания КАГ и конфликтует с уже внесёнными данными ЧКВ.",
   "legacy-separate-conflict":"Конфликт с отметкой «Отдельными устьями» в карточке ствола ЛКА.",
   "common-ostium-conflict":"Общее устье не согласуется с указанным отхождением второй артерии.",
   "unresolved-lm-branches":"Обе ветви описаны отдельно; указанное отхождение ствола ЛКА нужно уточнить.",
@@ -113,7 +133,7 @@ const KAG_ANOMALY_UI=(()=>{
  menu.addEventListener("beforetoggle",e=>{
   trigger().setAttribute("aria-expanded",String(e.newState==="open"));
   if(e.newState==="open"){
-   draft=KAGAnatomy.snapshot();selected=new Set(KAGAnatomy.catheterized());if(!draft.length)draft.push(blank());
+   draft=KAGAnatomy.snapshot().map(toDraft);selected=new Set(KAGAnatomy.catheterized());if(!draft.length)draft.push(blank());
    index=0;message();render();
   }else{draft=[];selected.clear();index=0}
  });
@@ -128,7 +148,7 @@ const KAG_ANOMALY_UI=(()=>{
   e.stopPropagation();
   const r=draft[index],key=e.target.name;if(!r||!["artery","origin","ostium","course"].includes(key))return;
   const v=e.target.value;if(r[key]===v)return;r[key]=v;
-  if(key==="artery"){r.origin="";r.ostium="";r.course="";r.heightMm=""}
+  if(key==="artery"){r.origin="";r.ostium="";r.course="";r.heightMm="";delete r.branches}
   if(key==="origin"){r.ostium="";r.heightMm=""}
   message();render();
  });
@@ -138,8 +158,13 @@ const KAG_ANOMALY_UI=(()=>{
    const key=target.dataset.catheterized,on=!selected.has(key);
    if(on)selected.add(key);else selected.delete(key);
    target.classList.toggle("on",on);target.setAttribute("aria-pressed",String(on));
+  }else if(target.dataset.singleBranch){
+   const r=draft[index],k=target.dataset.singleBranch;if(r?.artery!=="single")return;
+   const values=new Set(r.branches||[]),on=!values.has(k);
+   if(on)values.add(k);else values.delete(k);
+   r.branches=[...values];target.classList.toggle("on",on);target.setAttribute("aria-pressed",String(on));message();
   }else if(target.hasAttribute("data-anomaly-add")){
-   if(draft.length>=4)return;
+   if(draft.length>=4||draft.some(x=>x.artery==="single"))return;
    if(draft[index]&&!draft[index].artery){form.elements.artery.focus();return}
    draft.push(blank());index=draft.length-1;message();render();form.elements.artery.focus();
   }else if(target.dataset.anomalyEdit!==undefined){

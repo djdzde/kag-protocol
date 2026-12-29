@@ -113,6 +113,7 @@ const FK_=on("frk")&&MVAL("ФРК"),MK_=on("mrk")&&MVAL("МРК"),ex=[];if(FK_&&
 {const cn=[on("ivus")?"внутрисосудистого ультразвукового исследования":"",on("oct")?"оптической когерентной томографии":""].filter(Boolean),ctl=cn.length?"под контролем "+cn.join(" и "):"";if(on("stent")){const ex_=($$("#evts .evt[data-t=ra]").length?" с ротационной атерэктомией":"")+(ctl?" "+ctl:""),sx=EA.length?tlp(0,ex_):"ТЛБАП со стентированием ___"+ex_;if(!PZ("intro")&&!ST2){}else if(((FF.length&&!ffrFirst)||(!FF.length&&B.some(b=>b.bfr)))&&ex.length){const m_=ex.pop();ex.push(sx+(ST2?"":" (см. протокол операции)"),m_)}else ex.push(sx+(ST2?"":" (см. протокол операции)"))}else if(ctl)ex.push("под контролем "+[on("ivus")?"внутрисосудистого ультразвукового исследования (ВСУЗИ)":"",on("oct")?"оптической когерентной томографии (ОКТ)":""].filter(Boolean).join(" и "))}
 const anomalyGraph=KAGAnatomy.hasRecords()?KAGAnatomy.live():null,anomalyLines=anomalyGraph?.ok?anomalyGraph.records.map(kagAnomalyDescription):[];
 const anomalous=!!anomalyLines.length;
+const diagnosticOnly=anomalyGraph?.diagnosticOnly===true;
 const h0_=(ac[2]=="r"?`На ${side} руке проведен тест Аллена – положительный. `:"")+`Произведена антисептическая обработка операционного поля. Операционное поле изолировано стерильным бельем. Под местной анестезией ${an} выполнена пункция ${ac[1]}, установлен интродьюсер ${sz}F. `+kagAccessText(kagSites)+(hep?`Для профилактики тромбообразования введено ${hep} тыс. ЕД гепарина. `:""),h=(H0_=h0_.trim(),anomalous?h0_+kagCatheterizationText(anomalyGraph)+(ex.length?", далее – "+ex.join(", "):"")+".":h0_+"Выполнена "+(()=>{const aL=A.some(a=>a.sys=="L"&&vis(a.k)),aR=A.some(a=>a.sys=="R"&&vis(a.k)),one=!(aL&&(aR||separateOstia())),GR=grafts();const left=separateOstia()&&aL?"передней межжелудочковой ветви (ПМЖВ), огибающей ветви (ОВ)":"";const base=left?left+(aR?" и правой коронарной артерии":""):aL&&aR?"левой и правой коронарных артерий":aL?"левой коронарной артерии":"правой коронарной артерии";if(!GR.length)return(one?"селективная катетеризация "+base+" с её":"последовательная селективная катетеризация "+base+" с их");const seen={};return"последовательная селективная катетеризация "+j([aL&&aR&&!left?"левой, правой коронарных артерий":base].concat(GR.map(g=>{if(g.t==="МКШ"&&gRightTarget()){const ab=graftAbbr(g.k),f=!seen[ab];seen[ab]=1;return gNm(g.k,true,true,f)}if(g.k==="pm"&&g.t==="МКШ"&&LS.pz?.lvga)return gNm(g.k,true,true,true);const f=!seen[g.t];seen[g.t]=1;return(f?(g.t=="МКШ"?"мамарокоронарного шунта (МКШ)":"аортокоронарного шунта (АКШ)"):g.t)+" к "+ag(g.k).n})))+" с их"})()+" полипроекционной ангиографией"+(ex.length?", далее – "+ex.join(", "):"")+".");
 const dom0={"п":"правый","л":"левый","с":"сбалансированный"}[SEM.op.dom.toLowerCase()]||"правый",dom=(dom0=="правый"&&vis("pka")&&isOc(R(row("pka")))?"исходно ":"")+dom0;
 const ownConclusion=[];const TZ=[],T={},INFO={},C=[A.some(a=>a.sys=="L"&&vis(a.k))&&A.some(a=>a.sys=="R"&&vis(a.k))?"Тип коронарного кровоснабжения: "+dom+".":""],CI=[],CIK=[],NST=[],FIST=[],occDraft=[],findingDraft=[];
@@ -210,20 +211,20 @@ const ph=physSummary(gk,o,localStenoses.length?localThirds:[]);if(ph){if(localSt
 if(b.length){if(Q)iss.push(cap(gNm(g.k,0,1))+" – "+b.map(x=>x.replace(" "+nm,"")).join(", "));else iss.push(...b)}else if(!unlocalized&&!morphology&&!o.gstr)okL.push(gNm(g.k,0,1))});
 if(iss.length)GS+=" "+cap(iss.join(", "))+".";if(morph.length)GS+=" "+morph.join(" ");if(okL.length)GS+=" "+(okL.length==GR.length?(GR.length>1?"Шунты проходимы.":"Шунт проходим."):`${cap(j(okL))} ${PLF(okL.length,"проходим","проходимы")}.`)}
 const anomalyConclusionPrefix=C[0]?C[0]+"\n":"";
-C[0]=anomalyConclusionPrefix+(anomalyLines.length?anomalyLines.map(x=>x.conclusion).join("\n")+"\n":"")+(GS?GS+" ":"")+(CI.length?cap(CI.join(", "))+".":occDraft.length||findingDraft.length||anomalyLines.length&&!anomalyObservedNonstenotic?"":(CI.dzh?"Гемодинамически значимого стенотического поражения не выявлено":"Стенотического поражения коронарных артерий не выявлено")+".")+(occDraft.length?(CI.length?" ":"")+occDraft.map(n=>n+": "+OCC_DRAFT+".").join(" "):"")+(findingDraft.length?(CI.length||occDraft.length?" ":"")+findingDraft.map(t=>t+".").join(" "):"")+(()=>{const nm=k=>k=="tr"?"ствола ЛКА":BNm(k),R_=[...FIST];const wo=DLA.filter(x=>!x.th).map(x=>nm(x.k)),wt=DLA.filter(x=>x.th).map(x=>nm(x.k)),pa=[];if(wo.length)pa.push("аневризма "+j(wo));if(wt.length)pa.push("аневризма "+j(wt)+" с пристеночным тромбом");if(pa.length)R_.push(cap(pa.join(", "))+".");
+C[0]=anomalyConclusionPrefix+(anomalyLines.length?anomalyLines.map(x=>x.conclusion).join("\n")+"\n":"")+(GS?GS+" ":"")+(CI.length?cap(CI.join(", "))+".":occDraft.length||findingDraft.length||anomalyLines.length&&(diagnosticOnly||!anomalyObservedNonstenotic)?"":(CI.dzh?"Гемодинамически значимого стенотического поражения не выявлено":"Стенотического поражения коронарных артерий не выявлено")+".")+(occDraft.length?(CI.length?" ":"")+occDraft.map(n=>n+": "+OCC_DRAFT+".").join(" "):"")+(findingDraft.length?(CI.length||occDraft.length?" ":"")+findingDraft.map(t=>t+".").join(" "):"")+(()=>{const nm=k=>k=="tr"?"ствола ЛКА":BNm(k),R_=[...FIST];const wo=DLA.filter(x=>!x.th).map(x=>nm(x.k)),wt=DLA.filter(x=>x.th).map(x=>nm(x.k)),pa=[];if(wo.length)pa.push("аневризма "+j(wo));if(wt.length)pa.push("аневризма "+j(wt)+" с пристеночным тромбом");if(pa.length)R_.push(cap(pa.join(", "))+".");
 const ez=DLE.filter(x=>x.zc);if(ez.length){const D=DLE.filter(x=>x.d).length,S=DLE.length-D,mk=D>=2?"I":D==1&&S?"II":D==1?"III":"IV";R_.push(`Эктазия ${j(ez.map(x=>nm(x.k)))} (тип ${mk} по Markis).`)}return R_.length?" "+R_.join(" "):""})()+(()=>{const v=[on("calL")&&on("calLv")&&A.some(a=>a.sys=="L"&&vis(a.k))?"ЛКА":"",on("calR")&&on("calRv")&&vis("pka")?"ПКА":""].filter(Boolean);return v.length?` Выраженный кальциноз ${j(v)}.`:""})()+(on("slow")?" "+SLOWT():"")+["Выраженная","Умеренная"].map(d=>{const z=TZ.filter(x=>x.d==d).map(x=>x.k);return z.length?` ${d} извитость ${j(z)}.`:""}).join("")+(()=>{if(!vis("pm"))return"";const o=R(row("pm"));return o.brg?` Миокардиальный мостик ${AN("pm")}, суживающий просвет артерии в фазу систолы до ${o.brv}%.`:""})()+(on("synon")?` SYNTAX Score – ${SYV||"___"} ${bal(num(SYV))}.`:"");
 FX.push(()=>syncOccCopy(RLZ(occDraft),NK,ST2));
 if(document.querySelector('.draft14')){
  const diagnostic=C.join('\n'),procedure=EA.length?tlp(0):"";
  FX.push(()=>{window.DUAL_DIAGNOSTIC=diagnostic;window.DUAL_NATIVE_PROCEDURE=procedure})
 }
-if(on("stent")&&PZ("cz"))C.push("",`${EA.length?cap(tlp(0)):"ТЛБАП со стентированием ___"} (см. протокол операции).`);
+if(!diagnosticOnly&&on("stent")&&PZ("cz"))C.push("",`${EA.length?cap(tlp(0)):"ТЛБАП со стентированием ___"} (см. протокол операции).`);
 const CL_=[];if(!on("stent"))CL_.push((extraKag?ACFIN(ACL(false)):fem_as()?"Интродьюсер удален, гемостаз устройством AngioSeal. Наложена асептическая повязка.":"Интродьюсер удален. Гемостаз. Наложена асептическая давящая повязка.")+" Без осложнений. Пациент"+(fem?"ка переведена":" переведен")+" в отделение.","",hep&&!extraKag?`Суммарная гепаринизация – ${hep} тыс. ЕД гепарина.\n`:"",recs(0));
 const RVT={};A.forEach(a=>{const g=T[a.k]!=null&&RVG(a.k);if(!g)return;(RVT[g]=RVT[g]||[]).push({k:a.k,t:T[a.k]});delete T[a.k]});FX.push(()=>{window._RVT=RLZ(RVT)});
 const vtkF_=vis("ov")&&R(row("ov")).bt;const ln=(k,k2,n,k3)=>{const ks=[k,k2,k3].filter(x=>x&&T[x]);if(!ks.length)return null;const a=k=="vtk"&&vtkF_?{f:AN("vtk")}:ag(k);if(ks.length==1&&[k,k2,k3].some(x=>x&&gfdOn(x))){const i=[k,k2,k3].indexOf(ks[0])+1;return`${a.f.replace(/^(.*) \((.*)\)$/,`$1-${i} ($2-${i})`)}: ${T[ks[0]]}`}if(ks.length==1&&ks[0]==k)return `${a.f}: ${T[k]}`;if(LS.fnl){let f0=1;return[k,k2,k3].map((x,i)=>{if(!(x&&T[x]))return"";const h=f0?a.f.replace(/^(.*) \((.*)\)$/,`$1-${i+1} ($2-${i+1})`):n+"-"+(i+1);f0=0;return`${h}: ${T[x]}`}).filter(Boolean).join("\n")}return `${a.f}: `+[k,k2,k3].map((x,i)=>x&&T[x]?`${n}-${i+1} – ${T[x]}`:"").filter(Boolean).join(" ")};
 const BOTH=A.some(a=>a.sys=="L"&&vis(a.k))&&A.some(a=>a.sys=="R"&&vis(a.k)),ANYL=A.some(a=>a.sys=="L"&&vis(a.k));const L=["КОРОНАРОГРАФИЯ.",""].concat(BOTH?["Тип коронарного кровоснабжения: "+dom+".",""]:[]);
 const ownKagLines=[];
-for(const x of anomalyLines){ownKagLines.push({index:L.length,key:x.key});L.push(x.kag)}
+for(const x of anomalyLines){ownKagLines.push({index:L.length,key:x.key,kagOrigin:diagnosticOnly?x.kagOrigin:null});L.push(x.kag)}
 const showLeftHeading=ANYL&&(!anomalyLines.length||separate||on("calL")||A.some(a=>a.sys==="L"&&T[a.k]));
 if(anomalyLines.length&&showLeftHeading)L.push("");
 const leftSystem=separate||anomalyLines.length&&(anomalyGraph.arteries.pm.parent!=="tr"||anomalyGraph.arteries.ov.parent!=="tr");
@@ -247,8 +248,14 @@ if(CL_.length){
 
 // Derive exact normalized ranges from the original assembly, not substring
 // guessing. Where a personalization rewrites a prefix, leave it aggregate.
-for(const {index,key} of ownKagLines){
+for(const {index,key,kagOrigin} of ownKagLines){
  const prefix=h+"\n\n"+(index?L.slice(0,index).join("\n")+"\n":""),keys=key.slice(7).split(",");
+ if(kagOrigin){
+  // Optional course text does not change the semantic origin sentence.
+  rangeOwn("o1",key,prefix,prefix+kagOrigin);
+  if(kagOrigin.length<L[index].length)rangeOwn("o1",key+":course",prefix+kagOrigin+" ",prefix+L[index]);
+  continue;
+ }
  if(key.startsWith("anomaly:")||keys.length===1){rangeOwn("o1",key,prefix,prefix+L[index]);continue}
  // Numbered branches are assembled in this exact order, even when their
  // description text is identical. Own each individual source segment.
@@ -266,8 +273,14 @@ for(const e of ownConclusion){
  const text=normalizeProtocolText(e.text).toLocaleLowerCase("ru"),whole=GEN.o3.toLocaleLowerCase("ru"),a=whole.indexOf(text);
  if(a>=0&&whole.indexOf(text,a+1)<0&&text.length)ownParts.o3.push({key:"artery:"+e.k,from:a,to:a+text.length});
 }
-if(!EA.length){put("o2","");put("o4","");put("o5","");put("o6","");return}
-const putSeparate=(id,text)=>put(id,LS.pz?.lvga?mammaryMentions()(text):text);
+// A rare factual anatomy annotation is not a traceable intervention.
+const stopRarePCI=()=>{
+ if(on("stent"))anomalyRouteIssue=KAG_RARE_PCI_NOTICE;
+ FX.push(()=>{window.EVTXT={};window.SEGS={};window.SEGSC={};window.SEGBF={}});
+ put("o2",ST2?GEN.o1:"");put("o4","");put("o5","");put("o6","");
+};
+if(!EA.length){if(diagnosticOnly)stopRarePCI();else{put("o2","");put("o4","");put("o5","");put("o6","")}return}
+const putSeparate=(id,text)=>put(id,diagnosticOnly?"":LS.pz?.lvga?mammaryMentions()(text):text);
 {const PAPS=$$("#evts .evt[data-t=pf]").filter(d=>($(".t_pap",d)||{}).value=="1"&&row(($(".evk",d)||{}).value)),RA=$$("#evts .evt[data-t=ra]").some(d=>row(($(".evk",d)||{}).value)),n=E.length+PAPS.length,nm=k=>k=="tr"?"ствол ЛКА":k.startsWith("g_")?gNm(k.slice(2),0,1):BNm(k),ks=uniq([...E].sort((a,b)=>hscore(a)-hscore(b)).map(e=>e.k)),md=[];const ctl=[on("ivus")?"ВСУЗИ":"",on("oct")?"ОКТ":""].filter(Boolean),msr=[on("frk")&&MVAL("ФРК")?"ФРК":"",on("mrk")&&MVAL("МРК")?"МРК":""].filter(Boolean);
 const nm2=k=>k=="tr"?"ствола ЛКА":k.startsWith("g_")?gNm(k.slice(2),1,1,!!gRightTarget()&&gtype(k.slice(2))==="МКШ"):BNm(k),NN=(()=>{const a=uniq([...E].sort((x,y)=>hscore(x)-hscore(y)).flatMap(e=>{const P=e.tr1?[e.k,e.tb]:e.xt&&e.xb?[e.k,e.xb]:[e.k];if(P.length<2)return[nm2(e.k)];if(TSPL(e,E))return[nm2(e.k),e.tr1?nm2(e.tb):BNm(e.xb)];return[e.tr1?(e.k=="tr"?"ствола ЛКА-":sh(e.k)+"-")+ag(e.tb).n:nm2(e.k)+"-"+BNm(e.xb)]}));return a.concat(PAPS.map(d=>nm2($(".evk",d).value))).filter((x,i,A_)=>A_.indexOf(x)==i)})(),w=NUMF(n,"стент","стента","стентов");
 const bk2=bapK(),fk2=failK(),X6=`${RA?" с ротационной атерэктомией":""}${ctl.length?" под контролем "+j(ctl):""}`;putSeparate("o6",!bk2.length&&!n&&!fk2.length&&recanName()?cap(recanName())+".":`${!bk2.length&&!n&&fk2.length?"Попытка стентирования "+j(fk2.map(bapN))+X6:`Транслюминальная баллонная ангиопластика${n?` со стентированием ${j(NN)} (${n} ${w})${X6}${bk2.length?", транслюминальная баллонная ангиопластика "+j(bk2.map(bapN)):""}`:bk2.length?" "+j(bk2.map(bapN))+X6:""}${fk2.length?", попытка стентирования "+j(fk2.map(bapN)):""}`}${msr.length?" с измерением "+j(msr):""}${recanName()?", "+recanName():""}.`)}
@@ -735,7 +748,10 @@ if(anomalous){
  };
  const riskPci=C2.flatMap(u=>[...(u.L?.length?ivKeys(u):[]),...(u.ffr||[]).map(f=>f.k),
   ...(["ra","ta","de","pf","nr"].includes(u.ev?.t)?[u.ev.k]:[])]).map(risk).find(Boolean);
- if(unresolved)anomalyRouteIssue="Уточните устье артерии вмешательства в разделе «Аномалии коронарных артерий».";
+ // Continue building editable ribbon/card metadata, but never expose
+ // the unsupported procedural text or the event text tooltips.
+ if(diagnosticOnly)anomalyRouteIssue=KAG_RARE_PCI_NOTICE;
+ else if(unresolved)anomalyRouteIssue="Уточните устье артерии вмешательства в разделе «Аномалии коронарных артерий».";
  else if(access)anomalyRouteIssue=ANOMALY_ACCESS_NOTICE;
  else if(mismatch||rotor||document.querySelector(".draft14"))
   anomalyRouteIssue=ANATOMY_ROUTE_NOTICE;
