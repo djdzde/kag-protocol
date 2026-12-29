@@ -197,6 +197,101 @@ function futureEligibility({field,mode="separate",rare,diagnosticComplete=true,v
   await p.evaluate(()=>{let writes=0;document.execCommand=()=>{writes++;return true};window.execWrites=()=>writes;window.rejectCopy(new Error("synthetic blocked async API"))});
   await p.waitForTimeout(100);assert.equal(await p.evaluate(()=>window.execWrites()),0);
  });
+ await group("035 P1-1 single coronary bulk normal and explicit LM matrix",async()=>{
+  const stem=p.locator('#arts .row[data-k=tr]'),lm=stem.locator(".v").first();
+  const patterns=[[],["tr"],["tr","pka"]];
+  for(let m=1;m<8;m++)patterns.push(["pm","ov","pka"].filter((_,i)=>m&(1<<i)));
+  for(const origin of ["left-sinus","right-sinus"])for(const branches of patterns){
+   await p.reset();await record(p,{...single,origin,branches});
+   const explicit=branches.includes("tr"),before=await graph(p);
+   assert.equal(before.tr.status,explicit?"mapped":"unresolved",origin+":"+branches);
+   assert.equal(before.tr.ostium,null);
+   assert.equal(await stem.locator(".anomaly-lm-notice").count(),Number(!explicit));
+   await p.locator("#allnorm").click();
+   assert.equal(await stem.locator(".nrm").isChecked(),explicit);
+   assert.equal(/Ствол ЛКА: стенотического поражения не выявлено/.test(await text(p,1)),explicit);
+   assert.equal(await lm.evaluate(e=>{e.focus();return document.activeElement===e}),explicit);
+   if(!explicit)assert.doesNotMatch((await text(p,1))+(await text(p,3)),/ствол[а]? ЛКА/i);
+   assert(await stageGuard(p));
+  }
+  proof.singleBulkNormalCases=patterns.length*2;
+ });
+ await group("035 P1-1 incompatible prior LM findings atomic, explicit LM edit and lifecycle",async()=>{
+  const stem=p.locator('#arts .row[data-k=tr]'),lm=stem.locator(".v").first();
+  const noLM={...single,branches:["pm","ov","pka"]};
+  const err=/Нельзя определить сосуд.*Данные не изменены/i;
+  await p.reset();await lm.fill("85");await lm.press("Tab");
+  const existing=await state(p);assert.match(existing.texts[0],/Ствол ЛКА:[^.]*85%/);assert.match(existing.texts[2],/85%/);
+  await open(p);await form(p,noLM);await reject(p,err);
+  assert.deepEqual(await state(p),existing);assert.equal(await lm.inputValue(),"85");
+  await record(p,{...single,branches:["tr","pka"]});
+  assert.equal((await graph(p)).tr.status,"mapped");assert.equal(await lm.inputValue(),"85");
+  assert.match(await text(p,1),/Ствол ЛКА:[^.]*85%/);assert.match(await text(p,3),/85%/);
+  await open(p);for(const k of ["tr","pm","ov"])await menu(p).locator(`[data-single-branch=${k}]`).click();
+  await reject(p,err);assert.equal(await lm.inputValue(),"85");
+
+  await p.reset();await record(p,noLM);
+  const mid=p.locator('#arts .row[data-k=pm] .v').nth(1);await mid.fill("85");await mid.press("Tab");
+  assert.match(await text(p,1),/ПМЖВ[^.]*85%/);assert.match(await text(p,3),/85%/);assert.doesNotMatch(await text(p,1),/Ствол ЛКА/);
+  await open(p);await menu(p).locator('[data-anomaly-remove="0"]').click();await save(p);
+  assert.equal(await stem.locator(".anomaly-lm-notice").count(),0);
+  assert.equal(await lm.evaluate(e=>{e.focus();return document.activeElement===e}),true);
+  await p.locator("#undo").click();assert.equal((await graph(p)).tr.status,"unresolved");
+  assert(await stem.locator(".anomaly-lm-notice").isVisible());assert.match(await text(p,1),/ПМЖВ[^.]*85%/);
+  await p.locator("#rst").click();await p.locator("#rst").click();assert.equal((await graph(p)).tr.status,"mapped");
+  assert.equal(await stem.locator(".anomaly-lm-notice").count(),0);assert.equal(await lm.inputValue(),"");
+ });
+ await group("035 P1-2 actual comparison Copy/Cut and fallbacks in both columns, normal allowed",async()=>{
+  const clip=await p.context().newPage();
+  await clip.goto("about:blank");
+  const dialog=p.locator("#manual-text-review");
+  const kind=new Map([["old","Синтетическое примечание для проверки."],["new","Предположительно"]]);
+  const select=async(side,nested=false)=>{
+   const node=dialog.locator(".manual-text-"+side+(nested?" mark":"")).first();
+   await p.bringToFront();
+   await node.evaluate(e=>{const sel=getSelection(),r=new Range();r.selectNodeContents(e);sel.removeAllRanges();sel.addRange(r)});
+   return p.evaluate(()=>getSelection().toString());
+  };
+  const makeComparison=async(active)=>{
+   await p.reset();if(active)await record(p,rare);
+   await mode(p,"out");
+   const field=p.locator("#o1");await field.fill((await field.inputValue())+" "+kind.get("old"));
+   await mode(p,"in");
+   if(active){await open(p);await form(p,{course:"prepulmonic"});await save(p)}
+   else{const lesion=p.locator('#arts .row[data-k=pm] .v').nth(1);await lesion.fill("85");await lesion.press("Tab")}
+   await dialog.waitFor();await dialog.locator("#manual-text-show").click();
+   await dialog.locator(".manual-text-old").waitFor();
+  };
+  try{
+   await makeComparison(true);
+   assert(await stageGuard(p));
+   await seedClipboard(clip);
+   for(const side of kind.keys()){
+    const pre=dialog.locator(".manual-text-"+side),before=await pre.textContent();
+    assert((await select(side)).includes(kind.get(side)));
+    await p.keyboard.press("Control+c");assert.equal(await nativeClip(clip,"",true),sent,side+" native copy");
+    assert((await select(side,true)).trim().length>0);
+    await p.keyboard.press("Control+x");assert.equal(await nativeClip(clip,"",true),sent,side+" nested native cut");
+    assert.equal(await pre.textContent(),before);
+    await select(side,true);await p.evaluate(()=>document.execCommand("copy"));
+    assert.equal(await nativeClip(clip,"",true),sent,side+" browser fallback");
+   }
+   await p.bringToFront();
+   const span=await p.evaluate(()=>{const a=$(".manual-text-old"),b=$(".manual-text-new"),r=new Range(),s=getSelection();r.setStart(a,0);r.setEnd(b,b.childNodes.length);s.removeAllRanges();s.addRange(r);return s.toString()});
+   assert(span.includes(kind.get("old"))&&span.includes(kind.get("new")));
+   await p.keyboard.press("Control+c");assert.equal(await nativeClip(clip,"",true),sent,"cross-column range");
+   await p.bringToFront();await p.evaluate(()=>getSelection().removeAllRanges());
+   await shot(p,"rare-manual-comparison-blocked");
+   await dialog.locator("#manual-text-keep").click();
+   assert((await text(p,1)).includes(kind.get("old")));
+   await makeComparison(false);
+   for(const side of kind.keys()){
+    const selected=await select(side);assert(selected.trim().length>10);
+    await p.keyboard.press("Control+c");
+    assert.equal(await nativeClip(clip,"",true),selected.replace(/\r\n/g,"\n"),side+" ordinary native copy");
+   }
+  }finally{await clip.close();await p.bringToFront()}
+ });
  await group("ordinary and accepted common 6-output byte parity, real clipboard",async()=>{
   const prior=await fixture(b,base);
   try{

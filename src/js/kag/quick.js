@@ -100,6 +100,7 @@ const manualTextReview=(()=>{
   if(!showComparison)return;
   for(const field of pending){
    const section=document.createElement("section");
+   section.dataset.manualTextField=field.id;
    const heading=document.createElement("h3");
    heading.textContent=label(field);
    const columns=document.createElement("div");

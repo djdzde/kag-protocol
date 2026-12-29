@@ -179,8 +179,11 @@ const KAG_ANOMALY_UI=(()=>{
  });
  form.addEventListener("submit",e=>{e.preventDefault();e.stopPropagation();save()});
  // Capture native shortcuts and the browser context-menu entries before OwnText
- // can populate clipboardData. Also protect a pending actual access after anatomy removal.
- const allOutputs=".out textarea:is(#o1,#o2,#o3,#o4,#o5,#o6),.out [data-own-content],.out [data-own-field]",pciOutput='.out textarea#o2,.out [data-own-content="o2"],.out [data-own-field="o2"]';
+ // can populate clipboardData. The comparison renders the same output in
+ // both columns, so its native selection inherits the original field's gate.
+ const comparisonColumns=" :is(.manual-text-old,.manual-text-new)";
+ const allOutputs=".out textarea:is(#o1,#o2,#o3,#o4,#o5,#o6),.out [data-own-content],.out [data-own-field],#manual-text-compare [data-manual-text-field]"+comparisonColumns;
+ const pciOutput='.out textarea#o2,.out [data-own-content="o2"],.out [data-own-field="o2"],#manual-text-compare [data-manual-text-field="o2"]'+comparisonColumns;
  const blockNative=e=>{
   const selector=KAGAnatomy.hasRecords()?allOutputs:unresolvedActualAccessCopyBlocked("o2")?pciOutput:"";
   if(!selector)return;

@@ -65,9 +65,10 @@ const KAGAnatomy=(()=>{
    if(heightMm!==null&&(origin!=="ascending-aorta"||!Number.isFinite(heightMm)||heightMm<=0))return failed("invalid-height",artery);
   }
 
-  // Both independent left branches do not tell us that a residual LM exists OR
-  // is absent. Do not expose an LM access path from that lack of evidence.
-  const lmUnresolved=!single&&!separate&&link("pm")!=="tr"&&link("ov")!=="tr";
+  // A single coronary origin does not establish a residual LM unless the
+  // operator explicitly records it. Use the same unresolved-vessel guard
+  // as for two independent left branches, including pre-existing findings.
+  const lmUnresolved=single?!single.branches.includes("tr"):!separate&&link("pm")!=="tr"&&link("ov")!=="tr";
   if(lmUnresolved&&by.has("tr"))return failed("unresolved-lm-branches","tr");
   const blocked=k=>((k==="tr"||k==="ima")&&(separate||lmUnresolved));
   const roots=new Map();
