@@ -384,7 +384,7 @@ if(t.id=="rst"){disarmPciClear();if(t.dataset.arm){$$(".draft14").forEach(box=>b
 
 if(t.id=="cfgm")$("#cfgdd").hidden=!$("#cfgdd").hidden;else if(!t.closest("#cfgdd"))$("#cfgdd").hidden=true;
 if(t.matches(".mo")){const r=t.closest(".row");t.setAttribute("aria-expanded",String(r.classList.toggle("open")));if(r.dataset.k==="tr"&&!r.classList.contains("grow"))syncLeftMainMenu(r,true)}
-if(t.id=="allnorm"){$$("#arts .row").forEach(r=>{if(!r.classList.contains("hid")&&!r.hidden&&!r.dataset.st)$(".nrm",r).checked=true});upd()}
+if(t.id=="allnorm"){$$("#arts .row").forEach(r=>{if(!r.classList.contains("hid")&&!r.hidden&&!r.dataset.st&&!$(".anomaly-lm-notice",r))$(".nrm",r).checked=true});upd()}
 if(t.dataset.c){if(t.disabled||rcaCopyBlocked(t.dataset.c)||OwnText.blocked(t.dataset.c))return;copyOutput(t,e.isTrusted);
 const x=$("#"+t.dataset.c);
 const bs=$$(".out .btn[data-c]").filter(b=>getComputedStyle(b.closest(".card")).display!="none"),n=bs[bs.indexOf(t)+1];if(n){n.focus();try{n.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){ERR(_)}}else{try{x.setSelectionRange(0,0)}catch(_){ERR(_)}t.focus()}}});

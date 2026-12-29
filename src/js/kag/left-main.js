@@ -1,5 +1,5 @@
 function separateOstia(){return !!$(".lm-separate")?.checked}
-function arteryAvailable(k){return !separateOstia()||k!=="tr"&&k!=="ima"}
+function arteryAvailable(k){return k!=="tr"&&k!=="ima"||!separateOstia()&&!row("tr")?.querySelector(".anomaly-lm-notice")}
 function lmRoute(k){return k==="tr"||TB(k)==="tr"}
 function lmBifurcation(b){
  return b.dataset.src==="tr"||lmRoute($(".bm",b).value)||$(".bs2",b).value==="tr";
@@ -17,11 +17,21 @@ function syncLeftMainMenu(r=row("tr"),repairDetails=false){
 }
 function syncLeftMain(){
  const disabled=separateOstia(),r=row("tr");
- row("ima").hidden=disabled;
- const add=$("[data-add=ima]");if(add)add.hidden=disabled;
- r.classList.toggle("lm-unavailable",disabled);
- for(const child of $(".h",r).children)child.toggleAttribute("inert",disabled&&!child.matches(".mo"));
- for(const child of $(".det",r).children)child.toggleAttribute("inert",disabled&&!child.matches(".lm-anatomy"));
+ // The 03.1 model rejects detaching both branches if a stem finding exists.
+ // Protect the reverse UI order too: no new finding can be entered into an
+ // unresolved stem (or its unresolved intermediate branch). Never erase data.
+ const unresolved=KAGAnatomy.hasRecords()&&KAGAnatomy.live().arteries?.tr?.status==="unresolved";
+ row("ima").hidden=disabled||unresolved;
+ const add=$("[data-add=ima]");if(add)add.hidden=disabled||unresolved;
+ r.classList.toggle("lm-unavailable",disabled||unresolved);
+ for(const child of $(".h",r).children)child.toggleAttribute("inert",unresolved||disabled&&!child.matches(".mo"));
+ for(const child of $(".det",r).children)child.toggleAttribute("inert",unresolved||disabled&&!child.matches(".lm-anatomy"));
+ let notice=$(".anomaly-lm-notice",r);
+ if(unresolved&&!notice){
+  notice=document.createElement("p");notice.className="anomaly-lm-notice";notice.setAttribute("role","status");
+  notice.textContent="Ствол ЛКА не определён. Уточните отхождение ветвей в разделе «Аномалии коронарных артерий».";
+  r.append(notice);
+ }else if(!unresolved&&notice)notice.remove();
  syncLeftMainMenu(r);
 }
 

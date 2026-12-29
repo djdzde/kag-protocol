@@ -118,7 +118,7 @@ const DLA=[],DLE=[],dlT=(k,o)=>{if(k.startsWith("g_"))return"";const mm=v=>{cons
 if(o.ane){const ix=[0,1,2].filter(i=>o.asg&&o.asg[i]),les=[0,1,2].filter(i=>o.v[i]!=null&&o.v[i]>0),rel=ix.length&&ix.every(i=>les.includes(i));r.push(((rel?(o.apo?"проксимальнее стеноза":"дистальнее стеноза"):loc(ix))+` аневризматически расширен${AGR(k,"","а")}${mm(o.adm)} (${o.atp?"мешотчатая":"веретенообразная"} аневризма${o.ath?" с пристеночным тромбом":""})`).trim());DLA.push({k,th:o.ath})}
 if(o.ect){const ix=o.etp?[0,1,2].filter(i=>o.esg&&o.esg[i]):[0,1,2];r.push((loc(ix)+` эктазирован${AGR(k,"","а")}${mm(o.edm)}`).trim());DLE.push({k,d:!o.etp,zc:o.ezc})}
 return r.join(", ")};
-const separate=separateOstia(),treatedLowTimi=new Map();let anomalyObservedNonstenotic=false;
+const separate=separateOstia(),treatedLowTimi=new Map();let anomalyObservedNonstenotic=false,shortLmOnly=false;
 A.forEach(a=>{if(!vis(a.k)||anomalyGraph?.arteries?.[a.k]?.status==="unresolved")return;const x=art(a,row(a.k)),o=x.o,dl_=dlT(a.k,o);
 if(anomalyLines.length&&x.descriptiveOnly)anomalyObservedNonstenotic=true;
 if(oks&&on("stent")&&o.timi&&["0","I","II"].includes(o.tm)&&E.some(e=>covK(e,a.k))){
@@ -140,7 +140,10 @@ if(a.k==="pka"){
 if(!x.noStenosis&&!x.items.length&&!dl_)findingDraft.push(BNm(a.k)+": характер поражения не уточнён");T[a.k]=x.items.length?x.items.join(", ")+(dl_?", "+dl_:"")+".":(dl_?dl_+(x.noStenosis?", стенотического поражения не выявлено.":"."):x.noStenosis?"стенотического поражения не выявлено.":"характер поражения не уточнён.");if(x.descriptiveOnly&&x.items.length&&!/стенотического поражения не выявлено/i.test(T[a.k]))T[a.k]+=o.unev?" Гемодинамически значимого стенотического поражения не выявлено.":" Стенотического поражения не выявлено.";if(x.medinaNote)T[a.k]+=" "+x.medinaNote;for(const item of o.fistulas||[]){T[a.k]+=" "+fistulaWording(a.k,item);if(item.conclusion)FIST.push(fistulaConclusion(a.k,item))}if(o.tor){const ti=torIx(o),tr_=a.k=="tr";T[a.k]=`${o.tmd?"":"выраженно "}извит${AGR(a.k,"","а")} ${ti.length==3?"на всём протяжении":"в "+j(ti.map(i=>(tr_?N2:N1)[i]))+SEGW(a.k,ti,"п")}, `+T[a.k]}if(x.o.fst){const mk=PAR[a.k]||"tr";T[a.k]=`отходит от ранее стентированного ${mk=="tr"?"ствола ЛКА":"участка "+sh(mk)}, `+T[a.k].charAt(0).toLowerCase()+T[a.k].slice(1)}
 // Keep entered findings, but never turn an otherwise empty vessel into a
 // normal result merely because the anomaly stage is being previewed.
-if(anomalyLines.length&&x.noStenosis&&!x.items.length&&!dl_&&!x.medinaNote&&!(o.fistulas||[]).length&&!o.tor&&!o.fst)delete T[a.k];
+if(anomalyLines.length&&x.noStenosis&&!x.descriptiveOnly&&!$(".nrm",row(a.k))?.checked&&!x.items.length&&!dl_&&!x.medinaNote&&!(o.fistulas||[]).length&&!o.tor&&!o.fst){
+ if(a.k==="tr"&&$(".lm-short:checked")){shortLmOnly=true;T.tr="короткий."}
+ else delete T[a.k];
+}
 const lgF=x.fi.length>1&&lkG(o).some(g=>x.fi.every(i=>g.includes(i)))&&a.k!="tr",rawMx=x.fi.length?(lgF?rngE(x.fi.map(i=>o.v[i])):Math.max(...x.fi.map(i=>o.v[i]))):0;INFO[a.k]={mx:rawMx,mlt:!!(o.mlt&&x.fi.length&&lkG(o).some(g=>g.length>1&&x.fi.every(i=>g.includes(i)))),occ:x.oci.length||x.occInStent,occT:o.ot=="a"&&oks?"острая":"хроническая",occD:o.ot=="a"&&oks&&o.post=="s"?"":null,fr:o.fr,mr:o.mr,phys:o.phys,ois:x.occInStent&&!o.ocx,ocr:x.occInStent&&o.ocx,sth:o.stn&&o.th&&o.ths,th:o.th&&!o.ths,rs:o.stn&&o.rs?(o.rv||"?"):""};const b=[];
 INFO[a.k].epic={o,thirds:x.fi,oc:x.oci};
 // A local diameter exclusion applies only to its own anatomically selected third in the KAG conclusion.
@@ -225,7 +228,7 @@ const leftSystem=separate||anomalyLines.length&&(anomalyGraph.arteries.pm.parent
 if(showLeftHeading)L.push((leftSystem?"ЛЕВАЯ КОРОНАРНАЯ СИСТЕМА:":"ЛЕВАЯ КОРОНАРНАЯ АРТЕРИЯ (ЛКА):")+(on("calL")?" признаки "+(on("calLv")?"выраженного ":"")+"кальциноза проксимальных и средних сегментов артерии.":""));
 const ownLine=(key,text)=>{ownKagLines.push({index:L.length,key:"artery:"+key});L.push(text)};
 if(separate)ownLine("separate-ostia","ПМЖВ и ОВ отходят от аорты отдельными устьями.");
-else if(T.tr)ownLine("tr","Ствол ЛКА: "+($(".lm-short:checked")?"короткий, "+T.tr.charAt(0).toLowerCase()+T.tr.slice(1):T.tr));if(T.pm)ownLine("pm",ag("pm").f+": "+T.pm);
+else if(T.tr)ownLine("tr","Ствол ЛКА: "+(!shortLmOnly&&$(".lm-short:checked")?"короткий, "+T.tr.charAt(0).toLowerCase()+T.tr.slice(1):T.tr));if(T.pm)ownLine("pm",ag("pm").f+": "+T.pm);
 const dl=ln("dv","dv2",AN("dv"),"dv3");if(dl)ownLine(["dv","dv2","dv3"].filter(k=>T[k]).join(","),dl);if(T.ima)ownLine("ima",ag("ima").f+": "+T.ima);if(T.ov)ownLine("ov",ag("ov").f+": "+T.ov);
 const vl=ln("vtk","vtk2",AN("vtk"),"vtk3");if(vl)ownLine(["vtk","vtk2","vtk3"].filter(k=>T[k]).join(","),vl);["zbvo","zmo"].forEach(k=>{if(T[k])ownLine(k,ag(k).f+": "+T[k])});if(showLeftHeading)L.push("");if(T.pka)ownLine("pka",ag("pka").f+": "+T.pka);{const zl=ln("zbv","zbv2",AN("zbv"),"zbv3");if(zl)ownLine(["zbv","zbv2","zbv3"].filter(k=>T[k]).join(","),zl)}if(T.zmzhv)ownLine("zmzhv",ag("zmzhv").f+": "+T.zmzhv);{const GR=grafts();if(GR.length){L.push("");GR.forEach(g=>ownLine("g_"+g.k,gtxt(g.k,RVT[g.k])))}}if(on("slow"))L.push("","Замедление пассажа контрастного вещества по коронарным артериям.");
 const tpx=$("#oksT").value,RR=["pka","zbv","zbv2","zbv3","zmzhv"],lesK=Object.keys(INFO).filter(k=>INFO[k].mx||INFO[k].occ),sigK=Object.keys(INFO).filter(k=>INFO[k].phys?INFO[k].phys.some(x=>FSIG(x.kind,x.v)):num(frv(INFO[k].fr))<=.8||num(frv(INFO[k].mr))<=.89);
