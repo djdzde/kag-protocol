@@ -220,7 +220,7 @@ const ez=DLE.filter(x=>x.zc);if(ez.length){const D=DLE.filter(x=>x.d).length,S=D
 const exportProof={
  valid:!anomalyGraph||anomalyGraph.ok&&anomalyLines.length===anomalyGraph.records.length,
  rare:diagnosticOnly,occ:occDraft,findings:findingDraft.length>0,procedure:false,routeIssue:"",
- missingSyntax:on("synon")&&!/^\d+$/.test(String(SYV).trim()),
+ missingSyntax:on("synon")&&!syntaxScoreEntered(SYV),
  pciReferences:[]
 };
 FX.push(()=>{ClinicalExport.stage(exportProof,RLZ(occDraft),NK,ST2)});

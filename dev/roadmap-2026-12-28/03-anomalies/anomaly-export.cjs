@@ -320,6 +320,113 @@ async function group(b,name,fn){
    assert((await allowed(target,cb2,"o3")).includes(notes[1]));
   }finally{await target.context().close();fs.unlinkSync(copy)}
  });
+ // Astra 03.6 P1-1: the saved manual comparison baseline must survive
+ // reconstruction of textarea nodes on Undo (not just the live WeakMap).
+ for(const [reverse,which] of [[false,"dual"],[true,"dual"],[false,"one"],[true,"pci"]])await group(b,`036 P1 Undo stale route ${reverse?"RCA to LCx":"LCx to RCA"} ${which}`,async(p,cb)=>{
+  const a=common("ov","right-sinus","separate"),z=common("ov","coronary","");
+  const old=reverse?z:a,fresh=reverse?a:z,oldEntry=reverse?/в устье ПКА/:/в устье ОВ/,newEntry=reverse?/в устье ОВ/:/в устье ПКА/;
+  await edit(p,old);await finding(p,"ov","75");await add(p,"ov");if(which!=="dual")await mode(p,which);
+  const original=await allowed(p,cb,"o2");assert.match(original,oldEntry);
+  const manual=original+"\nСверенная синтетическая ручная запись.";
+  await p.locator("#o2").fill(manual);await p.locator("#o2").press("Tab");assert.equal(await allowed(p,cb,"o2"),manual);
+  await edit(p,fresh);await comparison(p);await p.locator("#manual-text-update").click();
+  assert.match(await allowed(p,cb,"o2"),newEntry);
+  await cb.seed();await p.locator("#undo").click();
+  assert.match(await text(p,"o2"),oldEntry);assert.equal(await text(p,"o2"),manual);
+  assert.match(await p.evaluate(()=>GEN.o2),newEntry);
+  assert(await btn(p,"o2").isDisabled(),"restored wrong ostium must not copy");
+  // Before the delayed dialog presents itself, try the native source itself.
+  await p.evaluate(()=>{$("#o2").focus();$("#o2").select();document.execCommand("copy")});
+  await p.keyboard.press("Control+c");await p.keyboard.press("Control+x");assert.equal(await cb.read(),ext);assert.equal(await text(p,"o2"),manual);
+  await p.evaluate(()=>copyOutput($("[data-c=o2]"),true));assert.equal(await cb.read(),ext);
+  await comparison(p);
+  for(const k of ["old","new","cross"]){
+   await cb.seed();await mark(p,"o2",k);await p.keyboard.press("Control+c");assert.equal(await cb.read(),ext);
+   await mark(p,"o2",k);await p.keyboard.press("Control+x");assert.equal(await cb.read(),ext);
+   await mark(p,"o2",k);await p.evaluate(()=>document.execCommand("copy"));assert.equal(await cb.read(),ext);
+  }
+  await p.keyboard.press("Escape");assert(await p.locator("#manual-text-review").isVisible());assert(await btn(p,"o2").isDisabled());
+  await p.screenshot({path:path.join(out,`undo-${reverse?"RCA-LCx":"LCx-RCA"}-${which}.png`),animations:"disabled"});
+  if(which==="dual"){
+   // Undo the actual origin change too: the manual version now matches its
+   // originally reviewed route and is not spuriously stale.
+   await p.keyboard.press("Control+z");assert.match(await p.evaluate(()=>GEN.o2),oldEntry);
+   assert.equal(await allowed(p,cb,"o2"),manual);
+  }else{
+   await p.locator("#manual-text-update").click();assert.match(await allowed(p,cb,"o2"),newEntry);
+   await p.locator("#undo").click();assert(await btn(p,"o2").isDisabled());
+   await comparison(p);await p.locator("#manual-text-update").click();assert.match(await allowed(p,cb,"o2"),newEntry);
+  }
+ });
+ await group(b,"036 P1 manual route review persists unrelated edits and OwnText; stale fallback and Reset",async(p,cb)=>{
+  const a=common("ov","right-sinus","separate"),z=common("ov","coronary","");
+  await edit(p,a);await finding(p,"ov","75");await add(p,"ov");
+  const manual=(await allowed(p,cb,"o2"))+"\nРучная синтетическая запись.";
+  await p.locator("#o2").fill(manual);await p.locator("#o2").press("Tab");
+  assert.equal(await allowed(p,cb,"o2"),manual);
+  // An unrelated diagnosis does not turn a verified standalone procedure
+  // into a stale manual text and its Undo still keeps its original baseline.
+  await finding(p,"pka","45");assert.equal(await allowed(p,cb,"o2"),manual);
+  await p.locator("#undo").click();assert.equal(await allowed(p,cb,"o2"),manual);
+  await hook(p,"later");await cb.seed();await btn(p,"o2").click();assert.equal(await p.evaluate(()=>exportTest.writes.length),1);
+  await edit(p,z);await comparison(p);await p.locator("#manual-text-update").click();await p.locator("#undo").click();
+  assert(await btn(p,"o2").isDisabled());assert.equal(await text(p,"o2"),manual);
+  await p.evaluate(()=>exportTest.reject());await p.waitForTimeout(100);assert.equal(await cb.read(),ext);assert.equal(await p.evaluate(()=>exportTest.fallback),0);
+  await comparison(p);await p.locator("#manual-text-update").click();
+  await hook(p,"fallback");const fresh=await allowed(p,cb,"o2",{fallback:true});assert.match(fresh,/в устье ПКА/);
+  // A note on a generated field must survive regeneration with valid
+  // anchoring. Existing manual/OwnText incompatibility is not relaxed.
+  const uid=await p.evaluate(()=>OwnText.add("o2",OwnText.protocolEnd,"Отдельная синтетическая вставка."));assert(uid);
+  const composed=await allowed(p,cb,"o2",{fallback:true});assert(composed.includes("Отдельная синтетическая вставка."));
+  await edit(p,a);assert.match(await allowed(p,cb,"o2",{fallback:true}),/в устье ОВ/);
+  await p.locator("#undo").click();assert.equal(await allowed(p,cb,"o2",{fallback:true}),composed);
+  await p.locator('[data-own-content=o2] .own-source').first().dblclick();await p.locator("#o2").fill(fresh+"\nРучная запись.");await p.locator("#o2").press("Tab");
+  assert(await btn(p,"o2").isDisabled());assert(await p.evaluate(()=>OwnText.blocked("o2")));
+  await p.locator('[data-rf="o2"]').click();assert.equal(await allowed(p,cb,"o2",{fallback:true}),composed);
+  await p.locator("#rst").click();await p.locator("#rst").click();
+  assert.equal(await p.evaluate(()=>KAGAnatomy.snapshot().length),0);assert.equal(await p.evaluate(()=>OwnText.list("o2").length),0);assert.equal(await p.evaluate(()=>$("#o2").hasAttribute("data-anomaly-manual-baseline")),false);
+ });
+ await group(b,"036 P1 fractional manual SYNTAX rare diagnostic clipboard; invalid keeps conclusion blocked",async(p,cb)=>{
+  await edit(p,rare);await p.locator("label:has(>#synon)").click();assert(await p.locator("#synauto").isDisabled());
+  const syn=p.locator("#syn");
+  for(const value of ["22,5","22.5","22","0"]){await syn.fill(value);await syn.press("Tab");
+   const s=await allowed(p,cb,"o3");assert(s.includes(value),s);await allowed(p,cb,"o1");
+  }
+  for(const value of ["","-1","22,","22..5","22,5 баллов","3e2","1.2.3","Infinity","99999999999999999","9".repeat(310)]){
+   await syn.fill(value);await syn.press("Tab");await denied(p,cb,"o3",/SYNTAX/);await allowed(p,cb,"o1");
+  }
+  await syn.fill("22,5");await syn.press("Tab");await add(p,"ov");await allowed(p,cb,"o3");
+  for(const id of proc)await denied(p,cb,id,/редкой аномалии/);
+ });
+ await group(b,"036 P1 fractional manual and actual automatic 13,5 SYNTAX common PCI and epicrisis",async(p,cb)=>{
+  await edit(p,common("pka","left-sinus","separate"));await finding(p,"pm","75");await add(p,"pm");
+  await p.locator("label:has(>#synon)").click();const syn=p.locator("#syn");
+  for(const value of ["22,5","22.5","22"]){
+   await syn.fill(value);await syn.press("Tab");assert((await allowed(p,cb,"o3")).includes(value));await allowed(p,cb,"o2");await allowed(p,cb,"o5");
+  }
+  for(const value of ["","-1","22,5x","Infinity","99999999999999999"]){await syn.fill(value);await syn.press("Tab");await denied(p,cb,"o3",/SYNTAX/);await denied(p,cb,"o5",/SYNTAX/);await allowed(p,cb,"o2")}
+  await openDetails(p,"ov");await art(p,"ov").locator("label:has(>.occ)").click();await art(p,"ov").locator("label:has(>.oc)").first().click();
+  assert(!await p.locator("#synauto").isDisabled());await p.locator("#synauto").click();
+  assert.equal(await syn.inputValue(),"13,5",await p.locator("#sysum").textContent());
+  assert.match(await allowed(p,cb,"o3"),/SYNTAX Score[^0-9]*13,5/);await allowed(p,cb,"o2");await allowed(p,cb,"o5");
+ });
+ await group(b,"036 P1 ordinary manual Update and Undo unchanged versus predecessor",async(p,cb)=>{
+  const old=await launch(b,base),oldClip=await clipboard(b,old);
+  try{
+   const answers=[];
+   for(const [q,clip] of [[p,cb],[old,oldClip]]){
+    await finding(q,"pm","75");const st=await add(q,"pm");
+    const prior=await allowed(q,clip,"o2"),manual=prior+"\nОбычная синтетическая ручная запись.";
+    await q.locator("#o2").fill(manual);await q.locator("#o2").press("Tab");assert.equal(await allowed(q,clip,"o2"),manual);
+    await st.locator(".ez").fill("3528");await st.locator(".ez").press("Tab");await comparison(q);await q.locator("#manual-text-update").click();
+    const changed=await allowed(q,clip,"o2");assert.notEqual(changed,prior);
+    await q.locator("#undo").click();const undo=await allowed(q,clip,"o2");assert.equal(undo,manual);
+    assert.equal(await q.evaluate(()=>$("#o2").hasAttribute("data-anomaly-manual-baseline")),false);
+    answers.push({prior,changed,undo,generation:await snap(q)});
+   }
+   assert.deepEqual(answers[0],answers[1]);
+  }finally{await old.context().close()}
+ });
  await group(b,"ordinary six outputs and native buffer exact, four configurations",async(p,cb)=>{
   const old=await launch(b,base);
   const oldClip=await clipboard(b,old);

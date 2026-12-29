@@ -134,16 +134,34 @@ const manualTextReview=(()=>{
   }
  }
 
+ // The generator text last actually compared or edited is part of an
+ // anomaly-guarded manual field's Undo state. Never bless a restored value
+ // merely because Undo recreated the textarea/WeakMap entry.
+ const trackedBase=field=>Object.hasOwn(field.dataset,"anomalyManualBaseline");
+ function saveBaseline(field,generated){
+  baselines.set(field,generated);
+  if(field.dataset.anomalyManual)field.dataset.anomalyManualBaseline=generated??"";
+ }
  function update(){
   const next=[];
   for(const id of ids){
    const field=$("#"+id);
    const generated=GEN[id]?.trim();
-   if(!field.dataset.d)delete field.dataset.anomalyManual;
-   else if(ClinicalExport.guarded())field.dataset.anomalyManual="1";
-   if(UNDOING||!field.dataset.d)baselines.delete(field);
-   if(field.dataset.d&&(!baselines.has(field)||generated===field.value.trim()))baselines.set(field,generated);
-   const changed=field.dataset.d&&generated!==baselines.get(field);
+   if(!field.dataset.d){
+    delete field.dataset.anomalyManual;delete field.dataset.anomalyManualBaseline;baselines.delete(field);
+   }else{
+    if(ClinicalExport.guarded())field.dataset.anomalyManual="1";
+    if(field.dataset.anomalyManual){
+     if(generated===field.value.trim())saveBaseline(field,generated);
+     else if(trackedBase(field))baselines.set(field,field.dataset.anomalyManualBaseline);
+     else if(!UNDOING&&baselines.has(field))saveBaseline(field,baselines.get(field));
+     else baselines.delete(field); // unknown restored proof: require review
+    }else{
+     if(UNDOING)baselines.delete(field);
+     if(!baselines.has(field)||generated===field.value.trim())baselines.set(field,generated);
+    }
+   }
+   const changed=field.dataset.d&&(field.dataset.anomalyManual&&!trackedBase(field)&&generated!==field.value.trim()||generated!==baselines.get(field));
    field.classList.toggle("manual-text-conflict",!!changed);
    if(changed)next.push(field);
   }
@@ -165,23 +183,25 @@ const manualTextReview=(()=>{
  }
 
  function edited(field){
-  if(field.dataset.d&&ClinicalExport.guarded())field.dataset.anomalyManual="1";
-  if(field.dataset.d&&!baselines.has(field))baselines.set(field,GEN[field.id]?.trim());
+  if(field.dataset.d&&ClinicalExport.guarded()&&!field.dataset.anomalyManual){
+   field.dataset.anomalyManual="1";saveBaseline(field,baselines.has(field)?baselines.get(field):GEN[field.id]?.trim());
+  }
+  if(field.dataset.d&&!field.dataset.anomalyManual&&!baselines.has(field))baselines.set(field,GEN[field.id]?.trim());
   if(pending.includes(field))update();
  }
 
  function resolve(replace){
-  const fields=pending.slice();
+  const fields=pending.slice(),guardedManual=fields.some(f=>f.dataset.anomalyManual);
   if(replace)snap();
   for(const field of fields){
    if(replace)delete field.dataset.d;
-   baselines.set(field,GEN[field.id]?.trim());
+   saveBaseline(field,GEN[field.id]?.trim());
    field.classList.remove("manual-text-conflict");
   }
   pending=[];
   dialog.close();
   comparison.replaceChildren();
-  if(replace)upd();else if(ClinicalExport.guarded()||fields.some(f=>f.dataset.anomalyManual))syncClinicalCopy();
+  if(replace)upd();else if(ClinicalExport.guarded()||guardedManual){syncClinicalCopy();if(guardedManual)snap()}
  }
 
  compare.addEventListener("click",()=>render(comparison.hidden,comparison.hidden));
@@ -189,6 +209,8 @@ const manualTextReview=(()=>{
  $("#manual-text-update").addEventListener("click",()=>resolve(true));
  dialog.addEventListener("cancel",event=>{
   event.preventDefault();
+  // Esc is a dismissal, not a decision to accept an unreviewed route.
+  if(pending.some(field=>field.dataset.anomalyManual))return;
   resolve(false);
  });
  return {edited,update};
