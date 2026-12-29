@@ -73,17 +73,33 @@ main>:not(.topc){zoom:var(--zm,1)}main>.topc{zoom:var(--za,1);margin-left:calc((
 #kag-access-toggle:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 /* Native top-layer dialog uses viewport coordinates. Its two selects use
    the browser picker instead of the document-level reorder popup. */
-#kag-access-editor{zoom:1;position:fixed;inset:auto;margin:0;box-sizing:border-box;font:inherit;font-size:calc(14px * var(--zm,1));width:min(27.5em,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:.86em;border:1px solid var(--bd);border-radius:.72em;background:var(--card);color:var(--fg);box-shadow:0 8px 26px #0003}
-.kag-access-head,.kag-access-record,.kag-access-actions{display:flex;align-items:center;justify-content:space-between;gap:.57em}
-.kag-access-records:not(:empty){display:grid;gap:.29em;margin:.64em 0}
-.kag-access-record>button:first-child{flex:1;text-align:left}
-.kag-access-fields{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:.5em .71em;padding:.57em 0}
-.kag-access-fields>label:not(.e2sw){display:grid;gap:.25em;font-size:.86em;color:var(--mut)}
-.kag-access-fields select{width:100%;min-width:0;font:inherit;padding:.42em .58em}
-.kag-access-fields input[name=size]{width:3.85em;font:inherit;padding:.42em .58em}
-.kag-access-size{white-space:nowrap}
+#kag-access-editor{zoom:1;position:fixed;inset:auto;margin:0;box-sizing:border-box;font:inherit;font-size:calc(14px * var(--zm,1));width:min(31.4286em,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:0;border:1px solid var(--bd);border-radius:.72em;background:var(--card);color:var(--fg);box-shadow:0 8px 26px #0003}
+.kag-access-record{display:flex;align-items:center;justify-content:space-between;gap:.57em}
+.kag-access-records:not(:empty){display:grid;gap:.29em;padding:.57em .86em;border-bottom:1px dashed var(--bd)}
+.kag-access-record>button:first-child{flex:1;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.kag-access-fields select{width:min(20.3em,calc(100% - 5.2em));min-width:0;flex:0 1 auto;font:inherit;font-size:.9em;padding:.34em .48em}
+.kag-access-fields .e2f{width:4.57em;flex:none;padding:0 .43em}
+.kag-access-fields .e2f input{width:100%;font-size:.9em}
 .kag-access-actions{justify-content:flex-end}
 #kag-access-editor .sm{font-size:.9em;padding:.24em .72em}
+#kag-access-editor .e2h{display:flex;align-items:center;gap:.64em;padding:.57em .71em .57em .86em;border-bottom:1px solid var(--bd)}
+#kag-access-editor .e2h b{flex:1;font-size:.965em}
+#kag-access-editor .e2d{width:.79em;height:.79em;flex:none}
+#kag-access-editor .e2b{padding:.14em .86em .43em}
+#kag-access-editor .e2s{padding:.5em 0}
+#kag-access-editor .e2l{font-size:.75em;margin-bottom:.36em}
+#kag-access-editor .e2r{gap:.57em}
+#kag-access-editor .e2ft{padding:.43em .86em;justify-content:flex-end;gap:.57em;flex-wrap:wrap}
+#kag-access-editor .e2f i{font-size:.79em}
+#kag-access-editor .e2sw{font-size:.9em}
+#kag-access-editor .kag-access-reason{grid-template-columns:auto auto minmax(0,1fr)}
+#kag-access-editor .kag-access-reason label{position:relative;display:grid;min-width:0;margin:0;cursor:pointer;border-left:1px solid var(--bd);border-radius:0;background:var(--card);color:var(--fg)}
+#kag-access-editor .kag-access-reason label:first-child{border-left:0}
+#kag-access-editor .kag-access-reason input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#kag-access-editor .kag-access-reason span{display:grid;place-items:center;text-align:center;padding:.15em .55em .28em;font-size:.9em;overflow-wrap:anywhere;line-height:1.4}
+#kag-access-editor .kag-access-reason label:has(input:checked){background:var(--acc);color:white}
+#kag-access-editor .kag-access-reason label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:-2px;z-index:1}
+.acl:has(#kag-access-toggle[data-active]) :is(#acc,#sz){color:var(--mut);background:var(--soft);border-color:color-mix(in srgb,var(--bd) 80%,var(--card))}
 .l{color:var(--mut);font-size:12.5px}
 .sm{background:transparent;border:1px solid var(--bd);border-radius:7px;padding:3px 9px;font-size:12.5px;cursor:pointer;color:var(--fg)}
 .sm:hover{border-color:var(--mut)}

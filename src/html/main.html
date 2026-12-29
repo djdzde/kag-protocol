@@ -45,16 +45,24 @@
 <div class="card gs"><h2>Эпикриз<button class="sm" id="cled" type="button" tabindex="-1" title="настроить консилиум: должности и порядок, ФИО, дневная смена и праздники">✎</button><button class="sm" id="clfio" type="button" tabindex="-1" title="дописать ФИО к каждой должности">ФИО</button></h2><div id="cl" style="margin-bottom:6px"></div><div id="clm"></div><textarea id="o5"></textarea><label id="sexb" title="пол пациента"><input type="checkbox" id="male" checked><span class="sx" aria-hidden="true"></span></label><div id="pblk"><label class="c" id="strw"><input type="checkbox" id="str">положительный стресс-тест</label></div><button class="btn" data-c="o5">Копировать</button> <button type="button" class="sm own-add" data-own-add="o5" title="Добавить и переместить свой текст" aria-label="Добавить и переместить свой текст"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5V10.5M1.5 6H10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button> <button class="sm" data-rf="o5">↻ собрать заново</button><p class="occ-copy-note" id="occ-copy-o5" role="status" hidden></p></div></div>
 </main>
 <div id="kag-access-editor" popover aria-labelledby="kag-access-title" role="dialog">
- <div class="kag-access-head"><strong id="kag-access-title">Дополнительный доступ КАГ</strong><button class="sm" type="button" popovertarget="kag-access-editor" popovertargetaction="hide" aria-label="Закрыть">×</button></div>
+ <div class="e2h"><span class="e2d" aria-hidden="true" style="background:#2e7d6b"></span><b id="kag-access-title">Дополнительный доступ КАГ</b><button class="sm" type="button" popovertarget="kag-access-editor" popovertargetaction="hide" aria-label="Закрыть">×</button></div>
  <div class="kag-access-records"></div>
  <form>
-  <div class="kag-access-fields">
-   <label>Доступ<select name="site"></select></label>
-   <label>Интродьюсер<span class="kag-access-size"><input name="size" inputmode="decimal" required> F</span></label>
-   <label>Причина<select name="reason" required><option value="" disabled>Выберите причину</option><option value="sp">Спазм</option><option value="oc">Окклюзия</option><option value="an">Анатомические особенности</option></select></label>
-   <label class="e2sw" hidden><input type="checkbox" name="angio" role="switch"><span aria-hidden="true"></span>AngioSeal</label>
+  <div class="e2b">
+   <div class="e2s"><div class="e2l">Доступ</div><div class="e2r kag-access-fields">
+    <select name="site" aria-label="Доступ"></select>
+    <label class="e2f kag-access-size"><input name="size" inputmode="decimal" aria-label="Размер интродьюсера, F" required><i>F</i></label>
+    <label class="e2sw" hidden><input type="checkbox" name="angio" role="switch"><span aria-hidden="true"></span>AngioSeal</label>
+   </div></div>
+   <div class="e2s"><div class="e2l" id="kag-access-reason-label">Причина</div>
+    <div class="e2sg full kag-access-reason" role="radiogroup" aria-labelledby="kag-access-reason-label">
+     <label><input type="radio" name="reason" value="sp" required><span>спазм</span></label>
+     <label><input type="radio" name="reason" value="oc" required><span>окклюзия</span></label>
+     <label><input type="radio" name="reason" value="an" required><span>анатомические особенности</span></label>
+    </div>
+   </div>
   </div>
-  <div class="kag-access-actions"><button type="button" class="sm" data-kag-access-new hidden>Добавить другой доступ</button><button type="submit" class="sm stpb">Добавить</button></div>
+  <div class="e2ft kag-access-actions"><button type="button" class="sm" data-kag-access-new hidden>Добавить другой доступ</button><button type="submit" class="sm stpb">Добавить</button></div>
  </form>
 </div>
 <dialog id="manual-text-review" aria-labelledby="manual-text-title" aria-describedby="manual-text-message">

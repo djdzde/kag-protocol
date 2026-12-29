@@ -80,7 +80,7 @@ function renderKagAccessEditor(index=-1){
  form.elements.site.setCustomValidity("");
  form.elements.size.value=entry.size;
  form.elements.size.setCustomValidity("");
- form.elements.reason.value=entry.reason;
+ for(const r of form.elements.reason)r.checked=r.value===entry.reason;
  form.elements.angio.checked=entry.as;
  form.elements.angio.closest("label").hidden=AC[entry.site][2]!=="f";
  $("button[type=submit]",form).textContent=index<0?"Добавить":"Сохранить";
