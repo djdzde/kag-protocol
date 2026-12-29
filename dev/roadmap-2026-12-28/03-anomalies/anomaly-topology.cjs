@@ -257,6 +257,32 @@ async function main(){
    assert.equal(await text(p),"");assert.equal(await prior.locator(".ez").inputValue(),"3,0 × 28");
    await clickFlag(p,"pka","occ");assert(await rowShown(p,"ov"));assert.match(await text(p),/устье ПКА/);
   });
+  await test(b,"existing bypass is not proof of native access; explicit bypass PCI keeps its real route",async p=>{
+   await record(p,coronary("ov"));await seed(p,"ov",0,"79");
+   const native=await makeStent(p,"ov");
+   await p.locator("#addt").click();await p.locator("#addg").click();
+   await p.locator('#graft-targets label:has(>[data-graft-target="ov"])').click();
+   await p.locator('#graft-targets button[value="apply"]').click();
+   await arts(p,"g_ov").waitFor();
+   await seed(p,"g_ov",1,"81");await setOcc(p,"pka","oost");
+   assert.equal(await arts(p,"ov").getAttribute("data-rv"),"ov");
+   assert(await rowShown(p,"ov"));
+   if(process.env.EXPECT_BYPASS_REPRO==="1"){
+    const inferred=await text(p);
+    assert.match(inferred,/устье [^.]*шунт/i);assert.match(inferred,/проводник[^.]*по шунту/);assert.match(inferred,/имплантирован/);
+    saveText("predecessor-inferred-graft",inferred);return;
+   }
+   assert.equal(await native.locator(".ez").inputValue(),"3,0 × 28");
+   assert.equal(await text(p),"");
+   assert.match(await p.locator("#occ-copy-o2").innerText(),/относительно окклюзии ПКА/);
+   await native.locator("[data-del]").click();
+   if(!await p.locator("#stent").isChecked())await p.locator("label:has(>#stent)").click();
+   await p.locator("#stadd [data-stpop]").waitFor();
+   await makeStent(p,"g_ov");
+   assert.match(await text(p),/устье [^.]*шунт/i);
+   assert.doesNotMatch(await text(p),/устье ПКА/);
+   assert.match(await text(p),/имплантирован/);assert(await allGuarded(p));
+  });
   await test(b,"anomalous LAD via RCA: unknown origin segment not inferred from nonostial RCA occlusion",async p=>{
    await setOcc(p,"pka","mid");await record(p,coronary("pm"));assert(await rowShown(p,"pm"));const e=await makeStent(p,"pm");
    assert.equal(await text(p),"");assert.match(await p.locator("#occ-copy-o2").innerText(),/относительно окклюзии ПКА/);

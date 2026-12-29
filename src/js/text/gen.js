@@ -722,7 +722,9 @@ if(anomalous){
  // access route through an occlusion separately from the implant.
  const inputs=anomalyOcclusionInputs();
  const risk=k=>{
-  if(!k||k.startsWith("g_")||RVG(k))return false;
+  // A graft that makes a diagnostic row visible is not PCI through that
+  // graft. Only an explicit graft procedure bypasses the native route check.
+  if(!k||k.startsWith("g_"))return false;
   const path=anomalyGraph.arteries[k]?.path;
   if(path?.[0]!=="pka"||anomalyGraph.arteries[path[1]]?.origin!=="coronary")return false;
   const r=anomalyOcclusionRelation(anomalyGraph,k,inputs);
