@@ -45,6 +45,7 @@
   "js/ui/wires.js",
   "js/ui/disclosure.js",
   "js/ui/handlers.js",
+  "js/ui/own-templates.js",
   "js/ui/own-text-ui.js",
   "js/ui/personal-recs.js",
   "js/ui/personal.js",
