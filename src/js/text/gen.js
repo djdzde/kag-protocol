@@ -1056,11 +1056,12 @@ const flowPathContains=(ancestor,artery)=>ancestor===artery||!!anomalyGraph?.art
 const stageFlow=(s,keys,names,prefix)=>{
  if(!anomalous)return prefix+" TIMI "+RMN[NRF[s]==null?3:NRF[s]];
  const seen=observedNR.filter(x=>x.route===s);
- const current=k=>seen.findLast(x=>flowPathContains(x.k,k))?.grade??3;
- // A named parent basin cannot be called normal while a known descendant
- // still has a low result. A later parent observation applies to its subtree;
- // a later descendant observation does not erase the remaining parent result.
- const grade=k=>Math.min(current(k),...uniq(seen.filter(x=>flowPathContains(k,x.k)).map(x=>x.k)).map(current));
+ const direct=k=>seen.findLast(x=>x.k===k)?.grade;
+ const current=k=>direct(k)??seen.findLast(x=>flowPathContains(x.k,k))?.grade??3;
+ // A direct observation belongs to that physical artery. Neither a later
+ // observation in its ancestor nor a lower result in its child replaces it.
+ // Only an unobserved target uses the existing conservative path fallback.
+ const grade=k=>direct(k)??Math.min(current(k),...uniq(seen.filter(x=>flowPathContains(k,x.k)).map(x=>x.k)).map(current));
  const targets=keys.length?keys:anomalyProcedureKey(s)?[s.split(":")[2]]:uniq(seen.map(x=>x.k));
  const grades=targets.map(grade),groups=new Map();
  if(names&&names.length===keys.length&&keys.length){
