@@ -5,6 +5,7 @@ const QC=[["85","стеноз",0],["х","окклюзия",1],["д70","Ø≈2",0
 const QHC=(g,pm)=>`<span class="qq" title="код + пробел или Enter; две цифры – переход к следующей трети; Delete в пустом поле снимает код">${QC.filter(r=>r[2]==2?pm&&!g:(!g||r[2])).map(r=>`<span><b class="qc">${r[0]}</b> ${r[1]}</span>`).join("")}</span>`;
 const T=[["quick",".sg .v",t=>QHC(!!t.closest(".grow"),(t.closest(".row")||{dataset:{}}).dataset.k=="pm")],["medina",".bifd input.m",()=>MED],
 ["stent","input.ez",()=>"<b>Размер стента</b><div class=\"qt\"><b class=\"qc\">3015</b><span>3,0 × 15 мм</span><b class=\"qc\">27518</b><span>2,75 × 18 мм</span><b class=\"qc\">4038</b><span>4,0 × 38 мм</span><b class=\"qc\">324</b><span>3,0 × 24 мм</span></div><div class=\"mu\">Красная рамка – размер не введён.</div>"],
+["ivPostDiameter","#evpop.ivpop input[data-f=dia]",()=>'<b>Диаметр стента, мм</b><div class="qt"><b class="qc">35</b><span>3,5</span><b class="qc">3537</b><span>3,5–3,7</span></div>'],
 ["balloon","input.eb,input.eb2,input.edb,input.k1,input.k2,input.ki1,input.ki2,input.pb,input.bpb,input.bpb2",()=>"<b>Диаметр баллона, мм</b><div class=\"qt\"><b class=\"qc\">25</b><span>2,5</span><b class=\"qc\">3</b><span>3,0</span><b class=\"qc\">275</b><span>2,75</span></div>"],
 ["ffr","input.fv,input.mv,input.phys-extra,input.phys-pbv",()=>"<b>ФРК / МРК</b><div class=\"qt\"><b class=\"qc\">079</b><span>0,79</span><b class=\"qc\">88</b><span>0,88</span><b class=\"qc\">100</b><span>1,00</span></div>"],
 ["physDelta",".phys-pb-delta,input.phys-pbd",()=>"<b>Локальный перепад (Δ)</b><div class=\"qt\"><b class=\"qc\">03</b><span>0,03</span><b class=\"qc\">05</b><span>0,05</span><b class=\"qc\">08</b><span>0,08</span></div>"],
@@ -20,23 +21,31 @@ const markisGuide=`<b>Классификация эктазии по Markis</b>
 <div>III — диффузная эктазия одной артерии.</div>
 <div>IV — локальная эктазия.</div>`;
 let cur=null,tm=0,ht=0;
-function place(){if(!cur)return;const Q=cur.matches(".sg .v");tip.classList.toggle("qk",Q);const rw=Q&&cur.closest(".row");if(Q)tip.style.maxWidth=Math.min(innerWidth-12,rw.getBoundingClientRect().width)+"px";else tip.style.maxWidth="";const r=Q?(rw.querySelector(".h>b")||cur).getBoundingClientRect():cur.getBoundingClientRect(),rr=Q?rw.getBoundingClientRect():r,w=tip.offsetWidth,hh=tip.offsetHeight,hb=Q?(($(".topc")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom):0;const top0=Math.max(6,(($(".topc")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom)+4);let x=Math.max(6,Math.min(innerWidth-w-6,Q?r.left:r.left+r.width/2-w/2)),y=Q?rr.top-hh+2:r.top-hh-8;if(y<6){if(Q)y=rr.bottom-2;else{y=Math.max(top0,Math.min(innerHeight-hh-6,r.top+r.height/2-hh/2));x=r.right+10+w<=innerWidth-6?r.right+10:Math.max(6,r.left-w-10)}}if(y+hh>innerHeight-6)y=Math.max(6,innerHeight-hh-6);tip.style.left=x+"px";tip.style.top=y+"px"}
+function place(){if(!cur)return;const Q=cur.matches(".sg .v");tip.classList.toggle("qk",Q);const rw=Q&&cur.closest(".row");if(Q)tip.style.maxWidth=Math.min(innerWidth-12,rw.getBoundingClientRect().width)+"px";else tip.style.maxWidth="";const r=Q?(rw.querySelector(".h>b")||cur).getBoundingClientRect():cur.getBoundingClientRect(),rr=Q?rw.getBoundingClientRect():r,w=tip.offsetWidth,hh=tip.offsetHeight,hb=Q?(($(".topc")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom):0;const top0=Math.max(6,(($(".topc")||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom)+4);let x=Math.max(6,Math.min(innerWidth-w-6,Q?r.left:r.left+r.width/2-w/2)),y=Q?rr.top-hh+2:r.top-hh-8;if(y<6){if(Q)y=rr.bottom-2;else{y=Math.max(top0,Math.min(innerHeight-hh-6,r.top+r.height/2-hh/2));x=r.right+10+w<=innerWidth-6?r.right+10:Math.max(6,r.left-w-10)}}if(y+hh>innerHeight-6)y=Math.max(6,innerHeight-hh-6);if(cur.matches("#evpop.ivpop input[data-f=dia]")){
+ const card=cur.closest(".ivpop").getBoundingClientRect(),gap=6;
+ // Prefer side-by-side placement; otherwise above/below the whole card.
+ const choices=[[card.right+gap,r.top],[card.left-w-gap,r.top],[card.left,card.top-hh-gap],[card.left,card.bottom+gap]];
+ for(const [a,b] of choices){
+  const px=Math.max(6,Math.min(innerWidth-w-6,a)),py=Math.max(6,Math.min(innerHeight-hh-6,b));
+  if(px+w<=card.left||px>=card.right||py+hh<=card.top||py>=card.bottom){x=px;y=py;break}
+ }
+}tip.style.left=x+"px";tip.style.top=y+"px"}
 function clearGuide(){
  if(!cur?.matches(".aneinfo"))return;
  cur.setAttribute("aria-expanded","false");
  if(cur.matches(".markisinfo"))cur.removeAttribute("aria-describedby");
 }
-function show(t,e){clearGuide();cur=t;tip.classList.toggle("md",e[0]=="medina");tip.classList.toggle("bs",e[0]=="bifs");tip.innerHTML=e[2](t)+(t.getAttribute("aria-description")&&t.matches("input.bpb,input.k1,input.k2")?`<div class="mu">${t.getAttribute("aria-description")}</div>`:"")+(e[0]=="quick"?`<button class="tx" data-tipoff="quick" tabindex="-1" title="больше не показывать">✕</button>`:`<button class="tx" data-tipoff="${e[0]}" tabindex="-1">✕ больше не показывать</button>`);tip.hidden=false;place()}
-const hide=()=>{clearTimeout(tm);clearTimeout(ht);clearGuide();cur=null;tip.hidden=true};
+function show(t,e){clearGuide();cur=t;tip.classList.toggle("iv-dia-tip",e[0]==="ivPostDiameter");tip.classList.toggle("md",e[0]=="medina");tip.classList.toggle("bs",e[0]=="bifs");tip.innerHTML=e[2](t)+(t.getAttribute("aria-description")&&t.matches("input.bpb,input.k1,input.k2")?`<div class="mu">${t.getAttribute("aria-description")}</div>`:"")+(e[0]=="quick"?`<button class="tx" data-tipoff="quick" tabindex="-1" title="больше не показывать">✕</button>`:`<button class="tx" data-tipoff="${e[0]}" tabindex="-1">✕ больше не показывать</button>`);tip.hidden=false;place()}
+const hide=()=>{clearTimeout(tm);clearTimeout(ht);clearGuide();cur=null;tip.hidden=true;tip.classList.remove("iv-dia-tip")};
 document.addEventListener("click",e=>{const b=e.target.closest(".aneinfo");if(!b)return;const was=cur===b&&!tip.hidden;hide();if(was)return;cur=b;b.setAttribute("aria-expanded","true");tip.classList.remove("qk","md","bs");const markis=b.classList.contains("markisinfo");tip.innerHTML=markis?markisGuide:aneurysmGuide;if(markis)b.setAttribute("aria-describedby",tip.id);tip.hidden=false;place()});
 let TCH=false;document.addEventListener("pointerdown",e=>{TCH=e.pointerType=="touch"||e.pointerType=="pen";if(!tip.hidden&&!tip.contains(e.target)&&e.target!==cur)hide()},true);
-const later=()=>{clearTimeout(ht);ht=setTimeout(hide,300)};
+const later=()=>{clearTimeout(ht);ht=setTimeout(hide,tip.classList.contains("iv-dia-tip")?650:300)};
 document.addEventListener("mouseover",e=>{if(tip.contains(e.target)){clearTimeout(ht);return}const f=find(e.target);if(!f)return;clearTimeout(tm);clearTimeout(ht);const t=e.target;if(cur===t&&!tip.hidden)return;tm=setTimeout(()=>show(t,f),f[0]=="quick"?800:350)});
 document.addEventListener("mouseout",e=>{if(tip.contains(e.relatedTarget))return;if(tip.contains(e.target)||find(e.target)){clearTimeout(tm);later()}});
 document.addEventListener("focusin",e=>{const f=find(e.target);if(f&&f[0]!="quick"&&TCH){clearTimeout(tm);const t=e.target;tm=setTimeout(()=>{if(document.activeElement===t)show(t,f)},350)}else if(!tip.contains(e.target))hide()});
 document.addEventListener("focusout",e=>{if(TCH&&!tip.contains(e.relatedTarget))later()});
 tip.addEventListener("pointerdown",e=>e.preventDefault());
-tip.addEventListener("click",e=>{const b=e.target.closest("[data-tipoff]");if(!b){hide();return}const o=off();o.add(b.dataset.tipoff);hide();saveTips([...o]);window.TIPRESTOREPULSE()});
+tip.addEventListener("click",e=>{if(tip.classList.contains("iv-dia-tip"))e.stopPropagation();const b=e.target.closest("[data-tipoff]");if(!b){hide();return}const o=off();o.add(b.dataset.tipoff);hide();saveTips([...o]);window.TIPRESTOREPULSE()});
 document.addEventListener("input",e=>{if(cur&&e.target===cur&&cur.matches(".sg .v"))hide()},true);
 document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches("select.bt,select.bm,select.bs2"))return;const s_=t.closest(".bifb")&&$(".bt",t.closest(".bifb")),f=s_&&find(s_);if(f&&(cur===s_||t===s_))setTimeout(()=>show(s_,f),0)});
 addEventListener("scroll",()=>{if(cur&&!tip.hidden){const r=cur.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)hide();else place()}},{passive:true,capture:true});document.addEventListener("keydown",e=>{if(e.key=="Escape"){const trigger=cur?.matches(".markisinfo")?cur:null;hide();trigger?.focus()}});

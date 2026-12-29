@@ -1057,3 +1057,8 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 
 /* A changed source never overwrites an accepted balloon diameter. */
 .bifb input.kiss-source-stale:not(.req),#bfch input.kiss-source-stale:not(.req){border-color:color-mix(in srgb,var(--warn) 62%,var(--bd));box-shadow:0 0 0 1px color-mix(in srgb,var(--warn) 24%,transparent)}
+
+/* Post-IVUS/OCT measured diameter: room for the full range. */
+#evpop.ivpop input[data-f=dia]{width:118px}
+#evpop.ivpop input[data-f=dia][aria-invalid=true]{border-color:#c62828}
+#tip.iv-dia-tip{z-index:56}
