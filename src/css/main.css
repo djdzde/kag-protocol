@@ -946,7 +946,6 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
     The unit is anchored inside its own smaller right inset, not on top of digits. */
  .bifb .bb4 .kiss-row .u>input:is(.k1,.k2,.ki1,.ki2){padding-right:20px;padding-left:3px}
  .bifb .bb4 .kiss-row .u:has(>input:is(.k1,.k2,.ki1,.ki2))>i{right:4px}
- .bifb .bb4 .u input.atm{width:53px!important}
  .bifb .bb4 .kiss-row .bk{width:78px}
  .bifb .bb4 .bnc{padding:4px}
 }
@@ -956,7 +955,21 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
  :root:not([data-theme="light"]) :is(.bifb,.dil13) .kiss-role-0{color:#7db2e3}
  :root:not([data-theme="light"]) :is(.bifb,.dil13) .kiss-role-1{color:#efb574}
 }
-.bifb.line>.bb4{display:grid;grid-template-columns:repeat(3,max-content);grid-auto-rows:max-content;justify-content:start;align-content:start;align-items:start}
+/* Keep pressure ranges and their inset unit visible together. A minimum
+   preserves 90px postdilatation fields; the input never resizes with its text. */
+:is(.ent,.bent,.bifb) .u > input.atm{min-inline-size:86px}
+:is(.ent,.bent) .er2>.eg{padding-inline:7px!important}
+/* Query the card, not the stage grid (its intrinsic height must be measured
+   with the final column placement already known). Wrap POT as a whole. */
+.bifb.line{container:bif-stage/inline-size}
+.bifb.line>.bb4{display:grid;grid-template-columns:repeat(3,max-content);grid-auto-rows:max-content;row-gap:8px;justify-content:start;align-content:start;align-items:start}
+@container bif-stage (width < 605px) or (632px < width < 700px){
+ .bifb.line>.bb4>.bc:last-child{grid-row:2;grid-column:1/3;justify-self:start}
+}
+@container bif-stage (width < 416px){
+ .bifb.line>.bb4>.bc:nth-child(2){grid-row:2;grid-column:1}
+ .bifb.line>.bb4>.bc:last-child{grid-row:3;grid-column:1}
+}
 
 /* Bifurcation step-3 icons: the wizard's generic button minima must not stretch
    the 18px circular add controls. One geometric contour per icon. */
