@@ -30,6 +30,9 @@ document.addEventListener("change",e=>{
  if(!flag.matches(".lm-short,.lm-separate"))return;
  e.stopImmediatePropagation();
  const r=row("tr");
+ // The default path is unchanged. An internal 03.1 case must not be made
+ // inconsistent by applying a mutually exclusive legacy toggle.
+ if(KAGAnatomy.hasRecords()&&flag.matches(".lm-separate")&&!KAGAnatomy.checkSeparate(flag.checked).ok){flag.checked=!flag.checked;return}
  if(flag.matches(".lm-short")){
   if(flag.checked)$(".lm-separate",r).checked=false;
  }else if(flag.checked){

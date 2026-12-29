@@ -1,0 +1,192 @@
+// 03.1: dormant, case-local coronary topology. Never source today's clinical
+// output or mutate the shared anatomy, wire, catheter or implant catalogues here.
+const KAGAnatomy=(()=>{
+ const allowedFields=new Set(["artery","origin","ostium","commonWith","parent","segment","course","heightMm"]);
+ const main=new Set(["tr","pm","ov","pka"]);
+ const courses=new Set(["","retroaortic","interarterial","prepulmonic","transseptal"]);
+ const sinus={tr:"right-sinus",pm:"right-sinus",ov:"right-sinus",pka:"left-sinus"};
+ const companion={tr:"pka",pm:"pka",ov:"pka",pka:"tr"};
+ const copy=records=>records.map(r=>({...r}));
+ let current=[];
+ function describe(records,{separate=false}={}){
+  const failed=(code,artery=null)=>({ok:false,errors:[{code,artery}]});
+  if(!Array.isArray(records)||records.length>main.size)return failed("invalid-records");
+  const normalized=[],by=new Map();
+  for(const entry of records){
+   if(!entry||typeof entry!=="object"||Array.isArray(entry)||!Object.hasOwn(entry,"artery")||!Object.hasOwn(entry,"origin")||Reflect.ownKeys(entry).some(k=>!allowedFields.has(k)))return failed("invalid-record");
+   const {artery,origin,ostium="",commonWith="",parent="",segment="",course="",heightMm=null}={...entry};
+   if(!main.has(artery))return failed("unsupported-artery");
+   if(by.has(artery))return failed("duplicate-origin",artery);
+   if([origin,ostium,commonWith,parent,segment,course].some(x=>typeof x!=="string"))return failed("invalid-record",artery);
+   if(!courses.has(course))return failed("unsupported-course",artery);
+   if(parent===artery||commonWith===artery)return failed("self-reference",artery);
+   const item={artery,origin,ostium,commonWith,parent,segment,course,heightMm};
+   normalized.push(item);by.set(artery,item);
+  }
+  // Reject cyclic reports even if a member would also be deferred by the 03A whitelist.
+  const link=k=>{const r=by.get(k);return r?r.origin==="coronary"?r.parent:null:!separate&&(k==="pm"||k==="ov")?"tr":null};
+  for(const k of main){
+   const seen=new Set();
+   for(let p=k;p;p=link(p)){if(seen.has(p))return failed("cyclic-origin",k);seen.add(p)}
+  }
+
+  for(const r of normalized){
+   const {artery,origin,ostium,commonWith,parent,segment,heightMm}=r;
+   if(separate&&(artery==="tr"||artery==="pm"||artery==="ov"||commonWith==="tr"))return failed("legacy-separate-conflict",artery);
+   if(origin==="coronary"){
+    if(!((artery==="ov"&&parent==="pka"&&segment==="proximal")||(artery==="pm"&&parent==="pka"&&segment==="")))return failed("deferred-coronary-route",artery);
+    if(ostium||commonWith)return failed("incompatible-ostium",artery);
+   }else if(parent||segment)return failed("incompatible-parent",artery);
+   else if(origin===sinus[artery]){
+    if(!["","separate","common"].includes(ostium)||(ostium==="common"?commonWith!==companion[artery]:!!commonWith))return failed("incompatible-ostium",artery);
+   }else if(origin==="ascending-aorta"){
+    if(commonWith||!["","separate"].includes(ostium))return failed("incompatible-ostium",artery);
+   }else if(origin==="high-takeoff"){
+    if(commonWith||ostium)return failed("incompatible-ostium",artery);
+   }else return failed("unsupported-origin",artery);
+   if(heightMm!==null&&(origin!=="ascending-aorta"||!Number.isFinite(heightMm)||heightMm<=0))return failed("invalid-height",artery);
+  }
+
+  // Both independent left branches do not tell us that a residual LM exists OR
+  // is absent. Do not expose an LM access path from that lack of evidence.
+  const lmUnresolved=!separate&&link("pm")!=="tr"&&link("ov")!=="tr";
+  if(lmUnresolved&&by.has("tr"))return failed("unresolved-lm-branches","tr");
+  const blocked=k=>((k==="tr"||k==="ima")&&(separate||lmUnresolved));
+  const roots=new Map();
+  const nativeSite={tr:"left-sinus",pka:"right-sinus",...(separate?{pm:"left-sinus",ov:"left-sinus"}:{})};
+  const ostiumFor=(arteries,site,type)=>({id:type+":"+arteries.join("+"),type,site,arteries});
+  for(const [k,site] of Object.entries(nativeSite))if(!by.has(k)&&!blocked(k))roots.set(k,ostiumFor([k],site,separate&&(k==="pm"||k==="ov")?"separate":"native"));
+  for(const r of normalized)if(r.ostium==="separate")roots.set(r.artery,ostiumFor([r.artery],r.origin,"separate"));
+  const shared=new Set();
+  for(const r of normalized.filter(r=>r.ostium==="common")){
+   const k=r.commonWith;
+   // Sharing requires that the counterpart remains independently compatible.
+   // No third member or implicit move to another sinus may be invented.
+   if(blocked(k)||shared.has(k)||!roots.has(k)||roots.get(k).site!==r.origin||by.has(k))return failed("common-ostium-conflict",r.artery);
+   const entry=ostiumFor([r.artery,k].sort(),r.origin,"common");
+   roots.set(r.artery,entry);roots.set(k,entry);shared.add(k);
+  }
+  const parents={...PAR,pm:"tr",ov:"tr",ima:"tr"};
+  const arteries={};
+  for(const a of A){
+   const k=a.k,r=by.get(k),status=blocked(k)?separate?"not-applicable":"unresolved":"mapped";
+   const parent=status!=="mapped"?null:r?r.origin==="coronary"?r.parent:null:separate&&(k==="pm"||k==="ov")?null:parents[k]??null;
+   arteries[k]={artery:k,nativeSystem:a.sys,status,parent,root:null,ostium:null,path:[],origin:r?.origin??null,course:r?.course??""};
+  }
+  for(const a of Object.values(arteries)){
+   if(a.status!=="mapped")continue;
+   for(let n=a;n;n=arteries[n.parent])a.path.unshift(n.artery);
+   a.root=a.path[0];
+   const ostium=roots.get(a.root);
+   if(ostium)a.ostium={...ostium,arteries:[...ostium.arteries]};
+  }
+  return {ok:true,records:normalized,arteries};
+ }
+ function live(){return describe(current,{separate:separateOstia()})}
+ const asNative=k=>typeof k==="string"&&k.startsWith("g_")?k.slice(2):k;
+ const entryKeys={L:"tr",R:"pka",LP:"pm",LC:"ov"};
+ const edge=(graph,from,to)=>graph.arteries[from]?.status==="mapped"&&graph.arteries[to]?.parent===from;
+ function dependencies(){
+  const result=[];
+  const item=(kind,id,artery,from=null)=>{artery=asNative(artery);if(artery)result.push({kind,id:String(id||""),artery,from})};
+  const transition=(kind,id,from,to)=>{if(from&&to&&from!==to)item(kind,id,to,from)};
+  for(const card of $$(".srow :is(.ent,.bent)")){
+   const k=card.closest(".srow").dataset.k,id=card.dataset.seq;
+   item(card.matches(".bent")?"failed-implant":"implant",id,k);
+   if(card.matches(".bap,.recan")){
+    if(card.matches(".kiss")){
+     const pair=kissInfo(card)?.pair;
+     if(pair)for(const [from,to] of pair.paths)transition("balloon-kissing",id,from,to);
+    }
+    continue;
+   }
+   if(k==="tr"&&$(".tr1",card)?.checked)transition("crossover",id,k,$(".trs",card)?.value);
+   else if($(".etx",card)?.checked)transition("crossover",id,k,$(".exb",card)?.value);
+   // A historical failed attempt can still describe a real saved route.
+   if(card.dataset.bfBreak){
+    let failure;try{failure=JSON.parse(card.dataset.bfBreak)}catch(_){continue}
+    const m=failure?.bm;
+    if(typeof m==="string"&&TRM(m))transition("failed-bifurcation",id,TB(m),TRK(m));
+    if(typeof m==="string"&&failure?.bs)transition("failed-bifurcation",id,TB(m),failure.bs);
+   }
+  }
+  for(const b of $$(".bifb")){
+   const root=b.dataset.src,id=b.dataset.seq,m=$(".bm",b)?.value,side=$(".bs2",b)?.value;
+   item("bifurcation",id,root);
+   if(TRM(m))transition("bifurcation",id,TB(m),TRK(m));
+   else transition("bifurcation",id,root,m);
+   transition("bifurcation",id,root,side);
+  }
+  for(const d of $$("#ivd .ivk,#dtray .dxc,.srow .dxc")){
+   const k=d.dataset.k||d.closest(".srow")?.dataset.k;
+   item("measurement-or-finding",d.dataset.seq||d.dataset.ent,k);
+  }
+  for(const d of $$("#evts .evt")){
+   const id=d.dataset.seq;
+   item("event",id,$(".evk",d)?.value);
+   if(d.dataset.t==="ac"&&$(".adx",d)?.value!=="r"){
+    const k=entryKeys[$(".ado",d)?.value];
+    if(k)item("access",id,k);
+   }
+  }
+  // Protect existing findings, including hidden ones. Ignore the same default
+  // control toggles as the native separate-ostia conflict check.
+  for(const k of ["tr","ima"]){
+   const r=row(k);
+   if(r&&($$("input:not(.lm-separate,.sost,.str,.dzc,.tsg,.atp,.etp,.ezc,[type=hidden])",r).some(x=>
+    x.type==="checkbox"?x.checked&&!x.defaultChecked:x.value!==x.defaultValue&&x.value.trim()!=="")||
+    k==="ima"&&!r.hidden&&!r.classList.contains("hid")))item("finding",k,k);
+  }
+  return result;
+ }
+ function impact(before,after,refs){
+  const conflicts=[],affected=[],seen=new Set();
+  for(const dep of refs){
+   const {kind,id,artery,from}=dep,a=before.arteries[artery],b=after.arteries[artery];
+   if(!a||!b)continue;
+   const why=from&&edge(before,from,artery)&&!edge(after,from,artery)?"broken-route":
+    a.status==="mapped"&&b.status!=="mapped"?"unresolved-vessel":
+    kind==="access"&&a.ostium&&JSON.stringify(a.ostium)!==JSON.stringify(b.ostium)?"changed-access":
+    (kind==="implant"||kind==="failed-implant")&&a.ostium&&!b.ostium?"unresolved-implant-ostium":null;
+   const target=why?conflicts:affected,key=JSON.stringify([why,dep]);
+   const changed=JSON.stringify([a.path,a.ostium])!==JSON.stringify([b.path,b.ostium]);
+   if((why||changed)&&!seen.has(key)){seen.add(key);target.push({code:why||"changed-topology",kind,id,artery,...(from?{from}:{})})}
+  }
+  return {conflicts,affected};
+ }
+ function assess(records){
+  const next=describe(records,{separate:separateOstia()});
+  if(!next.ok)return next;
+  const before=live();
+  if(!before.ok)return before;
+  const changes=JSON.stringify(next.records)!==JSON.stringify(current);
+  if(!changes)return {...next,changes,conflicts:[],affected:[],occlusionChanges:[]};
+  const {conflicts,affected}=impact(before,next,dependencies());
+  const occluded=A.map(a=>a.k).filter(k=>$(".occ",row(k))?.checked);
+  const dependency=(state,k)=>state.arteries[k].path.slice(0,-1).filter(x=>occluded.includes(x));
+  const occlusionChanges=Object.keys(next.arteries).flatMap(k=>{
+   const from=dependency(before,k),to=dependency(next,k);
+   return JSON.stringify(from)===JSON.stringify(to)?[]:[{artery:k,from,to}];
+  });
+  return {...next,ok:!conflicts.length,changes,conflicts,affected,occlusionChanges};
+ }
+ function apply(records){
+  const plan=assess(records);
+  if(!plan.ok||!plan.changes)return plan;
+  if(UNDOING||$("#bfch")||$(".draft14,.bifb[data-bf-create-draft]"))return {ok:false,errors:[{code:"case-draft-open",artery:null}]};
+  snap();
+  current=copy(plan.records);
+  snap();
+  return plan;
+ }
+ // Only native case restoration may bypass conflict assessment. The document
+ // and the data come from the same historical snapshot.
+ function restore(records){
+  if(!UNDOING)throw Error("Anatomy restore requires native case restoration");
+  const result=describe(records??[],{separate:separateOstia()});
+  if(!result.ok)throw Error("Invalid anatomy in native case history");
+  current=copy(result.records);
+ }
+ function checkSeparate(separate){return describe(current,{separate})}
+ return Object.freeze({describe,live,assess,apply,restore,checkSeparate,snapshot:()=>copy(current),hasRecords:()=>current.length>0});
+})();
