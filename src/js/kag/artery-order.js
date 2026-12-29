@@ -653,7 +653,7 @@ function wizard(b,tech){
   for(const el of $$("input",body)){
    const field=el.name;
    if(el.type==="checkbox")el.checked=!!params[field];else el.value=params[field];
-   el.oninput=()=>{if(el.hasAttribute("aria-invalid")){el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");el.classList.remove("req");const message=$(".wiz-edit-message",body);if(message)message.hidden=true}if(KDIAM.includes(field))kissAutoManual(params.kissAuto,field);if(field==="kk"){kissTouched=true;if(edit)staged.kissTouched=true;if(!el.checked&&tech==="crush"&&params.kissAuto.k1?.mode==="auto"){params.k1="";$('[name="k1"]',body).value="";delete params.kissAuto.k1}}params[field]=el.type==="checkbox"?el.checked:el.value;sync()};
+   el.oninput=()=>{if(el.hasAttribute("aria-invalid")){el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");el.classList.remove("req");const message=$(".wiz-edit-message",body);if(message)message.hidden=true}if(KDIAM.includes(field))kissAutoManual(params.kissAuto,field);if(field==="kk"){kissTouched=true;if(edit)staged.kissTouched=true;if(!el.checked&&tech==="crush"&&params.kissAuto.k1?.mode==="auto"){params.k1="";$('[name="k1"]',body).value="";delete params.kissAuto.k1}}params[field]=el.type==="checkbox"?el.checked:kissSourceValue(el);sync()};
   }
   for(const button of $$(".bpre2-add,.bpre2-remove",body))button.onclick=()=>{
    const show=button.classList.contains("bpre2-add");

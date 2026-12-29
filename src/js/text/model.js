@@ -62,7 +62,7 @@ function serializeModelElement(e){const tg=e.tagName;if(MSKIP.has(tg))return[];c
  let cls="",id="",d=null,h=0;for(let i=0;i<at.length;i++){const a=at[i],nm=a.name;if(nm=="class")cls=a.value;else if(nm=="id")id=a.value;else if(nm=="hidden")h=1;else if(nm.startsWith("data-")){(d=d||{})[nm.slice(5).replace(/-([a-z])/g,(m,x)=>x.toUpperCase())]=a.value}}
  if(!cls&&!id&&!d&&!fld&&!h&&!MKEEP.has(tg))return kids;
  const n={t:tg.toLowerCase()};if(cls)n.c=cls;if(id)n.i=id;if(d)n.d=d;if(h)n.h=1;
- if(fld){n.v=e.value;if(tg=="INPUT"){n.y=e.type;if(n.y=="checkbox"||n.y=="radio")n.x=e.checked?1:0}}
+ if(fld){n.v=kissSourceValue(e);if(tg=="INPUT"){n.y=e.type;if(n.y=="checkbox"||n.y=="radio")n.x=e.checked?1:0}}
  if(kids.length)n.n=kids;if(MEL)MEL.set(n,e);if(fld&&modelRowFields)modelRowFields.push([e,n]);return[n]}
 function MODEL(){const D=document,M={};const now=new Date();M.t={h:now.getHours(),d:now.getDay()};
  M.focus=D.activeElement&&D.activeElement.id||"";

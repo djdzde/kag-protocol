@@ -45,7 +45,7 @@ window.BTSYNC=()=>$$(".bifb select.bt").forEach(q=>{const v=q.value,hd={};[...q.
 const bfPre2Button=(on,attrs="")=>`<button type="button" class="${on?"bpre2-add":"sm roadmap-cross bpre2-remove"}" title="${on?"Добавить":"Убрать"} второй БК предилатации" aria-label="${on?"Добавить":"Убрать"} второй БК предилатации" ${attrs}>${on?"+":""}</button>`;
 const bfPre2Size=value=>PRESSURES.normDia(value),bfPre2Pressure=value=>PRESSURES.normalize(String(value));
 const bfPre2Values=b=>{
- const d=bfPre2Size($(".bpb2",b).value),p=bfPre2Pressure($(".bpq2",b).value);
+ const d=bfPre2Size(kissSourceValue($(".bpb2",b))),p=bfPre2Pressure(kissSourceValue($(".bpq2",b)));
  return $(".bpre2on",b).checked&&d&&p?[d,p]:null;
 };
 const cellOverride=card=>JSON.parse(card.dataset.cellBalloon||"{}");

@@ -102,15 +102,45 @@ if(loc=="o"||loc=="0")$$(".es",d)[0].checked=true;else if(loc=="1"||loc=="2")$$(
 else{const o=R(row(s.dataset.k)),ls=LES(o),rs=$$(".ent",s);
 if(rs.length==1)ls.forEach(i=>$$(".es",d)[i].checked=true);if(s.dataset.k.startsWith("g_")&&!isNaN(o.va)&&!ls.length)$(".ean",d).checked=true;
 else if(ls.length>=2&&!rs.some(x=>x.dataset.m)){rs.forEach((x,n)=>{$$(".es,.egb",x).forEach(c=>c.checked=false);const g=ls[ls.length-1-n];if(g!=null)$$(".es",x)[g].checked=true})}}
-PRESSURES.apply(d);BAL.forEach(c=>{const m=sysEnts(d).find(x=>x!==d&&!("cutPre" in x.dataset&&["eb","eq"].includes(c))&&$("."+c,x).dataset.u);if(m)$("."+c,d).value=$("."+c,m).value});bifFill(blkOf(s.dataset.k))}
+PRESSURES.apply(d);BAL.forEach(c=>{const m=sysEnts(d).find(x=>x!==d&&!("cutPre" in x.dataset&&["eb","eq"].includes(c))&&$("."+c,x).dataset.u);if(m)$("."+c,d).value=kissSourceValue($("."+c,m))});bifFill(blkOf(s.dataset.k))}
 
 /* 3.8: «✎ изменить список…» в списке стентов; размер «3028» → «3,0 × 28» после ввода */
 ["pointerdown","focusin"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&t.matches&&t.matches("select.en")&&t.value!=="__ed")t.dataset.pv=t.value},true));
 ["input","change"].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!(t&&t.matches&&t.matches("select.en"))||t.value!=="__ed")return;e.stopImmediatePropagation();if(ev=="input")return;t.value=t.dataset.pv||(t.options[0]||{}).value||"";{const b=t.closest(".ent,.bent,.wiz-model-line");const ed=b&&b.querySelector("[data-ed=stent]");if(ed)setTimeout(()=>ed.click(),0)}},true));
 document.addEventListener("focusout",e=>{const t=e.target;if(t&&t.matches&&t.matches("input.bfv,input.fv,input.mv,input.fcv,input.phys-extra,input.phys-pbv,input.phys-pbd")&&window.frv){const v=t.value.trim(),n=frv(v);if(v&&n!==v){t.value=n;t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
-/* 4.25: размер баллона — как у стента: «25» → 2,5, «225» → 2,25, «3» → 3,0, «2.5» → 2,5 (при выходе из поля) */
-document.addEventListener("focusout",e=>{const t=e.target;if(!(t&&t.matches&&t.matches("input.eb,input.eb2,input.edb,input.edb2,input.rdb,input.bpb,input.bpb2,input.k1,input.k2,input.ki1,input.ki2,input.pb,input.kb1,input.kb2")))return;const v=t.value.trim();if(/^\d{1,3}$/.test(v)||/^\d+\.\d+$/.test(v)){const z=d1(v);if(z!==v){t.value=z;t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
-document.addEventListener("focusout",e=>{const t=e.target;if(!(t&&t.matches&&t.matches("input.ez")))return;const v=t.value.trim();if(/^\d{3,5}$/.test(v)){const z=zs(v);if(z!==v&&/×/.test(z)){t.value=z;t.dispatchEvent(new Event("input",{bubbles:true}))}}},true);
+// Dimensions and predilatation may look valid halfway through a shorthand
+// edit (352 is already a legal size). Keep the previous committed source
+// until focusout, even if another field causes a render while typing.
+const kissSourceInputs=".srow .ent:not(.bap):not(.recan) input:is(.ez,.eb,.eb2,.eq,.eq2),"+
+ ".srow .bifb input:is(.bpb,.bpb2,.bpq,.bpq2),#bfch .dil13 input:is([name=bpb],[name=bpb2],[name=bpq],[name=bpq2])";
+const kissSourceEdits=new WeakMap();
+const kissSourceEditing=input=>kissSourceEdits.has(input);
+const kissSourcePending=input=>!!kissSourceEdits.get(input)?.pending;
+function kissSourceValue(input){
+ const edit=kissSourceEdits.get(input);
+ return edit?.pending?edit.value:(input?.value??"");
+}
+document.addEventListener("focusin",e=>{
+ const t=e.target;if(t.matches?.(kissSourceInputs))kissSourceEdits.set(t,{value:t.value,pending:false});
+},true);
+document.addEventListener("input",e=>{
+ const edit=kissSourceEdits.get(e.target);if(edit&&e.isTrusted)edit.pending=true;
+},true);
+/* 4.25: «25» → 2,5, «225» → 2,25, «3» → 3,0, «2.5» → 2,5. */
+document.addEventListener("focusout",e=>{
+ const t=e.target,edit=kissSourceEdits.get(t);if(!t.matches)return;
+ let value=t.value;
+ if(t.matches("input.ez")&&/^\d{3,5}$/.test(value.trim()))value=zs(value);
+ else if(t.matches("input.eb,input.eb2,input.edb,input.edb2,input.rdb,input.bpb,input.bpb2,input.k1,input.k2,input.ki1,input.ki2,input.pb,input.kb1,input.kb2,#bfch .dil13 input:is([name=bpb],[name=bpb2])")&&/^\d{1,3}$|^\d+\.\d+$/.test(value.trim()))value=d1(value);
+ kissSourceEdits.delete(t);
+ if(!edit?.pending&&t.value===value)return;
+ t.value=value;
+ if(edit?.pending)PRESSURES.edit(t,e);
+ // The normal input path also propagates ordinary predilatation to its
+ // recipients. Replay only the final value; take one normalized history step.
+ t.dispatchEvent(new Event("input",{bubbles:true}));
+ if(edit?.pending&&t.closest("main"))snap();
+},true);
 const BAL=["eb","eq","edb","edp"],sysEnts=en=>{const sy=ag(en.closest(".srow").dataset.k).sys;return $$(".srow").filter(r=>ag(r.dataset.k).sys==sy).flatMap(r=>$$(".ent:not(.bap)",r)).sort((a,b)=>a.dataset.seq-b.dataset.seq)};
 relist();$("#qhp").innerHTML='<p class="kt-quicklead"><b>Например:</b> 80 в поле «С» напротив ПМЖВ → стеноз средней трети ПМЖВ 80%.</p>'+QHT(0);
 const d1=s=>{s=String(s).trim().replace(".",",");return/^\d$/.test(s)?s+",0":/^\d{2}$/.test(s)?s[0]+","+s[1]:/^\d{3}$/.test(s)?s[0]+","+s.slice(1):s};
@@ -137,7 +167,7 @@ function cutPreSites(e){
 // the common default inherited from another card or from personalization.
 function manualPre(e){
  return [".eb",".eq"].some(q=>$(q,e)?.dataset.u||$(q,e)?.hasAttribute("data-pressure-manual"))
-  ||!!($(".pre2on",e)?.checked&&$(".eb2",e)?.value.trim());
+  ||!!($(".pre2on",e)?.checked&&kissSourceValue($(".eb2",e)).trim());
 }
 function cutPreEntries(row){
  return $$(".ent.bap:not(.kiss):not(.recan)",row).filter(e=>$(".bap-cut",e)?.checked);

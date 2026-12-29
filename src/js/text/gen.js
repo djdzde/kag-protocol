@@ -723,7 +723,7 @@ if(attempt.recan){
  done.push(attempt);prevSys=sys;catSys=sys;started=1;
  return
 }
-const sys=sysOf(u),wire=wireFor(sys),wireCount=wire.effective,W2=wireCount>=2,k0=u.L[0].k,Bf=u.bi>=0?B[u.bi]:null,G=c=>$(c,Bf.el).value,bm=Bf?Bf.bm:"",bs=Bf?Bf.bs:"",tech=Bf?Bf.tech:"";
+const sys=sysOf(u),wire=wireFor(sys),wireCount=wire.effective,W2=wireCount>=2,k0=u.L[0].k,Bf=u.bi>=0?B[u.bi]:null,G=c=>kissSourceValue($(c,Bf.el)),bm=Bf?Bf.bm:"",bs=Bf?Bf.bs:"",tech=Bf?Bf.tech:"";
 const tb_=TRM(bm)?TB(bm):"",NOM=()=>tb_=="tr"?"ствол "+tgn("L"):sh(tb_),INL=()=>tb_=="tr"?"в стволе "+tgn("L"):"в "+sh(tb_);
 const inv=!TRM(bm)&&PAR[bm]==bs,IV=inv&&["tt","rtt","T","rT"].includes(tech);
 const ml=()=>TRM(bm)?sh(tb_)+" – "+sh(TRK(bm)):sh(bm),sd_=()=>sh(bs);

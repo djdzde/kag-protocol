@@ -107,13 +107,13 @@ const PRESSURES=(()=>{
    for(const [c,type] of Object.entries(USE))for(const field of card.querySelectorAll("input."+c)){const v=ok(type);if(v)field.value=v}
  }
  function edit(field,event){
-   if(event.isTrusted&&field&&field.matches(fields))field.setAttribute("data-pressure-manual",nv(kind(field),field.value));
+   if(event.isTrusted&&field&&field.matches(fields)&&!kissSourceEditing(field))field.setAttribute("data-pressure-manual",nv(kind(field),field.value));
  }
  function finish(){
    if(window._ETR)return;
    const samples=new Map();
    for(const field of document.querySelectorAll("main [data-pressure-manual]")){
-     const type=kind(field), value=nv(type,field.value);
+     const type=kind(field), value=nv(type,kissSourceValue(field));
      if(type==="preDiameter"&&field.closest(".ent.bap"))continue;
      if(!type||!value||value!==field.getAttribute("data-pressure-manual"))continue;
      const ent=field.closest(".ent");
