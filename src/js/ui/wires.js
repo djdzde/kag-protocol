@@ -1,7 +1,7 @@
 /* One existing clinical generator, independently probed for each enabled basin.
    Simulations change only its requested count, never the procedure or saved preferences. */
 const wirePrefSelector=b=>b==="R"?"#wirePrefR":"#wirePref";
-const wireBasin=sys=>sys==="R"?"R":sys==="L"||isLeftOstium(sys)?"L":sys?.startsWith("G")?ag(sys.slice(1))?.sys:null;
+const wireBasin=sys=>anomalyProcedureKey(sys)?sys.split(":")[1]:sys==="R"?"R":sys==="L"||isLeftOstium(sys)?"L":sys?.startsWith("G")?ag(sys.slice(1))?.sys:null;
 const wireClinical=new WeakMap();
 let WIRET=0,WIREG=0;
 function WIREPROJECT(profile,basins,clinical){

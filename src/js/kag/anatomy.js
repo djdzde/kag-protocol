@@ -1,5 +1,4 @@
-// 03.1: dormant, case-local coronary topology. Never source today's clinical
-// output or mutate the shared anatomy, wire, catheter or implant catalogues here.
+// Case-local coronary topology and observed diagnostic access. No shared catalogs are mutated.
 const KAGAnatomy=(()=>{
  const allowedFields=new Set(["artery","origin","ostium","commonWith","parent","segment","course","heightMm"]);
  const main=new Set(["tr","pm","ov","pka"]);
@@ -7,7 +6,7 @@ const KAGAnatomy=(()=>{
  const sinus={tr:"right-sinus",pm:"right-sinus",ov:"right-sinus",pka:"left-sinus"};
  const companion={tr:"pka",pm:"pka",ov:"pka",pka:"tr"};
  const copy=records=>records.map(r=>({...r}));
- let current=[];
+ let current=[], catheterized=[], cached=null;
  function describe(records,{separate=false}={}){
   const failed=(code,artery=null)=>({ok:false,errors:[{code,artery}]});
   if(!Array.isArray(records)||records.length>main.size)return failed("invalid-records");
@@ -82,7 +81,30 @@ const KAGAnatomy=(()=>{
   }
   return {ok:true,records:normalized,arteries};
  }
- function live(){return describe(current,{separate:separateOstia()})}
+ function live(){
+  const separate=separateOstia();
+  if(!cached||cached.records!==current||cached.separate!==separate)
+   cached={records:current,separate,graph:describe(current,{separate})};
+  return cached.graph;
+ }
+ // Site is part of the key: a recorded catheterization cannot follow an
+ // ostium to another sinus, nor survive a change from common to separate.
+ const ostiumKey=o=>o?"O:"+o.site+":"+o.id:"";
+ function ostia(graph=live()){
+  const byKey=new Map();
+  for(const a of Object.values(graph.arteries||{})){
+   const o=a.ostium,key=ostiumKey(o);
+   if(key&&!byKey.has(key))byKey.set(key,{...o,key,arteries:[...o.arteries]});
+  }
+  return [...byKey.values()];
+ }
+ const keptOstia=(keys,graph)=>graph.records?.length?ostia(graph).map(o=>o.key).filter(k=>keys.includes(k)):[];
+ function accessKey(key,graph){
+  if(typeof key!=="string"||!key)return "";
+  if(key.startsWith("O:"))return ostia(graph).find(o=>o.key===key)?.key||"";
+  if(key.startsWith("G"))return /^G[a-z0-9_]+$/.test(key)?key:"";
+  return ostiumKey(graph.arteries?.[entryKeys[key]]?.ostium);
+ }
  const asNative=k=>typeof k==="string"&&k.startsWith("g_")?k.slice(2):k;
  const entryKeys={L:"tr",R:"pka",LP:"pm",LC:"ov"};
  const edge=(graph,from,to)=>graph.arteries[from]?.status==="mapped"&&graph.arteries[to]?.parent===from;
@@ -123,10 +145,14 @@ const KAGAnatomy=(()=>{
   }
   for(const d of $$("#evts .evt")){
    const id=d.dataset.seq;
-   item("event",id,$(".evk",d)?.value);
+   const k=$(".evk",d)?.value;
+   item("event",id,k);
+   if(d.dataset.t==="ra"&&k==="tr")transition("rotawire",id,"tr",$(".rwb",d)?.value);
    if(d.dataset.t==="ac"){
     const k=entryKeys[$(".ado",d)?.value];
     if(k)item("access",id,k);
+    const val=$(".ado",d)?.value;
+    if(val?.startsWith("O:"))result.push({kind:"explicit-ostium",id:String(id||""),artery:null,ostium:val});
    }
   }
   // Protect existing findings, including hidden ones. Ignore the same default
@@ -143,6 +169,10 @@ const KAGAnatomy=(()=>{
   const conflicts=[],affected=[],seen=new Set();
   for(const dep of refs){
    const {kind,id,artery,from}=dep,a=before.arteries[artery],b=after.arteries[artery];
+   if(kind==="explicit-ostium"){
+    if(!accessKey(dep.ostium,after))conflicts.push({code:"changed-access",kind,id,artery:null});
+    continue;
+   }
    if(!a||!b)continue;
    const why=from&&edge(before,from,artery)&&!edge(after,from,artery)?"broken-route":
     a.status==="mapped"&&b.status!=="mapped"?"unresolved-vessel":
@@ -170,12 +200,14 @@ const KAGAnatomy=(()=>{
   });
   return {...next,ok:!conflicts.length,changes,conflicts,affected,occlusionChanges};
  }
- function apply(records,project){
+ function apply(records,project,selected=catheterized){
   const plan=assess(records);
-  if(!plan.ok||!plan.changes)return plan;
+  if(!plan.ok)return plan;
+  const next=keptOstia(selected,plan);
+  if(!plan.changes&&JSON.stringify(next)===JSON.stringify(catheterized))return plan;
   if(UNDOING||$("#bfch")||$(".draft14,.bifb[data-bf-create-draft]"))return {ok:false,errors:[{code:"case-draft-open",artery:null}]};
   snap();
-  current=copy(plan.records);
+  current=copy(plan.records);catheterized=next;
   // 03.2 writes its generated preview before the final native snapshot so
   // a later operation cannot create a redundant output-only Undo step.
   try{project?.()}finally{snap()}
@@ -183,12 +215,21 @@ const KAGAnatomy=(()=>{
  }
  // Only native case restoration may bypass conflict assessment. The document
  // and the data come from the same historical snapshot.
- function restore(records){
+ function restore(records,selected=[]){
   if(!UNDOING)throw Error("Anatomy restore requires native case restoration");
   const result=describe(records??[],{separate:separateOstia()});
   if(!result.ok)throw Error("Invalid anatomy in native case history");
-  current=copy(result.records);
+  current=copy(result.records);catheterized=keptOstia(selected,result);
  }
- function checkSeparate(separate){return describe(current,{separate})}
- return Object.freeze({describe,live,assess,apply,restore,checkSeparate,snapshot:()=>copy(current),hasRecords:()=>current.length>0});
+ function checkSeparate(separate,previous=separateOstia()){
+  const next=describe(current,{separate});
+  if(!next.ok)return next;
+  const before=previous===separateOstia()?live():describe(current,{separate:previous});
+  if(!before.ok)return before;
+  const changes=impact(before,next,dependencies());
+  return {...next,ok:!changes.conflicts.length,...changes};
+ }
+ function pruneCatheterized(){catheterized=keptOstia(catheterized,live())}
+ return Object.freeze({describe,live,assess,apply,restore,checkSeparate,ostia,ostiumKey,accessKey,pruneCatheterized,
+  snapshot:()=>copy(current),hasRecords:()=>current.length>0,catheterized:()=>catheterized.slice()});
 })();

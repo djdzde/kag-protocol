@@ -15,7 +15,7 @@ function syncOccCopy(names,pci,combined){
   const blocked=anomalyPreview||routeBlocked||ostiumBlocked||quickRouteBlocked||sizeBlocked||kissBlocked||!!msg&&!pci&&(id==="o1"||id==="o3"||id==="o2"&&combined);
   syncUiProp(b,"disabled",blocked);
   syncUiProp(note,"hidden",!blocked);
-  syncUiProp(note,"textContent",anomalyPreview?KAG_ANOMALY_PREVIEW_NOTICE:routeBlocked?RCA_TRANSITION_NOTICE:ostiumBlocked?OSTIUM_NOTICE:quickRouteBlocked?QUICK_ROUTE_NOTICE:sizeBlocked?QUICK_SIZE_NOTICE:kissBlocked?QUICK_KISS_NOTICE:blocked?msg:"");
+  syncUiProp(note,"textContent",anomalyPreview?(id==="o2"&&window.anomalyRouteIssue?window.anomalyRouteIssue+" ":"")+KAG_ANOMALY_PREVIEW_NOTICE:routeBlocked?RCA_TRANSITION_NOTICE:ostiumBlocked?accessOstiumNotice():quickRouteBlocked?QUICK_ROUTE_NOTICE:sizeBlocked?QUICK_SIZE_NOTICE:kissBlocked?QUICK_KISS_NOTICE:blocked?msg:"");
   if(blocked){
    if(b.getAttribute("aria-describedby")!==note.id)b.setAttribute("aria-describedby",note.id);
    if(b.classList.contains("cpd")){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}

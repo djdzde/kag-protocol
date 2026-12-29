@@ -1142,6 +1142,10 @@ html[data-large-modal-shade] #mod.stent-editor{background:transparent}
 .kag-anomaly-fields label{min-width:0;display:grid;gap:.2em;color:var(--mut);font-size:.9em}
 .kag-anomaly-fields select,.kag-anomaly-fields input{min-width:0;width:100%;height:auto;box-sizing:border-box;color:var(--fg);font-size:1em;padding:.36em .4em}
 .kag-anomaly-fields select:disabled{color:var(--mut)}
+.kag-catheterized{display:flex;flex-wrap:wrap;align-items:center;gap:.32em;padding:0 .86em .55em;font-size:.9em;color:var(--mut)}
+.kag-catheterized-pills{display:flex;flex-wrap:wrap;gap:.28em}
+.kag-catheterized-pills .sm{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.kag-pci-ostia{display:flex;flex-wrap:wrap;gap:.3em}
 #kag-anomaly-error{margin:0;padding:0 .86em .5em;color:var(--hi);font-size:.9em}
 #kag-anomaly-editor .e2ft{padding:.45em .86em;gap:.4em;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 #kag-anomaly-editor [data-anomaly-add]{margin-right:auto}

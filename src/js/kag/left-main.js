@@ -42,7 +42,11 @@ document.addEventListener("change",e=>{
  const r=row("tr");
  // The default path is unchanged. An internal 03.1 case must not be made
  // inconsistent by applying a mutually exclusive legacy toggle.
- if(KAGAnatomy.hasRecords()&&flag.matches(".lm-separate")&&!KAGAnatomy.checkSeparate(flag.checked).ok){flag.checked=!flag.checked;return}
+ if(KAGAnatomy.hasRecords()){
+  const isSeparate=flag.matches(".lm-separate");
+  const previous=isSeparate?!flag.checked:separateOstia(),next=isSeparate?flag.checked:flag.checked?false:previous;
+  if(previous!==next&&!KAGAnatomy.checkSeparate(next,previous).ok){flag.checked=!flag.checked;return}
+ }
  if(flag.matches(".lm-short")){
   if(flag.checked)$(".lm-separate",r).checked=false;
  }else if(flag.checked){
@@ -74,25 +78,75 @@ document.addEventListener("change",e=>{
   syncLeftMainMenu(r,true);
   $(".lm-separate",r).focus();
  }
+ if(KAGAnatomy.hasRecords())KAGAnatomy.pruneCatheterized();
  upd();
 },true);
 
 const LEFT_OSTIA={LP:"pm",LC:"ov"};
 const isLeftOstium=key=>Object.hasOwn(LEFT_OSTIA,key);
+const anomalyProcedureKey=k=>typeof k==="string"&&k.startsWith("A:");
+const legacyProcedureName=key=>isLeftOstium(key)?AN(LEFT_OSTIA[key]):tgn(key);
 function procedureSystem(k){
  const system=ag(k)?.sys;
+ if(KAGAnatomy.hasRecords()&&system&&!system.startsWith("G")){
+  const a=KAGAnatomy.live().arteries?.[k];
+  // The target basin remains the anatomical basin; the root only partitions
+  // procedure groups. Physical catheter identity is resolved separately.
+  return "A:"+system+":"+(a?.root||k);
+ }
  if(!separateOstia()||system!=="L")return system;
  const origin=PAR[k]||k;
  return origin==="pm"?"LP":origin==="ov"?"LC":"L";
 }
 function accessOstium(key){
+ if(KAGAnatomy.hasRecords())return KAGAnatomy.accessKey(key,KAGAnatomy.live());
+ if(key?.startsWith("O:")){
+  const native=KAGAnatomy.ostia().find(o=>o.key===key)?.arteries[0];
+  return {tr:"L",pka:"R",pm:"LP",ov:"LC"}[native]||"";
+ }
  if(separateOstia())return key||"L";
  return isLeftOstium(key)?"L":key||"L";
 }
+function procedureEntry(key){
+ if(!KAGAnatomy.hasRecords())return key||"";
+ if(!key||key.startsWith("G"))return key||"";
+ const graph=KAGAnatomy.live();
+ if(anomalyProcedureKey(key))return KAGAnatomy.ostiumKey(graph.arteries?.[key.split(":")[2]]?.ostium);
+ return KAGAnatomy.accessKey(key,graph);
+}
 function procedureSystemName(key){
- return isLeftOstium(key)?AN(LEFT_OSTIA[key]):tgn(key);
+ if(anomalyProcedureKey(key))return kagOstiumName(key.split(":")[2]);
+ if(key?.startsWith("O:")){
+  const o=KAGAnatomy.ostia().find(x=>x.key===key);
+  return o?kagOstiumNames(o):"";
+ }
+ return legacyProcedureName(key);
+}
+function procedurePlacement(key){
+ const entry=procedureEntry(key);
+ if(KAGAnatomy.hasRecords()&&!entry)return "";
+ if(entry.startsWith("O:")){
+  const o=KAGAnatomy.ostia().find(x=>x.key===entry);
+  return o?kagOstiumPlacement(o):"";
+ }
+ return "в устье "+legacyProcedureName(key);
+}
+function lmWireTargets(){return ["pm","ov"].filter(k=>!KAGAnatomy.hasRecords()||KAGAnatomy.live().arteries?.[k]?.parent==="tr")}
+function anomalyCollateralTarget(key){
+ const entry=procedureEntry(key);
+ if(!entry)return null;
+ const matches=$$("#arts .row").filter(r=>{
+  if(r.hidden||r.classList.contains("hid")||!R(r).occ)return false;
+  const k=r.dataset.k,g=RVG(k),route=g?"G"+g:procedureSystem(k),target=procedureEntry(route);
+  return !!target&&entry!==target;
+ });
+ return matches.length===1?matches[0]:null;
 }
 function unresolvedAccessOstium(event){
- return separateOstia()&&event?.dataset.t==="ac"&&accessOstium($(".ado",event).value)==="L";
+ if(event?.dataset.t!=="ac")return false;
+ const k=accessOstium($(".ado",event).value);
+ return KAGAnatomy.hasRecords()?!k:separateOstia()&&k==="L";
 }
 const OSTIUM_NOTICE="Выберите устье ПМЖВ или ОВ в событии доступа ЧКВ";
+const ANOMALY_ACCESS_NOTICE="Укажите фактически катетеризированное устье в событии доступа ЧКВ.";
+const accessOstiumNotice=()=>KAGAnatomy.hasRecords()?ANOMALY_ACCESS_NOTICE:OSTIUM_NOTICE;

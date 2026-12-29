@@ -3,7 +3,26 @@ const KAG_ANOMALY_UI=(()=>{
  const menu=$("#kag-anomaly-editor"),form=$("form",menu),records=$(".kag-anomaly-records",menu),notice=$("#kag-anomaly-error");
  const trigger=()=>$("#kag-anomaly-toggle"),blank=()=>({artery:"",origin:"",ostium:"",course:"",heightMm:""});
  const companion={tr:"pka",pm:"pka",ov:"pka",pka:"tr"}, left=k=>k!=="pka";
- let draft=[],index=0;
+ const catheterized=$(".kag-catheterized",menu),pills=$(".kag-catheterized-pills",menu);
+ let draft=[],selected=new Set(),index=0;
+ function toRecord(r){
+  const item={artery:r.artery,origin:r.origin,ostium:r.ostium,course:r.course};
+  if(r.ostium==="common")item.commonWith=companion[r.artery];
+  if(r.origin==="coronary"){item.parent="pka";if(r.artery==="ov")item.segment="proximal"}
+  return item;
+ }
+ function renderCatheterized(){
+  const items=draft.filter(r=>r.artery&&r.origin).map(toRecord);
+  const graph=KAGAnatomy.describe(items,{separate:separateOstia()});
+  const options=graph.ok&&items.length?KAGAnatomy.ostia(graph):[];
+  catheterized.hidden=!options.length;
+  pills.replaceChildren(...options.map(o=>{
+   const b=document.createElement("button"),on=selected.has(o.key);
+   b.type="button";b.className="sm"+(on?" on":"");b.dataset.catheterized=o.key;
+   b.textContent=kagOstiumLabel(o);b.setAttribute("aria-pressed",String(on));
+   return b;
+  }));
+ }
  const options=(select,list,value)=>{select.replaceChildren(...list.map(([id,label])=>new Option(label,id)));select.value=value};
  const hide=()=>{if(menu.matches(":popover-open"))menu.hidePopover()};
  function place(){
@@ -26,6 +45,7 @@ const KAG_ANOMALY_UI=(()=>{
   place();
  }
  function render(){
+  renderCatheterized();
   records.hidden=!draft.length||draft.length===1&&!KAGAnatomy.hasRecords();
   records.replaceChildren(...draft.map((r,i)=>{
    const wrap=document.createElement("span"),edit=document.createElement("button"),remove=document.createElement("button");
@@ -71,9 +91,7 @@ const KAG_ANOMALY_UI=(()=>{
   for(const [i,r] of draft.entries()){
    if(!r.artery&&!r.origin&&!r.course&&!r.ostium&&!r.heightMm)continue;
    if(!r.artery||!r.origin){index=i;render();message(!r.artery?"Выберите артерию.":"Укажите отхождение артерии.",form.elements[!r.artery?"artery":"origin"]);return}
-   const item={artery:r.artery,origin:r.origin,ostium:r.ostium,course:r.course};
-   if(r.ostium==="common")item.commonWith=companion[r.artery];
-   if(r.origin==="coronary"){item.parent="pka";if(r.artery==="ov")item.segment="proximal"}
+   const item=toRecord(r);
    if(r.origin==="ascending-aorta"&&String(r.heightMm??"").trim()){
     const v=String(r.heightMm).trim();
     if(!/^\d+(?:[,.]\d+)?$/.test(v)||!Number.isFinite(Number(v.replace(",",".")))||Number(v.replace(",","."))<=0){
@@ -83,7 +101,7 @@ const KAG_ANOMALY_UI=(()=>{
    }
    list.push(item);
   }
-  const plan=KAGAnatomy.apply(list,()=>{hide();upd(1)});
+  const plan=KAGAnatomy.apply(list,()=>{hide();upd(1)},[...selected]);
   if(!plan.ok){
    const problem=(plan.errors||plan.conflicts)[0],name=kagAnomalyName(problem?.artery),prefix=name?name+": ":"";
    message(prefix+(errors[problem?.code]||"Эта комбинация пока не поддерживается.")+(plan.conflicts?.length?" Данные не изменены.":""));
@@ -95,9 +113,9 @@ const KAG_ANOMALY_UI=(()=>{
  menu.addEventListener("beforetoggle",e=>{
   trigger().setAttribute("aria-expanded",String(e.newState==="open"));
   if(e.newState==="open"){
-   draft=KAGAnatomy.snapshot();if(!draft.length)draft.push(blank());
+   draft=KAGAnatomy.snapshot();selected=new Set(KAGAnatomy.catheterized());if(!draft.length)draft.push(blank());
    index=0;message();render();
-  }else{draft=[];index=0}
+  }else{draft=[];selected.clear();index=0}
  });
  menu.addEventListener("toggle",place);
  window.addEventListener("resize",place);
@@ -116,7 +134,11 @@ const KAG_ANOMALY_UI=(()=>{
  });
  menu.addEventListener("click",e=>{
   const target=e.target.closest("button");if(!target)return;
-  if(target.hasAttribute("data-anomaly-add")){
+  if(target.dataset.catheterized){
+   const key=target.dataset.catheterized,on=!selected.has(key);
+   if(on)selected.add(key);else selected.delete(key);
+   target.classList.toggle("on",on);target.setAttribute("aria-pressed",String(on));
+  }else if(target.hasAttribute("data-anomaly-add")){
    if(draft.length>=4)return;
    if(draft[index]&&!draft[index].artery){form.elements.artery.focus();return}
    draft.push(blank());index=draft.length-1;message();render();form.elements.artery.focus();
