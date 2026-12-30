@@ -359,7 +359,10 @@ const gpPlan=(id,grade,steps,pin,pinnedRoute)=>{
  const routes=Object.fromEntries(choices.map(k=>[k,gpRouteIdentity(k,systems[k])]));
  const target=grade!=null&&pin&&choices.includes(pin)&&routes[pin]===pinnedRoute?pin:null;
  if(grade!=null&&pin&&!target)FX.push(()=>{const live=GpTimiElement(id);if(live)GpTimiPin(live,null,"")});
- gpPlans.set(id,{grade,target,choices,routes,autoTarget:possible.size===1&&choices.length===1?choices[0]:null,system:target?systems[target]:null});
+ // The infusion's contextual stage is distinct from the optional measured
+ // artery. Keep a unique independently resolved stage even with no grade.
+ const stageSystems=uniq(steps.map(step=>step.system).filter(Boolean));
+ gpPlans.set(id,{grade,target,choices,routes,autoTarget:possible.size===1&&choices.length===1?choices[0]:null,system:target?systems[target]:null,stageSystem:stageSystems.length===1?stageSystems[0]:null});
 };
 // Implant steps are actual route evidence. A vessel named in a flow event
 // is not independent proof of a competing catheter route. Never infer a
@@ -475,7 +478,10 @@ const flowSystem=ctx=>ctx?.paths.length===1?ctx.paths[0]:null;
 const mixedFlowRoutes=new Set(implantSteps.map(s=>s.system)).size>1;
 const stagedFlowOrder=[...flowCtx.values()].some(ctx=>flowSensitive(ctx)&&flowSystem(ctx)&&
  (flowSystem(ctx)!==routeOf(ctx.k)||ctx.placed&&mixedFlowRoutes));
-const gpControl=[...gpPlans.values()].some(gpActive),controlOrder=chronologic||stagedFlowOrder||gpControl;
+// Preserve manually documented placement in a mixed procedure even when
+// TIMI is left blank; the infusion never establishes another entry by itself.
+const placedGpOrder=mixedFlowRoutes&&(gpEvents.some(e=>timiPlaced(e.m,e.g("timiplace")))||oks&&Object.values(ACS).some(a=>a.gp&&timiPlaced(parseFloat(a.gpo),a.gpplace)));
+const gpControl=[...gpPlans.values()].some(gpActive),controlOrder=chronologic||stagedFlowOrder||placedGpOrder||gpControl;
 const gpFlowRoute=x=>flowSystem(flowCtx.get(x.id))||routeOf(x.k);
 const units=[],map={};
 const timeline=controlOrder?[...EA].sort((a,b)=>LK(a)-LK(b)):E;
@@ -744,7 +750,19 @@ function PG(k){return c=>{const e=$(`.srow[data-k="${k}"] .p${c}`);return e?e.va
 gpWhy=k0=>{const th_=k=>{const r_=row(k);if(!r_)return null;const o=R(r_);if(o.occ&&o.ot=="a")return 5;if(o.th)return +o.tg||null;return null},ks=uniq([k0,...SRL().filter(x=>!x.classList.contains("hid")).map(x=>x.dataset.k)].filter(Boolean)),k=ks.find(q=>th_(q));if(!k)return"В связи с высоким риском тромботических осложнений начата";const g=th_(k);return`В связи с ангиографическими признаками ${g>=4?"массивного ":""}тромбоза ${k=="tr"?"ствола ЛКА":BNm(k)} (TTG ${g}) начата`},
 gpTxt=(x,why)=>why?`${gpWhy(x.k)} внутривенная инфузия ${x.dr=="Интегрилина"?"эптифибатида (Интегрилин)":"эптифибатида"} по схеме (см. запись анестезиолога).`:`Начата внутривенная инфузия ${x.dr=="Интегрилина"?"эптифибатида (Интегрилин)":"эптифибатида"} по схеме (см. запись анестезиолога).`,
 bgTxt=(xk,xa)=>{const xo=[0,1,2].filter(i=>{const o=R(row(xk));return o.occ&&o.oc[i]}),xl=`${sh(xk)} ${spS(xo.length?xo:[0],xk)}`;return xa.bg=="-"?"После бужирования артерии баллонным катетером антеградный кровоток не получен.":`После бужирования артерии баллонным катетером получен антеградный кровоток. На ангиограмме ${xl} ${xa.bg=="t"?"визуализируются признаки массивного тромбоза артерии (TTG 4)":`стенозирован${AGR(xk,"","а")} до ${xa.bp||90}%`}.`};
-const DEAD={},DEPD={};{const C0=units.concat(FF.map(x=>({ffr:[x],key:x.key,sys:routeOf(x.k)}))).concat(EVs.map(x=>({ev:x,key:x.key,sys:gpActive(x.gpPlan)?x.gpPlan.system:x.k?["nr","de","ta"].includes(x.t)?gpFlowRoute(x):routeOf(x.k):null}))).sort((a,b)=>a.key-b.key);for(let i=0;i<C0.length;i++){const u=C0[i];if(!u.ev||u.ev.t!="de")continue;let j_=i+1;while(j_<C0.length&&C0[j_].ev&&C0[j_].ev.t=="gp"&&C0[j_].ev.d&&C0[j_].ev.d.dataset.nrof==u.ev.id)j_++;const n=C0[j_];if(n&&n.ev&&n.ev.t=="ta"&&!n.ev.prim&&n.ev.k==u.ev.k&&(!controlOrder||n.sys===u.sys)){DEAD[n.ev.id]=u.ev;DEPD[u.ev.id]=n.ev}}{const dA=Object.fromEntries(Object.entries(DEAD).map(([a,b])=>[a,b.id])),dP=Object.fromEntries(Object.entries(DEPD).map(([a,b])=>[a,b.id]));FX.push(()=>{window.DEADJ=dA;window.DEPDJ=dP})}C0.forEach((u,i)=>{if(u.ev&&!u.sys){const p=C0.slice(0,i).reverse().find(z=>z.sys||(!z.ev&&!z.ffr)),n=C0.slice(i+1).find(z=>z.sys||(!z.ev&&!z.ffr));const q=p||n;u.sys=q?(q.ev||q.ffr?q.sys:sysOf(q)):"L"}});EVs.length=0;C0.filter(u=>u.ev).forEach(u=>EVs.push(u))}
+const DEAD={},DEPD={};{const C0=units.concat(FF.map(x=>({ffr:[x],key:x.key,sys:routeOf(x.k)}))).concat(EVs.map(x=>({ev:x,key:x.key,sys:x.t==="gp"?(gpActive(x.gpPlan)?x.gpPlan.system:null):x.k?["nr","de","ta"].includes(x.t)?gpFlowRoute(x):routeOf(x.k):null}))).sort((a,b)=>a.key-b.key);
+// An IV infusion with no confirmed angiographic grade cannot establish a
+// coronary stage. Use its independent plan only if it matches an actual
+// adjoining step; otherwise attach the treatment text to the preceding
+// (or first following) physical stage. Never use an ACS/GP artery's legacy
+// route, and never let another GP alone serve as physical stage evidence.
+const physicalStep=u=>!u.ev?u.ffr?u.sys:sysOf(u):u.ev.t!=="gp"?u.sys:null;
+for(let i=0;i<C0.length;i++){
+ const u=C0[i];if(u.ev?.t!=="gp"||gpActive(u.ev.gpPlan))continue;
+ const left=C0.slice(0,i).reverse().map(physicalStep).find(Boolean),right=C0.slice(i+1).map(physicalStep).find(Boolean),stage=u.ev.gpPlan?.stageSystem;
+ u.sys=stage&&(stage===left||stage===right)?stage:left||right||s0;
+}
+for(let i=0;i<C0.length;i++){const u=C0[i];if(!u.ev||u.ev.t!="de")continue;let j_=i+1;while(j_<C0.length&&C0[j_].ev&&C0[j_].ev.t=="gp"&&C0[j_].ev.d&&C0[j_].ev.d.dataset.nrof==u.ev.id)j_++;const n=C0[j_];if(n&&n.ev&&n.ev.t=="ta"&&!n.ev.prim&&n.ev.k==u.ev.k&&(!controlOrder||n.sys===u.sys)){DEAD[n.ev.id]=u.ev;DEPD[u.ev.id]=n.ev}}{const dA=Object.fromEntries(Object.entries(DEAD).map(([a,b])=>[a,b.id])),dP=Object.fromEntries(Object.entries(DEPD).map(([a,b])=>[a,b.id]));FX.push(()=>{window.DEADJ=dA;window.DEPDJ=dP})}C0.forEach((u,i)=>{if(u.ev&&!u.sys){const p=C0.slice(0,i).reverse().find(z=>z.sys||(!z.ev&&!z.ffr)),n=C0.slice(i+1).find(z=>z.sys||(!z.ev&&!z.ffr));const q=p||n;u.sys=q?(q.ev||q.ffr?q.sys:sysOf(q)):"L"}});EVs.length=0;C0.filter(u=>u.ev).forEach(u=>EVs.push(u))}
 const SYc=u=>u.ffr||u.ev||u.pd?u.sys:sysOf(u);let C2=[];const EXPD=(()=>{const G={};E.filter(e=>!isNaN(e.po)&&!e.bap&&pbOf(e).b).forEach(e=>{const u=units.find(z=>z.L.includes(e)),k=e.po+"|"+(u?sysOf(u):routeOf(e.k));(G[k]=G[k]||[]).push(e)});return Object.values(G).map(L=>{const u=units.find(z=>z.L.includes(L[0]));return{pd:L,key:L[0].po,sys:u?sysOf(u):routeOf(L[0].k)}})})();EXPD.forEach(g=>{const u=units.find(z=>z.bi<0&&!z.bap&&z.L.includes(g.pd[0]));if(!u||u.L.length<2)return;const mn=Math.min(...u.L.map(LK));if(g.key>mn&&u.L.some(e=>LK(e)>g.key)){(u.inj=u.inj||[]).push(g);g.inj=1}});{const C=units.concat(FF.map(x=>({ffr:[x],key:x.key,sys:routeOf(x.k)}))).concat(EVs).concat(EXPD.filter(g=>!g.inj)).sort((a,b)=>a.key-b.key),so=uniq(C.map(SYc));if(!controlOrder)C.sort((a,b)=>so.indexOf(SYc(a))-so.indexOf(SYc(b))||a.key-b.key);C.forEach(u=>{const p=C2[C2.length-1];if(u.ffr&&p&&p.ffr&&p.sys==u.sys)p.ffr=p.ffr.concat(u.ffr);else C2.push(u)});
 if(C2.length&&(C2[0].ffr||(C2[0].ev&&C2[0].ev.k))){const s0_=C2[0].sys;if(!c1.dataset.t)c1v=defaultGuide(s0_);cat1=c1v;s1_=C2.map(SYc).find(x=>!sameEntry(x,s0_))||(s0_=="L"?"R":"L");if(!c2.dataset.t)c2v=defaultGuide(s1_)}}{const ms=(anomalous?uniq(C2.filter(u=>u.ffr||u.L?.length||u.ev?.k&&["ra","ta"].includes(u.ev.t)).map(u=>entryOf(SYc(u))).filter(Boolean)):uniq(C2.map(SYc))).length>1,lb=$("#c2lb");if(lb){const c2o=on("c2on");FX.push(()=>{RL(lb).hidden=!ms;$("#cat2").hidden=!ms||!c2o})}}
 const firstPciStep=C2.find(u=>u.ffr||u.L?.length||u.ev?.k&&["ra","ta"].includes(u.ev.t));
