@@ -39,7 +39,7 @@ const STENT_MINI=(()=>{
  const groups=new Map();
  let pending,frame=0,serial=0;
 
- function resolveImplantRoutes(devices,bifurcations,cards){
+ function resolveImplantRoutes(devices,bifurcations,cards,selectedPairs={}){
   return devices.flatMap(o=>{
    const card=RL(o.el);
    if(o.bap||o.recan||!cards.has(card)||card.hidden||card.closest(".srow.hid"))return [];
@@ -63,21 +63,18 @@ const STENT_MINI=(()=>{
    return [{id:o.sq,order:Number(card.dataset.on ?? 900+o.sq),card,k:o.k,target,route,
     ostial:!!o.ost,anastomosis:!!o.ean,section:o.sqx||"",coverage,
     location:single,
-    overlap:!!o.ovc,complete:statStentSize(o.z),member,linked}];
+    overlap:!!o.ovc,complete:statStentSize(o.z),member,linked,overlapPartner:selectedPairs[String(o.sq)]}];
   }).sort(compare);
  }
 
  function resolveOverlapGraph(models){
   const graph=new Map(models.map(m=>[m,new Set()])),overlaps=[];
   const connect=(a,b)=>{graph.get(a).add(b);graph.get(b).add(a)};
-  const adjacent=(a,b,k)=>a.coverage[k]?.some(i=>b.coverage[k]?.some(j=>Math.abs(i-j)<=1));
-  const preferred=m=>m.k==="tr"&&m.target||m.k;
-  for(const [i,m] of models.entries()){
-   if(!m.overlap)continue;
-   const previous=models.slice(0,i).filter(p=>
-    !(m.k.startsWith("g_")&&m.k===p.k&&m.section&&p.section&&m.section!==p.section)&&
-    Object.keys(m.coverage).some(k=>adjacent(m,p,k)));
-   const p=previous.findLast(p=>preferred(m)===preferred(p)&&adjacent(m,p,preferred(m)))||previous.at(-1);
+  // The text timeline publishes the chosen pair; never choose a second
+  // partner from schematic coordinates or the displayed card number.
+  const byId=new Map(models.map(m=>[String(m.id),m]));
+  for(const m of models){
+   const p=byId.get(m.overlapPartner);
    if(p){connect(p,m);overlaps.push([p,m])}
   }
   for(const m of models)for(const b of m.member)
@@ -770,7 +767,7 @@ const STENT_MINI=(()=>{
    return {id:el?.dataset.seq,palette:paletteIndex(el),members:(el?.dataset.mem||"").split(","),stem,branch,main,side:b.bs,tech:b.tech||$(".bt",el)?.value,el,
     arteries:[...new Set([stem,main,b.bs])].filter(Boolean)};
   });
-  return resolveImplantRoutes(SEM.st||[],bifs,new Set(cards));
+  return resolveImplantRoutes(SEM.st||[],bifs,new Set(cards),SEM.overlap?.selected);
  }
  function labelOf(m){const b=m.member[0],role=b?roleOf(m,b):null;
   // genT has already published the actual protocol order (dataset.on).

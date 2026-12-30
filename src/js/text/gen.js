@@ -79,6 +79,17 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections,
  FX.push(()=>WIREPROJECT(wirePrefs,wireBasins,wireText));
  AS=null;SEM=SEMB();const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&(M.focus!=="syn"||SYT===null)?SYT??"":sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hepDose=num(SEM.op.hep),hep=Number.isFinite(hepDose)&&hepDose>0?SEM.op.hep:"",EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
 const B=SEM.bif.map(x=>Object.assign({},x)),inB=e=>{if(!e.bf)return-1;const b=bfOfE(e.el);return b?B.findIndex(x=>x.el===b):-1},fem=!on("male"),oks=on("oks");
+ const overlapApplied=new Map(),overlapCache=new WeakMap();
+ const overlapShape=e=>{
+  let v=overlapCache.get(e);
+  if(!v||v.iv!==e.ivp){
+   v={iv:e.ivp,shape:STENT_OVERLAP.implant(e,B[inB(e)]?.el.dataset.seq||"")};
+   overlapCache.set(e,v);
+  }
+  return v.shape;
+ };
+ SEM.overlap=STENT_OVERLAP.snapshot([],overlapApplied);
+
  // Semantic annotation is written only through FX for the real generation,
  // never by a hypothetical wizard-plan simulation. Text is never altered.
  const ownParts={o1:[],o2:[],o3:[],o4:[],o5:[],o6:[]};
@@ -977,7 +988,29 @@ const t=[],TSR=[],TKR=[],TAR=[];let CURS=null,OWNSCOPE=null,OWNOVERRIDE=null,OWN
 const ownedDevices=(phase,entries)=>phase+":"+JSON.stringify(entries.map(implantIdentity).sort());
 const ownPush=(key,text)=>{const prev=OWNOVERRIDE;OWNOVERRIDE=key;try{return t.push(text)}finally{OWNOVERRIDE=prev}};
 {const _p=t.push.bind(t);t.push=(...a)=>{a.forEach(x=>{_p(x);TSR.push(CURS);TKR.push(null);TAR.push({key:OWNOVERRIDE||OWNSCOPE&&OWNSCOPE+":"+String(CURS).replace(/^b\d+$/,"bif")+":"+(OWNPHASE||"body"),raw:x})});return t.length}}let prevSys="",catSys="",started=0,stSys=new Set(),pwK=null,nAll=0,wired=new Set(),WV=new Set(),EMB={};let PPD=null,GP0=0;const CTLX=s=>{const p=[DXB[s]?"":"диссекции",EMB[s]=="y"?"":"дистальной эмболизации"].filter(Boolean);return p.length?`, признаков ${p.join(", ")} нет.`:"."};const RW_=k=>started&&WV.has(k),WS=k=>{wired.add(k);WV.add(k)};
-const done=[],usedRecanRetries=new Set(),adj=(a,b)=>Object.keys(a).some(k=>b[k]&&a[k].some(x=>b[k].some(y=>Math.abs(x-y)<=1))),PSL=e=>{const g=[];$$(".es",e.el).forEach((x,i)=>{if(x.checked)g.push(i)});$$(".egb",e.el).forEach((x,i)=>{if(x.checked)g.push(i+.5)});return g.length?g:e.ix},ovFor=(e,strict)=>{if(!e.ovc)return null;if(e.ivp){const P=e.ivp,isM=e===P.M,c=done.filter(p=>p.ivp!==P&&((p.k==P.bs&&(()=>{const q=PSL(p),mn=Math.min(...q),mx=Math.max(...q);return isM?(mn<=P.Pp&&Math.abs(mx-P.Pp)<=1):(mn>P.Pp&&Math.abs(mn-P.Pd)<=1)})())||(isM&&p.k==P.bm)));return c.pop()||null}if(!e.ivp){const pp=done.filter(p=>p.ivp);if(pp.length){const P=pp[pp.length-1].ivp;if(e.k==P.bm&&P.M)return P.M;if(e.k==P.bs){const g=[];$$(".es",e.el).forEach((x,i)=>{if(x.checked)g.push(i)});$$(".egb",e.el).forEach((x,i)=>{if(x.checked)g.push(i+.5)});const mn=Math.min(...(g.length?g:e.ix));const r=mn<=P.Pp?P.M:P.S;if(r)return r}}}const c=cvr(e),cand=done.filter(p=>adj(c,cvr(p))),same=cand.filter(p=>tgt(p)==tgt(e)&&adj({[tgt(e)]:c[tgt(e)]||[]},{[tgt(e)]:cvr(p)[tgt(e)]||[]}));return(same.length||strict?same:cand).pop()||null},OI=["первым","вторым","третьим","четвертым","пятым","шестым","седьмым","восьмым","девятым","десятым","одиннадцатым","двенадцатым"],ovTxt=p=>p===done[done.length-1]?"с предыдущим стентом":OI[p.on]?(p.on==1?"со ":"с ")+OI[p.on]+" стентом":"с ранее имплантированным стентом";
+const done=[],usedRecanRetries=new Set(),PSL=STENT_OVERLAP.position;
+const overlapSites=(a,b)=>STENT_OVERLAP.common(overlapShape(a),overlapShape(b),true);
+function ovFor(e,strict){
+ if(!e.ovc)return null;
+ // Chronology chooses a previously implanted partner among physical contacts.
+ const candidates=done.filter(p=>overlapSites(e,p).length);
+ if(e.ivp){
+  const P=e.ivp,isMain=e===P.M;
+  return candidates.findLast(p=>p.ivp!==P&&((p.k===P.bs&&(()=>{
+   const q=PSL(p),mn=Math.min(...q),mx=Math.max(...q);
+   return isMain?mn<=P.Pp&&Math.abs(mx-P.Pp)<=1:mn>P.Pp&&Math.abs(mn-P.Pd)<=1;
+  })())||(isMain&&p.k===P.bm)))||null;
+ }
+ const priorInverse=done.findLast(p=>p.ivp)?.ivp;
+ if(priorInverse){
+  const P=priorInverse;
+  const preferred=e.k===P.bm?P.M:e.k===P.bs?(Math.min(...PSL(e))<=P.Pp?P.M:P.S):null;
+  if(preferred&&candidates.includes(preferred))return preferred;
+ }
+ const target=tgt(e),same=candidates.filter(p=>tgt(p)===target&&overlapSites(e,p).includes(target));
+ return (same.length||strict?same:candidates).at(-1)||null;
+}
+const OI=["первым","вторым","третьим","четвертым","пятым","шестым","седьмым","восьмым","девятым","десятым","одиннадцатым","двенадцатым"],ovTxt=p=>p===done[done.length-1]?"с предыдущим стентом":OI[p.on]?(p.on==1?"со ":"с ")+OI[p.on]+" стентом":"с ранее имплантированным стентом";
 // Failure history has no implant identity of its own. Explicit repeat belongs to that attempt.
 const brokenFailureText=(b,oc)=>{const first=!AS.has("СЛП");if(first)AS.add("СЛП");const w=b.ean?`в область ${gtype(b.k.slice(2))=="МКШ"?"":"дистального "}анастомоза ${sh(b.k)}`:`в ${oc?"зону окклюзии":"область стеноза"} ${b.ost?"устья и ":""}${spg(b.ix,b.k)} ${sh(b.k)}`;return`${first?"Стент с лекарственным покрытием (СЛП)":"СЛП"} ${b.n} ${b.z?zs(b.z):"___"} мм провести ${w} не удалось. При визуальном осмотре отмечается деформация ячеек стента, в связи с чем его повторное использование невозможно.`};
 const repeatFailure=(b,cell)=>{const d=PRESSURES.normDia(b.repeatD||""),p=PRESSURES.normalize(b.repeatP||"");if(!b.bfFailure||!d||!p)return"";
@@ -1047,7 +1080,7 @@ const dxContext=(e,sb,tail)=>{
  const place=chosen==="auto"?autoPlace:manual?{kind:"edge",edge:manual}:chosen.startsWith("ostium:")?{kind:"ostium",k:chosen.slice(7)}:chosen==="segment"?{kind:"segment"}:null;
  // Only an explicit compatible edge choice may supersede an existing ambiguous overlap partner.
  // An absent/rejected overlap remains absent; the ordinary overlap resolver is otherwise unchanged.
- const finalOverlap=manual&&e.ovc&&overlap?manual.p:overlap;
+ const finalOverlap=manual&&e.ovc&&overlap&&overlapSites(e,manual.p).length?manual.p:overlap;
  const autoLabel=auto?auto.label+" (авто)":ostium?"Устье · "+dxNm(ostium)+" (авто)":chosen==="none"?"Авто: не уточнено":"Не уточнять";
  const ui=[{value:"auto",label:autoLabel},...options];if(autoPlace||chosen==="none")ui.push({value:"none",label:"Не уточнять"});
  return {prev:place?.kind==="edge"?place.edge.p:null,number:place?.kind==="edge"?place.edge.number:null,branch:place?.kind==="edge"?place.edge.k:place?.k||null,edge:place?.kind==="edge"?place.edge.edge:null,mode:place?.kind||"none",place,overlap:finalOverlap,ui,chosen,invalid};
@@ -1063,7 +1096,7 @@ const dxLead=(e,sb,tail)=>{
  else if(p?.kind==="segment")where=" "+loc(e);
  return "На ангиограмме"+where+" визуализируются "+dxPh(d)+", в связи с чем ";
 };
-const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
+const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;if(pv)overlapApplied.set(STENT_OVERLAP.id(e),STENT_OVERLAP.id(pv));e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
 const kkA=e=>e.tr1?e.tb:e.xt?e.xb:e.k,mArt=()=>{let b0=0;for(let i=t.length-1;i>=0;i--){if(/^(Далее, |Через ранее установленный)/.test(String(t[i]||""))){b0=i;break}}return new Set(done.filter(e=>e._ti!=null&&e._ti>=b0).map(kkA)).size>1},inA=e=>{const k=kkA(e);return mArt()&&!k.startsWith("g_")?" в "+(k=="tr"?"стволе "+tgn("L"):sh(k)):""};
 /* постдилатация: стенты объединяются по баллону (NC + диаметр), давление — общий диапазон;
    несколько баллонов — одной фразой; разница диаметров ≥ 0,5 мм — с третями */
@@ -1564,6 +1597,7 @@ if(G.L.length==1){const e=G.L[0],f=e.fc,kk=kkOf(e);t.push(`${pwOf(kk)?"Выпо�
 const ks=G.L.map(kkOf),np=ks.filter(k=>!pwOf(k)),rs=[...new Set(G.L.map(e=>R_(e.fc)))],one=rs.length==1;t.push(`${np.length?`Проводник для измерения давления ${np.length>1?"поочерёдно проведен в дистальные отделы "+j(np.map(sh)):"проведен в дистальный отдел "+sh(np[0])}, выполнено`:"Выполнено"} контрольное измерение ${nm} после стентирования (${G.L.map(e=>`${sh(kkOf(e))} – ${e.fc.v}${!one&&R_(e.fc)?", "+R_(e.fc):""}`).join(one?", ":"; ")}${one&&rs[0]?"; "+rs[0]:""}).`)})}}
 if(controlOrder)performedSteps.push(u);CURS=null;OWNSCOPE=null;if((!nx||SYc(nx)!=s)&&!ENDX.has(s))endSys(s);else if(!u.ffr&&nx?.ffr&&!C2.slice(ci+1).some(x=>!x.ffr&&SYc(x)==s)){const U=controlUnits(s),n_=anomalous?U.flatMap(x=>x.L.concat(x.X||[])).filter(e=>!e.bap&&!e.fail&&!e.recan&&done.includes(e)).length:U.filter(x=>!x.bap).reduce((a,x)=>a+x.L.length+(x.X||[]).length,0);if(JS[s]&&n_)CURS="iv";if(JS[s]&&n_)t.push(ivc(aOrd(uniq(U.filter(x=>!x.bap).flatMap(ivKeys))),n_));CURS=null;if(n_)t.push(`Позиционирование и раскрытие ${PLF(n_,"стента","стентов")} адекватное.`);posD[s]=1}}finally{if(record)record.push(...t.slice(at))}});
 OWNSCOPE=null;Object.keys(PDQ).forEach(flushPD);
+SEM.overlap=STENT_OVERLAP.snapshot(E.map(overlapShape),overlapApplied);
 // A treated interanastomotic site can be the only lesion in a sequential graft.
 const seqHasLesion=(k,min=1)=>k.startsWith("g_")&&!!(SQ(k.slice(2))?.L.some(x=>x.oc||x.sv>=min||x.av>=min));
 const E0=EA.filter(e=>!(dxR(e)&&!(()=>{try{const r_=row(e.k);if(!r_)return false;const o_=R(r_);return o_.v.some(v=>v!=null&&v>=70)||!!o_.occ||!!o_.th||seqHasLesion(e.k,70)}catch(_){return false}})())&&!(e.bap&&(()=>{const r_=row(e.k);if(!r_)return false;const o_=R(r_);return !LES(o_).length&&!isOc(o_)&&!(e.k.startsWith("g_")&&!isNaN(o_.va))&&!seqHasLesion(e.k)})())),keys=uniq([...(E0.length?E0:EA)].sort((a,b)=>hscore(a)-hscore(b)).map(e=>e.k));
