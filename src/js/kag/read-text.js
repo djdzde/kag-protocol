@@ -112,7 +112,7 @@ let torPrefix=ti.length===3?"на всём протяжении "+tor:localTor?t
 if(localTor&&it.length){
  // A linked lesion may start before its first numeric field. An ostial
  // descriptor precedes local thirds; equal starts retain clinical findings first.
- const start=x=>x.loc.startsWith("от устья")?-1:x.grp==="s"?x.ix[0]:x.key;
+ const start=x=>x.loc.startsWith("от устья")?-1:(x.grp==="s"||x.grp==="c")?x.ix[0]:x.key;
  torGroups.forEach(g=>it.push({key:g[0],ix:g,loc:torLoc(g),rest:" "+tor,grp:"tor"}));
  it.sort((x,y)=>start(x)-start(y)||(x.grp==="tor")-(y.grp==="tor"));
  torPrefix="";
