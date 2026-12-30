@@ -62,6 +62,13 @@ function GpTimiPin(d,plan,k){
  if(target)target.value=k||"";
  if(route)route.value=k&&plan?.routes[k]||"";
 }
+// Both the ACS checkbox and the saved event's remove button clear the same
+// optional assessment. Do not generate a nested change/update when deleting
+// from the event card: ch() commits the whole deletion, including order, once.
+function clearPrimaryGpTimi(d){
+ const f=$(".gptimi",d);if(f)f.value="";
+ GpTimiPin(d,null,"");
+}
 
 function EVADD(t_,k,ix){const d=document.createElement("div");d.className="evt";d.dataset.t=t_;d.dataset.seq=++SEQ;
 if(t_=="ta"){const ks=SRL().filter(x=>!x.classList.contains("hid")).map(x=>x.dataset.k),EL=(window.EVL||[]).filter(x=>x.prim||(x.d&&x.d.isConnected)),last=EL.filter(x=>x.t=="ta").pop(),k0=k||(last&&last.k)||ks.find(q=>{const r_=row(q);return r_&&R(r_).occ})||ks[0]||"pm";
@@ -231,10 +238,10 @@ if(D.gptimi!=null)ch((x,sr)=>{const d=x.prim?$(".acs",sr):x.d,f=$(".gptimi",d),w
 if(D.gptarget)ch((x,sr)=>{if(x.gpPlan?.choices.includes(D.gptarget))GpTimiPin(x.prim?$(".acs",sr):x.d,x.gpPlan,D.gptarget)});
 if(D.egd)ch((x,sr)=>{(x.prim?$(".gpd",sr):$(".gpd",x.d)).value=D.egd});
 if(D.evback)ch(x=>{x.el.value="";const f=GpTimiPlaceField(x);if(f)f.value="";return "close"});
-if(D.evdel)ch((x,sr)=>{if(x.prim){if(x.t=="ta"){$(".thr2",sr).value="";x.el.value=""}else{const c=$(".gp",sr);if(c.checked)c.click();x.el.value=""}}else x.d.remove();return "close"})});
+if(D.evdel)ch((x,sr)=>{if(x.prim){if(x.t=="ta"){$(".thr2",sr).value="";x.el.value=""}else{const d=$(".acs",sr);$(".gp",d).checked=false;clearPrimaryGpTimi(d);x.el.value=""}}else x.d.remove();return "close"})});
 document.addEventListener("input",e=>{const t=e.target,p=$("#evpop");if(!p||!p.contains(t)||!t.dataset.nf)return;const id=p.dataset.id,x=(window.EVL||[]).find(z=>z.id==id);if(!x||!x.d)return;const h=$("."+t.dataset.nf,x.d);if(h){h.value=t.type=="checkbox"?(t.checked?"1":""):t.value;PRESSURES.edit(h,e)}if(t.dataset.ck&&t.value.trim()){const c=$(`input[type=checkbox][data-nf="${t.dataset.ck}"]`,p),h2=$("."+t.dataset.ck,x.d);if(c&&!c.checked)c.checked=true;if(h2)h2.value="1"}if(t.classList.contains("nrv")&&t.value.trim()){const c=$(`[data-nf="d_${t.dataset.nf.slice(2)}"]`,p);if(c&&!c.checked){c.checked=true;const h2=$(".d_"+t.dataset.nf.slice(2),x.d);if(h2)h2.value="1"}}upd();const pv=$(".pvw",p);if(pv)pv.textContent=(window.EVTXT||{})[id]||""});
 document.addEventListener("change",e=>{const t=e.target,p=$("#evpop");if(!p||!p.contains(t))return;if(t.matches(".gp-timi-target"))ch((x,sr)=>{if(x.gpPlan?.choices.includes(t.value)||t.value==="")GpTimiPin(x.prim?$(".acs",sr):x.d,x.gpPlan,t.value)});else if(t.matches(".acsel"))ch(()=>{});else if(t.matches(".evks"))ch(x=>{$(".evk",x.d).value=t.value});if(t.matches(".evms")){const id_=p.dataset.id,x=(window.EVL||[]).find(z=>z.id==id_);if(!x)return;$(".evm",x.d).checked=false;const dj=(window.DEADJ||{})[id_];if(t.checked&&!dj){const y=EVADD("de",x.k);upd();const a_=(window.EVBY||{})[y.id],b_=(window.EVBY||{})[id_];if(a_&&b_)stMove(a_,b_,false,false,true)}else if(!t.checked&&dj){const dd=$(`#evts .evt[data-seq="${dj.slice(1)}"]`);if(dd)dd.remove();$$(`#evts .evt[data-t=gp][data-nrof="${dj}"]`).forEach(g=>g.remove())}upd();setTimeout(()=>EVPOP(id_),0)}});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){const p=$("#evpop");if(p)p.remove()}})}
-document.addEventListener("change",e=>{if(e.target.matches(".acs .gp")&&!e.target.checked){const d=e.target.closest(".acs"),f=$(".gptimi",d);if(f)f.value="";GpTimiPin(d,null,"")}},true);
+document.addEventListener("change",e=>{if(e.target.matches(".acs .gp")&&!e.target.checked)clearPrimaryGpTimi(e.target.closest(".acs"))},true);
 
 document.addEventListener("click",e=>{const t=e.target;if(t.matches("#evpop.ivpop [data-f=dia]")&&t.selectionStart===t.selectionEnd)t.select()});
