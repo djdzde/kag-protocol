@@ -5,8 +5,9 @@ const ClinicalExport=(()=>{
  const diagnostic=id=>id==="o1"||id==="o3";
  const field=id=>$("#"+id);
  const diagnosisMode=()=>on("stent")&&on("st2")?(on("nkg")?"pci":"combined"):"separate";
- const scope=()=>JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent")]);
- const guarded=()=>KAGAnatomy.hasRecords()||pendingActualOstium();
+ const scope=()=>JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent"),GpTimiInputs().map(x=>[x.id,x.grade])]);
+ const anatomyGuarded=()=>KAGAnatomy.hasRecords()||pendingActualOstium();
+ const guarded=()=>anatomyGuarded()||GpTimiInputs().length>0;
  let proof=null,staged=null,generation=0,signature=null,legacy={occ:[],pciOnly:false,combined:false};
  function start(){staged=null;proof=null}
  function stage(data,occ,pciOnly,combined){
@@ -40,10 +41,11 @@ const ClinicalExport=(()=>{
  const missingDiag=e=>e?.closest?.("#arts .row")||e===field("dom")||e?.querySelector?.("#frk,#mrk");
  function reason(id,{native=false}={}){
   if(!ids.includes(id))return unverified;
-  const f=field(id),protect=guarded();
+  const f=field(id),protect=anatomyGuarded(),isDiag=diagnostic(id),mode=diagnosisMode(),combined=id==="o2"&&mode==="combined";
   const needsReview=!!f?.dataset.anomalyManual&&f.classList.contains("manual-text-conflict");
+  const pendingGp=GpTimiInputs().length&&(!proof||proof.scope!==scope()||!proof.gpPending||proof.gpPending.length);
+  if(pendingGp&&(!isDiag||mode!=="separate"||proof?.pciReferences.includes(id)))return GP_TIMI_NOTICE;
   if(!protect)return needsReview?review:historical(id,native);
-  const isDiag=diagnostic(id),mode=diagnosisMode(),combined=id==="o2"&&mode==="combined";
   if(!proof||proof.scope!==scope()||!proof.valid)return unverified;
   if(isDiag&&mode!=="separate")return onlyDiagnostic;
   if(!isDiag&&proof.rare)return KAG_RARE_PCI_NOTICE+(mode!=="separate"?" "+onlyDiagnostic:" Скопируйте КАГ или заключение отдельно.");

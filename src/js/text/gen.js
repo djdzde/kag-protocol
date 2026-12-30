@@ -221,7 +221,7 @@ const exportProof={
  valid:!anomalyGraph||anomalyGraph.ok&&anomalyLines.length===anomalyGraph.records.length,
  rare:diagnosticOnly,occ:occDraft,findings:findingDraft.length>0,procedure:false,routeIssue:"",
  missingSyntax:on("synon")&&!syntaxScoreEntered(SYV),
- pciReferences:[]
+ pciReferences:[],gpPending:GpTimiInputs().map(x=>x.id)
 };
 FX.push(()=>{ClinicalExport.stage(exportProof,RLZ(occDraft),NK,ST2)});
 if(document.querySelector('.draft14')){
@@ -296,7 +296,14 @@ const stopRarePCI=()=>{
  FX.push(()=>{window.EVTXT={};window.SEGS={};window.SEGSC={};window.SEGBF={}});
  put("o2",ST2?GEN.o1:"");put("o4","");put("o5","");put("o6","");
 };
-if(!EA.length){if(anomalous)writeDiagnosis(on("stent")?factualKagHeader:h,false);if(diagnosticOnly)stopRarePCI();else{put("o2","");put("o4","");put("o5","");put("o6","")}return}
+if(!EA.length){FX.push(()=>{const implants=$$(".srow .ent,.srow .bent").length;
+ // Turning PCI off is not a deletion. Deleted last implant, however,
+ // invalidates the previously pinned observation even when PCI auto-turns off.
+ if(implants&&!on("stent"))return;
+ for(const x of GpTimiInputs(!!implants)){
+ const d=GpTimiElement(x.id);
+ if(d)GpTimiPin(d,null,"");
+ }});if(anomalous)writeDiagnosis(on("stent")?factualKagHeader:h,false);if(diagnosticOnly)stopRarePCI();else{put("o2","");put("o4","");put("o5","");put("o6","")}return}
 const putSeparate=(id,text)=>put(id,diagnosticOnly?"":LS.pz?.lvga?mammaryMentions()(text):text);
 {const PAPS=$$("#evts .evt[data-t=pf]").filter(d=>($(".t_pap",d)||{}).value=="1"&&row(($(".evk",d)||{}).value)),RA=$$("#evts .evt[data-t=ra]").some(d=>row(($(".evk",d)||{}).value)),n=E.length+PAPS.length,nm=k=>k=="tr"?"ствол ЛКА":k.startsWith("g_")?gNm(k.slice(2),0,1):BNm(k),ks=uniq([...E].sort((a,b)=>hscore(a)-hscore(b)).map(e=>e.k)),md=[];const ctl=[on("ivus")?"ВСУЗИ":"",on("oct")?"ОКТ":""].filter(Boolean),msr=[on("frk")&&MVAL("ФРК")?"ФРК":"",on("mrk")&&MVAL("МРК")?"МРК":""].filter(Boolean);
 const nm2=k=>k=="tr"?"ствола ЛКА":k.startsWith("g_")?gNm(k.slice(2),1,1,!!gRightTarget()&&gtype(k.slice(2))==="МКШ"):BNm(k),NN=(()=>{const a=uniq([...E].sort((x,y)=>hscore(x)-hscore(y)).flatMap(e=>{const P=e.tr1?[e.k,e.tb]:e.xt&&e.xb?[e.k,e.xb]:[e.k];if(P.length<2)return[nm2(e.k)];if(TSPL(e,E))return[nm2(e.k),e.tr1?nm2(e.tb):BNm(e.xb)];return[e.tr1?(e.k=="tr"?"ствола ЛКА-":sh(e.k)+"-")+ag(e.tb).n:nm2(e.k)+"-"+BNm(e.xb)]}));return a.concat(PAPS.map(d=>nm2($(".evk",d).value))).filter((x,i,A_)=>A_.indexOf(x)==i)})(),w=NUMF(n,"стент","стента","стентов");
@@ -326,12 +333,21 @@ const LK=e=>isNaN(e.o)?1000+e.sq:e.o,tgt=e=>e.bfSideRoute?e.bfSideRoute.side:e.t
 // A recorded grade needs a physical vessel. The shared IV infusion itself is
 // not an angiographic observation and must not overwrite a coronary basin.
 const gpPlans=new Map(),eventOrder=e=>Number.isFinite(e.m)?e.m:1000+Number(e.seq);
-const timiKey=k=>!!k&&!!row(k)&&arteryAvailable(k)&&!!routeOf(k);
+const timiKey=k=>!!k&&!!row(k)&&vis(k)&&arteryAvailable(k)&&!!routeOf(k);
+// Identity follows the actual physical path and ostium, not the next stent
+// or a renamed basin. A lost pin stays unresolved until the operator chooses.
+const gpRouteIdentity=k=>{const a=KAGAnatomy.live().arteries?.[k];
+ return JSON.stringify([k,a?.path||[],KAGAnatomy.ostiumKey(a?.ostium),routeOf(k)?.startsWith("G")?routeOf(k):""])};
+const gpPlan=(id,grade,choices,pin,pinnedRoute)=>{
+ const routes=Object.fromEntries(choices.map(k=>[k,gpRouteIdentity(k)]));
+ const target=grade!=null&&pin&&choices.includes(pin)&&routes[pin]===pinnedRoute?pin:null;
+ if(grade!=null&&pin&&!target)FX.push(()=>{const live=GpTimiElement(id);if(live)GpTimiPin(live,null,"")});
+ gpPlans.set(id,{grade,target,choices,routes});
+};
 if(oks)for(const [k,a] of Object.entries(ACS)){
- const grade=GpTimiGrade(a.gptimi);if(a.gp&&grade!=null)
-  gpPlans.set("gp-"+k,{grade,target:timiKey(k)?k:null,choices:[]});
+ if(a.gp)gpPlan("gp-"+k,GpTimiGrade(a.gptimi),timiKey(k)?[k]:[],a.gptarget,a.gproute);
 }
-const gpEvents=SEM.ev.filter(e=>e.t==="gp"&&GpTimiGrade(e.g("gptimi"))!=null);
+const gpEvents=SEM.ev.filter(e=>e.t==="gp");
 if(gpEvents.length){
  const targets=e=>uniq([e.k,e.tr1?e.tb:e.xt?e.xb:null].filter(timiKey)),steps=EA.filter(e=>!e.fail&&!e.recan).map(e=>({order:LK(e),keys:targets(e)}))
  .concat(SEM.ev.filter(e=>e.ok&&["nr","de","ta","pf","ra"].includes(e.t)&&timiKey(e.k)).map(e=>({order:eventOrder(e),keys:[e.k]})))
@@ -341,7 +357,7 @@ if(gpEvents.length){
   const grade=GpTimiGrade(e.g("gptimi")),placed=Number.isFinite(e.m),order=eventOrder(e),link=e.d.dataset.nrof;
   if(link){
    const src=SEM.ev.find(z=>"x"+z.seq===link&&z.ok&&["nr","de"].includes(z.t));
-   gpPlans.set("x"+e.seq,{grade,target:src&&timiKey(src.k)&&eventOrder(src)<=order?src.k:null,choices:[]});
+   gpPlan("x"+e.seq,grade,src&&timiKey(src.k)&&eventOrder(src)<=order?[src.k]:[],e.g("gptarget"),e.g("gproute"));
    continue;
   }
   const after=stages.findLast(x=>x<order)??-Infinity,before=stages.find(x=>x>order)??Infinity;
@@ -358,8 +374,7 @@ if(gpEvents.length){
    eligible=eligible.slice(Math.max(lo,0),hi+1);
   }
   const choices=uniq(eligible.flatMap(x=>x.keys)).sort((a,b)=>(RK[a]??999)-(RK[b]??999));
-  const manual=e.g("gptarget");
-  gpPlans.set("x"+e.seq,{grade,choices,target:manual?(choices.includes(manual)?manual:null):choices.length===1?choices[0]:null});
+  gpPlan("x"+e.seq,grade,choices,e.g("gptarget"),e.g("gproute"));
  }
 }
 const gpControl=[...gpPlans.values()].some(p=>p.target),controlOrder=chronologic||gpControl;
@@ -1314,6 +1329,10 @@ if(anomalyRouteIssue){
  pciBody="";cellOffsets.length=0;ownPciOffsets.length=0;
  for(const k of Object.keys(EVTXT))delete EVTXT[k];
 }
+// Only a directly observed grade in the actual sequence qualifies for
+// export. A renderer fallback or a plan that was never performed is pending.
+exportProof.gpPending=exportProof.gpPending.filter(id=>!appliedGp.has(id)||anomalyRouteIssue);
+for(const [id,p] of gpPlans)p.pending=exportProof.gpPending.includes(id);
 exportProof.routeIssue=anomalyRouteIssue;
 exportProof.procedure=!!(!diagnosticOnly&&!anomalyRouteIssue&&started&&pciBody.trim());
 const op_=anomalyRouteIssue?"":formatBody(pciBody)+"\n\n"+commonTail;

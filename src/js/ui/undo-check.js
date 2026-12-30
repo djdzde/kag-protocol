@@ -93,7 +93,7 @@ $$("#arts .row:not(.grow)").forEach(r=>{if(r.classList.contains("hid")||r.hidden
 if(on("stent"))(window.EVL||[]).filter(x=>x.t=="pf"&&x.keep).forEach(x=>{const el=$(`#stline .mb.ev[data-seq="v-${x.id}"]`);if(el)add(el,`Перфорация ${BNm(x.k)}: на ангиограмме сохраняется экстравазация контраста`)});
 if(on("stent"))(window.EVL||[]).filter(x=>x.t=="nr"&&x.fin!=null&&x.fin<3).forEach(x=>{const el=$(`#stline .mb.ev[data-seq="v-${x.id}"]`);if(el){const revised=(window.EVL||[]).some(e=>e.gpPlan?.target===x.k),flow=["0","I","II"][x.fin],name=x.nk=="sf"?"Slow-flow":"No-reflow";
 add(el,revised?`${name} ${BNm(x.k)}: кровоток после этого этапа TIMI ${flow}`:`${name} ${BNm(x.k)}: итоговый кровоток TIMI ${flow} — так и будет в протоколе («На контрольной ангиограмме … TIMI ${flow}»)`)}});
-if(on("stent"))(window.EVL||[]).filter(x=>x.gpPlan&&!x.gpPlan.target).forEach(x=>{const el=$(`#stline .mb.ev[data-seq="v-${x.id}"]`);if(el)add(el,"IIb/IIIa: финальный TIMI не учтён, уточните артерию или место события на ленте")});
+if(on("stent"))(window.EVL||[]).filter(x=>x.gpPlan?.grade!=null&&(!x.gpPlan.target||x.gpPlan.pending)).forEach(x=>{const el=$(`#stline .mb.ev[data-seq="v-${x.id}"]`);if(el)add(el,GP_TIMI_NOTICE)});
 if(on("stent")){const C=[];if($$(".srow:not(.hid) .dxc").length)C.push("диссекция");if($("#evts .evt[data-t=pf]"))C.push("перфорация");if($("#evts .evt[data-t=nr]"))C.push("no-reflow / slow-flow");if($("#evts .evt[data-t=ca]"))C.push("остановка кровообращения");const dp=$("#dep");if(C.length&&dp&&!/ОРИТ/i.test(dp.value||""))add(dp,`Осложнения (${C.join(", ")}), а перевод — в «${(dp.value||"отделение").trim()}»: проверьте, не в ОРИТ ли`)}
 if(on("stent")){
  const valid=pciAccessPlan().exchanges;
