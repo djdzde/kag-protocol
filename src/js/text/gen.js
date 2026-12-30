@@ -554,10 +554,10 @@ function preT1(entries){
  const affected=new Set(recanalized.flatMap(e=>chronicOf(e).map(hit=>hit.k)));
  const other=all.filter(e=>!recanalized.includes(e)&&Object.keys(cvr(e)).some(k=>affected.has(k)));
  const phases=other.length?[recanalized,all.filter(e=>!recanalized.includes(e))]:[all];
- return phases.map((phase,i)=>describePrePhase(phase,other.length>0&&i===0,other.length>0&&i===1)).join(" ");
+ return phases.map((phase,i)=>describePrePhase(phase,other.length>0&&i===0,other.length>0&&i===1,i===0&&other.length?phases[1]:[])).join(" ");
 }
 
-function describePrePhase(all,onlyRecanalized,afterRecanalization){
+function describePrePhase(all,onlyRecanalized,afterRecanalization,laterPhase=[]){
  // Лента хранит карточки этапа, а текст объединяет одинаковые БК внутри этапа.
  const primary=new Map(),pre2=new Map();
  for(const e of all){
@@ -569,21 +569,43 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization){
   if(pair)pre2.set(bi,pair);
  }
  for(const bi of pre2.keys())bifPre2Used.add(bi);
- const second=e=>{const f=pbOf(e);return (f===e||f.bfFailure)&&pre2.get(inB(e))||(String(f.b2||"").trim()?[pdSize(f.b2),pdNumber(f.q2)]:null)};
+ const second=(e,groups=pre2)=>{const f=pbOf(e);return (f===e||f.bfFailure)&&groups.get(inB(e))||(String(f.b2||"").trim()?[pdSize(f.b2),pdNumber(f.q2)]:null)};
+ const stepsOf=(e,groups=pre2)=>{
+  const f=pbOf(e),b=pdSize(f.b),steps=[[b,pdNumber(f.q)]];
+  const extra=second(e,groups),bi=inB(e);
+  // Two explicitly entered identical group balloons are one two-device action.
+  // Keep the group key so participants share it, but neighboring stents/groups cannot absorb it.
+  if((f===e||f.bfFailure)&&groups.has(bi)&&extra[0]===b&&extra[1]===steps[0][1])
+   return {e,steps:[{d:b,p:extra[1],key:JSON.stringify([b,extra[1],"bif2",bi]),twice:true}]};
+  if(extra)steps.push(extra);
+  return {e,steps:[...new Map(steps.map(([d,p])=>[JSON.stringify([d,p]),{d,p,key:JSON.stringify([d,p])}])).values()]};
+ };
  const pending=all.map(e=>{
   const f=pbOf(e),b=pdSize(f.b);
   if(!primary.has(b))primary.set(b,[]);
   primary.get(b).push(e);
   if(e.brk?.length&&e.pB==null)e.pB=f.b;
-  const steps=[[b,pdNumber(f.q)]];
-  const extra=second(e),bi=inB(e);
-  // Two explicitly entered identical group balloons are one two-device action.
-  // Keep the group key so participants share it, but neighboring stents/groups cannot absorb it.
-  if((f===e||f.bfFailure)&&pre2.has(bi)&&extra[0]===b&&extra[1]===steps[0][1])
-   return {e,steps:[{d:b,p:extra[1],key:JSON.stringify([b,extra[1],"bif2",bi]),twice:true}]};
-  if(extra)steps.push(extra);
-  return {e,steps:[...new Map(steps.map(([d,p])=>[JSON.stringify([d,p]),{d,p,key:JSON.stringify([d,p])}])).values()]};
+  return stepsOf(e);
  });
+ // Predict the unchanged later phase's actual device keys without consuming
+ // group state. A co-treated non-CTO coordinate need not be named twice for
+ // an identical later BK application; different sizes/pressures stay distinct.
+ const laterPre2=new Map(),laterCoverage=new Map();
+ for(const e of laterPhase){
+  const f=pbOf(e),bi=inB(e);
+  if(e!==f&&!f.bfFailure||bi<0||bifPre2Used.has(bi))continue;
+  const pair=bifPre2ByGroup.has(bi)?bifPre2ByGroup.get(bi):f.bfFailure&&f.b2?[pdSize(f.b2),pdNumber(f.q2)]:bfPre2Values(B[bi].el);
+  if(pair)laterPre2.set(bi,pair);
+ }
+ for(const e of laterPhase)for(const step of stepsOf(e,laterPre2).steps){
+  if(e.sqx)continue; // named sequential graft coordinates are not ordinary thirds
+  if(!laterCoverage.has(step.key))laterCoverage.set(step.key,new Map());
+  const by=laterCoverage.get(step.key);
+  for(const [k,ix] of Object.entries(cvr(e))){
+   if(!by.has(k))by.set(k,new Set());
+   ix.forEach(i=>by.get(k).add(i));
+  }
+ }
  const order=L=>Math.min(...L.map(LK));
  for(const L of [...primary.values()].sort((a,b)=>order(a)-order(b))){
   const ds=uniq(L.flatMap(e=>{const f=pbOf(e),extra=second(e);return [pdSize(f.b),...(extra?[extra[0]]:[])]}));
@@ -597,7 +619,7 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization){
   // При встречном порядке двух БК нельзя объединить все их применения в одну запись.
   const step=(ordered.find(x=>!later.has(x.steps[0].key))||ordered[0]).steps[0];
   const batch=active.filter(x=>x.steps[0].key===step.key);
-  const target=preTarget(batch.map(x=>x.e),onlyRecanalized,afterRecanalization);
+  const target=preTarget(batch.map(x=>x.e),onlyRecanalized,afterRecanalization,true,laterCoverage.get(step.key));
   sequence.push({step,...target});
   // Record only actual group participants in this structured predilatation
   // step. Even if the clinical phrase merges neighboring implants, their
@@ -666,7 +688,7 @@ function standaloneBifPre(e){
   :prePhrase(targetText,{d,p},{d:pdSize(d2),p:pdNumber(p2)});
 }
 
-function preTarget(all,onlyRecanalized,afterRecanalization,describeLinks=true){
+function preTarget(all,onlyRecanalized,afterRecanalization,describeLinks=true,deferredCoverage){
 const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
  const m={};
  for(const e of all){
@@ -801,7 +823,19 @@ if(chronic.length){
  }
  const hit=chronic[0],ix=uniq(chronic.filter(x=>x.k===hit.k).flatMap(x=>x.ix)).sort();
  const isOther=(k,i)=>!chronic.some(h=>h.k===k&&h.ix.includes(i))&&["stenosis","rs","oc","thrombus"].includes(kindAt(k,i));
- const sameSite=st.length===1&&st[0].k===hit.k&&st[0].ix.every(i=>ix.includes(i))&&(!describeLinks||!Object.entries(m).some(([k,cv])=>[...cv].some(i=>isOther(k,i))));
+ // onlyRecanalized intentionally narrows the legacy source/site map to
+ // CTO hits. That map must stay intact for kissing provenance, but the
+ // clinical sentence must also retain the confirmed, actually covered
+ // non-CTO coordinates of this same physical balloon step.
+ const narrativeCoverage=new Map(Object.entries(m).map(([k,cv])=>[k,new Set(cv)]));
+ if(describeLinks&&onlyRecanalized)for(const e of all)for(const [k,cv] of Object.entries(cvr(e))){
+  for(const i of cv)if(isOther(k,i)&&!deferredCoverage?.get(k)?.has(i)){
+   if(!narrativeCoverage.has(k))narrativeCoverage.set(k,new Set());
+   narrativeCoverage.get(k).add(i);
+  }
+ }
+ const legacySame=st.length===1&&st[0].k===hit.k&&st[0].ix.every(i=>ix.includes(i));
+ const sameSite=legacySame&&(!describeLinks||![...narrativeCoverage].some(([k,cv])=>[...cv].some(i=>isOther(k,i))));
  if(sameSite){
   const site=hit.o.oost?"устья "+sh(hit.k):spg(ix,hit.k)+" "+sh(hit.k);
   return {target:"реканализированного участка "+site+(hit.o.ocs||hit.o.ocx?" в ранее установленном стенте":""),site:JSON.stringify([[hit.k,ix]])};
@@ -809,7 +843,7 @@ if(chronic.length){
  if(describeLinks){
   const by=new Map();
   for(const h of chronic){if(!by.has(h.k))by.set(h.k,new Set());h.ix.forEach(i=>by.get(h.k).add(i))}
-  const others=Object.entries(m).flatMap(([k,cv])=>[...cv].sort().filter(i=>isOther(k,i)).map(i=>({k,i,type:kindAt(k,i)})));
+  const others=[...narrativeCoverage].flatMap(([k,cv])=>[...cv].sort().filter(i=>isOther(k,i)).map(i=>({k,i,type:kindAt(k,i)})));
   if(others.length||by.size>1){
    const rec=[...by].map(([k,ix])=>{const o=R(row(k)),where=o.oost?"устья "+sh(k):spg([...ix].sort(),k)+" "+sh(k);return "реканализированного участка "+where+(o.ocs||o.ocx?" в ранее установленном стенте":"")});
    const extra=[];
@@ -817,7 +851,7 @@ if(chronic.length){
     const loc=spg(others.filter(x=>x.k===k&&x.type===type).map(x=>x.i),k)+" "+sh(k);
     extra.push(({stenosis:"стеноза ",rs:"рестеноза в стенте ",oc:"зоны окклюзии ",thrombus:"участка тромбоза в ранее установленном стенте "})[type]+loc);
    }
-   return {target:j(rec.concat(extra)),site,sourceSite};
+   return {target:j(rec.concat(extra)),site,sourceSite:onlyRecanalized&&legacySame?JSON.stringify([[hit.k,ix]]):sourceSite};
   }
  }
  return {target:j(st.map(place)),site};
