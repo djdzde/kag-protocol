@@ -135,7 +135,10 @@ const KAG_ANOMALY_UI=(()=>{
   if(e.newState==="open"){
    draft=KAGAnatomy.snapshot().map(toDraft);selected=new Set(KAGAnatomy.catheterized());if(!draft.length)draft.push(blank());
    index=0;message();render();
-  }else{draft=[];selected.clear();index=0}
+  }else{
+   if(menu.contains($("#accpop")))window.closeCatalogPicker?.();
+   draft=[];selected.clear();index=0
+  }
  });
  menu.addEventListener("toggle",place);
  window.addEventListener("resize",place);

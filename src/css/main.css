@@ -1072,7 +1072,7 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 #accpop[popover]{inset:auto;margin:0;box-sizing:border-box;max-width:calc(100vw - 8px)}
 #kag-access-editor select[data-access-context]{appearance:auto}#kag-access-editor select[data-access-context]::picker(select){appearance:auto}
 
-#accpop.access-menu .aci{white-space:normal;overflow-wrap:anywhere;align-items:flex-start}#accpop.access-menu .acg{flex:none}
+#accpop.access-menu .aci,#kag-anomaly-editor #accpop .aci{white-space:normal;overflow-wrap:anywhere;align-items:flex-start}#accpop.access-menu .acg{flex:none}
 
 #accpop .ace.hl{outline:2px solid var(--acc);outline-offset:-2px}
 
