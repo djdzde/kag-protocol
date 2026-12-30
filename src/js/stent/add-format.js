@@ -110,12 +110,19 @@ document.addEventListener("change",event=>{
  e.dataset.kissSwap="0";kissPaint(e);
 });
 
+// The ordinary and 16A panels have identical controls, but the latter has
+// separate case-local fields. Stage 16B owns the clinical consumption.
+function stentPostPanel(draft=false){
+ const name=c=>draft?"bpst-"+c:c;
+ return `<div class="eg g-post${draft?" bpost":""}"><span class="cap">Постдилатация<button class="pb2a" type="button" tabindex="-1" title="добавить второй баллон постдилатации">+</button></span><div class="in">${dc(name("nc"),"NC","checked")}<span class="u"><input class="${name("edb")}" placeholder="–" title="баллон постдилатации, мм"><i>мм</i></span><span class="u"><input class="${name("edp")} atm"${draft?' tabindex="-1"':""} value="12-14" title="давление постдилатации, атм"><i>атм</i></span><input type="checkbox" class="${draft?"bpst-on":"pb2on"}" hidden></div><div class="in pb2">${dc(name("nc2"),"NC","checked")}<span class="u"><input class="${name("edb2")}" placeholder="–" title="второй баллон постдилатации, мм"><i>мм</i></span><span class="u"><input class="${name("edp2")} atm"${draft?' tabindex="-1"':""} value="12-14" title="давление второго баллона, атм"><i>атм</i></span><button class="sm pb2x roadmap-cross" type="button" tabindex="-1" title="убрать второй баллон"></button></div></div>`;
+}
+
 function addSt(s,loc){if(!arteryAvailable(s.dataset.k))return;const d=document.createElement("div");d.className="ent";d.dataset.seq=++SEQ;
 d.innerHTML=`<div class="eh"><span class="enum"></span><b class="ea"></b><span class="el_"></span><span class="es_"></span><div class="eg g-loc"><div class="in"><span class="seg3">${dc("eo2","устье",s.dataset.k=="tr"?"checked":"")}${dc("es","П")}<input type="checkbox" class="egb sm2" tabindex="-1" title="граница П/С">${dc("es","С")}<input type="checkbox" class="egb sm2" tabindex="-1" title="граница С/Д">${dc("es","Д")}</span>${dc("ebf","Provisional")}<select class="ebs" hidden tabindex="-1" title="к какой бифуркации относится стент"></select>${s.dataset.k.startsWith("g_")?dc("ean","анастомоз")+'<select class="esq" tabindex="-1" hidden title="участок секвенциального шунта"></select>':""}${s.dataset.k=="tr"?dc("tr1","переход","checked")+'<select class="trs" tabindex="-1" title="в какую ветвь переходит стент"><option value="pm">'+AN("pm")+'<option value="ov">'+AN("ov")+'</select><select class="trt" tabindex="-1" title="в какую треть ветви"><option value="0">П<option value="1">С<option value="2">Д</select>':""}${XB[s.dataset.k]?`${dc("etx","переход")}<select class="exb" tabindex="-1" hidden>${XB[s.dataset.k].map(k=>`<option value="${k}">${ag(k).n}`).join("")}</select><select class="ext" tabindex="-1" hidden title="в какую треть"><option value="0">П<option value="1">С<option value="2">Д</select>`:""}</div></div>
 <div class="eg g-ord"><div class="in">${dc("ov","нахлёст",'role="switch" disabled data-overlap-neighbors=""')}<input class="eord" placeholder="№" title="порядок установки" style="width:40px"><input class="epo" hidden></div></div><span class="fl1"></span><button class="sm" data-del="1" tabindex="-1" title="удалить стент">✕</button></div>
 <div class="er2"><div class="eg g-pre"><span class="cap"><span class="pretitle">Предилатация</span><button class="pre2a" type="button" aria-label="Добавить второй БК предилатации" title="Добавить второй БК предилатации">+</button><label class="preSupport" hidden title="При поддержке баллонного катетера"><input type="checkbox" class="wireSupport" aria-label="При поддержке баллонного катетера"><span aria-hidden="true">✓</span></label></span><div class="in"><input type="checkbox" class="pre2on" hidden><span class="u"><input class="eb" value="2,0" title="баллон предилатации, мм"><i>мм</i></span><span class="u"><input class="eq atm" value="12" title="давление предилатации, атм"><i>атм</i></span>${dc("bapz","в заключение")}</div><div class="in pre2"><span class="u"><input class="eb2" placeholder="–" title="второй баллон предилатации, мм"><i>мм</i></span><span class="u"><input class="eq2 atm" value="12" title="давление второго баллона предилатации, атм"><i>атм</i></span><button type="button" class="sm pre2x roadmap-cross" aria-label="Убрать второй БК предилатации" title="Убрать второй БК предилатации"></button></div></div>
 <div class="eg g-st"><span class="cap">Стент</span><div class="in">${stentSelector()}<span class="u"><input class="ez" placeholder="3015" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><i>мм</i></span><span class="u"><input class="epp atm" value="12" title="давление имплантации, атм"><i>атм</i></span></div></div>
-<div class="eg g-post"><span class="cap">Постдилатация<button class="pb2a" type="button" tabindex="-1" title="добавить второй баллон постдилатации">+</button></span><div class="in">${dc("nc","NC","checked")}<span class="u"><input class="edb" placeholder="–" title="баллон постдилатации, мм"><i>мм</i></span><span class="u"><input class="edp atm" value="12-14" title="давление постдилатации, атм"><i>атм</i></span><input type="checkbox" class="pb2on" hidden></div><div class="in pb2">${dc("nc2","NC","checked")}<span class="u"><input class="edb2" placeholder="–" title="второй баллон постдилатации, мм"><i>мм</i></span><span class="u"><input class="edp2 atm" value="12-14" title="давление второго баллона, атм"><i>атм</i></span><button class="sm pb2x roadmap-cross" type="button" tabindex="-1" title="убрать второй баллон"></button></div></div></div>`;$(".stl",s).append(d);if($(".bifb:not([data-bf-pick])",s)&&!$$(".stl .ebf",s).some(x=>x.checked))$(".ebf",d).checked=true;
+${stentPostPanel()}</div>`;$(".stl",s).append(d);if($(".bifb:not([data-bf-pick])",s)&&!$$(".stl .ebf",s).some(x=>x.checked))$(".ebf",d).checked=true;
 if(loc){$$(".es,.egb",d).forEach(c=>c.checked=false);const q=c=>$(c,d);if(q(".eo2"))q(".eo2").checked=loc=="o"||s.dataset.k=="tr";if(q(".ean"))q(".ean").checked=loc=="a";
 if(loc=="o"||loc=="0")$$(".es",d)[0].checked=true;else if(loc=="1"||loc=="2")$$(".es",d)[+loc].checked=true;else if(loc[0]=="b")$$(".egb",d)[+loc[1]].checked=true;d.dataset.m=1}
 else{const o=R(row(s.dataset.k)),ls=LES(o),rs=$$(".ent",s);
@@ -136,6 +143,7 @@ document.addEventListener("focusout",e=>{const t=e.target;if(t&&t.matches&&t.mat
 // edit (352 is already a legal size). Keep the previous committed source
 // until focusout, even if another field causes a render while typing.
 const kissSourceInputs=".srow .ent:not(.bap):not(.recan) input:is(.ez,.eb,.eb2,.eq,.eq2),"+
+ ".srow .ent .bpost input:is(.bpst-edb,.bpst-edp,.bpst-edb2,.bpst-edp2),"+
  ".srow .bifb input:is(.bpb,.bpb2,.bpq,.bpq2),#bfch .dil13 input:is([name=bpb],[name=bpb2],[name=bpq],[name=bpq2])";
 const kissSourceEdits=new WeakMap();
 const kissSourceEditing=input=>kissSourceEdits.has(input);
@@ -155,7 +163,7 @@ document.addEventListener("focusout",e=>{
  const t=e.target,edit=kissSourceEdits.get(t);if(!t.matches)return;
  let value=t.value;
  if(t.matches("input.ez")&&/^\d{3,5}$/.test(value.trim()))value=zs(value);
- else if(t.matches("input.eb,input.eb2,input.edb,input.edb2,input.rdb,input.bpb,input.bpb2,input.k1,input.k2,input.ki1,input.ki2,input.pb,input.kb1,input.kb2,#bfch .dil13 input:is([name=bpb],[name=bpb2])")&&/^\d{1,3}$|^\d+\.\d+$/.test(value.trim()))value=d1(value);
+ else if(t.matches("input.eb,input.eb2,input.edb,input.edb2,input.bpst-edb,input.bpst-edb2,input.rdb,input.bpb,input.bpb2,input.k1,input.k2,input.ki1,input.ki2,input.pb,input.kb1,input.kb2,#bfch .dil13 input:is([name=bpb],[name=bpb2])")&&/^\d{1,3}$|^\d+\.\d+$/.test(value.trim()))value=d1(value);
  kissSourceEdits.delete(t);
  if(!edit?.pending&&t.value===value)return;
  t.value=value;
@@ -272,6 +280,139 @@ function syncBalloonScope(){
   }
  });
 }
+// 16A keeps this case-local data separate from the legacy post clauses.
+// As soon as a draft diameter exists, the ordinary export gate protects
+// all PCI outputs until an integration stage consumes these parameters.
+const BIF_POST_NOTICE="В этой тестовой сборке постдилатация бифуркационных стентов ещё не включена в текст. Копирование ЧКВ недоступно при заполненном диаметре.";
+const bpstFields=[["edb","edp","nc"],["edb2","edp2","nc2"]];
+function bifPostPanel(e){return $(".bpost",e)}
+function bifPostGroup(e){
+ if(!$(".ebf",e)?.checked)return null;
+ const b=bfOfE(e);
+ return b&&!b.hasAttribute("data-bf-create-draft")&&(!e.dataset.bfx||b.dataset.seq===e.dataset.bfx)?b:null;
+}
+function bifPostRoute(e,b){
+ let k=e.closest(".srow").dataset.k;
+ if(!wizardStentSize($(".ez",e).value)||unresolvedRcaTransition(e)||!arteryAvailable(k))return "";
+ if(b){
+  if(quickPendingMember(e)||!anatomyForkCompatible(b.dataset.src,$(".bm",b).value,$(".bs2",b).value))return "";
+  const role=e.dataset.bfPickRole,roles=["main","side"].filter(r=>bfPickInfo(b,r,e).exact);
+  if(role?!roles.includes(role):roles.length!==1)return "";
+ }
+ const transition=$(k==="tr"?".tr1":".etx",e)?.checked;
+ if(transition){
+  // A true crossing has two areas, but this field doesn't choose one.
+  // The explicitly confirmed ostial T is a single-artery clinical implant.
+  const g=b&&bfSideClin(b,e);
+  if(g?.tech!=="T")return "";
+  k=g.side;
+ }
+ const graft=k.startsWith("g_")?k.slice(2):RVG(k),section=$(".esq",e);
+ return JSON.stringify([k,graft||"",section&&!section.hidden?section.value:""]);
+}
+function bifPostTuple(e,i,draft,committed=false){
+ const [d,p,n]=bpstFields[i],pre=draft?".bpst-":".";
+ const read=c=>{const f=$(pre+c,e);return committed?kissSourceValue(f):f?.value??""};
+ return [read(d),read(p),!!$(pre+n,e)?.checked];
+}
+function bifPostData(e){
+ const w=bifPostPanel(e);
+ if(!w||w.hidden||e.classList.contains("bent")||e.classList.contains("bap"))return null;
+ return {first:bifPostTuple(w,0,true),second:$(".bpst-on",w).checked?bifPostTuple(w,1,true):null,
+  inheritedFrom:w.dataset.postFrom||null};
+}
+function bifPostPending(){
+ if(!on("stent"))return [];
+ return $$("main .srow:not(.hid) .bpost:not([hidden])").flatMap(w=>{
+  const e=w.closest(".ent");
+  const x=e&&bifPostData(e);
+  return x&&(x.first[0].trim()||x.second?.[0].trim())&&
+   (bifPostGroup(e)||w.dataset.postOwn1||w.dataset.postOwn2||w.dataset.postFrom)?[[e.dataset.seq,x]]:[];
+ });
+}
+function bifPostHistory(){
+ const panels=$$(".bpost[data-post-own1],.bpost[data-post-own2],.bpost[data-post-from]");
+ return panels.length?JSON.stringify(panels.map(w=>[w.closest(".ent").dataset.seq,w.dataset.postOwn1||"",w.dataset.postOwn2||"",w.dataset.postFrom||""])):"";
+}
+function syncBifPost(){
+ if(!on("stent"))return;
+ const ents=$$(".srow:not(.hid) .ent:not(.bap):not(.recan)");
+ const cards=ents.map(e=>{const b=bifPostGroup(e);return {e,b,key:bifPostRoute(e,b),w:bifPostPanel(e)}});
+ const scopes=new Set(cards.filter(x=>x.b&&x.key).map(x=>x.key));
+ const groups=new Map();
+ for(const x of cards){
+  const legacy=$(".g-post:not(.bpost)",x.e);
+  const scope=!!x.key&&scopes.has(x.key);
+  const show=!!x.b||scope||!!(x.w&&(x.w.dataset.postOwn1||x.w.dataset.postOwn2));
+  if(!show&&!x.w)continue;
+  if(!x.w){legacy.insertAdjacentHTML("afterend",stentPostPanel(true));x.w=bifPostPanel(x.e)}
+  legacy.hidden=show;x.w.hidden=!show;
+  if(!show){delete x.w.dataset.postFrom;continue}
+  const defaults=i=>["",PRESSURES.get(i?"post2":"post")||"12-14",true];
+  x.saved=[0,1].map(i=>x.b?defaults(i):bifPostTuple(legacy,i,false));
+  const explicit=c=>{
+   const f=$("."+c,legacy);return f.dataset.u||f.hasAttribute("data-pressure-manual");
+  };
+  x.legacyOwn=!x.b&&bpstFields[0].some(explicit);
+  // Only an individually entered legacy diameter can seed the stage.
+  // The old system-wide BAL fallback is not evidence for a new artery.
+  if(!x.b){
+   if(!explicit("edb"))x.saved[0][0]="";
+   if(!explicit("edp"))x.saved[0][1]=defaults(0)[1];
+  }
+  const w=x.w;
+  x.own=!!w.dataset.postOwn1||x.legacyOwn;
+  if(scope&&!x.e.hasAttribute("data-bif-post-fresh")){
+   if(!groups.has(x.key))groups.set(x.key,[]);
+   groups.get(x.key).push(x);
+  }
+  if(!w.dataset.postOwn2)$(".bpst-on",w).checked=!x.b&&$(".pb2on",legacy).checked;
+ }
+ const raw=(x,i)=>x.w.dataset["postOwn"+(i+1)]?bifPostTuple(x.w,i,true,true):x.saved[i];
+ const write=(w,i,values)=>{
+  bpstFields[i].forEach((f,j)=>{const a=$(".bpst-"+f,w);syncUiProp(a,j===2?"checked":"value",values[j])});
+ };
+ for(const x of cards){
+  const w=x.w;if(!w||w.hidden)continue;
+  const peers=groups.get(x.key)||[],items=peers.includes(x)?peers:[];
+  // The earliest explicit usable first BK is the common source. An
+  // intentionally empty/local first BK is never overwritten by another.
+  const leader=items.slice().sort((a,b)=>a.e.dataset.seq-b.e.dataset.seq)
+   .find(r=>r.own&&PRESSURES.normDia(raw(r,0)[0]));
+  const source=!x.own&&leader&&leader!==x?leader:null;
+  if(source){
+   const [d,p,nc]=raw(source,0);
+   write(w,0,[PRESSURES.normDia(d),PRESSURES.normalize(p)||p,nc]);
+   w.dataset.postFrom=source.e.dataset.seq;
+  }else{
+   if(!w.dataset.postOwn1)write(w,0,x.saved[0]);
+   delete w.dataset.postFrom;
+  }
+  if(!w.dataset.postOwn2)write(w,1,x.saved[1]);
+  const share=!!source||items.some(r=>r!==x&&!r.own)&&(!leader||leader===x);
+  const hint=source?"Общий БК: автоматически из той же артерии":share?"Общий БК: та же артерия":"Только этот стент";
+  for(const name of bpstFields[0]){
+   const f=$(".bpst-"+name,w),outer=f.closest(".u,.dc");
+   outer.classList.toggle("balloon-shared",share);
+   syncUiProp(outer,"title",hint);f.setAttribute("aria-description",hint);
+  }
+ }
+ for(const w of $$(".bent .bpost,.recan .bpost,.bap .bpost")){
+  const legacy=$(".g-post:not(.bpost)",w.closest(".ent,.bent"));
+  legacy.hidden=false;w.remove();
+ }
+}
+for(const ev of ["input","change"])document.addEventListener(ev,e=>{
+ const t=e.target,w=t.closest?.(".bpost");
+ if(w&&t.matches("input")&&!t.matches(".bpst-on")){
+  const second=bpstFields[1].some(c=>t.classList.contains("bpst-"+c));
+  w.dataset["postOwn"+(second?2:1)]="1";
+ }else if(e.isTrusted&&t.matches?.(".ent .g-post:not(.bpost) .nc"))t.dataset.u="1";
+},true);
+document.addEventListener("click",e=>{
+ const t=e.target;if(t.matches?.(".bpost .u input")&&t.selectionStart===t.selectionEnd)t.select();
+});
+
 function wizardStentSize(value){
  const input=String(value??"").trim();
  if(!/^\d{3,5}$|^\d+[.,]?\d*\s*[xхXХ*×]\s*\d+$/.test(input))return "";

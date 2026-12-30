@@ -5,9 +5,9 @@ const ClinicalExport=(()=>{
  const diagnostic=id=>id==="o1"||id==="o3";
  const field=id=>$("#"+id);
  const diagnosisMode=()=>on("stent")&&on("st2")?(on("nkg")?"pci":"combined"):"separate";
- const scope=()=>JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent"),GpTimiInputs().map(x=>[x.id,x.grade])]);
+ const scope=()=>JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent"),GpTimiInputs().map(x=>[x.id,x.grade]),bifPostPending()]);
  const anatomyGuarded=()=>KAGAnatomy.hasRecords()||pendingActualOstium();
- const guarded=()=>anatomyGuarded()||GpTimiInputs().length>0;
+ const guarded=()=>anatomyGuarded()||GpTimiInputs().length>0||bifPostPending().length>0;
  let proof=null,staged=null,generation=0,signature=null,legacy={occ:[],pciOnly:false,combined:false};
  function start(){staged=null;proof=null}
  function stage(data,occ,pciOnly,combined){
@@ -45,6 +45,7 @@ const ClinicalExport=(()=>{
   const needsReview=!!f?.dataset.anomalyManual&&f.classList.contains("manual-text-conflict");
   const pendingGp=GpTimiInputs().length&&(!proof||proof.scope!==scope()||!proof.gpPending||proof.gpPending.length);
   if(pendingGp&&(!isDiag||mode!=="separate"||proof?.pciReferences.includes(id)))return GP_TIMI_NOTICE;
+  if(bifPostPending().length&&(!isDiag||mode!=="separate"||proof?.pciReferences?.includes(id)))return BIF_POST_NOTICE;
   if(!protect)return needsReview?review:historical(id,native);
   if(!proof||proof.scope!==scope()||!proof.valid)return unverified;
   if(isDiag&&mode!=="separate")return onlyDiagnostic;

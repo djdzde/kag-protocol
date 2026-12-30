@@ -46,7 +46,7 @@ document.addEventListener("click",e=>{
  (show?$(".bpb2",root):$(".bpre2-add",root)).focus();
  upd();
 });
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pb2a,.pb2x");if(!b)return;const g=b.closest(".g-post"),c=g&&g.querySelector(".pb2on");if(!c)return;e.preventDefault();c.checked=b.classList.contains("pb2a");if(c.checked){const i=g.querySelector(".edb2");if(i)setTimeout(()=>i.focus(),0)}upd()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pb2a,.pb2x");if(!b)return;const g=b.closest(".g-post"),draft=g?.classList.contains("bpost"),c=g&&g.querySelector(draft?".bpst-on":".pb2on");if(!c)return;e.preventDefault();c.checked=b.classList.contains("pb2a");if(draft)g.dataset.postOwn2="1";if(c.checked){const i=g.querySelector(draft?".bpst-edb2":".edb2");if(i)setTimeout(()=>i.focus(),0)}upd()});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-dlbat]");if(!a)return;e.preventDefault();if(a.dataset.busy)return;a.dataset.busy=1;
 const GHR="https://raw.githubusercontent.com/djdzde/kag-protocol/main/",GHJ="https://cdn.jsdelivr.net/gh/djdzde/kag-protocol@main/",GHP="https://github.com/djdzde/kag-protocol/blob/main/";const GU="https://script.google.com/macros/s/AKfycbwFSkWdL2leEPQLkhmvBzV3FHJenHr20QwMn8E514GBBChEfTJrkJeBWjxWGGSNW32tSQ/exec",K=a.dataset.dlbat,F={bat:["open.bat","Открыть КАГ.bat"],lnk:["shortcut.bat","Создать ярлык КАГ.bat"],ico:["kag.ico","КАГ.ico"]}[K]||["open.bat","Открыть КАГ.bat"],st=a.closest("li").querySelector(".dlbs"),say=h=>{if(st)st.innerHTML=" "+h};say("— загрузка…");
 const fb=u=>fetch(u,{credentials:"omit",cache:"no-store"}).then(r=>r.ok?(K=="ico"?r.arrayBuffer():r.text()):Promise.reject(new Error("код "+r.status))).then(t=>{if(K=="ico"){const y=new Uint8Array(t);if(!(y.length>6&&y[0]==0&&y[1]==0&&y[2]==1&&y[3]==0))throw new Error("не значок");return t}if(!/^@?echo|^rem|chcp/im.test(String(t).slice(0,400)))throw new Error(String(t).slice(0,100).replace(/\s+/g," ")||"пустой ответ");return t});let q=fb(GHR+F[0]).catch(()=>fb(GHJ+F[0]));if(K=="bat")q=q.catch(()=>fb(GU+"?a=bat&t="+Date.now()));q.then(t=>{
@@ -464,7 +464,7 @@ function applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTo
     $(".ez",e).value=choice.size?zs(choice.size):"";
     $(".en",e).value=choice.model;
     $(".epp",e).value=choice.pressure;
-    if(edit){for(const f of [".eb",".eq",".edb",".edp",".edp2"])$(f,e).value="";$(".wireSupport",e).checked=false}
+    if(edit){e.dataset.bifPostFresh="1";for(const f of [".eb",".eq",".edb",".edp",".edp2"])$(f,e).value="";$(".wireSupport",e).checked=false}
     if(isTransition(role)&&keys.main==="tr"){
      const toggle=$(".tr1",e),target=$(".trs",e),dest=TRK(route);
      if(toggle.checked&&target.value!==dest){

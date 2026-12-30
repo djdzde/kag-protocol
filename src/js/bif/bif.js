@@ -448,6 +448,7 @@ function bfCreateMember(b,role,command="__new"){
  if(!next)return null;
  next.dataset.bfauto="1";
  if(loc){
+  next.dataset.bifPostFresh="1";
   bfApplyFailureLocation(next,loc);
   if(!b.dataset.bfPick)next.dataset.bfKeepFailedRoute=JSON.stringify([b.dataset.seq,route,$(".bs2",b).value,$(".bt",b).value]);
  }else if(role==="main"&&TRM(route)){
