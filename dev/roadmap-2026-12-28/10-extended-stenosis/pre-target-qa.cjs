@@ -1,0 +1,222 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),{pathToFileURL}=require("node:url"),{chromium}=require("playwright");
+const {group,realCopy}=require("../../roadmap-2026-12-23/batch4a/qa.cjs");
+const files={old:process.env.BASE,new:process.env.KAG},dest=process.env.QA_OUT;
+if(!files.old||!files.new||!dest)throw Error("BASE, KAG, QA_OUT required");
+fs.mkdirSync(dest,{recursive:true});
+const errors=[],requests=[],passed=[],failed=[];
+const r=(p,k)=>p.locator('#arts .row[data-k="'+k+'"]');
+const e=(p,k)=>p.locator('.srow[data-k="'+k+'"] .ent').last();
+const reset=p=>p.evaluate(()=>{
+ window._ETR=1;window.HLON=0;
+ Date.prototype.getHours=()=>12;Date.prototype.getDay=()=>3;
+ RESET();delete $("#cl").dataset.t;defCol();$("#stent").checked=true;setTab("in");upd();
+ const trace=window.qaKissTrace||=(new Map());
+ trace.clear();
+ if(!window.qaKissInstalled){window.qaKissInstalled=true;const original=applySavedKissAuto;applySavedKissAuto=(card,source,plan)=>{
+  trace.set(card.dataset.seq,source?JSON.parse(JSON.stringify(source)):null);return original(card,source,plan);
+ }}
+});
+async function open(b,key){
+ const c=await b.newContext({viewport:{width:1632,height:1100},reducedMotion:"reduce"}),p=await c.newPage();
+ p.setDefaultTimeout(12000);
+ p.on("pageerror",e=>errors.push(String(e)));p.on("dialog",x=>x.accept());p.on("request",x=>{if(/^https?:/.test(x.url()))requests.push(x.url())});
+ await p.route(/^https?:/,x=>x.abort());
+ await p.goto(pathToFileURL(path.resolve(files[key])).href,{waitUntil:"domcontentloaded"});
+ await (await c.newCDPSession(p)).send("Browser.grantPermissions",{permissions:["clipboardReadWrite","clipboardSanitizedWrite"]});
+ return p;
+}
+async function result(p,k){
+ return p.evaluate(k=>({
+  out:Object.fromEntries(["o1","o2","o3","o4","o5","o6"].map(id=>[id,$("#"+id).value])),
+  model:k&&(()=>{const o=R(row(k));return {v:o.v,lk:o.lk,les:LES(o)}})(),
+  implants:sl().filter(x=>!x.fail).map(({k,ix,b,b2,p,q,xt,xb,tr1,tb,tt})=>({k,ix,b,b2,p,q,xt,xb,tr1,tb,tt})),
+  kiss:[...window.qaKissTrace],
+  iv:(IVL||[]).map(x=>[x.k,x.ks,x.ph]),
+  fallback:window.GENFB||0
+ }),k);
+}
+const prep=t=>Array.from(t.matchAll(/выполнена предилатация [^.\n]+/gi),m=>m[0]);
+const prepOnly=t=>t.replace(/выполнена предилатация [^.\n]+/gi,"<selected predilatation sites>");
+function sameOutsideLocation(a,b,name,mask=prepOnly){
+ assert.deepEqual(b.model,a.model,name+" LES and selected KAG inputs");
+ assert.deepEqual(b.implants,a.implants,name+" physical coverage/balloon values");
+ assert.deepEqual(b.kiss,a.kiss,name+" exact structured kissing source");
+ assert.deepEqual(b.iv,a.iv,name+" imaging/ribbon source");
+ assert.equal(a.fallback,0,name+" base no fallback");assert.equal(b.fallback,0,name+" candidate no fallback");
+ for(const id of Object.keys(a.out))assert.equal(id==="o1"||id==="o3"?b.out[id]:mask(b.out[id]),id==="o1"||id==="o3"?a.out[id]:mask(a.out[id]),name+" outside selected predilatation wording: "+id);
+}
+function report(name,a,b){
+ fs.writeFileSync(path.join(dest,name+".json"),JSON.stringify({baseline:a,candidate:b},null,2)+"\n");
+ console.log("PASS",name,JSON.stringify(prep(b.out.o2)));passed.push(name);
+}
+const marked=(t,q)=>assert.ok(prep(t).some(s=>s.includes(q)),t);
+async function addReal(p,k,where,pre="25"){
+ const row=r(p,k),target=row.locator('[data-pd="'+where+'"]');await row.hover();
+ if(!await target.isVisible())await row.locator(".sti").click();
+ await target.click();
+ const st=e(p,k);await st.locator(".ez").fill("3028");await st.locator(".ez").press("Tab");
+ await st.locator(".eb").fill(pre);await st.locator(".eb").press("Tab");
+ return st;
+}
+async function original(p){
+ const row=r(p,"pka");await row.locator(".v").nth(1).fill("75");await row.locator(".v").nth(1).press("Tab");
+ const link=row.locator("label:has(>.lk)").nth(1);await link.click();
+ const st=await addReal(p,"pka","1");
+ if(!await st.locator(".es").nth(2).isChecked())await st.locator("label:has(>.es)").nth(2).click();
+ const got=await result(p,"pka");
+ assert.deepEqual(got.implants.map(x=>x.ix),[[1,2]]);
+ assert.deepEqual(got.model.les,[1]);assert.deepEqual(got.model.lk,[false,true]);
+ assert.match(got.out.o1,/\(ПКА\): в средней и дистальной трети на протяжении стенозирована с участком стеноза до 75%/);
+ return {got,link};
+}
+async function nativeCopy(p){
+ await p.evaluate(()=>setTab("out"));const o=p.locator("#o2");await o.focus();await o.selectText();await p.keyboard.press("Control+c");
+ await p.evaluate(()=>{const t=document.createElement("textarea");t.id="item10-paste";t.style.cssText="position:fixed;top:0;left:0;z-index:9999";document.body.append(t);t.focus()});
+ await p.keyboard.press("Control+v");
+ return p.evaluate(()=>{const t=$("#item10-paste"),v=t.value;t.remove();return v});
+}
+async function spec(p,c){
+ await p.evaluate(c=>{
+  const val=(e,v)=>{e.value=v};
+  const open=k=>{const r=row(k);r.hidden=false;r.classList.remove("hid");return r};
+  if(c.graft)confirmGraftTargets([c.graft]);
+  const r=open(c.k);
+  for(const [i,v] of Object.entries(c.v||{}))$$( ".v",r)[i].value=String(v);
+  for(const i of c.links||[])$$( ".lk",r)[i].checked=true;
+  $(".lng",r).checked=(c.links||[]).length>0&&!c.inactive;
+  if(c.oc!=null){
+   $(".occ",r).checked=true;$(".ot",r).value=c.acute?"a":"c";$$( ".oc",r)[c.oc].checked=true;
+   if(c.acute)$("#oks").checked=true;
+  }
+  if(c.rest){$(".stn",r).checked=true;$(".rs",r).checked=true;$$( ".ss",r)[1].checked=true;$(".rv",r).value="75"}
+  if(c.thr){$("#oks").checked=true;$(".thr",r).checked=true;$$( ".tv",r)[c.thr].value="75"}
+  if(c.iv)$("#"+c.iv).checked=true;
+  if(c.xt){
+   const b=open(c.xt[0]);for(const [i,v] of Object.entries(c.xt[2]||{}))$$( ".v",b)[i].value=String(v);
+   for(const i of c.xt[3]||[])$$( ".lk",b)[i].checked=true;
+   $(".lng",b).checked=(c.xt[3]||[]).length>0;
+  }
+  upd();
+  for(const x of (c.cards||[{ix:c.ix,boundary:c.boundary,b:c.b,b2:c.b2}])){
+   const d=$( '.srow[data-k="'+c.k+'"]');addSt(d,x.boundary!=null?"b"+x.boundary:String(x.ix[0]));
+   const s=$$( ".ent",d).at(-1);for(const [i,q] of $$( ".es",s).entries())q.checked=x.boundary==null&&x.ix.includes(i);
+   val($(".ez",s),"3028");$(".ez",s).blur();
+   if(c.k==="tr"&&!c.xt)$(".tr1",s).checked=false;
+   if(c.xt){$(".etx",s).checked=true;$(".exb",s).value=c.xt[0];$(".ext",s).value=String(c.xt[1])}
+   val($(".eb",s),x.b??"2,5");val($(".eq",s),"12");$(".eb",s).dataset.u="1";$(".eq",s).dataset.u="1";
+   if(x.b2){$(".pre2on",s).checked=true;val($(".eb2",s),x.b2);val($(".eq2",s),"14")}
+   upd();
+  }
+ },c);
+ return result(p,c.k);
+}
+async function anomaly(p){
+ await p.locator("#kag-anomaly-toggle").click();const menu=p.locator("#kag-anomaly-editor");
+ await menu.locator('[name="artery"]').selectOption("ov");
+ await menu.locator('[name="origin"]').selectOption("right-sinus");
+ await menu.locator('[name="ostium"]').selectOption("separate");
+ await menu.locator('[type="submit"]').click();await menu.waitFor({state:"hidden"});
+ return spec(p,{k:"ov",v:{1:75},links:[1],ix:[1,2]});
+}
+const cases={
+ "rca-boundary-pc":{k:"pka",v:{0:75},links:[0],boundary:0,expected:"стеноза проксимальной и средней трети ПКА"},
+ "rca-middle-only":{k:"pka",v:{1:75},links:[1],ix:[1],equals:true,expected:"стеноза средней трети ПКА"},
+ "rca-distal-only":{k:"pka",v:{1:75},links:[1],ix:[2],equals:true,expected:"стеноза дистальной трети ПКА"},
+ "rca-cover-continuation-without-other-third":{k:"pka",v:{0:75},links:[0],ix:[1,2],expected:"стеноза средней трети ПКА"},
+ "rca-reverse-anchor":{k:"pka",v:{2:75},links:[1],ix:[1,2],expected:"стеноза средней и дистальной трети ПКА"},
+ "rca-two-links-partial":{k:"pka",v:{0:75},links:[0,1],ix:[1,2],expected:"стеноза средней и дистальной трети ПКА",equals:true},
+ "rca-two-links-all":{k:"pka",v:{1:75},links:[0,1],ix:[0,1,2],expected:"пораженных сегментов ПКА"},
+ "rca-middle-focal":{k:"pka",v:{1:75},ix:[1,2],equals:true,expected:"стеноза средней трети ПКА"},
+ "rca-inactive-link":{k:"pka",v:{1:75},links:[1],inactive:true,ix:[1,2],equals:true,expected:"стеноза средней трети ПКА"},
+ "rca-two-distinct-foci":{k:"pka",v:{0:60,2:90},ix:[0,2],equals:true,expected:"стенозов проксимальной и дистальной трети ПКА"},
+ "rca-no-anchor":{k:"pka",v:{},links:[1],ix:[1,2],equals:true},
+ "rca-zero-not-anchor":{k:"pka",v:{1:0},links:[1],ix:[1,2],equals:true},
+ "rca-no-balloon":{k:"pka",v:{1:75},links:[1],ix:[1,2],b:"",equals:true,noPrep:true},
+ "left-main":{k:"tr",v:{1:75},links:[1],ix:[1,2],expected:"стеноза среднего и дистального сегментов"},
+ "lad-linked":{k:"pm",v:{1:85},links:[1],ix:[1,2],expected:"стеноза средней и дистальной трети",iv:"ivus",ivFirst:true},
+ "lad-90-first-balloon":{k:"pm",v:{1:90},links:[1],ix:[1,2],expected:"стеноза средней и дистальной трети",iv:"ivus",ivFirst:false},
+ "lcx-linked":{k:"ov",v:{1:75},links:[1],ix:[1,2],expected:"стеноза средней и дистальной трети"},
+ "diagonal-linked":{k:"dv",v:{0:75},links:[0],ix:[0,1],expected:"стеноза проксимальной и средней трети"},
+ "obtuse-marginal-linked":{k:"vtk",v:{0:75},links:[0],ix:[0,1],expected:"стеноза проксимальной и средней трети"},
+ "pda-linked":{k:"zmzhv",v:{0:75},links:[0],ix:[0,1],expected:"стеноза проксимальной и средней трети"},
+ "posterolateral-linked":{k:"zbv",v:{0:75},links:[0],ix:[0,1],expected:"стеноза проксимальной и средней трети"},
+ "graft-focal":{k:"g_pm",graft:"pm",v:{1:75},ix:[1,2],equals:true},
+ "graft-linked":{k:"g_pm",graft:"pm",v:{1:75},links:[1],ix:[1,2],expected:"стеноза средней и дистальной трети МКШ"},
+ "chronic-occlusion":{k:"pka",v:{1:75},links:[1],ix:[1,2],oc:2,equals:true,expected:"в среднем и дистальном сегментах ПКА"},
+ "acute-occlusion":{k:"pka",v:{1:75},links:[1],ix:[1,2],oc:2,acute:true,equals:true},
+ "restenosis":{k:"pka",v:{1:75},links:[1],ix:[1,2],rest:true,equals:true,expected:"рестеноза в стенте"},
+ "thrombus-without-stenosis":{k:"pka",v:{},links:[1],ix:[1,2],thr:1,equals:true},
+ "same-balloon-overlap":{k:"pka",v:{1:75},links:[1],cards:[{ix:[1]},{boundary:1}],expected:"стеноза средней и дистальной трети"},
+ "two-balloon-same-site":{k:"pka",v:{1:75},links:[1],ix:[1,2],b2:"3,0",paired:true,expected:"стеноза средней и дистальной трети"},
+ "two-balloon-overlap":{k:"pka",v:{1:75},links:[1],cards:[{ix:[1],b2:"3,0"},{boundary:1}],separate:true,expected:"стеноза средней и дистальной трети"},
+ "crossover-no-false-side":{k:"pm",v:{1:75},links:[1],ix:[1,2],xt:["dv",0,{},[0]],expected:"стеноза средней и дистальной трети",noSide:true}
+};
+async function run(name,fn){if(process.env.MATCH&&!new RegExp(process.env.MATCH).test(name))return;
+ try{await fn()}catch(err){console.error("FAIL",name,err.stack);failed.push({name,error:String(err.stack)})}
+}
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM||"/usr/bin/chromium",args:["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"]});
+ try{
+  const a=await open(b,"old"),z=await open(b,"new");
+  const pair=async setup=>{await reset(a);const old=await setup(a);await reset(z);return [old,await setup(z)]};
+  await run("original-real-clipboard-undo",async()=>{
+   const [old,nu]=await pair(original),x=old.got,y=nu.got;
+   const want="Баллонным катетером (БК) 2,5 мм выполнена предилатация стеноза средней и дистальной трети ПКА давлением 12 атм.";
+   const bad=want.replace("средней и дистальной","средней");
+   assert.ok(x.out.o2.includes(bad)&&!x.out.o2.includes(want),x.out.o2);
+   assert.ok(y.out.o2.includes(want),y.out.o2);sameOutsideLocation(x,y,"original");
+   await z.evaluate(()=>setTab("out"));assert.equal(await realCopy(z),y.out.o2);assert.equal(await nativeCopy(z),y.out.o2);
+   await z.evaluate(()=>setTab("in"));await nu.link.click();assert.ok((await result(z,"pka")).out.o2.includes(bad));
+   await z.locator("#undo").click();assert.deepEqual((await result(z,"pka")).out,y.out);
+   assert.equal(await nativeCopy(z),y.out.o2);report("original-real-clipboard-undo",x,y);
+  });
+  for(const [name,c] of Object.entries(cases))await run(name,async()=>{
+   const [x,y]=await pair(p=>spec(p,c));
+   let mask=prepOnly;
+   if(c.separate){
+    const first="Баллонным катетером (БК) 2,5 мм ",z2="БК 3,0 мм ";
+    const same=first+"(давлением 12 атм.) и "+z2+"(давлением 14 атм.) последовательно выполнена предилатация стеноза средней трети ПКА.";
+    const split=first+"выполнена предилатация стеноза средней и дистальной трети ПКА давлением 12 атм. "+z2+"выполнена предилатация стеноза средней трети ПКА давлением 14 атм.";
+    assert.ok(x.out.o2.includes(same),x.out.o2);assert.ok(y.out.o2.includes(split),y.out.o2);
+    mask=t=>t.replace(same,"<predilatation stage>").replace(split,"<predilatation stage>");
+   }
+   if(c.paired)for(const d of [x,y])assert.ok(d.out.o2.includes("2,5 мм (давлением 12 атм.) и БК 3,0 мм (давлением 14 атм.) последовательно выполнена предилатация"),d.out.o2);
+   sameOutsideLocation(x,y,name,mask);
+   if(c.equals)assert.deepEqual(y.out,x.out,name+" byte parity across six outputs");
+   if(c.expected)marked(y.out.o2,c.expected);
+   if(c.noPrep)assert.equal(prep(y.out.o2).length,0,y.out.o2);
+   if(c.noSide)assert.ok(prep(y.out.o2).every(t=>!/(ДВ|диагональной)/.test(t)),y.out.o2);
+   if(c.iv){
+    const pre=y.out.o2.indexOf("предилатация"),img=y.out.o2.indexOf("Выполнено внутрисосудистое");
+    assert.ok(pre>=0&&img>=0,y.out.o2);assert.equal(img<pre,c.ivFirst,y.out.o2);
+   }
+   report(name,x,y);
+  });
+  await run("anomalous-lcx-real-picker",async()=>{
+   const [x,y]=await pair(anomaly);sameOutsideLocation(x,y,"anomaly");marked(y.out.o2,"стеноза средней и дистальной трети");
+   assert.match(y.out.o1,/правого синуса Вальсальвы/);
+   assert.equal(await nativeCopy(z),y.out.o2,"anomaly actual export");
+   report("anomalous-lcx-real-picker",x,y);
+  });
+  await run("bifurcation-structured-kissing-parity",async()=>{
+   const [x,y]=await pair(async p=>{
+    await group(p,{k:"pm",side:"dv",tech:"T",second:["25","14"]});
+    await p.evaluate(()=>{
+     window.qaKissTrace.clear();
+     const q=row("dv");$(".lng",q).checked=true;$$( ".lk",q)[0].checked=true;
+     const side=$('.srow[data-k=dv] .ent'),main=$('.srow[data-k=pm] .ent');
+     if(side){$$( ".es",side)[0].checked=true;$$( ".es",side)[1].checked=true;side.dataset.m="1"}
+     if(main){const q=row("pm");$$( ".v",q)[0].value="";$$( ".v",q)[1].value="80";$(".lng",q).checked=true;$$( ".lk",q)[1].checked=true;$$( ".es",main)[1].checked=true;$$( ".es",main)[2].checked=true;main.dataset.m="1"}
+     upd();
+    });
+    return result(p,"pm");
+   });
+   assert.ok(x.kiss.some(([,s])=>s?.pre?.length),"expected known structured pre source");
+   sameOutsideLocation(x,y,"bifurcation");assert.ok(y.out.o2.includes("киссинг"),y.out.o2);
+   report("bifurcation-structured-kissing-parity",x,y);
+  });
+ }finally{await b.close()}
+ const summary={passed,failed,errors,requests};
+ fs.writeFileSync(path.join(dest,"summary.json"),JSON.stringify(summary,null,2)+"\n");
+ assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);assert.deepEqual(failed,[]);
+})().catch(err=>{console.error(err);process.exitCode=1});

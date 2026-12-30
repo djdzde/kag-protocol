@@ -602,7 +602,7 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization){
   // Record only actual group participants in this structured predilatation
   // step. Even if the clinical phrase merges neighboring implants, their
   // balloons cannot become the source of another group's side kissing.
-  const actualSites=JSON.parse(target.site),groups=uniq(batch.map(x=>inB(x.e)).filter(i=>i>=0));
+  const actualSites=JSON.parse(target.sourceSite??target.site),groups=uniq(batch.map(x=>inB(x.e)).filter(i=>i>=0));
   for(const bi of groups){
    const Bf=B[bi],key=Bf.el.dataset.seq,side=Bf.bs;
    if(!actualSites.some(([k,ix])=>k===side&&ix.length))continue;
@@ -614,7 +614,7 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization){
     return f&&String(f.group)===String(key)&&f.bm===Bf.bm&&f.bs===Bf.bs&&f.tech===Bf.tech&&Object.keys(cvr(former)).includes(side);
    });
    if(!own.length)continue;
-   const sites=JSON.parse(preTarget(own,onlyRecanalized,afterRecanalization).site);
+   const sites=JSON.parse(preTarget(own,onlyRecanalized,afterRecanalization,false).site);
    if(!sites.some(([k,ix])=>k===side&&ix.length))continue;
    const d=PRESSURES.normDia(step.d);
    if(d)kissSourceOf(key).pre.push({branch:side,d,source:JSON.stringify([d,step.p,!!step.twice,own.map(e=>[e.sq,pbOf(e).sq]).sort(),sites])});
@@ -666,7 +666,7 @@ function standaloneBifPre(e){
   :prePhrase(targetText,{d,p},{d:pdSize(d2),p:pdNumber(p2)});
 }
 
-function preTarget(all,onlyRecanalized,afterRecanalization){
+function preTarget(all,onlyRecanalized,afterRecanalization,describeLinks=true){
 const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
  const m={};
  for(const e of all){
@@ -680,10 +680,33 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
   if(!m[k])m[k]=new Set();
   ix.forEach(i=>m[k].add(i));
  }
- const st=Object.keys(m).filter(k=>!(all.some(e=>e.xt&&e.xb==k)&&!all.some(e=>e.k==k)&&!lesOf(k).some(i=>m[k].has(i)))).map(k=>{const cv=[...m[k]].sort(),ls=lesOf(k).filter(i=>cv.includes(i));return{k,ix:ls.length?ls:cv}});
-{const hasL=k=>lesOf(k).some(i=>m[k].has(i))||(k.startsWith("g_")&&!isNaN(R(row(k)).va)),w=st.filter(x=>hasL(x.k));if(w.length&&w.length<st.length)st.splice(0,st.length,...w);
-const ti=st.findIndex(x=>x.k=="tr");if(ti>0&&Math.max(0,...R(row("tr")).v.filter(x=>x!=null))>=70)st.unshift(st.splice(ti,1)[0])}
-const site=JSON.stringify(st.map(({k,ix})=>[k,ix]).sort((a,b)=>a[0].localeCompare(b[0])));
+ const keys=Object.keys(m),direct=new Map(keys.map(k=>[k,lesOf(k)])),extended=new Map(direct);
+ // A numeric stenosis anchors its explicitly linked group. Expand only the
+ // narrative target, only within this balloon step's coverage, and never
+ // through an occlusion or into a separate restenosis/recanalization phase.
+ let expanded=false;
+ if(describeLinks&&!chronic.length)for(const k of keys){
+  const o=R(row(k)),ls=direct.get(k);
+  if(!o.lk.some(Boolean)||BZ(k)||o.cf||o.ocs||o.ocx||(o.stn&&o.rs))continue;
+  const stop=o.occ?(o.oost?0:o.oc.indexOf(true)):3;
+  if(stop<0||o.occ&&(o.oost||[...m[k]].some(i=>o.oc[i])))continue;
+  const extra=lkG(o).flatMap(g=>g.some(i=>i<stop&&o.v[i]>0)?g.filter(i=>i<stop&&m[k].has(i)&&!ls.includes(i)):[]);
+  if(extra.length){expanded=true;extended.set(k,ls.concat(extra).sort())}
+ }
+ const chooseSites=lesions=>{
+  const hasL=k=>lesions.get(k).some(i=>m[k].has(i));
+  const st=keys.filter(k=>!(all.some(e=>e.xt&&e.xb==k)&&!all.some(e=>e.k==k)&&!hasL(k))).map(k=>{
+   const cv=[...m[k]].sort(),ix=cv.filter(i=>lesions.get(k).includes(i));return {k,ix:ix.length?ix:cv};
+  });
+  const w=st.filter(({k})=>hasL(k)||(k.startsWith("g_")&&!isNaN(R(row(k)).va)));
+  if(w.length&&w.length<st.length)st.splice(0,st.length,...w);
+  const ti=st.findIndex(x=>x.k=="tr");if(ti>0&&Math.max(0,...R(row("tr")).v.filter(x=>x!=null))>=70)st.unshift(st.splice(ti,1)[0]);
+  return st;
+ };
+ const siteOf=st=>JSON.stringify(st.map(({k,ix})=>[k,ix]).sort((a,b)=>a[0].localeCompare(b[0])));
+ const st=chooseSites(extended),legacy=expanded?chooseSites(direct):st,site=siteOf(st);
+ // Kissing-source eligibility and provenance retain the original sites.
+ const sourceSite=expanded?siteOf(legacy):site;
 const place=({k,ix})=>ix.includes(3)
  ?(gtype(k.slice(2))==="МКШ"?"в области анастомоза ":"в области дистального анастомоза ")+sh(k)
  :"в "+j(ix.map(i=>N2[i]))+(ix.length===1?" сегменте ":" сегментах ")+sh(k);
@@ -696,13 +719,13 @@ if(chronic.length){
  }
  return {target:j(st.map(place)),site};
 }
-if(afterRecanalization&&st.every(({k,ix})=>!ix.some(i=>lesOf(k).includes(i))))return {target:j(st.map(place)),site};
-if(all.some(e=>pbOf(e).b2)&&all.length>1&&st.length===1&&st[0].ix.length>1&&!st[0].k.startsWith("g_")){
- const o=R(row(st[0].k));
- if(!o.occ&&!(o.stn&&o.rs))return {target:place(st[0]),site};
-}
+ if(afterRecanalization&&st.every(({k,ix})=>!ix.some(i=>extended.get(k).includes(i))))return {target:j(st.map(place)),site,sourceSite};
+ if(all.some(e=>pbOf(e).b2)&&all.length>1&&legacy.length===1&&legacy[0].ix.length>1&&st.length===1&&st[0].k===legacy[0].k&&!st[0].k.startsWith("g_")){
+  const o=R(row(st[0].k));
+  if(!o.occ&&!(o.stn&&o.rs))return {target:place(st[0]),site,sourceSite};
+ }
 const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return false;const o=R(row(x.k));return o.occ&&(o.ocs||o.ocx||o.oost||x.ix.some(i=>o.oc[i]))},rsZ=x=>{const o=R(row(x.k));return o.stn&&o.rs&&!ocZ(x)},pfx=x=>ocZ(x)?"зоны окклюзии ":rsZ(x)?"рестеноза в стенте ":BZ(x.k)?"":"стеноза ";
-return {site,target:`${n>2?"пораженных сегментов "+j(st.map(x=>sh(x.k))):st.some(x=>ocZ(x)||rsZ(x)||BZ(x.k))?j(st.map(x=>pfx(x)+(rsZ(x)?(()=>{const o=R(row(x.k)),si=x.ix.filter(i=>o.ss[i]);return spg(si.length?si:x.ix,x.k)})():spg(x.ix,x.k))+" "+sh(x.k))):(st.reduce((a,x)=>{if(x.k.startsWith("g_"))return a+1;const g=lkG(R(row(x.k)));return a+uniq(x.ix.map(i=>g.findIndex(q=>q.includes(i)))).length},0)-uniq(all.map(e=>e.xt&&e.xb?e.k+">"+e.xb:e.tr1&&e.tb?e.k+">"+e.tb:"").filter(Boolean)).filter(pk=>{const[pa,br]=pk.split(">"),P=st.find(x=>x.k==pa),B=st.find(x=>x.k==br);return P&&B&&!pa.startsWith("g_")&&!br.startsWith("g_")&&P.ix.includes(2)&&B.ix.includes(0)}).length>1?"стенозов ":"стеноза ")+j(st.map(x=>(()=>{const ge=all.filter(e=>e.k==x.k);if(ge.length&&ge.every(e=>e.sqx&&sqPart(e.k.slice(2),e.sqx)))return j(uniq(ge.map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return P.t=="s"?`межанастомозного сегмента ${P.a}–${P.b}`:`анастомоза с ${P.b}`})));const an=x.k.startsWith("g_")&&ge.some(e=>e.ean),at=an?(gtype(x.k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза"):"";if(!an)return spg(x.ix,x.k);if(ge.every(e=>e.ean))return at;const nix=uniq(ge.filter(e=>!e.ean).flatMap(e=>e.ix)).sort(),ls=lesOf(x.k).filter(i=>nix.includes(i));return spg(ls.length?ls:nix,x.k)+" и "+at})()+" "+sh(x.k)))}`};
+ return {site,sourceSite,target:`${n>2?"пораженных сегментов "+j(st.map(x=>sh(x.k))):st.some(x=>ocZ(x)||rsZ(x)||BZ(x.k))?j(st.map(x=>pfx(x)+(rsZ(x)?(()=>{const o=R(row(x.k)),si=x.ix.filter(i=>o.ss[i]);return spg(si.length?si:x.ix,x.k)})():spg(x.ix,x.k))+" "+sh(x.k))):(st.reduce((a,x)=>{if(x.k.startsWith("g_"))return a+1;const g=lkG(R(row(x.k)));return a+uniq(x.ix.map(i=>g.findIndex(q=>q.includes(i)))).length},0)-uniq(all.map(e=>e.xt&&e.xb?e.k+">"+e.xb:e.tr1&&e.tb?e.k+">"+e.tb:"").filter(Boolean)).filter(pk=>{const[pa,br]=pk.split(">"),P=st.find(x=>x.k==pa),B=st.find(x=>x.k==br);return P&&B&&!pa.startsWith("g_")&&!br.startsWith("g_")&&P.ix.includes(2)&&B.ix.includes(0)}).length>1?"стенозов ":"стеноза ")+j(st.map(x=>(()=>{const ge=all.filter(e=>e.k==x.k);if(ge.length&&ge.every(e=>e.sqx&&sqPart(e.k.slice(2),e.sqx)))return j(uniq(ge.map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return P.t=="s"?`межанастомозного сегмента ${P.a}–${P.b}`:`анастомоза с ${P.b}`})));const an=x.k.startsWith("g_")&&ge.some(e=>e.ean),at=an?(gtype(x.k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза"):"";if(!an)return spg(x.ix,x.k);if(ge.every(e=>e.ean))return at;const nix=uniq(ge.filter(e=>!e.ean).flatMap(e=>e.ix)).sort(),ls=lesOf(x.k).filter(i=>nix.includes(i));return spg(ls.length?ls:nix,x.k)+" и "+at})()+" "+sh(x.k)))}`};
 }
 {const exOf=(u,x)=>u.bi<0&&x.bi>=0&&u.L.every(e=>!e.tr1&&!e.xt&&(e.k==mt(B[x.bi])||(TRM(B[x.bi].bm)&&e.k==TB(B[x.bi].bm))));
 units.slice().forEach(u=>{if(u.bi>=0||u.bap)return;const b=units.find(x=>exOf(u,x));if(!b)return;const i=units.indexOf(u),q=units.indexOf(b),btw=units.slice(Math.min(i,q)+1,Math.max(i,q));if(btw.every(x=>exOf(x,b))){b.X=(b.X||[]).concat(u.L);units.splice(i,1)}})}
