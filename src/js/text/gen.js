@@ -706,25 +706,40 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
  const siteOf=st=>JSON.stringify(st.map(({k,ix})=>[k,ix]).sort((a,b)=>a[0].localeCompare(b[0])));
  const previous=chooseSites(extended),legacy=expanded?chooseSites(direct):previous;
  const narrative=describeLinks&&!chronic.length;
+ // The diagnosis is an attribute of a treated coordinate, never of the
+ // whole balloon batch. Keep the original site map for source/provenance.
+ const namedKind=e=>{
+  const P=e.k.startsWith("g_")&&sqPart(e.k.slice(2),e.sqx),match=/^[sa](\d)$/.exec(e.sqx||"");
+  if(!P||!match)return null;
+  const hit=SQ(e.k.slice(2))?.L[+match[1]];
+  return P.t==="s"&&hit?.oc?"oc":(P.t==="s"?hit?.sv>0:hit?.av>0)?"stenosis":"neutral";
+ };
+ const kindAt=(k,i)=>{
+  const o=R(row(k)),ss=o.ss.some(Boolean)?o.ss:[true,false,false];
+  const ocSite=o.occ&&i<3&&(o.ocs||o.ocx?o.ss[i]:o.oc[i]);
+  if(ocSite)return BZ(k)?"hidden":"oc";
+  if(i<3&&o.stn&&o.rs&&ss[i])return BZ(k)?"hidden":"rs";
+  if(i===3)return k.startsWith("g_")&&o.va>0?"stenosis":"neutral";
+  if(i<0||i>2)return "neutral";
+  // A positive source may extend through a linked group, but not through
+  // a recorded occlusion or old-stent restenosis into a different lesion.
+  // This is narrative-only; the previous extended/legacy maps remain the
+  // exact source for the saved kissing provenance.
+  const stop=o.occ?(o.oost?0:o.oc.indexOf(true)):3;
+  const allowed=h=>h>=0&&h<stop&&!(o.stn&&o.rs&&ss[h]);
+  const linked=!BZ(k)&&!o.cf&&!o.ocs&&!o.ocx&&allowed(i)&&lkG(o).some(g=>g.includes(i)&&g.some(h=>{
+   if(!(o.v[h]>0)||!allowed(h))return false;
+   for(let z=Math.min(h,i);z<=Math.max(h,i);z++)if(!allowed(z))return false;
+   return true;
+  }));
+  if(o.v[i]>0||linked||o.th&&o.tv[i]>0)return BZ(k)?"hidden":"stenosis";
+  if(o.th&&o.ths&&o.ss[i])return BZ(k)?"hidden":"thrombus";
+  return "neutral";
+ };
  const confirmed=new Map();
  if(narrative)for(const k of keys){
-  const o=R(row(k)),cv=[...m[k]],ge=all.filter(e=>e.k===k);
-  // A positive source or an explicitly recorded special lesion must intersect
-  // the treated coordinates. A mere coverage fallback is not a diagnosis.
-  const ss=o.ss.some(Boolean)?o.ss:[true,false,false];
-  const oc=o.occ&&(o.ocs||o.ocx||o.oost||cv.some(i=>o.oc[i]));
-  const seq=k.startsWith("g_")&&ge.some(e=>{
-   const P=sqPart(k.slice(2),e.sqx),match=/^[sa](\d)$/.exec(e.sqx||"");
-   if(!P||!match)return false;
-   const hit=SQ(k.slice(2))?.L[+match[1]];
-   return !!hit&&(P.t==="s"?hit.sv>0:hit.av>0);
-  });
-  const ox=cv.filter(i=>extended.get(k).includes(i));
-  const ix=cv.filter(i=>oc&&(ox.length?ox.includes(i):true)||seq||i===3&&k.startsWith("g_")&&o.va>0||
-   i<3&&(o.v[i]>0||extended.get(k).includes(i)&&!direct.get(k).includes(i)||
-   o.th&&o.tv[i]>0||o.th&&o.ths&&o.ss[i]||o.stn&&o.rs&&ss[i]||o.occ&&o.oc[i]));
-  const named=k.startsWith("g_")&&ge.length&&ge.every(e=>sqPart(k.slice(2),e.sqx));
-  confirmed.set(k,named?(seq?cv:[]):ix);
+  const cv=[...m[k]],ge=all.filter(e=>e.k===k),named=ge.length&&ge.every(e=>namedKind(e)!=null);
+  confirmed.set(k,named?(ge.some(e=>namedKind(e)!=="neutral")?cv:[]):cv.filter(i=>kindAt(k,i)!=="neutral"));
  }
  const st=narrative?chooseSites(confirmed,true):previous,site=siteOf(st);
  // Kissing-source eligibility and provenance retain the original sites.
@@ -744,7 +759,12 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
   // Named sequential locations and ordinary graft thirds use different
   // coordinates. Even when all are confirmed (or all neutral), their labels
   // must not be resolved from the other coordinate system.
-  const isNamed=e=>e.k.startsWith("g_")&&!!sqPart(e.k.slice(2),e.sqx);
+  const namedOc=all.filter(e=>namedKind(e)==="oc"),namedOther=all.filter(e=>namedKind(e)!=null&&namedKind(e)!=="oc");
+  if(namedOc.length&&namedOther.length){
+   const parts=[preTarget(namedOther,false,afterRecanalization,true),preTarget(all.filter(e=>!namedOther.includes(e)),false,afterRecanalization,true)];
+   return {target:j(parts.map(x=>x.target)),site:JSON.stringify(parts.map(x=>x.site)),sourceSite,neutral:parts.every(x=>x.neutral)};
+  }
+  const isNamed=e=>namedKind(e)!=null;
   const mixedGrafts=new Set(all.filter(isNamed).filter(e=>all.some(x=>x.k===e.k&&!isNamed(x))).map(e=>e.k));
   if(mixedGrafts.size){
    const named=all.filter(e=>mixedGrafts.has(e.k)&&isNamed(e)),plain=all.filter(e=>!named.includes(e));
@@ -771,21 +791,77 @@ const place=({k,ix})=>ix.includes(3)
  if(narrative&&st.every(({k,ix})=>!ix.some(i=>confirmed.get(k).includes(i))))
   return {target:j(st.map(afterRecanalization?place:neutral))||"в выбранном участке",site,sourceSite,neutral:true};
 if(chronic.length){
+ // Original preT1 phases still control chronology. If different physical
+ // targets happen to share the same BK within a chronic phase, preserve
+ // each diagnosis without reclassifying the co-treated non-CTO site.
+ if(describeLinks&&!onlyRecanalized&&all.some(e=>!(e.ocHits||[]).some(h=>h.o.ot==="c"))){
+  const rec=all.filter(e=>(e.ocHits||[]).some(h=>h.o.ot==="c")),other=all.filter(e=>!rec.includes(e));
+  const A=preTarget(rec,false,afterRecanalization,true),B=preTarget(other,false,afterRecanalization,true);
+  return {target:A.target+(B.neutral?" и предилатация ":" и ")+B.target,site:JSON.stringify([A.site,B.site]),sourceSite};
+ }
  const hit=chronic[0],ix=uniq(chronic.filter(x=>x.k===hit.k).flatMap(x=>x.ix)).sort();
- const sameSite=st.length===1&&st[0].k===hit.k&&st[0].ix.every(i=>ix.includes(i));
+ const isOther=(k,i)=>!chronic.some(h=>h.k===k&&h.ix.includes(i))&&["stenosis","rs","oc","thrombus"].includes(kindAt(k,i));
+ const sameSite=st.length===1&&st[0].k===hit.k&&st[0].ix.every(i=>ix.includes(i))&&(!describeLinks||!Object.entries(m).some(([k,cv])=>[...cv].some(i=>isOther(k,i))));
  if(sameSite){
   const site=hit.o.oost?"устья "+sh(hit.k):spg(ix,hit.k)+" "+sh(hit.k);
   return {target:"реканализированного участка "+site+(hit.o.ocs||hit.o.ocx?" в ранее установленном стенте":""),site:JSON.stringify([[hit.k,ix]])};
  }
+ if(describeLinks){
+  const by=new Map();
+  for(const h of chronic){if(!by.has(h.k))by.set(h.k,new Set());h.ix.forEach(i=>by.get(h.k).add(i))}
+  const others=Object.entries(m).flatMap(([k,cv])=>[...cv].sort().filter(i=>isOther(k,i)).map(i=>({k,i,type:kindAt(k,i)})));
+  if(others.length||by.size>1){
+   const rec=[...by].map(([k,ix])=>{const o=R(row(k)),where=o.oost?"устья "+sh(k):spg([...ix].sort(),k)+" "+sh(k);return "реканализированного участка "+where+(o.ocs||o.ocx?" в ранее установленном стенте":"")});
+   const extra=[];
+   for(const type of ["stenosis","rs","oc","thrombus"])for(const k of uniq(others.filter(x=>x.type===type).map(x=>x.k))){
+    const loc=spg(others.filter(x=>x.k===k&&x.type===type).map(x=>x.i),k)+" "+sh(k);
+    extra.push(({stenosis:"стеноза ",rs:"рестеноза в стенте ",oc:"зоны окклюзии ",thrombus:"участка тромбоза в ранее установленном стенте "})[type]+loc);
+   }
+   return {target:j(rec.concat(extra)),site,sourceSite};
+  }
+ }
  return {target:j(st.map(place)),site};
 }
- if(afterRecanalization&&st.every(({k,ix})=>!ix.some(i=>extended.get(k).includes(i))))return {target:j(st.map(place)),site,sourceSite};
+ if(afterRecanalization&&!narrative&&st.every(({k,ix})=>!ix.some(i=>extended.get(k).includes(i))))return {target:j(st.map(place)),site,sourceSite};
  if(all.some(e=>pbOf(e).b2)&&all.length>1&&legacy.length===1&&legacy[0].ix.length>1&&st.length===1&&st[0].k===legacy[0].k&&!st[0].k.startsWith("g_")){
   const o=R(row(st[0].k));
-  if(!o.occ&&!(o.stn&&o.rs))return {target:place(st[0]),site,sourceSite};
+  if(!o.occ&&!(o.stn&&o.rs)&&(!narrative||st[0].ix.every(i=>kindAt(st[0].k,i)==="stenosis")))return {target:place(st[0]),site,sourceSite};
  }
-const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return false;const o=R(row(x.k));return o.occ&&(o.ocs||o.ocx||o.oost||x.ix.some(i=>o.oc[i]))},rsZ=x=>{const o=R(row(x.k));return o.stn&&o.rs&&!ocZ(x)&&(!narrative||x.ix.some(i=>(o.ss.some(Boolean)?o.ss:[true,false,false])[i]))},pfx=x=>ocZ(x)?"зоны окклюзии ":rsZ(x)?"рестеноза в стенте ":BZ(x.k)?"":"стеноза ";
- return {site,sourceSite,target:`${n>2?"пораженных сегментов "+j(st.map(x=>sh(x.k))):st.some(x=>ocZ(x)||rsZ(x)||BZ(x.k))?j(st.map(x=>pfx(x)+(rsZ(x)?(()=>{const o=R(row(x.k)),si=x.ix.filter(i=>o.ss[i]);return spg(si.length?si:x.ix,x.k)})():spg(x.ix,x.k))+" "+sh(x.k))):(st.reduce((a,x)=>{if(x.k.startsWith("g_"))return a+1;const g=lkG(R(row(x.k)));return a+uniq(x.ix.map(i=>g.findIndex(q=>q.includes(i)))).length},0)-uniq(all.map(e=>e.xt&&e.xb?e.k+">"+e.xb:e.tr1&&e.tb?e.k+">"+e.tb:"").filter(Boolean)).filter(pk=>{const[pa,br]=pk.split(">"),P=st.find(x=>x.k==pa),B=st.find(x=>x.k==br);return P&&B&&!pa.startsWith("g_")&&!br.startsWith("g_")&&P.ix.includes(2)&&B.ix.includes(0)}).length>1?"стенозов ":"стеноза ")+j(st.map(x=>(()=>{const ge=all.filter(e=>e.k==x.k);if(ge.length&&ge.every(e=>e.sqx&&sqPart(e.k.slice(2),e.sqx)))return j(uniq(ge.map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return P.t=="s"?`межанастомозного сегмента ${P.a}–${P.b}`:`анастомоза с ${P.b}`})));const an=x.k.startsWith("g_")&&ge.some(e=>e.ean),at=an?(gtype(x.k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза"):"";if(!an)return spg(x.ix,x.k);if(ge.every(e=>e.ean))return at;const nix=uniq(ge.filter(e=>!e.ean).flatMap(e=>e.ix)).sort(),ls=(narrative?x.ix:lesOf(x.k)).filter(i=>nix.includes(i));return spg(ls.length?ls:nix,x.k)+" и "+at})()+" "+sh(x.k)))}`};
+ const formatKnown=st=>{
+const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return false;const o=R(row(x.k));return narrative?x.ix.some(i=>kindAt(x.k,i)==="oc"):o.occ&&(o.ocs||o.ocx||o.oost||x.ix.some(i=>o.oc[i]))},rsZ=x=>{const o=R(row(x.k));return narrative?x.ix.some(i=>kindAt(x.k,i)==="rs"):o.stn&&o.rs&&!ocZ(x)},pfx=x=>ocZ(x)?"зоны окклюзии ":rsZ(x)?"рестеноза в стенте ":BZ(x.k)?"":"стеноза ";
+
+ return `${n>2?"пораженных сегментов "+j(st.map(x=>sh(x.k))):st.some(x=>ocZ(x)||rsZ(x)||BZ(x.k))?j(st.map(x=>pfx(x)+(rsZ(x)?(()=>{const o=R(row(x.k)),si=x.ix.filter(i=>o.ss[i]);return spg(si.length?si:x.ix,x.k)})():spg(x.ix,x.k))+" "+sh(x.k))):(st.reduce((a,x)=>{if(x.k.startsWith("g_"))return a+1;const g=lkG(R(row(x.k)));return a+uniq(x.ix.map(i=>g.findIndex(q=>q.includes(i)))).length},0)-uniq(all.map(e=>e.xt&&e.xb?e.k+">"+e.xb:e.tr1&&e.tb?e.k+">"+e.tb:"").filter(Boolean)).filter(pk=>{const[pa,br]=pk.split(">"),P=st.find(x=>x.k==pa),B=st.find(x=>x.k==br);return P&&B&&!pa.startsWith("g_")&&!br.startsWith("g_")&&P.ix.includes(2)&&B.ix.includes(0)}).length>1?"стенозов ":"стеноза ")+j(st.map(x=>(()=>{const ge=all.filter(e=>e.k==x.k);if(ge.length&&ge.every(e=>e.sqx&&sqPart(e.k.slice(2),e.sqx)))return j(uniq(ge.map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return P.t=="s"?`межанастомозного сегмента ${P.a}–${P.b}`:`анастомоза с ${P.b}`})));const an=x.k.startsWith("g_")&&(narrative?x.ix.includes(3):ge.some(e=>e.ean)),at=an?(gtype(x.k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза"):"";if(!an)return spg(x.ix,x.k);if(narrative){const thirds=x.ix.filter(i=>i<3);return thirds.length?spg(thirds,x.k)+" и "+at:at}if(ge.every(e=>e.ean))return at;const nix=uniq(ge.filter(e=>!e.ean).flatMap(e=>e.ix)).sort(),ls=lesOf(x.k).filter(i=>nix.includes(i));return spg(ls.length?ls:nix,x.k)+" и "+at})()+" "+sh(x.k)))}`;
+ };
+ // For mixed diagnoses, render each group from its own typed intersection,
+ // not from the untyped union. Even 3+ targets cannot erase a lesion type.
+ if(narrative){
+  const kinds=new Map();
+  const addKind=(type,k,ix)=>{if(!ix.length)return;if(!kinds.has(type))kinds.set(type,[]);kinds.get(type).push({k,ix})};
+  for(const x of st){
+   const ge=all.filter(e=>e.k===x.k),named=ge.length&&ge.every(e=>namedKind(e)!=null);
+   if(named){addKind(ge.every(e=>namedKind(e)==="oc")?"namedOc":"stenosis",x.k,x.ix);continue}
+   for(const type of ["stenosis","rs","oc","thrombus","hidden","neutral"])
+    addKind(type,x.k,x.ix.filter(i=>kindAt(x.k,i)===type));
+  }
+  const special=[...kinds.keys()].some(t=>t!=="stenosis"&&t!=="neutral");
+  if(special||kinds.size>1){
+   const label=({k,ix})=>spg(ix,k)+" "+sh(k);
+   const targetOf=(type,ss)=>{
+    if(type==="stenosis")return formatKnown(ss);
+    if(type==="rs")return j(ss.map(x=>"рестеноза в стенте "+label(x)));
+    if(type==="oc")return j(ss.map(x=>"зоны окклюзии "+label(x)));
+    if(type==="thrombus")return j(ss.map(x=>"участка тромбоза в ранее установленном стенте "+label(x)));
+    if(type==="namedOc")return j(ss.map(x=>"зоны окклюзии "+j(uniq(all.filter(e=>e.k===x.k&&namedKind(e)==="oc").map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return "межанастомозного сегмента "+P.a+"–"+P.b})))+" "+sh(x.k)));
+    return j(ss.map(neutral));
+   };
+   const pos=ss=>Math.min(...ss.map(x=>st.findIndex(y=>y.k===x.k)*10+Math.min(...x.ix)));
+   const isNeutral=t=>["hidden","neutral"].includes(t);
+   const parts=[...kinds].sort((a,b)=>Number(isNeutral(a[0]))-Number(isNeutral(b[0]))||pos(a[1])-pos(b[1]));
+   const target=j(parts.map(([type,ss],i)=>(i>0&&["hidden","neutral"].includes(type)?"предилатация ":"")+targetOf(type,ss)));
+   return {target,site:parts.length>1?JSON.stringify(parts.map(([type,ss])=>[type,siteOf(ss)])):site,sourceSite,neutral:parts.every(([t])=>["hidden","neutral"].includes(t))};
+  }
+ }
+ return {site,sourceSite,target:formatKnown(st)};
 }
 {const exOf=(u,x)=>u.bi<0&&x.bi>=0&&u.L.every(e=>!e.tr1&&!e.xt&&(e.k==mt(B[x.bi])||(TRM(B[x.bi].bm)&&e.k==TB(B[x.bi].bm))));
 units.slice().forEach(u=>{if(u.bi>=0||u.bap)return;const b=units.find(x=>exOf(u,x));if(!b)return;const i=units.indexOf(u),q=units.indexOf(b),btw=units.slice(Math.min(i,q)+1,Math.max(i,q));if(btw.every(x=>exOf(x,b))){b.X=(b.X||[]).concat(u.L);units.splice(i,1)}})}

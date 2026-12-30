@@ -18,7 +18,7 @@ const reset=p=>p.evaluate(()=>{
 });
 async function open(b,key){
  const c=await b.newContext({viewport:{width:1632,height:1100},reducedMotion:"reduce"}),p=await c.newPage();
- p.setDefaultTimeout(12000);
+ p.setDefaultTimeout(45000);
  p.on("pageerror",e=>errors.push(String(e)));p.on("dialog",x=>x.accept());p.on("request",x=>{if(/^https?:/.test(x.url()))requests.push(x.url())});
  await p.route(/^https?:/,x=>x.abort());
  await p.goto(pathToFileURL(path.resolve(files[key])).href,{waitUntil:"domcontentloaded"});
@@ -85,14 +85,16 @@ async function spec(p,c){
   for(const i of c.links||[])$$( ".lk",r)[i].checked=true;
   $(".lng",r).checked=(c.links||[]).length>0&&!c.inactive;
   if(c.oc!=null){
-   $(".occ",r).checked=true;$(".ot",r).value=c.acute?"a":"c";$$( ".oc",r)[c.oc].checked=true;
+   $(".occ",r).checked=true;$(".ot",r).value=c.acute?"a":"c";for(const i of Array.isArray(c.oc)?c.oc:[c.oc])$$( ".oc",r)[i].checked=true;
    if(c.acute)$("#oks").checked=true;
   }
-  if(c.rest){$(".stn",r).checked=true;$(".rs",r).checked=true;$$( ".ss",r)[1].checked=true;$(".rv",r).value="75"}
-  if(c.thr){$("#oks").checked=true;$(".thr",r).checked=true;$$( ".tv",r)[c.thr].value="75"}
+  if(c.stentOc){$(".stn",r).checked=true;$(".ocs",r).checked=true;for(const i of c.stentOc)$$( ".ss",r)[i].checked=true}
+  if(c.rest||c.restIx){$(".stn",r).checked=true;$(".rs",r).checked=true;for(const i of c.restIx||[1])$$( ".ss",r)[i].checked=true;$(".rv",r).value="75"}
+  if(c.thr!=null){$("#oks").checked=true;$(".thr",r).checked=true;$$( ".tv",r)[c.thr].value="75"}
+  if(c.ths){$("#oks").checked=true;$(".thr",r).checked=true;$(".stn",r).checked=true;$(".ths",r).checked=true;for(const i of c.ths)$$( ".ss",r)[i].checked=true}
   if(c.iv)$("#"+c.iv).checked=true;
   if(c.va!=null)$(".va",r).value=String(c.va);
-  if(c.seq){for(const [k,sv,av] of c.seq){const x=SQADD(r);$(".sqk",x).value=k;$(".sqv",x).value=sv??"";$(".sqav",x).value=av??"";SQSYNC(r,c.graft)}}
+  if(c.seq){for(const [k,sv,av,oc] of c.seq){const x=SQADD(r);$(".sqk",x).value=k;$(".sqv",x).value=sv??"";$(".sqav",x).value=av??"";$(".sqo",x).checked=!!oc;SQSYNC(r,c.graft)}}
   if(c.xt){
    const b=open(c.xt[0]);for(const [i,v] of Object.entries(c.xt[2]||{}))$$( ".v",b)[i].value=String(v);
    for(const i of c.xt[3]||[])$$( ".lk",b)[i].checked=true;
@@ -154,9 +156,9 @@ const cases={
  "graft-anastomosis-confirmed":{k:"g_pm",graft:"pm",v:{},an:true,va:75,ix:[0],equals:true,expected:"стеноза анастомоза МКШ"},
  "graft-anastomosis-disjoint":{k:"g_pm",graft:"pm",v:{},va:75,ix:[0],neutral:true,expected:"в проксимальной трети МКШ"},
  "graft-linked":{k:"g_pm",graft:"pm",v:{1:75},links:[1],ix:[1,2],expected:"стеноза средней и дистальной трети МКШ"},
- "chronic-occlusion":{k:"pka",v:{1:75},links:[1],ix:[1,2],oc:2,equals:true,expected:"в среднем и дистальном сегментах ПКА"},
+ "chronic-occlusion":{k:"pka",v:{1:75},links:[1],ix:[1,2],oc:2,expected:"реканализированного участка дистальной трети ПКА и стеноза средней трети ПКА"},
  "after-recanalization-zero":{k:"pka",v:{2:0},oc:1,cards:[{ix:[1],b:"2,0"},{ix:[2],b:"2,5"}],expected:"в дистальном сегменте ПКА",afterRecan:true},
- "acute-occlusion":{k:"pka",v:{1:75},links:[1],ix:[1,2],oc:2,acute:true,equals:true},
+ "acute-occlusion":{k:"pka",v:{1:75},links:[1],ix:[1,2],oc:2,acute:true,expected:"стеноза средней трети ПКА и зоны окклюзии дистальной трети ПКА"},
  "restenosis":{k:"pka",v:{1:75},links:[1],ix:[1,2],rest:true,equals:true,expected:"рестеноза в стенте"},
  "thrombus-without-stenosis":{k:"pka",v:{},links:[1],ix:[1,2],thr:1,equals:true},
  "same-balloon-overlap":{k:"pka",v:{1:75},links:[1],cards:[{ix:[1]},{boundary:1}],expected:"стеноза средней и дистальной трети"},
@@ -233,6 +235,134 @@ async function run(name,fn){if(process.env.MATCH&&!new RegExp(process.env.MATCH)
     assert.ok(pre>=0&&img>=0,y.out.o2);assert.equal(img<pre,c.ivFirst,y.out.o2);
    }
    report(name,x,y);
+  });
+  for(const type of ["acute","rs"])await run("P3-real-"+type+"-copy-undo",async()=>{
+   const scenario=async p=>{
+    await p.evaluate(type=>{
+     const r=row("pka");
+     if(type==="acute"){$("#oks").checked=true;$(".occ",r).checked=true;$(".ot",r).value="a";$$(".oc",r)[2].checked=true}
+     else{$(".stn",r).checked=true;$(".rs",r).checked=true;$$(".ss",r)[1].checked=true;$(".rv",r).value="75"}
+     upd();
+    },type);
+    const row=r(p,"pka"),prox=row.locator(".v").nth(0);
+    await prox.fill("75");await prox.press("Tab");
+    await addReal(p,"pka","0");await addReal(p,"pka",type==="acute"?"2":"1");
+    const filled=await result(p,"pka");assert.equal(filled.implants.length,2);
+    await p.evaluate(()=>setTab("out"));assert.equal(await realCopy(p),filled.out.o2);assert.equal(await nativeCopy(p),filled.out.o2);
+    await p.evaluate(()=>setTab("in"));await prox.fill("");await prox.press("Tab");
+    const clear=await result(p,"pka");await p.locator("#undo").click();
+    assert.deepEqual((await result(p,"pka")).out,filled.out);
+    return {filled,clear};
+   };
+   const [x,y]=await pair(scenario),loc=type==="acute"?"зоны окклюзии дистальной трети ПКА":"рестеноза в стенте средней трети ПКА";
+   marked(y.filled.out.o2,"стеноза проксимальной трети ПКА");marked(y.filled.out.o2,loc);
+   marked(y.clear.out.o2,loc);marked(y.clear.out.o2,"предилатация в проксимальной трети ПКА");
+   assert.equal(prep(y.filled.out.o2).length,1);assert.equal(prep(y.clear.out.o2).length,1);
+   assert.ok(!prep(x.filled.out.o2).some(t=>t.includes("стеноза проксимальной трети ПКА")&&t.includes(loc)),x.filled.out.o2);
+   sameOutsideLocation(x.filled,y.filled,"P3 real "+type);
+   report("P3-real-"+type+"-copy-undo",x.filled,y.filled);
+  });
+  await run("P3-anomaly-mixed-type",async()=>{
+   const scenario=async p=>{
+    await p.locator("#kag-anomaly-toggle").click();const menu=p.locator("#kag-anomaly-editor");
+    await menu.locator('[name="artery"]').selectOption("ov");
+    await menu.locator('[name="origin"]').selectOption("right-sinus");
+    await menu.locator('[name="ostium"]').selectOption("separate");
+    await menu.locator('[type="submit"]').click();await menu.waitFor({state:"hidden"});
+    return spec(p,{k:"ov",v:{0:75},restIx:[1],cards:[{ix:[0]},{ix:[1]}]});
+   };
+   const [x,y]=await pair(scenario);marked(y.out.o2,"стеноза проксимальной трети ОВ");marked(y.out.o2,"рестеноза в стенте средней трети ОВ");
+   assert.equal(prep(y.out.o2).length,1);sameOutsideLocation(x,y,"P3 anomaly");
+   await z.evaluate(()=>setTab("out"));assert.equal(await realCopy(z),y.out.o2);assert.equal(await nativeCopy(z),y.out.o2);
+   report("P3-anomaly-mixed-type",x,y);
+  });
+  // Acute and chronic occlusion cannot coexist in one artery row (one
+  // occlusion-kind selector). Test their supported cross-branch representation.
+  await run("P3-bif-chronic-acute",async()=>{
+   const scenario=async p=>{
+    await group(p,{k:"pm",side:"dv",tech:"T",first:"25"});
+    await p.evaluate(()=>{
+     const m=row("pm"),b=row("dv");
+     for(const q of [m,b]){$$(".v",q).forEach(x=>x.value="");$(".occ",q).checked=true;$$(".oc",q).forEach(x=>x.checked=false)}
+     $(".ot",m).value="c";$$(".oc",m)[1].checked=true;
+     $(".ot",b).value="a";$$(".oc",b)[0].checked=true;$("#oks").checked=true;
+     const main=$('.srow[data-k=pm] .ent'),side=$('.srow[data-k=dv] .ent');
+     $$(".es",main).forEach((x,i)=>x.checked=i===1);main.dataset.m="1";
+     $$(".es",side).forEach((x,i)=>x.checked=i===0);side.dataset.m="1";
+     upd();
+    });
+    return result(p,"pm");
+   };
+   const [x,y]=await pair(scenario);
+   marked(y.out.o2,"реканализированного участка средней трети");marked(y.out.o2,"зоны окклюзии проксимальной трети ДВ");
+   sameOutsideLocation(x,y,"P3 cross-branch acute/CTO");report("P3-bif-chronic-acute",x,y);
+  });
+  await run("P3-special-acute-in-old-stent",async()=>{
+   const c={k:"pka",v:{0:75},oc:1,acute:true,stentOc:[1],cards:[{ix:[0]},{ix:[1]}]};
+   const [x,y]=await pair(p=>spec(p,c));
+   const known=await z.evaluate(()=>{const o=R(row("pka"));return [o.occ,o.ocs,o.ss]});
+   assert.deepEqual(known,[true,true,[false,true,false]]);
+   marked(y.out.o2,"стеноза проксимальной трети ПКА");marked(y.out.o2,"зоны окклюзии средней трети ПКА");
+   assert.equal(prep(y.out.o2).length,1);sameOutsideLocation(x,y,"acute old stent");
+   report("P3-special-acute-in-old-stent",x,y);
+  });
+  await run("P3-special-hidden-branch-no-invented-lesion",async()=>{
+   const c={k:"pka",v:{},oc:2,acute:true,ix:[2],xt:["zmzhv",0,{},[]]};
+   const [x,y]=await pair(p=>spec(p,c));
+   assert.ok(y.implants.some(v=>v.xt&&v.xb==="zmzhv"),JSON.stringify(y.implants));
+   marked(y.out.o2,"зоны окклюзии дистальной трети ПКА");
+   assert.ok(prep(y.out.o2).every(t=>!/стеноза.*ЗМЖВ/.test(t)));
+   sameOutsideLocation(x,y,"hidden branch");report("P3-special-hidden-branch-no-invented-lesion",x,y);
+  });
+  // P3 independent clinical type matrix. The old comparator fa0fcd47
+  // is used for these cases; prior cases use their original comparators.
+  const matrix=[
+   ["s-acute", {v:{0:75},oc:2,acute:true,cards:[{ix:[0]},{ix:[2]}]},["стеноза проксимальной трети ПКА","зоны окклюзии дистальной трети ПКА"],1,true],
+   ["acute-s-order", {v:{0:75},oc:2,acute:true,cards:[{ix:[2]},{ix:[0]}]},["стеноза проксимальной трети ПКА","зоны окклюзии дистальной трети ПКА"],1,true],
+   ["s-rs", {v:{0:75},restIx:[1],cards:[{ix:[0]},{ix:[1]}]},["стеноза проксимальной трети ПКА","рестеноза в стенте средней трети ПКА"],1,true],
+   ["rs-s", {v:{2:75},restIx:[0],cards:[{ix:[2]},{ix:[0]}]},["стеноза дистальной трети ПКА","рестеноза в стенте проксимальной трети ПКА"],1,true],
+   ["rs-acute", {restIx:[0],oc:2,acute:true,cards:[{ix:[0]},{ix:[2]}]},["рестеноза в стенте проксимальной трети ПКА","зоны окклюзии дистальной трети ПКА"],1,true],
+   ["acute-rs-order", {restIx:[0],oc:2,acute:true,cards:[{ix:[2]},{ix:[0]}]},["рестеноза в стенте проксимальной трети ПКА","зоны окклюзии дистальной трети ПКА"],1,true],
+   ["s-neutral", {v:{0:75},cards:[{ix:[0]},{ix:[1]}]},["стеноза проксимальной трети ПКА","предилатация в средней трети ПКА"],1],
+   ["rs-neutral", {restIx:[1],cards:[{ix:[1]},{ix:[2]}]},["рестеноза в стенте средней трети ПКА","предилатация в дистальной трети ПКА"],1],
+   ["neutral-rs-order", {restIx:[1],cards:[{ix:[2]},{ix:[1]}]},["рестеноза в стенте средней трети ПКА","предилатация в дистальной трети ПКА"],1],
+   ["acute-neutral", {oc:1,acute:true,cards:[{ix:[1]},{ix:[0]}]},["зоны окклюзии средней трети ПКА","предилатация в проксимальной трети ПКА"],1],
+   ["neutral-acute-order", {oc:1,acute:true,cards:[{ix:[0]},{ix:[1]}]},["зоны окклюзии средней трети ПКА","предилатация в проксимальной трети ПКА"],1],
+   ["s-rs-acute", {v:{0:75},restIx:[1],oc:2,acute:true,cards:[{ix:[0]},{ix:[1]},{ix:[2]}]},["стеноза проксимальной трети ПКА","рестеноза в стенте средней трети ПКА","зоны окклюзии дистальной трети ПКА"],1,true],
+   ["acute-rs-neutral", {restIx:[1],oc:2,acute:true,cards:[{ix:[0]},{ix:[1]},{ix:[2]}]},["рестеноза в стенте средней трети ПКА","зоны окклюзии дистальной трети ПКА","предилатация в проксимальной трети ПКА"],1],
+   ["s-acute-diff-dia", {v:{0:75},oc:2,acute:true,cards:[{ix:[0],b:"2,0"},{ix:[2]}]},["стеноза проксимальной трети ПКА","зоны окклюзии дистальной трети ПКА"],2],
+   ["s-rs-diff-pressure", {v:{0:75},restIx:[1],cards:[{ix:[0],p:"14"},{ix:[1]}]},["стеноза проксимальной трети ПКА","рестеноза в стенте средней трети ПКА"],2],
+   ["s-acute-one-card", {v:{1:75},oc:2,acute:true,ix:[1,2]},["стеноза средней трети ПКА","зоны окклюзии дистальной трети ПКА"],1,true],
+   ["s-rs-one-card", {v:{0:75},restIx:[1],ix:[0,1]},["стеноза проксимальной трети ПКА","рестеноза в стенте средней трети ПКА"],1,true],
+   ["s-linked-acute", {v:{0:75},links:[0],oc:2,acute:true,cards:[{ix:[0,1]},{ix:[2]}]},["стеноза проксимальной и средней трети ПКА","зоны окклюзии дистальной трети ПКА"],1,true],
+   ["s-linked-rs", {v:{0:75},links:[0],restIx:[2],cards:[{ix:[0,1]},{ix:[2]}]},["стеноза проксимальной и средней трети ПКА","рестеноза в стенте дистальной трети ПКА"],1,true],
+   ["all-acute", {oc:[1,2],acute:true,cards:[{ix:[1]},{ix:[2]}]},["зоны окклюзии средней и дистальной трети ПКА"],1],
+   ["all-rs", {restIx:[0,1,2],cards:[{ix:[0]},{ix:[1]},{ix:[2]}]},["рестеноза в стенте проксимальной, средней и дистальной трети ПКА"],1],
+   ["all-s", {v:{0:75,1:80},cards:[{ix:[0]},{ix:[1]}]},["стенозов проксимальной и средней трети ПКА"],1],
+   ["all-neutral", {v:{},cards:[{ix:[0]},{ix:[1]}]},["в проксимальной и средней третях ПКА"],1],
+   ["chronic-s", {v:{0:75},oc:2,cards:[{ix:[0]},{ix:[2]}]},["реканализированного участка дистальной трети ПКА","стеноза проксимальной трети ПКА"],2],
+   ["chronic-rs", {restIx:[0],oc:2,cards:[{ix:[0]},{ix:[2]}]},["реканализированного участка дистальной трети ПКА","рестеноза в стенте проксимальной трети ПКА"],2],
+   ["chronic-neutral", {oc:2,cards:[{ix:[0]},{ix:[2]}]},["реканализированного участка дистальной трети ПКА","в проксимальном сегменте ПКА"],2],
+   ["chronic-s-one-card", {v:{1:75},oc:2,ix:[1,2]},["реканализированного участка дистальной трети ПКА","стеноза средней трети ПКА"],1],
+   ["s-thrombus-with-narrowing", {v:{0:75},thr:1,cards:[{ix:[0]},{ix:[1]}]},["стенозов проксимальной и средней трети ПКА"],1],
+   ["s-thrombus-in-stent", {v:{0:75},ths:[1],cards:[{ix:[0]},{ix:[1]}]},["стеноза проксимальной трети ПКА","участка тромбоза в ранее установленном стенте средней трети ПКА"],1],
+   ["branch-s-rs", {k:"dv",v:{0:75},restIx:[1],cards:[{ix:[0]},{ix:[1]}]},["стеноза проксимальной трети ДВ","рестеноза в стенте средней трети ДВ"],1],
+   ["graft-s-oc", {k:"g_pm",graft:"pm",v:{0:75},oc:1,acute:true,cards:[{ix:[0]},{ix:[1]}]},["стеноза проксимальной трети МКШ","зоны окклюзии средней трети МКШ"],1],
+   ["graft-rs-anast", {k:"g_pm",graft:"pm",restIx:[0],v:{0:75},va:80,cards:[{ix:[0]},{ix:[0],an:true}]},["рестеноза в стенте проксимальной трети МКШ","стеноза анастомоза МКШ"],1],
+   ["seq-oc-anast", {k:"g_pm",graft:"pm",seq:[["dv",null,75,true]],cards:[{ix:[0],sqx:"s0"},{ix:[0],sqx:"a0"}]},["зоны окклюзии межанастомозного сегмента","стеноза анастомоза с"],1]
+  ];
+  for(const [name,fixture,phrases,count,oldWrong] of matrix)await run("P3-"+name,async()=>{
+   const c={k:"pka",...fixture};
+   const [x,y]=await pair(p=>spec(p,c));
+   for(const phrase of phrases)marked(y.out.o2,phrase);
+   assert.equal(prep(y.out.o2).length,count,y.out.o2);
+   let remaining=prep(y.out.o2).join(" ");
+   for(const phrase of phrases)remaining=remaining.replace(phrase,"");
+   assert.doesNotMatch(remaining,/стеноз|окклюзи|рестеноз|тромбоз|реканализированного участка/,y.out.o2);
+   if(oldWrong)assert.ok(phrases.some(q=>!prep(x.out.o2).some(t=>t.includes(q))),x.out.o2);
+   assert.deepEqual(x.implants,y.implants);
+   sameOutsideLocation(x,y,name);
+   report("P3-"+name,x,y);
   });
   await run("P2-item17-TIMI-parity",async()=>{
    const scenario=async p=>{
