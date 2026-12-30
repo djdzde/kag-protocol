@@ -693,23 +693,60 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
   const extra=lkG(o).flatMap(g=>g.some(i=>i<stop&&o.v[i]>0)?g.filter(i=>i<stop&&m[k].has(i)&&!ls.includes(i)):[]);
   if(extra.length){expanded=true;extended.set(k,ls.concat(extra).sort())}
  }
- const chooseSites=lesions=>{
+ const chooseSites=(lesions,strict=false)=>{
   const hasL=k=>lesions.get(k).some(i=>m[k].has(i));
   const st=keys.filter(k=>!(all.some(e=>e.xt&&e.xb==k)&&!all.some(e=>e.k==k)&&!hasL(k))).map(k=>{
    const cv=[...m[k]].sort(),ix=cv.filter(i=>lesions.get(k).includes(i));return {k,ix:ix.length?ix:cv};
   });
-  const w=st.filter(({k})=>hasL(k)||(k.startsWith("g_")&&!isNaN(R(row(k)).va)));
+  const w=st.filter(({k})=>hasL(k)||(!strict&&k.startsWith("g_")&&!isNaN(R(row(k)).va)));
   if(w.length&&w.length<st.length)st.splice(0,st.length,...w);
   const ti=st.findIndex(x=>x.k=="tr");if(ti>0&&Math.max(0,...R(row("tr")).v.filter(x=>x!=null))>=70)st.unshift(st.splice(ti,1)[0]);
   return st;
  };
  const siteOf=st=>JSON.stringify(st.map(({k,ix})=>[k,ix]).sort((a,b)=>a[0].localeCompare(b[0])));
- const st=chooseSites(extended),legacy=expanded?chooseSites(direct):st,site=siteOf(st);
+ const previous=chooseSites(extended),legacy=expanded?chooseSites(direct):previous;
+ const narrative=describeLinks&&!chronic.length;
+ const confirmed=new Map();
+ if(narrative)for(const k of keys){
+  const o=R(row(k)),cv=[...m[k]],ge=all.filter(e=>e.k===k);
+  // A positive source or an explicitly recorded special lesion must intersect
+  // the treated coordinates. A mere coverage fallback is not a diagnosis.
+  const ss=o.ss.some(Boolean)?o.ss:[true,false,false];
+  const oc=o.occ&&(o.ocs||o.ocx||o.oost||cv.some(i=>o.oc[i]));
+  const seq=k.startsWith("g_")&&ge.some(e=>{
+   const P=sqPart(k.slice(2),e.sqx),match=/^[sa](\d)$/.exec(e.sqx||"");
+   if(!P||!match)return false;
+   const hit=SQ(k.slice(2))?.L[+match[1]];
+   return !!hit&&(P.t==="s"?hit.sv>0:hit.av>0);
+  });
+  const ox=cv.filter(i=>extended.get(k).includes(i));
+  const ix=cv.filter(i=>oc&&(ox.length?ox.includes(i):true)||seq||i===3&&k.startsWith("g_")&&o.va>0||
+   i<3&&(o.v[i]>0||extended.get(k).includes(i)&&!direct.get(k).includes(i)||
+   o.th&&o.tv[i]>0||o.th&&o.ths&&o.ss[i]||o.stn&&o.rs&&ss[i]||o.occ&&o.oc[i]));
+  const named=k.startsWith("g_")&&ge.length&&ge.every(e=>sqPart(k.slice(2),e.sqx));
+  confirmed.set(k,named?(seq?cv:[]):ix);
+ }
+ const st=narrative?chooseSites(confirmed,true):previous,site=siteOf(st);
  // Kissing-source eligibility and provenance retain the original sites.
- const sourceSite=expanded?siteOf(legacy):site;
+ const sourceSite=siteOf(legacy);
 const place=({k,ix})=>ix.includes(3)
  ?(gtype(k.slice(2))==="МКШ"?"в области анастомоза ":"в области дистального анастомоза ")+sh(k)
  :"в "+j(ix.map(i=>N2[i]))+(ix.length===1?" сегменте ":" сегментах ")+sh(k);
+ const neutral=({k,ix})=>{
+  const ge=all.filter(e=>e.k===k);
+  if(k.startsWith("g_")){
+   const q=ge.map(e=>sqPart(k.slice(2),e.sqx)).filter(Boolean);
+   if(q.length&&q.length===ge.length)return j(uniq(q.map(P=>P.t==="s"?
+    "в межанастомозном сегменте "+P.a+"–"+P.b:"в области анастомоза с "+P.b)))+" "+sh(k);
+  }
+  const thirds=ix.filter(i=>i<3),parts=[];
+  if(thirds.length)parts.push("в "+j(thirds.map(i=>(k==="tr"?N2:N1)[i]))+
+   (k==="tr"?(thirds.length===1?" сегменте":" сегментах"):(thirds.length===1?" трети":" третях")));
+  if(ix.includes(3))parts.push(gtype(k.slice(2))==="МКШ"?"в области анастомоза":"в области дистального анастомоза");
+  return j(parts)+" "+sh(k);
+ };
+ if(narrative&&st.every(({k,ix})=>!ix.some(i=>confirmed.get(k).includes(i))))
+  return {target:j(st.map(afterRecanalization?place:neutral))||"в выбранном участке",site,sourceSite};
 if(chronic.length){
  const hit=chronic[0],ix=uniq(chronic.filter(x=>x.k===hit.k).flatMap(x=>x.ix)).sort();
  const sameSite=st.length===1&&st[0].k===hit.k&&st[0].ix.every(i=>ix.includes(i));
@@ -724,7 +761,7 @@ if(chronic.length){
   const o=R(row(st[0].k));
   if(!o.occ&&!(o.stn&&o.rs))return {target:place(st[0]),site,sourceSite};
  }
-const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return false;const o=R(row(x.k));return o.occ&&(o.ocs||o.ocx||o.oost||x.ix.some(i=>o.oc[i]))},rsZ=x=>{const o=R(row(x.k));return o.stn&&o.rs&&!ocZ(x)},pfx=x=>ocZ(x)?"зоны окклюзии ":rsZ(x)?"рестеноза в стенте ":BZ(x.k)?"":"стеноза ";
+const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return false;const o=R(row(x.k));return o.occ&&(o.ocs||o.ocx||o.oost||x.ix.some(i=>o.oc[i]))},rsZ=x=>{const o=R(row(x.k));return o.stn&&o.rs&&!ocZ(x)&&(!narrative||x.ix.some(i=>(o.ss.some(Boolean)?o.ss:[true,false,false])[i]))},pfx=x=>ocZ(x)?"зоны окклюзии ":rsZ(x)?"рестеноза в стенте ":BZ(x.k)?"":"стеноза ";
  return {site,sourceSite,target:`${n>2?"пораженных сегментов "+j(st.map(x=>sh(x.k))):st.some(x=>ocZ(x)||rsZ(x)||BZ(x.k))?j(st.map(x=>pfx(x)+(rsZ(x)?(()=>{const o=R(row(x.k)),si=x.ix.filter(i=>o.ss[i]);return spg(si.length?si:x.ix,x.k)})():spg(x.ix,x.k))+" "+sh(x.k))):(st.reduce((a,x)=>{if(x.k.startsWith("g_"))return a+1;const g=lkG(R(row(x.k)));return a+uniq(x.ix.map(i=>g.findIndex(q=>q.includes(i)))).length},0)-uniq(all.map(e=>e.xt&&e.xb?e.k+">"+e.xb:e.tr1&&e.tb?e.k+">"+e.tb:"").filter(Boolean)).filter(pk=>{const[pa,br]=pk.split(">"),P=st.find(x=>x.k==pa),B=st.find(x=>x.k==br);return P&&B&&!pa.startsWith("g_")&&!br.startsWith("g_")&&P.ix.includes(2)&&B.ix.includes(0)}).length>1?"стенозов ":"стеноза ")+j(st.map(x=>(()=>{const ge=all.filter(e=>e.k==x.k);if(ge.length&&ge.every(e=>e.sqx&&sqPart(e.k.slice(2),e.sqx)))return j(uniq(ge.map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return P.t=="s"?`межанастомозного сегмента ${P.a}–${P.b}`:`анастомоза с ${P.b}`})));const an=x.k.startsWith("g_")&&ge.some(e=>e.ean),at=an?(gtype(x.k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза"):"";if(!an)return spg(x.ix,x.k);if(ge.every(e=>e.ean))return at;const nix=uniq(ge.filter(e=>!e.ean).flatMap(e=>e.ix)).sort(),ls=lesOf(x.k).filter(i=>nix.includes(i));return spg(ls.length?ls:nix,x.k)+" и "+at})()+" "+sh(x.k)))}`};
 }
 {const exOf=(u,x)=>u.bi<0&&x.bi>=0&&u.L.every(e=>!e.tr1&&!e.xt&&(e.k==mt(B[x.bi])||(TRM(B[x.bi].bm)&&e.k==TB(B[x.bi].bm))));

@@ -31,7 +31,7 @@ async function result(p,k){
   model:k&&(()=>{const o=R(row(k));return {v:o.v,lk:o.lk,les:LES(o)}})(),
   implants:sl().filter(x=>!x.fail).map(({k,ix,b,b2,p,q,xt,xb,tr1,tb,tt})=>({k,ix,b,b2,p,q,xt,xb,tr1,tb,tt})),
   kiss:[...window.qaKissTrace],
-  iv:(IVL||[]).map(x=>[x.k,x.ks,x.ph]),
+  iv:(window.IVL||[]).map(x=>[x.k,x.ks,x.ph]),
   fallback:window.GENFB||0
  }),k);
 }
@@ -91,6 +91,7 @@ async function spec(p,c){
   if(c.rest){$(".stn",r).checked=true;$(".rs",r).checked=true;$$( ".ss",r)[1].checked=true;$(".rv",r).value="75"}
   if(c.thr){$("#oks").checked=true;$(".thr",r).checked=true;$$( ".tv",r)[c.thr].value="75"}
   if(c.iv)$("#"+c.iv).checked=true;
+  if(c.va!=null)$(".va",r).value=String(c.va);
   if(c.xt){
    const b=open(c.xt[0]);for(const [i,v] of Object.entries(c.xt[2]||{}))$$( ".v",b)[i].value=String(v);
    for(const i of c.xt[3]||[])$$( ".lk",b)[i].checked=true;
@@ -98,7 +99,7 @@ async function spec(p,c){
   }
   upd();
   for(const x of (c.cards||[{ix:c.ix,boundary:c.boundary,b:c.b,b2:c.b2}])){
-   const d=$( '.srow[data-k="'+c.k+'"]');addSt(d,x.boundary!=null?"b"+x.boundary:String(x.ix[0]));
+   const d=$( '.srow[data-k="'+c.k+'"]');addSt(d,c.an?"a":x.boundary!=null?"b"+x.boundary:String(x.ix[0]));
    const s=$$( ".ent",d).at(-1);for(const [i,q] of $$( ".es",s).entries())q.checked=x.boundary==null&&x.ix.includes(i);
    val($(".ez",s),"3028");$(".ez",s).blur();
    if(c.k==="tr"&&!c.xt)$(".tr1",s).checked=false;
@@ -110,13 +111,13 @@ async function spec(p,c){
  },c);
  return result(p,c.k);
 }
-async function anomaly(p){
+async function anomaly(p,disjoint=false){
  await p.locator("#kag-anomaly-toggle").click();const menu=p.locator("#kag-anomaly-editor");
  await menu.locator('[name="artery"]').selectOption("ov");
  await menu.locator('[name="origin"]').selectOption("right-sinus");
  await menu.locator('[name="ostium"]').selectOption("separate");
  await menu.locator('[type="submit"]').click();await menu.waitFor({state:"hidden"});
- return spec(p,{k:"ov",v:{1:75},links:[1],ix:[1,2]});
+ return spec(p,{k:"ov",v:{1:75},links:[1],ix:disjoint?[0]:[1,2]});
 }
 const cases={
  "rca-boundary-pc":{k:"pka",v:{0:75},links:[0],boundary:0,expected:"стеноза проксимальной и средней трети ПКА"},
@@ -129,9 +130,15 @@ const cases={
  "rca-middle-focal":{k:"pka",v:{1:75},ix:[1,2],equals:true,expected:"стеноза средней трети ПКА"},
  "rca-inactive-link":{k:"pka",v:{1:75},links:[1],inactive:true,ix:[1,2],equals:true,expected:"стеноза средней трети ПКА"},
  "rca-two-distinct-foci":{k:"pka",v:{0:60,2:90},ix:[0,2],equals:true,expected:"стенозов проксимальной и дистальной трети ПКА"},
- "rca-no-anchor":{k:"pka",v:{},links:[1],ix:[1,2],equals:true},
- "rca-zero-not-anchor":{k:"pka",v:{1:0},links:[1],ix:[1,2],equals:true},
- "rca-no-balloon":{k:"pka",v:{1:75},links:[1],ix:[1,2],b:"",equals:true,noPrep:true},
+ "rca-no-anchor":{k:"pka",v:{},links:[1],ix:[1,2],expected:"в средней и дистальной третях ПКА",neutral:true},
+ "rca-zero-not-anchor":{k:"pka",v:{1:0},links:[1],ix:[1,2],expected:"в средней и дистальной третях ПКА",neutral:true},
+ "rca-disjoint":{k:"pka",v:{1:75},links:[1],ix:[0],expected:"в проксимальной трети ПКА",neutral:true},
+ "rca-no-anchor-all":{k:"pka",v:{},links:[0,1],ix:[0,1,2],expected:"в проксимальной, средней и дистальной третях ПКА",neutral:true},
+ "diagonal-disjoint":{k:"dv",v:{0:75},links:[0],ix:[2],expected:"в дистальной трети",neutral:true},
+ "graft-disjoint":{k:"g_pm",graft:"pm",v:{1:75},links:[1],ix:[0],expected:"в проксимальной трети МКШ",neutral:true},
+ "no-anchor-two-balloons":{k:"pka",v:{},ix:[1,2],b2:"3,0",paired:true,neutral:true,expected:"в средней и дистальной третях ПКА"},
+ "mixed-disjoint-balloons":{k:"pka",v:{1:75},links:[1],cards:[{ix:[0],b:"2,0"},{ix:[1,2],b:"2,5"}],expected:"стеноза средней и дистальной трети ПКА",mixed:true},
+  "rca-no-balloon":{k:"pka",v:{1:75},links:[1],ix:[1,2],b:"",equals:true,noPrep:true},
  "left-main":{k:"tr",v:{1:75},links:[1],ix:[1,2],expected:"стеноза среднего и дистального сегментов"},
  "lad-linked":{k:"pm",v:{1:85},links:[1],ix:[1,2],expected:"стеноза средней и дистальной трети",iv:"ivus",ivFirst:true},
  "lad-90-first-balloon":{k:"pm",v:{1:90},links:[1],ix:[1,2],expected:"стеноза средней и дистальной трети",iv:"ivus",ivFirst:false},
@@ -141,8 +148,12 @@ const cases={
  "pda-linked":{k:"zmzhv",v:{0:75},links:[0],ix:[0,1],expected:"стеноза проксимальной и средней трети"},
  "posterolateral-linked":{k:"zbv",v:{0:75},links:[0],ix:[0,1],expected:"стеноза проксимальной и средней трети"},
  "graft-focal":{k:"g_pm",graft:"pm",v:{1:75},ix:[1,2],equals:true},
+ "graft-anastomosis-empty":{k:"g_pm",graft:"pm",v:{},an:true,ix:[0],equals:true,noPrep:true},
+ "graft-anastomosis-confirmed":{k:"g_pm",graft:"pm",v:{},an:true,va:75,ix:[0],equals:true,expected:"стеноза анастомоза МКШ"},
+ "graft-anastomosis-disjoint":{k:"g_pm",graft:"pm",v:{},va:75,ix:[0],neutral:true,expected:"в проксимальной трети МКШ"},
  "graft-linked":{k:"g_pm",graft:"pm",v:{1:75},links:[1],ix:[1,2],expected:"стеноза средней и дистальной трети МКШ"},
  "chronic-occlusion":{k:"pka",v:{1:75},links:[1],ix:[1,2],oc:2,equals:true,expected:"в среднем и дистальном сегментах ПКА"},
+ "after-recanalization-zero":{k:"pka",v:{2:0},oc:1,cards:[{ix:[1],b:"2,0"},{ix:[2],b:"2,5"}],expected:"в дистальном сегменте ПКА",afterRecan:true},
  "acute-occlusion":{k:"pka",v:{1:75},links:[1],ix:[1,2],oc:2,acute:true,equals:true},
  "restenosis":{k:"pka",v:{1:75},links:[1],ix:[1,2],rest:true,equals:true,expected:"рестеноза в стенте"},
  "thrombus-without-stenosis":{k:"pka",v:{},links:[1],ix:[1,2],thr:1,equals:true},
@@ -163,12 +174,37 @@ async function run(name,fn){if(process.env.MATCH&&!new RegExp(process.env.MATCH)
    const [old,nu]=await pair(original),x=old.got,y=nu.got;
    const want="Баллонным катетером (БК) 2,5 мм выполнена предилатация стеноза средней и дистальной трети ПКА давлением 12 атм.";
    const bad=want.replace("средней и дистальной","средней");
-   assert.ok(x.out.o2.includes(bad)&&!x.out.o2.includes(want),x.out.o2);
+   assert.ok(x.out.o2.includes(want),x.out.o2);
    assert.ok(y.out.o2.includes(want),y.out.o2);sameOutsideLocation(x,y,"original");
    await z.evaluate(()=>setTab("out"));assert.equal(await realCopy(z),y.out.o2);assert.equal(await nativeCopy(z),y.out.o2);
    await z.evaluate(()=>setTab("in"));await nu.link.click();assert.ok((await result(z,"pka")).out.o2.includes(bad));
    await z.locator("#undo").click();assert.deepEqual((await result(z,"pka")).out,y.out);
    assert.equal(await nativeCopy(z),y.out.o2);report("original-real-clipboard-undo",x,y);
+  });
+  await run("P1-real-disjoint-clear-copy-undo",async()=>{
+   const scenario=async(p)=>{
+    const row=r(p,"pka");await row.locator(".v").nth(1).fill("75");await row.locator(".v").nth(1).press("Tab");
+    await row.locator("label:has(>.lk)").nth(1).click();
+    const st=await addReal(p,"pka","0");
+    const disjoint=await result(p,"pka");assert.deepEqual(disjoint.implants[0].ix,[0]);
+    await st.locator("label:has(>.es)").nth(1).click();
+    await st.locator("label:has(>.es)").nth(0).click();
+    await st.locator("label:has(>.es)").nth(2).click();
+    const filled=await result(p,"pka");assert.deepEqual(filled.implants[0].ix,[1,2]);
+    await row.locator(".v").nth(1).fill("");await row.locator(".v").nth(1).press("Tab");
+    const cleared=await result(p,"pka");assert.deepEqual(cleared.model.les,[]);
+    await p.evaluate(()=>setTab("out"));assert.equal(await realCopy(p),cleared.out.o2);assert.equal(await nativeCopy(p),cleared.out.o2);
+    await p.evaluate(()=>setTab("in"));await p.locator("#undo").click();
+    assert.deepEqual((await result(p,"pka")).out,filled.out);
+    return {disjoint,filled,cleared};
+   };
+   const [x,y]=await pair(scenario);
+   marked(x.disjoint.out.o2,"стеноза проксимальной трети ПКА");marked(x.cleared.out.o2,"стеноза средней и дистальной трети ПКА");
+   marked(y.disjoint.out.o2,"в проксимальной трети ПКА");marked(y.cleared.out.o2,"в средней и дистальной третях ПКА");
+   assert.match(y.cleared.out.o1,/стенотического поражения не выявлено/);
+   assert.ok([...prep(y.disjoint.out.o2),...prep(y.cleared.out.o2)].every(t=>!/стеноз|пораженных/.test(t)));
+   sameOutsideLocation(x.disjoint,y.disjoint,"disjoint");sameOutsideLocation(x.cleared,y.cleared,"cleared");assert.deepEqual(x.filled,y.filled);
+   report("P1-real-disjoint-clear-copy-undo",x.cleared,y.cleared);
   });
   for(const [name,c] of Object.entries(cases))await run(name,async()=>{
    const [x,y]=await pair(p=>spec(p,c));
@@ -177,13 +213,17 @@ async function run(name,fn){if(process.env.MATCH&&!new RegExp(process.env.MATCH)
     const first="Баллонным катетером (БК) 2,5 мм ",z2="БК 3,0 мм ";
     const same=first+"(давлением 12 атм.) и "+z2+"(давлением 14 атм.) последовательно выполнена предилатация стеноза средней трети ПКА.";
     const split=first+"выполнена предилатация стеноза средней и дистальной трети ПКА давлением 12 атм. "+z2+"выполнена предилатация стеноза средней трети ПКА давлением 14 атм.";
-    assert.ok(x.out.o2.includes(same),x.out.o2);assert.ok(y.out.o2.includes(split),y.out.o2);
+    assert.ok(x.out.o2.includes(split),x.out.o2);assert.ok(y.out.o2.includes(split),y.out.o2);
     mask=t=>t.replace(same,"<predilatation stage>").replace(split,"<predilatation stage>");
    }
    if(c.paired)for(const d of [x,y])assert.ok(d.out.o2.includes("2,5 мм (давлением 12 атм.) и БК 3,0 мм (давлением 14 атм.) последовательно выполнена предилатация"),d.out.o2);
    sameOutsideLocation(x,y,name,mask);
    if(c.equals)assert.deepEqual(y.out,x.out,name+" byte parity across six outputs");
    if(c.expected)marked(y.out.o2,c.expected);
+   if(c.neutral){assert.ok(prep(x.out.o2).some(t=>/стеноз|пораженных/.test(t)),x.out.o2);assert.ok(prep(y.out.o2).every(t=>!/стеноз|пораженных/.test(t)),y.out.o2)}
+   if(c.afterRecan){assert.ok(prep(y.out.o2).some(t=>t.includes("реканализированного участка")));assert.ok(prep(y.out.o2).every(t=>!t.includes("стеноза дистальной")));}
+   if(c.mixed){marked(y.out.o2,"в проксимальной трети ПКА");assert.equal(prep(y.out.o2).length,2)}
+
    if(c.noPrep)assert.equal(prep(y.out.o2).length,0,y.out.o2);
    if(c.noSide)assert.ok(prep(y.out.o2).every(t=>!/(ДВ|диагональной)/.test(t)),y.out.o2);
    if(c.iv){
@@ -197,6 +237,11 @@ async function run(name,fn){if(process.env.MATCH&&!new RegExp(process.env.MATCH)
    assert.match(y.out.o1,/правого синуса Вальсальвы/);
    assert.equal(await nativeCopy(z),y.out.o2,"anomaly actual export");
    report("anomalous-lcx-real-picker",x,y);
+  });
+  await run("anomalous-lcx-disjoint-real-copy",async()=>{
+   const [x,y]=await pair(p=>anomaly(p,true));sameOutsideLocation(x,y,"anomalous disjoint");
+   marked(x.out.o2,"стеноза проксимальной трети");marked(y.out.o2,"в проксимальной трети");assert.ok(prep(y.out.o2).every(t=>!/стеноз|пораженных/.test(t)));
+   assert.match(y.out.o1,/правого синуса Вальсальвы/);assert.equal(await nativeCopy(z),y.out.o2);report("anomalous-lcx-disjoint-real-copy",x,y);
   });
   await run("bifurcation-structured-kissing-parity",async()=>{
    const [x,y]=await pair(async p=>{
