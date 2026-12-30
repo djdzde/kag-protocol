@@ -729,6 +729,29 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
  const st=narrative?chooseSites(confirmed,true):previous,site=siteOf(st);
  // Kissing-source eligibility and provenance retain the original sites.
  const sourceSite=siteOf(legacy);
+ // Shared BK size/pressure groups applications, not lesion evidence. Classify
+ // each explicit implant target independently before assembling its narrative.
+ // In particular, sequential graft routes have named sites even when their
+ // numeric coverage coordinates are identical.
+ if(narrative&&all.length>1){
+  const classified=all.map(e=>({e,neutral:!!preTarget([e],false,afterRecanalization,true).neutral}));
+  if(classified.some(x=>x.neutral)&&classified.some(x=>!x.neutral)){
+   const confirmedTarget=preTarget(classified.filter(x=>!x.neutral).map(x=>x.e),false,afterRecanalization,true);
+   const neutralTarget=preTarget(classified.filter(x=>x.neutral).map(x=>x.e),false,afterRecanalization,true);
+   return {target:confirmedTarget.target+" и предилатация "+neutralTarget.target,
+    site:JSON.stringify([confirmedTarget.site,neutralTarget.site]),sourceSite};
+  }
+  // Named sequential locations and ordinary graft thirds use different
+  // coordinates. Even when all are confirmed (or all neutral), their labels
+  // must not be resolved from the other coordinate system.
+  const isNamed=e=>e.k.startsWith("g_")&&!!sqPart(e.k.slice(2),e.sqx);
+  const mixedGrafts=new Set(all.filter(isNamed).filter(e=>all.some(x=>x.k===e.k&&!isNamed(x))).map(e=>e.k));
+  if(mixedGrafts.size){
+   const named=all.filter(e=>mixedGrafts.has(e.k)&&isNamed(e)),plain=all.filter(e=>!named.includes(e));
+   const parts=[preTarget(plain,false,afterRecanalization,true),preTarget(named,false,afterRecanalization,true)];
+   return {target:j(parts.map(x=>x.target)),site:JSON.stringify(parts.map(x=>x.site)),sourceSite,neutral:parts.every(x=>x.neutral)};
+  }
+ }
 const place=({k,ix})=>ix.includes(3)
  ?(gtype(k.slice(2))==="МКШ"?"в области анастомоза ":"в области дистального анастомоза ")+sh(k)
  :"в "+j(ix.map(i=>N2[i]))+(ix.length===1?" сегменте ":" сегментах ")+sh(k);
@@ -746,7 +769,7 @@ const place=({k,ix})=>ix.includes(3)
   return j(parts)+" "+sh(k);
  };
  if(narrative&&st.every(({k,ix})=>!ix.some(i=>confirmed.get(k).includes(i))))
-  return {target:j(st.map(afterRecanalization?place:neutral))||"в выбранном участке",site,sourceSite};
+  return {target:j(st.map(afterRecanalization?place:neutral))||"в выбранном участке",site,sourceSite,neutral:true};
 if(chronic.length){
  const hit=chronic[0],ix=uniq(chronic.filter(x=>x.k===hit.k).flatMap(x=>x.ix)).sort();
  const sameSite=st.length===1&&st[0].k===hit.k&&st[0].ix.every(i=>ix.includes(i));
@@ -762,7 +785,7 @@ if(chronic.length){
   if(!o.occ&&!(o.stn&&o.rs))return {target:place(st[0]),site,sourceSite};
  }
 const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return false;const o=R(row(x.k));return o.occ&&(o.ocs||o.ocx||o.oost||x.ix.some(i=>o.oc[i]))},rsZ=x=>{const o=R(row(x.k));return o.stn&&o.rs&&!ocZ(x)&&(!narrative||x.ix.some(i=>(o.ss.some(Boolean)?o.ss:[true,false,false])[i]))},pfx=x=>ocZ(x)?"зоны окклюзии ":rsZ(x)?"рестеноза в стенте ":BZ(x.k)?"":"стеноза ";
- return {site,sourceSite,target:`${n>2?"пораженных сегментов "+j(st.map(x=>sh(x.k))):st.some(x=>ocZ(x)||rsZ(x)||BZ(x.k))?j(st.map(x=>pfx(x)+(rsZ(x)?(()=>{const o=R(row(x.k)),si=x.ix.filter(i=>o.ss[i]);return spg(si.length?si:x.ix,x.k)})():spg(x.ix,x.k))+" "+sh(x.k))):(st.reduce((a,x)=>{if(x.k.startsWith("g_"))return a+1;const g=lkG(R(row(x.k)));return a+uniq(x.ix.map(i=>g.findIndex(q=>q.includes(i)))).length},0)-uniq(all.map(e=>e.xt&&e.xb?e.k+">"+e.xb:e.tr1&&e.tb?e.k+">"+e.tb:"").filter(Boolean)).filter(pk=>{const[pa,br]=pk.split(">"),P=st.find(x=>x.k==pa),B=st.find(x=>x.k==br);return P&&B&&!pa.startsWith("g_")&&!br.startsWith("g_")&&P.ix.includes(2)&&B.ix.includes(0)}).length>1?"стенозов ":"стеноза ")+j(st.map(x=>(()=>{const ge=all.filter(e=>e.k==x.k);if(ge.length&&ge.every(e=>e.sqx&&sqPart(e.k.slice(2),e.sqx)))return j(uniq(ge.map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return P.t=="s"?`межанастомозного сегмента ${P.a}–${P.b}`:`анастомоза с ${P.b}`})));const an=x.k.startsWith("g_")&&ge.some(e=>e.ean),at=an?(gtype(x.k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза"):"";if(!an)return spg(x.ix,x.k);if(ge.every(e=>e.ean))return at;const nix=uniq(ge.filter(e=>!e.ean).flatMap(e=>e.ix)).sort(),ls=lesOf(x.k).filter(i=>nix.includes(i));return spg(ls.length?ls:nix,x.k)+" и "+at})()+" "+sh(x.k)))}`};
+ return {site,sourceSite,target:`${n>2?"пораженных сегментов "+j(st.map(x=>sh(x.k))):st.some(x=>ocZ(x)||rsZ(x)||BZ(x.k))?j(st.map(x=>pfx(x)+(rsZ(x)?(()=>{const o=R(row(x.k)),si=x.ix.filter(i=>o.ss[i]);return spg(si.length?si:x.ix,x.k)})():spg(x.ix,x.k))+" "+sh(x.k))):(st.reduce((a,x)=>{if(x.k.startsWith("g_"))return a+1;const g=lkG(R(row(x.k)));return a+uniq(x.ix.map(i=>g.findIndex(q=>q.includes(i)))).length},0)-uniq(all.map(e=>e.xt&&e.xb?e.k+">"+e.xb:e.tr1&&e.tb?e.k+">"+e.tb:"").filter(Boolean)).filter(pk=>{const[pa,br]=pk.split(">"),P=st.find(x=>x.k==pa),B=st.find(x=>x.k==br);return P&&B&&!pa.startsWith("g_")&&!br.startsWith("g_")&&P.ix.includes(2)&&B.ix.includes(0)}).length>1?"стенозов ":"стеноза ")+j(st.map(x=>(()=>{const ge=all.filter(e=>e.k==x.k);if(ge.length&&ge.every(e=>e.sqx&&sqPart(e.k.slice(2),e.sqx)))return j(uniq(ge.map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return P.t=="s"?`межанастомозного сегмента ${P.a}–${P.b}`:`анастомоза с ${P.b}`})));const an=x.k.startsWith("g_")&&ge.some(e=>e.ean),at=an?(gtype(x.k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза"):"";if(!an)return spg(x.ix,x.k);if(ge.every(e=>e.ean))return at;const nix=uniq(ge.filter(e=>!e.ean).flatMap(e=>e.ix)).sort(),ls=(narrative?x.ix:lesOf(x.k)).filter(i=>nix.includes(i));return spg(ls.length?ls:nix,x.k)+" и "+at})()+" "+sh(x.k)))}`};
 }
 {const exOf=(u,x)=>u.bi<0&&x.bi>=0&&u.L.every(e=>!e.tr1&&!e.xt&&(e.k==mt(B[x.bi])||(TRM(B[x.bi].bm)&&e.k==TB(B[x.bi].bm))));
 units.slice().forEach(u=>{if(u.bi>=0||u.bap)return;const b=units.find(x=>exOf(u,x));if(!b)return;const i=units.indexOf(u),q=units.indexOf(b),btw=units.slice(Math.min(i,q)+1,Math.max(i,q));if(btw.every(x=>exOf(x,b))){b.X=(b.X||[]).concat(u.L);units.splice(i,1)}})}

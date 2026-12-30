@@ -29,7 +29,7 @@ async function result(p,k){
  return p.evaluate(k=>({
   out:Object.fromEntries(["o1","o2","o3","o4","o5","o6"].map(id=>[id,$("#"+id).value])),
   model:k&&(()=>{const o=R(row(k));return {v:o.v,lk:o.lk,les:LES(o)}})(),
-  implants:sl().filter(x=>!x.fail).map(({k,ix,b,b2,p,q,xt,xb,tr1,tb,tt})=>({k,ix,b,b2,p,q,xt,xb,tr1,tb,tt})),
+  implants:sl().filter(x=>!x.fail).map(({k,ix,b,b2,p,q,xt,xb,tr1,tb,tt,ean,sqx})=>({k,ix,b,b2,p,q,xt,xb,tr1,tb,tt,ean,sqx})),
   kiss:[...window.qaKissTrace],
   iv:(window.IVL||[]).map(x=>[x.k,x.ks,x.ph]),
   fallback:window.GENFB||0
@@ -92,6 +92,7 @@ async function spec(p,c){
   if(c.thr){$("#oks").checked=true;$(".thr",r).checked=true;$$( ".tv",r)[c.thr].value="75"}
   if(c.iv)$("#"+c.iv).checked=true;
   if(c.va!=null)$(".va",r).value=String(c.va);
+  if(c.seq){for(const [k,sv,av] of c.seq){const x=SQADD(r);$(".sqk",x).value=k;$(".sqv",x).value=sv??"";$(".sqav",x).value=av??"";SQSYNC(r,c.graft)}}
   if(c.xt){
    const b=open(c.xt[0]);for(const [i,v] of Object.entries(c.xt[2]||{}))$$( ".v",b)[i].value=String(v);
    for(const i of c.xt[3]||[])$$( ".lk",b)[i].checked=true;
@@ -99,14 +100,15 @@ async function spec(p,c){
   }
   upd();
   for(const x of (c.cards||[{ix:c.ix,boundary:c.boundary,b:c.b,b2:c.b2}])){
-   const d=$( '.srow[data-k="'+c.k+'"]');addSt(d,c.an?"a":x.boundary!=null?"b"+x.boundary:String(x.ix[0]));
+   const d=$( '.srow[data-k="'+c.k+'"]');addSt(d,c.an||x.an?"a":x.boundary!=null?"b"+x.boundary:String(x.ix[0]));
    const s=$$( ".ent",d).at(-1);for(const [i,q] of $$( ".es",s).entries())q.checked=x.boundary==null&&x.ix.includes(i);
    val($(".ez",s),"3028");$(".ez",s).blur();
    if(c.k==="tr"&&!c.xt)$(".tr1",s).checked=false;
    if(c.xt){$(".etx",s).checked=true;$(".exb",s).value=c.xt[0];$(".ext",s).value=String(c.xt[1])}
-   val($(".eb",s),x.b??"2,5");val($(".eq",s),"12");$(".eb",s).dataset.u="1";$(".eq",s).dataset.u="1";
+   val($(".eb",s),x.b??"2,5");val($(".eq",s),x.p??"12");$(".eb",s).dataset.u="1";$(".eq",s).dataset.u="1";
    if(x.b2){$(".pre2on",s).checked=true;val($(".eb2",s),x.b2);val($(".eq2",s),"14")}
    upd();
+   if(x.sqx){$(".esq",s).value=x.sqx;upd()}
   }
  },c);
  return result(p,c.k);
@@ -231,6 +233,101 @@ async function run(name,fn){if(process.env.MATCH&&!new RegExp(process.env.MATCH)
     assert.ok(pre>=0&&img>=0,y.out.o2);assert.equal(img<pre,c.ivFirst,y.out.o2);
    }
    report(name,x,y);
+  });
+  await run("P2-item17-TIMI-parity",async()=>{
+   const scenario=async p=>{
+    await spec(p,{k:"pm",v:{1:75},oc:0,acute:true,cards:[{ix:[0],b:""},{ix:[1],b:""}]});
+    const id=await p.evaluate(()=>{
+     const x=EVADD("nr","pm");$(".evo",x.d).value="30";$(".nrk",x.d).value="n0";$(".nrr",x.d).value="2";$(".d_pap",x.d).value="1";upd();return x.id;
+    });
+    await p.locator('#stline .mb.ev[data-seq="v-'+id+'"]').click();
+    await p.locator("#evpop [data-nrgp]").click();
+    await p.locator("#evpop [data-evx]").click();
+    const gp=await p.evaluate(()=>EVL.find(x=>x.t==="gp"&&!x.prim).id);
+    await p.locator('#stline .mb.ev[data-seq="v-'+gp+'"]').click();
+    await p.locator('#evpop [data-gptimi="3"]').click();await p.locator("#evpop [data-evx]").click();
+    const got=await result(p,"pm");assert.match(got.out.o2,/папаверин с восстановлением кровотока до TIMI II/);
+    assert.match(got.out.o2,/На контрольной ангиограмме[^.]+TIMI III/);
+    await p.evaluate(()=>setTab("out"));assert.equal(await realCopy(p),got.out.o2);assert.equal(await nativeCopy(p),got.out.o2);
+    return got;
+   };
+   const [x,y]=await pair(scenario);assert.deepEqual(x,y);report("P2-item17-TIMI-parity",x,y);
+  });
+  await run("P2-anomaly-mixed-same-bk-real-picker",async()=>{
+   const scenario=async p=>{
+    await p.locator("#kag-anomaly-toggle").click();const menu=p.locator("#kag-anomaly-editor");
+    await menu.locator('[name="artery"]').selectOption("ov");
+    await menu.locator('[name="origin"]').selectOption("right-sinus");
+    await menu.locator('[name="ostium"]').selectOption("separate");
+    await menu.locator('[type="submit"]').click();await menu.waitFor({state:"hidden"});
+    return spec(p,{k:"ov",v:{1:75},cards:[{ix:[0]},{ix:[1]}]});
+   };
+   const [x,y]=await pair(scenario);
+   marked(y.out.o2,"стеноза средней трети ОВ");marked(y.out.o2,"предилатация в проксимальной трети ОВ");
+   assert.equal(prep(y.out.o2).length,1);assert.match(y.out.o1,/правого синуса Вальсальвы/);
+   sameOutsideLocation(x,y,"anomaly mixed");await z.evaluate(()=>setTab("out"));assert.equal(await realCopy(z),y.out.o2);assert.equal(await nativeCopy(z),y.out.o2);
+   report("P2-anomaly-mixed-same-bk-real-picker",x,y);
+  });
+  await run("P2-real-graft-edit-copy-undo",async()=>{
+   const scenario=async p=>{
+    await p.evaluate(()=>{confirmGraftTargets(["pm"]);upd()});
+    const row=r(p,"g_pm"),prox=row.locator(".v").nth(0),an=row.locator(".va");
+    await prox.fill("75");await prox.press("Tab");await an.fill("80");await an.press("Tab");
+    await addReal(p,"g_pm","0");await addReal(p,"g_pm","a");
+    const filled=await result(p,"g_pm");
+    assert.equal(filled.implants.length,2);
+    assert.ok(filled.implants.some(x=>x.ean)&&filled.implants.some(x=>!x.ean&&x.ix.includes(0)));
+    marked(filled.out.o2,"стеноза проксимальной трети и анастомоза МКШ");
+    await prox.fill("");await prox.press("Tab");
+    const mixed=await result(p,"g_pm");
+    await p.evaluate(()=>setTab("out"));assert.equal(await realCopy(p),mixed.out.o2);assert.equal(await nativeCopy(p),mixed.out.o2);
+    await p.evaluate(()=>setTab("in"));await p.locator("#undo").click();
+    assert.deepEqual((await result(p,"g_pm")).out,filled.out);
+    return {mixed,filled};
+   };
+   const [x,y]=await pair(scenario);
+   marked(x.mixed.out.o2,"стеноза проксимальной трети и анастомоза МКШ");
+   marked(y.mixed.out.o2,"стеноза анастомоза МКШ");marked(y.mixed.out.o2,"предилатация в проксимальной трети МКШ");
+   sameOutsideLocation(x.mixed,y.mixed,"real edit");assert.deepEqual(x.filled,y.filled);
+   report("P2-real-graft-edit-copy-undo",x.mixed,y.mixed);
+  });
+  // P2: each explicitly treated zone has independent lesion evidence even
+  // when the same size and pressure create a single BK application.
+  const mixedCases=[
+   ["graft-anast-only", {k:"g_pm",graft:"pm",v:{},va:75,cards:[{ix:[0]},{ix:[0],an:true}]}, ["стеноза анастомоза МКШ","предилатация в проксимальной трети МКШ"], true],
+   ["graft-prox-only", {k:"g_pm",graft:"pm",v:{0:75},cards:[{ix:[0]},{ix:[0],an:true}]}, ["стеноза проксимальной трети МКШ","предилатация в области анастомоза МКШ"], true],
+   ["graft-both", {k:"g_pm",graft:"pm",v:{0:75},va:80,cards:[{ix:[0]},{ix:[0],an:true}]}, ["стеноза проксимальной трети и анастомоза МКШ"], false],
+   ["graft-neither", {k:"g_pm",graft:"pm",v:{1:75},cards:[{ix:[0]},{ix:[0],an:true}]}, ["в проксимальной трети и в области анастомоза МКШ"], false],
+   ["graft-diff-bk", {k:"g_pm",graft:"pm",v:{},va:75,cards:[{ix:[0],b:"2,0"},{ix:[0],an:true}]}, ["в проксимальной трети МКШ","стеноза анастомоза МКШ"], false,2],
+   ["graft-diff-pressure", {k:"g_pm",graft:"pm",v:{0:75},cards:[{ix:[0],p:"14"},{ix:[0],an:true}]}, ["стеноза проксимальной трети МКШ","в области анастомоза МКШ"], false,2],
+   ["seq-segment-only", {k:"g_pm",graft:"pm",seq:[["dv",75,null]],cards:[{ix:[0],sqx:"s0"},{ix:[0],sqx:"a0"}]}, ["стеноза межанастомозного сегмента","предилатация в области анастомоза с"], true],
+   ["seq-anast-only", {k:"g_pm",graft:"pm",seq:[["dv",null,75]],cards:[{ix:[0],sqx:"s0"},{ix:[0],sqx:"a0"}]}, ["стеноза анастомоза с","предилатация в межанастомозном сегменте"], true],
+   ["seq-both", {k:"g_pm",graft:"pm",seq:[["dv",75,80]],cards:[{ix:[0],sqx:"s0"},{ix:[0],sqx:"a0"}]}, ["стеноза межанастомозного сегмента","и анастомоза с"], false],
+   ["seq-neither", {k:"g_pm",graft:"pm",v:{1:75},seq:[["dv",null,null]],cards:[{ix:[0],sqx:"s0"},{ix:[0],sqx:"a0"}]}, ["в межанастомозном сегменте","в области анастомоза с"], false],
+   ["seq-plain-both", {k:"g_pm",graft:"pm",v:{0:75},seq:[["dv",80,null]],cards:[{ix:[0]},{ix:[0],sqx:"s0"}]}, ["стеноза проксимальной трети","стеноза межанастомозного сегмента"], false],
+   ["seq-plain-none", {k:"g_pm",graft:"pm",v:{1:75},seq:[["dv",null,null]],cards:[{ix:[0]},{ix:[0],sqx:"s0"}]}, ["в проксимальной трети","в межанастомозном сегменте"], false],
+   ["seq-plain-mixed", {k:"g_pm",graft:"pm",v:{0:75},seq:[["dv",null,null]],cards:[{ix:[0]},{ix:[0],sqx:"s0"}]}, ["стеноза проксимальной трети","предилатация в межанастомозном сегменте"], true],
+   ["native-mixed", {k:"pka",v:{0:75},cards:[{ix:[0]},{ix:[1]}]}, ["стеноза проксимальной трети ПКА","предилатация в средней трети ПКА"], true],
+   ["native-reverse", {k:"pka",v:{1:75},cards:[{ix:[0]},{ix:[1]}]}, ["стеноза средней трети ПКА","предилатация в проксимальной трети ПКА"], true],
+   ["native-full", {k:"pka",v:{0:75,1:80},cards:[{ix:[0]},{ix:[1]}]}, ["стенозов проксимальной и средней трети ПКА"], false],
+   ["native-linked", {k:"pka",v:{0:75},links:[0],cards:[{ix:[0]},{ix:[1]}]}, ["стеноза проксимальной и средней трети ПКА"], false],
+   ["native-none", {k:"pka",v:{2:75},cards:[{ix:[0]},{ix:[1]}]}, ["в проксимальной и средней третях ПКА"], false],
+   ["native-three", {k:"pka",v:{1:75},cards:[{ix:[0]},{ix:[1]},{ix:[2]}]}, ["стеноза средней трети ПКА","предилатация в проксимальной и дистальной третях ПКА"], true],
+   ["branch-mixed", {k:"dv",v:{0:75},cards:[{ix:[0]},{ix:[1]}]}, ["стеноза проксимальной трети","предилатация в средней трети"], true]
+  ];
+  for(const [name,c,phrases,mixed,count=1] of mixedCases)await run("P2-"+name,async()=>{
+   const [x,y]=await pair(p=>spec(p,c));
+   const words=prep(y.out.o2);
+   for(const phrase of phrases)marked(y.out.o2,phrase);
+   assert.equal(words.length,count,y.out.o2);
+   if(mixed){assert.ok(words[0].includes(" и предилатация в "),y.out.o2);assert.ok(!prep(x.out.o2).some(t=>t.includes(" и предилатация в ")),x.out.o2)}
+   assert.equal(y.implants.length,c.cards.length);
+   sameOutsideLocation(x,y,name);
+   if(name==="graft-anast-only"||name==="graft-prox-only"||name==="seq-anast-only"||name==="seq-segment-only"){
+    await a.evaluate(()=>setTab("out"));assert.equal(await realCopy(a),x.out.o2);assert.equal(await nativeCopy(a),x.out.o2);
+    await z.evaluate(()=>setTab("out"));assert.equal(await realCopy(z),y.out.o2);assert.equal(await nativeCopy(z),y.out.o2);
+   }
+   report("P2-"+name,x,y);
   });
   await run("anomalous-lcx-real-picker",async()=>{
    const [x,y]=await pair(anomaly);sameOutsideLocation(x,y,"anomaly");marked(y.out.o2,"стеноза средней и дистальной трети");
