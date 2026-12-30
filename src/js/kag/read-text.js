@@ -102,9 +102,35 @@ if(k!=="tr"&&o.dia&&darea!=="all"){const d=it.find(x=>x.grp==="s"&&x.ix.includes
  if(d){const text=" ("+measure+(d.ix.length>1?" "+sp([di],k):"")+")";d.rest+=text;if(d.sh)d.sh+=text}
  else {it.push({key:di+.5,ix:[di],loc:sp([di],k)+" "+measure,rest:""});it.sort((x,y)=>x.key-y.key)}
 }
-const items=[...pre];let pv=null;it.forEach(x=>{const t=(x.loc+x.rest).replace(/\s+/g," ").trim();if(x.grp=="cf"&&pv&&items.length>pre.length){items[items.length-1]+=", "+t;pv=x;return}if(pv&&x.grp&&pv.grp==x.grp){if(x.grp=="s"&&x.sh&&!/диаметром/.test(x.loc))items[items.length-1]+=", "+(x.loc+x.sh).replace(/\s+/g," ").trim();else items[items.length-1]+="; "+t}else items.push(t);pv=x});
-if(k!=="tr"&&o.dia&&darea==="all"){if(a.w){const f=items.findIndex(x=>/стенозирован|окклюзирован|визуализ/.test(x));if(f>=0)items[f]=`диаметром ${o.ds}, `+items[f];else items.unshift(`диаметром ${o.ds}`)}else items.unshift("диаметр артерии "+o.ds)}
-{let f=physSummary(k,o,physPlaced);f=physKagWording(f.replace(/\) \(/g,"; "));if(f){if(items.length){const L=items[items.length-1],m=L.match(/ \((\d(?:,\d)*) по классификации Medina\)$/);items[items.length-1]=m?L.slice(0,m.index)+" (Medina "+m[1]+"; "+f.trim().slice(1):L+f}else items.push(f.trim())}}
+// Keep tortuosity descriptive: use the same anatomical order as documented
+// findings, without changing their selected segments or diagnosis metadata.
+const ti=o.tor?torIx(o):[],tor=(o.tmd?"":"выраженно ")+"извит"+AGR(k,"","ая"),torGroups=[];
+ti.forEach(i=>{const g=torGroups.at(-1);if(g&&g.at(-1)+1===i)g.push(i);else torGroups.push([i])});
+const torLoc=g=>k!=="tr"&&g.length>1?"в "+j(g.map(i=>N1[i]))+" третях":sp(g,k);
+const localTor=ti.length>0&&ti.length<3;
+let torPrefix=ti.length===3?"на всём протяжении "+tor:localTor?torGroups.map(g=>torLoc(g)+" "+tor).join(", "):"";
+if(localTor&&it.length){
+ // A linked lesion may start before its first numeric field. An ostial
+ // descriptor precedes local thirds; equal starts retain clinical findings first.
+ const start=x=>x.loc.startsWith("от устья")?-1:x.grp==="s"?x.ix[0]:x.key;
+ torGroups.forEach(g=>it.push({key:g[0],ix:g,loc:torLoc(g),rest:" "+tor,grp:"tor"}));
+ it.sort((x,y)=>start(x)-start(y)||(x.grp==="tor")-(y.grp==="tor"));
+ torPrefix="";
+}
+const items=[...pre];let pv=null,clinicalLast=pre.length-1;
+it.forEach(x=>{
+ const t=(x.loc+x.rest).replace(/\s+/g," ").trim();
+ if(x.grp==="tor"){items.push(t);pv=null;return}
+ // Do not abbreviate a stenosis across an intervening descriptive finding.
+ if(x.grp==="cf"&&pv&&clinicalLast>=pre.length)items[clinicalLast]+=", "+t;
+ else if(pv&&x.grp&&pv.grp===x.grp){
+  if(x.grp==="s"&&x.sh&&!/диаметром/.test(x.loc))items[clinicalLast]+=", "+(x.loc+x.sh).replace(/\s+/g," ").trim();
+  else items[clinicalLast]+="; "+t;
+ }else{items.push(t);clinicalLast=items.length-1}
+ pv=x;
+});
+if(k!=="tr"&&o.dia&&darea==="all"){if(a.w){const f=items.findIndex(x=>/стенозирован|окклюзирован|визуализ/.test(x));if(f>=0)items[f]=`диаметром ${o.ds}, `+items[f];else {items.unshift(`диаметром ${o.ds}`);clinicalLast++}}else {items.unshift("диаметр артерии "+o.ds);clinicalLast++}}
+{let f=physSummary(k,o,physPlaced);f=physKagWording(f.replace(/\) \(/g,"; "));if(f){const i=clinicalLast;if(i>=0){const L=items[i],m=L.match(/ \((\d(?:,\d)*) по классификации Medina\)$/);items[i]=m?L.slice(0,m.index)+" (Medina "+m[1]+"; "+f.trim().slice(1):L+f}else items.push(f.trim())}}
 if(occNeedsSite(o))items.push(OCC_DRAFT);
 const drafts=arteryDrafts(o,r,k),medCode=medinaDigits(o);
 // A zero parent segment and no local stenosis: the bifurcation code
@@ -120,7 +146,7 @@ if(o.unev){if(items.length||!noStenosis)items.unshift("неровность ко
 if(o.wk)items.unshift(`слабо развита, диаметром ${o.wds}`);
 if(o.timi&&!(acO&&(oci.length||occInStent)))items.push(`кровоток TIMI ${o.tm}`);
 const descriptiveOnly=noStenosis&&(o.dia||o.wk||o.bt||k==="pka"&&on("calR")||o.timi||o.stn||o.tor||o.ane||o.ect||o.unev);
-return{o,items,fi,oci,occInStent,stDist,descriptiveOnly,noStenosis,drafts,medinaNote}}
+return{o,items,fi,oci,occInStent,stDist,descriptiveOnly,noStenosis,drafts,medinaNote,torPrefix}}
 
 function graftDegeneration(o){
  if(!o.gdm)return "";
