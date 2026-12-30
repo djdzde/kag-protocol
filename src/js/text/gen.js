@@ -347,7 +347,7 @@ const gpRouteIdentity=(k,system)=>{
  return JSON.stringify(g?path.concat(gtype(g),gRightTarget()===g,[SQ(g)?.ns||[g]]):path);
 };
 const gpPlan=(id,grade,steps,pin,pinnedRoute)=>{
- const sysByKey=new Map();
+ const sysByKey=new Map(),possible=new Set(steps.flatMap(step=>step.keys));
  for(const step of steps)if(step.system)for(const k of step.keys){
   if(!sysByKey.has(k))sysByKey.set(k,new Set());
   sysByKey.get(k).add(step.system);
@@ -359,45 +359,121 @@ const gpPlan=(id,grade,steps,pin,pinnedRoute)=>{
  const routes=Object.fromEntries(choices.map(k=>[k,gpRouteIdentity(k,systems[k])]));
  const target=grade!=null&&pin&&choices.includes(pin)&&routes[pin]===pinnedRoute?pin:null;
  if(grade!=null&&pin&&!target)FX.push(()=>{const live=GpTimiElement(id);if(live)GpTimiPin(live,null,"")});
- gpPlans.set(id,{grade,target,choices,routes,system:target?systems[target]:null});
+ gpPlans.set(id,{grade,target,choices,routes,autoTarget:possible.size===1&&choices.length===1?choices[0]:null,system:target?systems[target]:null});
 };
-if(oks)for(const [k,a] of Object.entries(ACS)){
- if(a.gp)gpPlan("gp-"+k,GpTimiGrade(a.gptimi),[timiVesselStep(k)],a.gptarget,a.gproute);
+// Implant steps are actual route evidence. A vessel named in a flow event
+// is not independent proof of a competing catheter route. Never infer a
+// placement solely from numeric ranks generated while inserting a link.
+const timiPlaced=(m,intent)=>Number.isFinite(m)&&intent!=="auto";
+const implantSteps=EA.filter(e=>!e.fail&&!e.recan).map(e=>({order:LK(e),seq:String(e.sq),keys:uniq([e.k,e.tr1?e.tb:e.xt?e.xb:null,e.bfSideRoute?.side].filter(timiKey)),system:timiImplantRoute(e)}))
+ .filter(e=>e.keys.length&&e.system).sort((a,b)=>a.order-b.order);
+const accessStages=SEM.ev.filter(e=>e.t==="ac"&&e.ok).map(e=>pciAccessEventKey(e.m,e.seq)).sort((a,b)=>a-b);
+const timiScope=(order,placed,intent="")=>{
+ if(!placed)return {all:implantSteps,near:implantSteps,after:-Infinity,before:Infinity};
+ const after=accessStages.findLast(x=>x<order)??-Infinity,before=accessStages.find(x=>x>order)??Infinity;
+ const all=implantSteps.filter(x=>x.order>after&&x.order<before);
+ // The actual steps on both sides bound an observation. At a transition
+ // between physical entries neither the preceding nor following path is
+ // silently preferred; an unambiguous placement has only one relevant path.
+ const entries=x=>x?.system?[entryOf(x.system)]:[];
+ let at=all.findIndex(x=>x.order>order);if(at<0)at=all.length;
+ let lo=at-1,hi=at;
+ const left=entries(all[lo]),right=entries(all[hi]);
+ while(lo>0&&left.length===1&&entries(all[lo-1]).includes(left[0]))lo--;
+ while(hi+1<all.length&&right.length===1&&entries(all[hi+1]).includes(right[0]))hi++;
+ // Equal ranks with different entries do not give a deterministic order.
+ while(lo>0&&all[lo-1].order===all[lo].order)lo--;
+ while(hi+1<all.length&&all[hi+1].order===all[hi].order)hi++;
+ let near=all.slice(Math.max(lo,0),hi+1);
+ // A genuine user placement against a physical implant identifies its
+ // entry even at the boundary between two routes, unless another entry
+ // now intervenes or that anchor has been removed. Auto links never set it.
+ const ref=/^anchor:(\d+):(after|before)$/.exec(intent),anchor=ref&&all.find(x=>x.seq===ref[1]);
+ if(anchor&&(ref[2]==="after"?anchor.order<=order:anchor.order>=order)){
+  const a=Math.min(anchor.order,order),b=Math.max(anchor.order,order),entry=entryOf(anchor.system);
+  if(!all.some(x=>x.order>a&&x.order<b&&entryOf(x.system)!==entry))near=near.filter(x=>entryOf(x.system)===entry);
+ }
+ return {all,near,after,before};
+};
+const distinctPaths=(steps,k)=>uniq(steps.filter(s=>s.keys.includes(k)).map(s=>s.system));
+const flowPaths=(k,order,placed,intent="")=>{
+ if(!timiKey(k))return [];
+ const {all,near}=timiScope(order,placed,intent),direct=distinctPaths(near,k);
+ if(direct.length)return direct;
+ const known=distinctPaths(implantSteps,k);
+ if(known.length){
+  // When the source was positioned inside an unrelated stage, do not move
+  // its observation to a remote intervention merely because it names it.
+  if(near.length)return [];
+  return known;
+ }
+ const system=timiRouteOf(k);
+ // An unstented branch or vessel may have a direct documented observation,
+ // but it must be compatible with the physical stage when one is known.
+ return !placed||!near.length||near.some(s=>entryOf(s.system)===entryOf(system))?[system]:[];
+};
+const flowCtx=new Map();
+const descriptor=(id,k,t,order,placed,intent="",source="")=>({id,k,t,order,placed,intent,source,paths:flowPaths(k,order,placed,intent)});
+const flowTypes=["nr","de","ta","pf","ra"];
+for(const e of SEM.ev)if(e.ok&&flowTypes.includes(e.t))flowCtx.set("x"+e.seq,descriptor("x"+e.seq,e.k,e.t,eventOrder(e),timiPlaced(e.m,e.g("timiplace")),e.g("timiplace"),e.g("timisource")));
+if(oks)for(const [k,a] of Object.entries(ACS))if(a.thr){
+ const order=parseFloat(a.tao);flowCtx.set("ta-"+k,descriptor("ta-"+k,k,"ta",Number.isFinite(order)?order:-1,timiPlaced(order,a.taplace),a.taplace));
+}
+// A linked aspiration inserted by the DE control is evidence about its
+// source event only while still adjacent, not when later repositioned.
+const interveningSteps=(a,b)=>implantSteps.filter(s=>s.order>a&&s.order<b);
+const adjacentFlow=(a,b,system)=>!interveningSteps(a,b).some(s=>s.system!==system);
+for(const ctx of flowCtx.values())if(ctx.source){
+ const src=flowCtx.get(ctx.source);
+ if(src?.t==="de"&&src.k===ctx.k&&src.order<=ctx.order&&src.paths.length===1&&adjacentFlow(src.order,ctx.order,src.paths[0])&&(!ctx.placed||ctx.paths.includes(src.paths[0])))ctx.paths=src.paths.slice();
+}
+const asSteps=(k,paths)=>paths.map(system=>({keys:[k],system}));
+if(oks)for(const [k,a] of Object.entries(ACS))if(a.gp){
+ const order=parseFloat(a.gpo),placed=timiPlaced(order,a.gpplace);
+ gpPlan("gp-"+k,GpTimiGrade(a.gptimi),asSteps(k,flowPaths(k,Number.isFinite(order)?order:-.5,placed,a.gpplace)),a.gptarget,a.gproute);
 }
 const gpEvents=SEM.ev.filter(e=>e.t==="gp");
-if(gpEvents.length){
- const targets=e=>uniq([e.k,e.tr1?e.tb:e.xt?e.xb:null].filter(timiKey)),steps=EA.filter(e=>!e.fail&&!e.recan).map(e=>({order:LK(e),keys:targets(e),system:timiImplantRoute(e)}))
- .concat(SEM.ev.filter(e=>e.ok&&["nr","de","ta","pf","ra"].includes(e.t)&&timiKey(e.k)).map(e=>({order:eventOrder(e),...timiVesselStep(e.k)})))
- .filter(e=>e.keys.length&&e.system).sort((a,b)=>a.order-b.order);
- const stages=SEM.ev.filter(e=>e.t==="ac"&&e.ok).map(eventOrder).sort((a,b)=>a-b);
- for(const e of gpEvents){
-  const grade=GpTimiGrade(e.g("gptimi")),placed=Number.isFinite(e.m),order=eventOrder(e),link=e.d.dataset.nrof;
-  if(link){
-   const src=SEM.ev.find(z=>"x"+z.seq===link&&z.ok&&["nr","de"].includes(z.t));
-   gpPlan("x"+e.seq,grade,src&&eventOrder(src)<=order?[timiVesselStep(src.k)]:[],e.g("gptarget"),e.g("gproute"));
-   continue;
+for(const e of gpEvents){
+ const grade=GpTimiGrade(e.g("gptimi")),placed=timiPlaced(e.m,e.g("timiplace")),order=eventOrder(e),link=e.d.dataset.nrof;
+ if(link){
+  const src=flowCtx.get(link);
+  let paths=[];
+  // Link identifies the observation, not its physical path. Source must
+  // resolve independently. Auto-insertion cannot confer stage certainty.
+  if(src&&["nr","de"].includes(src.t)&&src.order<=order&&src.paths.length===1){
+   const sys=src.paths[0],at=placed?flowPaths(src.k,order,true,e.g("timiplace")):null;
+   if(placed?at.length===1&&at[0]===sys||at.includes(sys)&&!interveningSteps(src.order,order).length:adjacentFlow(src.order,order,sys))paths=[sys];
   }
-  const after=stages.findLast(x=>x<order)??-Infinity,before=stages.find(x=>x>order)??Infinity;
-  let eligible=steps.filter(x=>x.order>after&&x.order<before);
-  if(placed){
-   // A placement inside one uninterrupted catheter entry narrows the choices,
-   // but a boundary between entries does not tell us which side was observed.
-   const entries=x=>x?.system?[entryOf(x.system)]:[];
-   let at=eligible.findIndex(x=>x.order>order);if(at<0)at=eligible.length;
-   let lo=at-1,hi=at;
-   const left=entries(eligible[lo]),right=entries(eligible[hi]);
-   while(lo>0&&left.length===1&&entries(eligible[lo-1]).includes(left[0]))lo--;
-   while(hi+1<eligible.length&&right.length===1&&entries(eligible[hi+1]).includes(right[0]))hi++;
-   eligible=eligible.slice(Math.max(lo,0),hi+1);
-  }
-  gpPlan("x"+e.seq,grade,eligible,e.g("gptarget"),e.g("gproute"));
+  gpPlan("x"+e.seq,grade,src?asSteps(src.k,paths):[],e.g("gptarget"),e.g("gproute"));
+  continue;
  }
+ const {near,after,before}=timiScope(order,placed,e.g("timiplace"));
+ const eligible=near.slice();
+ for(const ctx of flowCtx.values()){
+  // Flow sources contribute all their actual candidates, never merely a
+  // vessel name with the globally preferred graft/native route.
+  const paths=ctx.paths.filter(sys=>!placed||!near.length||near.some(s=>entryOf(s.system)===entryOf(sys)));
+  if(ctx.order>after&&ctx.order<before){eligible.push(...asSteps(ctx.k,paths));if(!paths.length&&!placed&&timiKey(ctx.k))eligible.push({keys:[ctx.k],system:null})}
+ }
+ gpPlan("x"+e.seq,grade,eligible,e.g("gptarget"),e.g("gproute"));
 }
-const gpControl=[...gpPlans.values()].some(p=>p.target),controlOrder=chronologic||gpControl;
-const gpSystems=new Set([...gpPlans.values()].filter(p=>p.target).map(p=>p.system));
-// Earlier/later flow observations in a measured physical route must be
-// compared to that route, without changing unrelated or blank-field events.
-const gpFlowRoute=k=>{const system=timiRouteOf(k);return gpSystems.has(system)?system:routeOf(k)};
+// A valid GP path is not a license to reinterpret another flow event in
+// that artery/system. If such an observation has competing paths, fail
+// closed instead of exporting an internally inconsistent sequence.
+const flowSensitive=ctx=>["nr","de","ta"].includes(ctx.t);
+for(const p of gpPlans.values())if(p.target){
+ for(const ctx of flowCtx.values())if(flowSensitive(ctx)&&ctx.paths.length!==1&&(ctx.k===p.target||ctx.paths.includes(p.system)))p.flowBlocked=true;
+}
+const gpActive=p=>!!p?.target&&!p.flowBlocked;
+const gpControl=[...gpPlans.values()].some(gpActive),controlOrder=chronologic||gpControl;
+const gpSystems=new Set([...gpPlans.values()].filter(gpActive).map(p=>p.system));
+const gpTargets=new Set([...gpPlans.values()].filter(gpActive).map(p=>p.target));
+// Route each relevant event from its own observation's physical stage.
+// Without an active explicit grade return the exact legacy route.
+const gpFlowRoute=x=>{
+ const ctx=flowCtx.get(x.id),system=ctx?.paths.length===1?ctx.paths[0]:null;
+ return gpControl&&system&&(gpSystems.has(system)||gpTargets.has(x.k))?system:routeOf(x.k);
+};
 const units=[],map={};
 const timeline=controlOrder?[...EA].sort((a,b)=>LK(a)-LK(b)):E;
 const between=controlOrder?[...FF.map(x=>x.key),...SEM.ev.map(x=>anomalous&&x.t==="ac"?pciAccessEventKey(x.m,x.seq):x.m)].filter(Number.isFinite):[];
@@ -628,7 +704,7 @@ if(a.gp){const el=$(".gpo",sr),m=parseFloat(a.gpo),x={id:"gp-"+k,t:"gp",k,dr:a.d
 SEM.ev.forEach(z=>{const t_=z.t,el=z.el,d=z.d,m=z.m,x={id:"x"+z.seq,t:t_,k:z.k,ix:z.ix?z.ix.slice():null,am:z.am,mig:z.mig,dr:z.dr,el,key:!isNaN(m)?m:t_=="ac"?pciAccessEventKey(m,z.seq):1000+(+z.seq),d};if(!z.ok)return;{x.g=z.g;if(t_=="ra"&&isNaN(m)){const u=units.find(u_=>u_.L.some(e=>e.k==x.k||(e.tr1&&e.tb==x.k)||(e.xt&&e.xb==x.k)));if(u)x.key=u.key-.5}}if(t_==="gp")x.gpPlan=gpPlans.get(x.id);if(t_=="nr"){x.nk=z.nk;x.nm=z.nm;x.nr=z.nr;x.dr2=z.dr2.slice()}EVL.push(x);EVBY[x.id]=el;if(t_!=="ac"||x.g("adx")!=="r"||validExchanges.has(String(z.seq)))EVs.push(x)});
 FX.push(()=>{window.EVL=RLZ(EVL);window.EVBY=RLZ(EVBY)});let TAN=0;const NRF={},observedNR=[];let NRANY=false;const DXB={};const RMN=["0","I","II","III"];
 const appliedGp=new Set(),observeFlow=(route,k,grade,type)=>observedNR.push({route,k,grade,type});
-const observeGP=(id,p,s)=>{if(!p?.target||appliedGp.has(id)||p.system!==s)return;
+const observeGP=(id,p,s)=>{if(!gpActive(p)||appliedGp.has(id)||p.system!==s)return;
  appliedGp.add(id);observeFlow(s,p.target,p.grade,"gp")};
 const observeAspiration=(s,k,g)=>{const grade=GpTimiGrade(g?.("tat"));if(grade!=null&&observedNR.some(x=>x.route===s&&x.k===k&&x.type==="gp"))observeFlow(s,k,grade,"ta")};
 const REPN={},REP=(x,tx)=>{const key=x.t+"|"+(x.t=="ca"?"":x.k),n=REPN[key]=(REPN[key]||0)+1;if(n<2)return tx;if(x.t=="ra")return tx.replace(/^Выполнена ротационная/,"Повторно выполнена ротационная");if(x.t=="nr")return tx.replace(/^На ангиограмме отмечается/,"На ангиограмме повторно отмечается");if(x.t=="de")return tx.replace(/^На ангиограмме отмечаются/,"На ангиограмме повторно отмечаются");if(x.t=="pf")return tx.replace(/^На ангиограмме визуализируется перфорация/,"На ангиограмме визуализируется повторная перфорация");if(x.t=="ca")return tx.replace(/^На мониторе – фибрилляция/,"На мониторе – повторная фибрилляция").replace(/^Отмечается остановка/,"Повторно отмечается остановка");return tx};
@@ -660,12 +736,12 @@ const caTxt=x=>{
  return resuscitation+". Далее вмешательство продолжено на фоне работы аппарата для автоматического непрямого массажа сердца LUCAS."+(recovered?" Синусовый ритм восстановлен.":"");
 };
 const raTxt=x=>{const g=x.g,k=x.k,ix=(g("rai")||"1").split(",").filter(v=>v!=="").map(Number).sort(),n=parseInt(g("ran")),sp=g("ras").replace(/\D/g,""),pr=[];if(n>0)pr.push(`${n} ${PLR(n,"проход","прохода","проходов")}`);if(sp)pr.push(`${(+sp).toLocaleString("ru-RU").replace(/\u00a0/g," ")} об/мин`);return`Выполнена ротационная атерэктомия бором ${String(g("rab")||"1.5").replace(".",",")} мм${pr.length?" ("+pr.join(", ")+")":""} в ${(I_=>j(I_.map(i=>(k=="tr"?N2:N1)[i]))+SEGW(k,I_,"п"))(ix.length?ix:[1])} ${sh(k)}. Проводник RotaWire заменен на проводник 0,014\u0022.`};
-const nrTxt=x=>{const b=x.nk=="sf"?2:x.nk=="n1"?1:0,k=x.k;let r=x.nk=="sf"?`На ангиограмме отмечается замедление антеградного кровотока в бассейне ${sh(k)} (феномен slow-flow, кровоток TIMI II)${x.nm?" при отсутствии признаков диссекции, тромбоза и остаточного стеноза":""}.`:`На ангиограмме отмечается феномен no-reflow в бассейне ${sh(k)} (антеградный кровоток TIMI ${RMN[b]})${x.nm?" при отсутствии признаков механической обструкции (диссекции, тромбоза, остаточного стеноза)":""}.`;const f=x.nr=="3"?3:x.nr=="2"&&b<2?2:b;if(x.dr2.length)r+=` Интракоронарно ${PLF(x.dr2.length,"введен","введены")} ${j(x.dr2)}${f>b?` с восстановлением кровотока до TIMI ${RMN[f]}`:", без существенной динамики кровотока"}.`;else if(f>b)r+=` Кровоток восстановился до TIMI ${RMN[f]}.`;const sy=gpFlowRoute(k);if(anomalous||gpControl)observeFlow(sy,k,f,"nr");if(!anomalous)NRF[sy]=Math.min(NRF[sy]==null?3:NRF[sy],f);NRANY=true;x.fin=f;return r};const deB=x=>{const k=x.k,w=x.g("dei");NRANY=true;return`На ангиограмме отмечаются признаки дистальной эмболизации ${w=="t"?"терминальных отделов "+sh(k):w=="s"?"ветви "+sh(k)+" диаметром менее 2 мм":"в бассейне "+sh(k)}`},deG=x=>{const gd=$(`#evts .evt[data-t=gp][data-nrof="${x.id}"]`);if(!gd)return"";const dr=($(".gpd",gd)||{}).value;return`начата внутривенная инфузия ${dr=="Интегрилина"?"эптифибатида (Интегрилин)":"эптифибатида"} по схеме (см. запись анестезиолога)`},deTxt=x=>{const g=deG(x);return deB(x)+(g?", в связи с чем "+g:"")+"."};const IVL=[];FX.push(()=>{window.IVL=RLZ(IVL)});
+const nrTxt=(x,s0)=>{const b=x.nk=="sf"?2:x.nk=="n1"?1:0,k=x.k;let r=x.nk=="sf"?`На ангиограмме отмечается замедление антеградного кровотока в бассейне ${sh(k)} (феномен slow-flow, кровоток TIMI II)${x.nm?" при отсутствии признаков диссекции, тромбоза и остаточного стеноза":""}.`:`На ангиограмме отмечается феномен no-reflow в бассейне ${sh(k)} (антеградный кровоток TIMI ${RMN[b]})${x.nm?" при отсутствии признаков механической обструкции (диссекции, тромбоза, остаточного стеноза)":""}.`;const f=x.nr=="3"?3:x.nr=="2"&&b<2?2:b;if(x.dr2.length)r+=` Интракоронарно ${PLF(x.dr2.length,"введен","введены")} ${j(x.dr2)}${f>b?` с восстановлением кровотока до TIMI ${RMN[f]}`:", без существенной динамики кровотока"}.`;else if(f>b)r+=` Кровоток восстановился до TIMI ${RMN[f]}.`;const sy=s0??gpFlowRoute(x);if(anomalous||gpControl)observeFlow(sy,k,f,"nr");if(!anomalous)NRF[sy]=Math.min(NRF[sy]==null?3:NRF[sy],f);NRANY=true;x.fin=f;return r};const deB=x=>{const k=x.k,w=x.g("dei");NRANY=true;return`На ангиограмме отмечаются признаки дистальной эмболизации ${w=="t"?"терминальных отделов "+sh(k):w=="s"?"ветви "+sh(k)+" диаметром менее 2 мм":"в бассейне "+sh(k)}`},deG=x=>{const gd=$(`#evts .evt[data-t=gp][data-nrof="${x.id}"]`);if(!gd)return"";const dr=($(".gpd",gd)||{}).value;return`начата внутривенная инфузия ${dr=="Интегрилина"?"эптифибатида (Интегрилин)":"эптифибатида"} по схеме (см. запись анестезиолога)`},deTxt=x=>{const g=deG(x);return deB(x)+(g?", в связи с чем "+g:"")+"."};const IVL=[];FX.push(()=>{window.IVL=RLZ(IVL)});
 function PG(k){return c=>{const e=$(`.srow[data-k="${k}"] .p${c}`);return e?e.value.trim():""}};const taTxt=(x,de)=>{const rep=TAN>0;TAN++;const got=x.am?`, получено ${x.am} количество тромботических масс`:"";const tt=x.g?x.g("tat"):"",te=x.g?x.g("tae"):"",cp=[tt==="0"?"антеградный кровоток не получен (TIMI 0)":tt?`антеградный кровоток TIMI ${RMN[+tt]}`:"",te=="n"?"признаков дистальной эмболизации нет":te=="y"?"отмечаются признаки дистальной эмболизации":""].filter(Boolean),ctl=cp.length?` На ангиограмме ${cp.join(", ")}.`:"";if(de){const gq=deG(de);return REP(de,deB(de))+`, в связи с чем выполнена ${rep?"повторная ":""}мануальная тромбаспирация из ${spg(x.ix,x.k)} ${sh(x.k)}${got}${gq?", "+gq:""}.`+ctl}return (x.mig?`На ангиограмме визуализируется миграция тромботических масс в ${spaS(x.ix,x.k)} ${sh(x.k)}, в связи с чем выполнена ${rep?"повторная ":""}мануальная тромбаспирация${got}.`:`Выполнена ${rep?"повторная ":""}мануальная тромбаспирация из ${spg(x.ix,x.k)} ${sh(x.k)}${got}.`)+ctl},
 gpWhy=k0=>{const th_=k=>{const r_=row(k);if(!r_)return null;const o=R(r_);if(o.occ&&o.ot=="a")return 5;if(o.th)return +o.tg||null;return null},ks=uniq([k0,...SRL().filter(x=>!x.classList.contains("hid")).map(x=>x.dataset.k)].filter(Boolean)),k=ks.find(q=>th_(q));if(!k)return"В связи с высоким риском тромботических осложнений начата";const g=th_(k);return`В связи с ангиографическими признаками ${g>=4?"массивного ":""}тромбоза ${k=="tr"?"ствола ЛКА":BNm(k)} (TTG ${g}) начата`},
 gpTxt=(x,why)=>why?`${gpWhy(x.k)} внутривенная инфузия ${x.dr=="Интегрилина"?"эптифибатида (Интегрилин)":"эптифибатида"} по схеме (см. запись анестезиолога).`:`Начата внутривенная инфузия ${x.dr=="Интегрилина"?"эптифибатида (Интегрилин)":"эптифибатида"} по схеме (см. запись анестезиолога).`,
 bgTxt=(xk,xa)=>{const xo=[0,1,2].filter(i=>{const o=R(row(xk));return o.occ&&o.oc[i]}),xl=`${sh(xk)} ${spS(xo.length?xo:[0],xk)}`;return xa.bg=="-"?"После бужирования артерии баллонным катетером антеградный кровоток не получен.":`После бужирования артерии баллонным катетером получен антеградный кровоток. На ангиограмме ${xl} ${xa.bg=="t"?"визуализируются признаки массивного тромбоза артерии (TTG 4)":`стенозирован${AGR(xk,"","а")} до ${xa.bp||90}%`}.`};
-const DEAD={},DEPD={};{const C0=units.concat(FF.map(x=>({ffr:[x],key:x.key,sys:routeOf(x.k)}))).concat(EVs.map(x=>({ev:x,key:x.key,sys:x.gpPlan?.target?x.gpPlan.system:x.k?["nr","de","ta"].includes(x.t)?gpFlowRoute(x.k):routeOf(x.k):null}))).sort((a,b)=>a.key-b.key);for(let i=0;i<C0.length;i++){const u=C0[i];if(!u.ev||u.ev.t!="de")continue;let j_=i+1;while(j_<C0.length&&C0[j_].ev&&C0[j_].ev.t=="gp"&&C0[j_].ev.d&&C0[j_].ev.d.dataset.nrof==u.ev.id)j_++;const n=C0[j_];if(n&&n.ev&&n.ev.t=="ta"&&!n.ev.prim&&n.ev.k==u.ev.k){DEAD[n.ev.id]=u.ev;DEPD[u.ev.id]=n.ev}}{const dA=Object.fromEntries(Object.entries(DEAD).map(([a,b])=>[a,b.id])),dP=Object.fromEntries(Object.entries(DEPD).map(([a,b])=>[a,b.id]));FX.push(()=>{window.DEADJ=dA;window.DEPDJ=dP})}C0.forEach((u,i)=>{if(u.ev&&!u.sys){const p=C0.slice(0,i).reverse().find(z=>z.sys||(!z.ev&&!z.ffr)),n=C0.slice(i+1).find(z=>z.sys||(!z.ev&&!z.ffr));const q=p||n;u.sys=q?(q.ev||q.ffr?q.sys:sysOf(q)):"L"}});EVs.length=0;C0.filter(u=>u.ev).forEach(u=>EVs.push(u))}
+const DEAD={},DEPD={};{const C0=units.concat(FF.map(x=>({ffr:[x],key:x.key,sys:routeOf(x.k)}))).concat(EVs.map(x=>({ev:x,key:x.key,sys:gpActive(x.gpPlan)?x.gpPlan.system:x.k?["nr","de","ta"].includes(x.t)?gpFlowRoute(x):routeOf(x.k):null}))).sort((a,b)=>a.key-b.key);for(let i=0;i<C0.length;i++){const u=C0[i];if(!u.ev||u.ev.t!="de")continue;let j_=i+1;while(j_<C0.length&&C0[j_].ev&&C0[j_].ev.t=="gp"&&C0[j_].ev.d&&C0[j_].ev.d.dataset.nrof==u.ev.id)j_++;const n=C0[j_];if(n&&n.ev&&n.ev.t=="ta"&&!n.ev.prim&&n.ev.k==u.ev.k&&(!gpControl||n.sys===u.sys)){DEAD[n.ev.id]=u.ev;DEPD[u.ev.id]=n.ev}}{const dA=Object.fromEntries(Object.entries(DEAD).map(([a,b])=>[a,b.id])),dP=Object.fromEntries(Object.entries(DEPD).map(([a,b])=>[a,b.id]));FX.push(()=>{window.DEADJ=dA;window.DEPDJ=dP})}C0.forEach((u,i)=>{if(u.ev&&!u.sys){const p=C0.slice(0,i).reverse().find(z=>z.sys||(!z.ev&&!z.ffr)),n=C0.slice(i+1).find(z=>z.sys||(!z.ev&&!z.ffr));const q=p||n;u.sys=q?(q.ev||q.ffr?q.sys:sysOf(q)):"L"}});EVs.length=0;C0.filter(u=>u.ev).forEach(u=>EVs.push(u))}
 const SYc=u=>u.ffr||u.ev||u.pd?u.sys:sysOf(u);let C2=[];const EXPD=(()=>{const G={};E.filter(e=>!isNaN(e.po)&&!e.bap&&pbOf(e).b).forEach(e=>{const u=units.find(z=>z.L.includes(e)),k=e.po+"|"+(u?sysOf(u):routeOf(e.k));(G[k]=G[k]||[]).push(e)});return Object.values(G).map(L=>{const u=units.find(z=>z.L.includes(L[0]));return{pd:L,key:L[0].po,sys:u?sysOf(u):routeOf(L[0].k)}})})();EXPD.forEach(g=>{const u=units.find(z=>z.bi<0&&!z.bap&&z.L.includes(g.pd[0]));if(!u||u.L.length<2)return;const mn=Math.min(...u.L.map(LK));if(g.key>mn&&u.L.some(e=>LK(e)>g.key)){(u.inj=u.inj||[]).push(g);g.inj=1}});{const C=units.concat(FF.map(x=>({ffr:[x],key:x.key,sys:routeOf(x.k)}))).concat(EVs).concat(EXPD.filter(g=>!g.inj)).sort((a,b)=>a.key-b.key),so=uniq(C.map(SYc));if(!controlOrder)C.sort((a,b)=>so.indexOf(SYc(a))-so.indexOf(SYc(b))||a.key-b.key);C.forEach(u=>{const p=C2[C2.length-1];if(u.ffr&&p&&p.ffr&&p.sys==u.sys)p.ffr=p.ffr.concat(u.ffr);else C2.push(u)});
 if(C2.length&&(C2[0].ffr||(C2[0].ev&&C2[0].ev.k))){const s0_=C2[0].sys;if(!c1.dataset.t)c1v=defaultGuide(s0_);cat1=c1v;s1_=C2.map(SYc).find(x=>!sameEntry(x,s0_))||(s0_=="L"?"R":"L");if(!c2.dataset.t)c2v=defaultGuide(s1_)}}{const ms=(anomalous?uniq(C2.filter(u=>u.ffr||u.L?.length||u.ev?.k&&["ra","ta"].includes(u.ev.t)).map(u=>entryOf(SYc(u))).filter(Boolean)):uniq(C2.map(SYc))).length>1,lb=$("#c2lb");if(lb){const c2o=on("c2on");FX.push(()=>{RL(lb).hidden=!ms;$("#cat2").hidden=!ms||!c2o})}}
 const firstPciStep=C2.find(u=>u.ffr||u.L?.length||u.ev?.k&&["ra","ta"].includes(u.ev.t));
@@ -1214,7 +1290,7 @@ const stageFlow=(s,keys,names,prefix)=>{
 const posD={},endSys=s=>{CURS=null;
  const pass=controlOrder?performedPass(s):null,U=controlUnits(s);
  if(controlOrder){if(!pass.length)return;closedThrough.set(s,performedSteps.length)}
- const explicitTargets=gpControl?uniq((pass||[]).map(u=>u.ev?.gpPlan?.target).filter(Boolean)):[];
+ const explicitTargets=gpControl?uniq((pass||[]).map(u=>gpActive(u.ev?.gpPlan)?u.ev.gpPlan.target:null).filter(Boolean)):[];
  const all=U.flatMap(x=>x.L.concat(x.X||[])).filter(e=>!controlOrder||done.includes(e)),EL=all.filter(e=>!e.recan),ES=EL.filter(e=>!e.bap&&(!anomalous||!e.fail)),failed=all.filter(e=>e.recan);
 if(failed.length&&!EL.length){
  const complication=(anomalous?performedSteps.map(u=>u.ev).filter(Boolean):EVs).some(x=>["pf","de","nr"].includes(x.t)&&failed.some(e=>e.k===x.k));
@@ -1268,7 +1344,7 @@ if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k)
   started=1;catSys=initialPciBasin;
  }
  const tx=acTxt(x);t.push(tx);EVTXT[x.id]=tx.replace(/\u2063/g,"")}
-}else if(x.t=="nr"){const tx=REP(x,nrTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="de"){EMB[gpFlowRoute(x.k)]="y";if(DEPD[x.id])deB(x);else{const tx=REP(x,deTxt(x));t.push(tx);EVTXT[x.id]=tx}}else if(x.d&&x.d.dataset.nrof&&EVL.some(z=>z.id==x.d.dataset.nrof&&z.t=="de")){const de_=EVL.find(z=>z.id==x.d.dataset.nrof);EVTXT[x.id]=EVTXT[de_.id]||""}else{const tx=gpTxt(x,!started);t.push(tx);EVTXT[x.id]=tx}if(x.el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(x.el).dataset.so=so_})}};
+}else if(x.t=="nr"){const tx=REP(x,nrTxt(x,s0));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="de"){EMB[s0]="y";if(DEPD[x.id])deB(x);else{const tx=REP(x,deTxt(x));t.push(tx);EVTXT[x.id]=tx}}else if(x.d&&x.d.dataset.nrof&&EVL.some(z=>z.id==x.d.dataset.nrof&&z.t=="de")){const de_=EVL.find(z=>z.id==x.d.dataset.nrof);EVTXT[x.id]=EVTXT[de_.id]||""}else{const tx=gpTxt(x,!started);t.push(tx);EVTXT[x.id]=tx}if(x.el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(x.el).dataset.so=so_})}};
 const ENDX=new Set();C2.forEach((u,ci)=>{OWNSCOPE=unitIdentity(u);const s=SYc(u),nx=C2[ci+1],record=wireBasins.length===2&&!wireOverride?wireText[wireBasin(s)]:null,at=t.length;try{if(!u.ev)ENDX.delete(s);if(u.pd){CURS="pd";if(started&&sameEntry(catSys,s)&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))!==u.pd.every(e=>[...alternateWires].some(w=>ancOf(w).includes(e.tr1?e.tb:e.k))))wireFor(s).choice=true;if(started&&sameEntry(catSys,s)&&u.pd.every(e=>reach(e.tr1?e.tb:e.k))){writePlacedPD(u.pd,s)}else(PDQ[s]=PDQ[s]||[]).push(u.pd);return}CURS=u.ffr?"f":u.ev?u.ev.t:u.bap?"bap":u.bi>=0?"b"+u.bi:"s"+u.L[0].sq;if(u.ffr)fbody(u);else if(u.ev)ebody(u);else{if(controlOrder)delete posD[s];body(u,ci);CURS="iv";if(!JS[s]&&!u.bap)t.push(ivc(uniq(ivKeys(u)),u.L.length+(u.X||[]).length));CURS="f";{const FCs=u.L.concat(u.X||[]).filter(e=>e.fc).sort((a,b)=>(a.on||0)-(b.on||0)),KD=[];FCs.forEach(e=>{const g=KD.find(z=>z.kd==e.fc.kd);if(g)g.L.push(e);else KD.push({kd:e.fc.kd,L:[e]})});KD.forEach(G=>{const nm=G.kd=="ФРК"?ab("ФРК","фракционного резерва кровотока"):ab("МРК","моментального резерва кровотока"),kkOf=e=>e.tr1?e.tb:e.xt?e.xb:e.k,pwOf=kk=>FF.some(x=>x.k==kk)||B.some(b=>b.bfr&&b.bs==kk),R_=f=>f.on&&f.g!=null?(f.g?"оптимальный":"субоптимальный")+" результат":"";
 if(G.L.length==1){const e=G.L[0],f=e.fc,kk=kkOf(e);t.push(`${pwOf(kk)?"Выполнено":`Проводник для измерения давления проведен в дистальный отдел ${sh(kk)}, выполнено`} контрольное измерение ${nm} после стентирования – ${f.v}${R_(f)?" ("+R_(f)+")":""}.`);return}
 const ks=G.L.map(kkOf),np=ks.filter(k=>!pwOf(k)),rs=[...new Set(G.L.map(e=>R_(e.fc)))],one=rs.length==1;t.push(`${np.length?`Проводник для измерения давления ${np.length>1?"поочерёдно проведен в дистальные отделы "+j(np.map(sh)):"проведен в дистальный отдел "+sh(np[0])}, выполнено`:"Выполнено"} контрольное измерение ${nm} после стентирования (${G.L.map(e=>`${sh(kkOf(e))} – ${e.fc.v}${!one&&R_(e.fc)?", "+R_(e.fc):""}`).join(one?", ":"; ")}${one&&rs[0]?"; "+rs[0]:""}).`)})}}

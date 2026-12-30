@@ -156,7 +156,7 @@ function SEMB(){const S={les:{},byRow:new WeakMap()};
   if(t_=="nr"){const g=c=>($("."+c,d)||{}).value||"";z.nk=g("nrk")||"sf";z.nm=g("nrm")=="1";z.nr=g("nrr")||"3";z.dr2=NRD.filter(q=>g("d_"+q[0])=="1").map(q=>{const v=g("v_"+q[0]).trim();return q[1]+(v?" "+v+" "+q[2]:"")})}
   return z});
  /* ОКС: тромбаспирация / блокаторы IIb/IIIa в карточках стентов */
- S.acs={};$$(".srow").forEach(r=>{const a=$(".acs",r);if(a&&!a.hidden)S.acs[r.dataset.k]={mode:a.dataset.mode,bg:a.dataset.mode=="th"?"":$(".bug",a).value,thr:$(".thr2",a).value,bp:$(".bp",a).value,gp:$(".gp",a).checked,dr:$(".gpd",a).value,tao:$(".tao",a).value,gpo:$(".gpo",a).value,gptimi:($(".gptimi",a)||{}).value||"",gptarget:($(".gptarget",a)||{}).value||"",gproute:($(".gproute",a)||{}).value||""}});
+ S.acs={};$$(".srow").forEach(r=>{const a=$(".acs",r);if(a&&!a.hidden)S.acs[r.dataset.k]={mode:a.dataset.mode,bg:a.dataset.mode=="th"?"":$(".bug",a).value,thr:$(".thr2",a).value,bp:$(".bp",a).value,gp:$(".gp",a).checked,dr:$(".gpd",a).value,tao:$(".tao",a).value,gpo:$(".gpo",a).value,gpplace:($(".gpplace",a)||{}).value||"",taplace:($(".taplace",a)||{}).value||"",gptimi:($(".gptimi",a)||{}).value||"",gptarget:($(".gptarget",a)||{}).value||"",gproute:($(".gproute",a)||{}).value||""}});
  /* опции операции */
  S.op={acc:$("#acc").value,sz:$("#sz").value,hep:$("#hep").value,hep2:$("#hep2").value,dep:$("#dep").value,dom:$("#dom").value};
  return S}

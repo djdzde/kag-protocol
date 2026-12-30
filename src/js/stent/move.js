@@ -1,4 +1,4 @@
-function stMove(src,dst,after,placeAnchor=false){const bl=stBlocks().filter(b=>!b.iv),of=x=>bl.find(b=>b.L.includes(x)||b.bf===x),a=of(src),b=of(dst);if(!a||!b||a===b)return false;
+function stMove(src,dst,after,placeAnchor=false,automatic=false){const bl=stBlocks().filter(b=>!b.iv),of=x=>bl.find(b=>b.L.includes(x)||b.bf===x),a=of(src),b=of(dst);if(!a||!b||a===b)return false;
 // Crossing an ordinary manual predilatation and a matching cutting balloon
 // is an explicit ordering choice, even when the ordinary plate was automatic.
 const cutPair=(x,y)=>x.pd&&y.L.some(c=>c.matches?.(".ent.bap:not(.kiss):not(.recan)")&&$(".bap-cut",c)?.checked&&x.pd.L.some(z=>manualPre(z.el)&&c.closest(".srow")===z.el.closest(".srow")&&cutCovers(c,z.el)));
@@ -12,7 +12,14 @@ if(bl.some((x,i)=>bl.slice(0,i).some(y=>(x===a||y===a)&&x.L.some(c=>y.L.some(e=>
 const bad=bl.find((x,i)=>x.f&&bl.findIndex(y=>!y.f&&!y.ev&&y.L.some(e=>cov(e,x.f.k)))>-1&&i>bl.findIndex(y=>!y.f&&!y.ev&&y.L.some(e=>cov(e,x.f.k))));
 if(bad){const n=Date.now();if(!window._ffT||n-window._ffT>1500){window._ffT=n;try{const m=document.createElement("div");m.className="oktoast";m.textContent=`${BNm(bad.f.k)}: ${bad.f.kind} этой артерии измеряется до её стента. Контроль после стента — «+» → «контроль МРК / ФРК» в карточке стента`;document.body.append(m);setTimeout(()=>m.remove(),3200)}catch(_){ERR(_)}}return false}}
 {const sysB=x=>{if(x.f)return(ag(x.f.k)||{}).sys;if(x.ev)return x.ev.k?(ag(x.ev.k)||{}).sys:null;const e=x.pd?x.pd.L[0].el:x.L[0];const k=e.classList?.contains("kiss")?kissInfo(e).pair.artery:e.closest&&e.closest(".srow")?e.closest(".srow").dataset.k:"";return k.startsWith("g_")?"G"+k.slice(2):(ag(k)||{}).sys};const exp=x=>x.pd&&(x===a||(placeAnchor&&x===b)||x.pd.L.some(e=>$(".epo",e.el).value!==""));const bad=bl.some((x,i)=>{if(!exp(x))return false;const ms=new Set(x.pd.L.map(e=>e.el));const mi=bl.findIndex(y=>!y.pd&&y.L.some(e=>ms.has(e)));if(mi<0||mi<i)return true;const nx=bl.slice(i+1).find(y=>!y.pd&&sysB(y));return!nx||sysB(nx)!==sysB(x)});if(bad)return false}
-bl.forEach((x,i)=>{const n=i+1;if(x.pd){if(x===a||(placeAnchor&&x===b)||x.pd.L.some(e=>$(".epo",e.el).value!==""))x.pd.L.forEach(e=>$(".epo",e.el).value=n);return}if(x.bf){$(".bord",x.bf).value=n;x.L.forEach((e,j)=>$(".eord",e).value=n+"."+(j+1))}else if(x.f)x.f.el.value=n;else if(x.ev){if(!x.ev.prim||x.ev.el.value!==""||x===a)x.ev.el.value=n}else $(".eord",x.L[0]).value=n});upd()}
+bl.forEach((x,i)=>{const n=i+1;if(x.pd){if(x===a||(placeAnchor&&x===b)||x.pd.L.some(e=>$(".epo",e.el).value!==""))x.pd.L.forEach(e=>$(".epo",e.el).value=n);return}if(x.bf){$(".bord",x.bf).value=n;x.L.forEach((e,j)=>$(".eord",e).value=n+"."+(j+1))}else if(x.f)x.f.el.value=n;else if(x.ev){if(!x.ev.prim||x.ev.el.value!==""||x===a){
+ const before=x.ev.el.value,f=GpTimiPlaceField(x.ev);
+ x.ev.el.value=n;
+ if(f){if(x===a&&!automatic){
+  const anchor=!b.ev&&!b.f&&!b.pd&&b.L[0]?.matches?.(".ent")?b.L[0].dataset.seq:"";
+  f.value=anchor?"anchor:"+anchor+":"+(after?"after":"before"):"explicit";
+ }else if(!f.value&&before==="")f.value="auto"}
+ }}else $(".eord",x.L[0]).value=n});upd()}
 document.addEventListener("input",e=>{const t=e.target;if(!(t.matches&&t.matches(".bfv")))return;const b=t.closest(".bifb");applyBifPhysKiss(b,t.value,on("frk")?"ФРК":"МРК");upd()});
 // Record the user's explicit toggle before the ordinary change/update/Undo listeners.
 document.addEventListener("change",e=>{const t=e.target;if(t.matches&&t.matches(".kk")&&e.isTrusted){t.dataset.m="1";delete t.dataset.autoPhys}},true);
