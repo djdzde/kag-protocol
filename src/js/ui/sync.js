@@ -1,6 +1,16 @@
 // Не трогаем узлы, когда представление уже совпадает с рассчитанным.
 function syncUiProp(el,key,value){if(el[key]!==value)el[key]=value}
-function syncOverlapControls(){try{const EN=$$(".srow:not(.hid) .ent"),tg=e=>{const k=e.closest(".srow").dataset.k,x=$(".tr1",e),y=$(".etx",e),t=[k];if(x&&x.checked&&$(".trs",e))t.push($(".trs",e).value);if(y&&y.checked&&$(".exb",e)&&!unresolvedRcaTransition(e))t.push($(".exb",e).value);return t};const TG=EN.map(tg);EN.forEach((e,i)=>{const d=$(".dc:has(.ov)",e);if(!d)return;const mine=TG[i],has=EN.some((f,j)=>j!==i&&TG[j].some(k=>mine.includes(k)));d.classList.toggle("ovh",!has)})}catch(_){ERR(_)}}
+function syncOverlapControls(neighbors,checked){
+ // PCI can be temporarily hidden without removing any physical stents.
+ if(!on("stent"))return;
+ for(const f of $$(".srow input.ov")){
+  const sq=f.closest(".ent,.bent").dataset.seq,near=neighbors[sq]||[];
+  syncUiProp(f.dataset,"overlapNeighbors",near.join(","));
+  syncUiProp(f,"checked",!!checked.get(sq));
+  syncUiProp(f,"disabled",!near.length);
+  syncUiProp(f.parentElement,"title",near.length?"":"Нет подходящего соседнего стента");
+ }
+}
 function syncClinicalCopy(){
  KAG_ANOMALY_UI.sync();
  for(const id of ClinicalExport.ids){
