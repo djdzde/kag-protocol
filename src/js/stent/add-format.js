@@ -167,7 +167,7 @@ document.addEventListener("focusout",e=>{
  kissSourceEdits.delete(t);
  if(!edit?.pending&&t.value===value)return;
  t.value=value;
- if(edit?.pending){PRESSURES.edit(t,e);const w=t.closest?.(".bpost");if(w)touchBifPost(w,t.matches(".bpst-edb2,.bpst-edp2")?1:0)}
+ if(edit?.pending){PRESSURES.edit(t,e);const w=t.closest?.(".bpost");if(w)touchBifPost(w,bpstFields.flat().find(c=>t.classList.contains("bpst-"+c)))}
  // The normal input path also propagates ordinary predilatation to its
  // recipients. Replay only the final value; take one normalized history step.
  t.dispatchEvent(new Event("input",{bubbles:true}));
@@ -177,10 +177,17 @@ const BAL=["eb","eq","edb","edp"],sysEnts=en=>{const sy=ag(en.closest(".srow").d
 relist();$("#qhp").innerHTML='<p class="kt-quicklead"><b>Например:</b> 80 в поле «С» напротив ПМЖВ → стеноз средней трети ПМЖВ 80%.</p>'+QHT(0);
 const d1=s=>{s=String(s).trim().replace(".",",");return/^\d$/.test(s)?s+",0":/^\d{2}$/.test(s)?s[0]+","+s[1]:/^\d{3}$/.test(s)?s[0]+","+s.slice(1):s};
 function legacyPostName(c){return c==="edb"||c==="edp"}
-function legacyPostEligible(e,c){return !legacyPostName(c)||!e.dataset.bifPostRetired1||!bifPostPanel(e)||bifPostPanel(e).hidden}
+function retiredPostFields(e){return (e.dataset.bifPostRetiredFields||"").split(",").filter(Boolean)}
+function legacyPostRetired(e,c){return retiredPostFields(e).includes(c)}
+function setLegacyPostRetired(e,c,on){
+ const fields=new Set(retiredPostFields(e));if(on)fields.add(c);else fields.delete(c);
+ if(fields.size)e.dataset.bifPostRetiredFields=[...fields].sort().join(",");else delete e.dataset.bifPostRetiredFields;
+ bpstFields.forEach((names,i)=>{const key="bifPostRetired"+(i+1);if(names.some(n=>fields.has(n)))e.dataset[key]="1";else delete e.dataset[key]});
+}
+function legacyPostEligible(e,c){return !legacyPostName(c)||!legacyPostRetired(e,c)||!bifPostPanel(e)||bifPostPanel(e).hidden}
 function balloonCopy(entry,c,source,value){
  const f=$("."+c,entry);f.value=value;
- if(legacyPostName(c)){f.dataset.postLegacyFrom=source.dataset.seq}
+ if(legacyPostName(c)){f.dataset.postLegacyFrom=source.dataset.seq;setLegacyPostRetired(entry,c,false)}
 }
 function balloonRecipients(entry,field){
  if(entry.classList.contains("bap")||!BAL.includes(field))return [];
@@ -301,44 +308,66 @@ function bifPostEpoch(){
 function notePostRevision(e){if(e)e.dataset.bifPostRev=String(bifPostEpoch()+1)}
 function postDefault(i){return ["",PRESSURES.get(i?"post2":"post")||"12-14",true]}
 function postLegacyPanel(e){return $(".g-post:not(.bpost)",e)}
-function retireLegacyPost(e,i,dependents=true){
- const p=postLegacyPanel(e);if(!p)return;
- const [d,pressure,nc]=bpstFields[i],fields=[d,pressure,nc],defaults=postDefault(i),sq=e.dataset.seq;
- // Only a proved automatically copied old value is invalidated on
- // another physical card. Other manual fields and other coronary sources
- // are not rewritten. This revokes legacy copies, not new BK propagation.
- if(i===0&&dependents)for(const c of [d,pressure]){
-  const source=$("."+c,p);
-  if(!source.dataset.u&&!source.hasAttribute("data-pressure-manual"))continue;
+function eraseLegacyPostProvenance(f){
+ delete f.dataset.u;delete f.dataset.postLegacyFrom;f.removeAttribute("data-pressure-manual");
+}
+// Retire only the component the clinician actually edited. The ordinary
+// generator's BAL sharing is per-field: an NC toggle cannot retire
+// anyone's old diameter or pressure. A changed/cleared diameter must
+// never leak through the hidden legacy field; a revoked actual pressure
+// copy is blank, not a fresh 12–14 default. Other components stay intact.
+function retireLegacyPostField(e,c,dependents=true,cleared=false){
+ const p=postLegacyPanel(e),f=p&&$("."+c,p);if(!f)return;
+ if(dependents&&legacyPostName(c)&&(f.dataset.u||f.hasAttribute("data-pressure-manual"))){
+  const sq=e.dataset.seq;
   for(const other of $$(".srow .ent:not(.bap) ."+c+"[data-post-legacy-from]")){
    if(other.dataset.postLegacyFrom!==sq||other.dataset.u||other.hasAttribute("data-pressure-manual"))continue;
-   other.value=c===d?"":defaults[1];
-   delete other.dataset.postLegacyFrom;
+   other.value="";delete other.dataset.postLegacyFrom;
+   setLegacyPostRetired(other.closest(".ent"),c,true);
   }
  }
- fields.forEach((c,j)=>{
+ if(c==="edb"||c==="edb2"||cleared&&f.type!=="checkbox")f.value="";
+ // A nonempty draft pressure and a draft NC choice are not rendered by
+ // 16A. Retain the former hidden value, without provenance, instead of
+ // rewriting any other old clinical field or teaching BAL a new source.
+ eraseLegacyPostProvenance(f);
+ setLegacyPostRetired(e,c,true);
+}
+function resetLegacyPostRow(e,i){
+ const p=postLegacyPanel(e);if(!p)return;
+ const defaults=postDefault(i);
+ bpstFields[i].forEach((c,j)=>{
   const f=$("."+c,p);syncUiProp(f,j===2?"checked":"value",defaults[j]);
-  delete f.dataset.u;delete f.dataset.postLegacyFrom;f.removeAttribute("data-pressure-manual");
+  eraseLegacyPostProvenance(f);setLegacyPostRetired(e,c,true);
  });
  if(i===1)$(".pb2on",p).checked=false;
- e.dataset["bifPostRetired"+(i+1)]="1";
 }
 function freshBifPost(e){
  e.dataset.bifPostFresh=String(bifPostEpoch());
- retireLegacyPost(e,0,false);retireLegacyPost(e,1,false);
+ resetLegacyPostRow(e,0);resetLegacyPostRow(e,1);
 }
-function touchBifPost(w,i){
+function touchedPostFields(w){return (w.dataset.postTouched||"").split(",").filter(Boolean)}
+function touchBifPost(w,c){
  const e=w.closest(".ent");if(!e)return;
+ const i=bpstFields[1].includes(c)?1:0;
+ const t=$(".bpst-"+c,w);if(!t||!bpstFields[i].includes(c))return;
  w.dataset["postOwn"+(i+1)]="1";
+ w.dataset.postTouched=[...new Set([...touchedPostFields(w),c])].sort().join(",");
  if(i===0){delete e.dataset.bifPostFresh;notePostRevision(e)}
- retireLegacyPost(e,i);
+ retireLegacyPostField(e,c,true,t.type!=="checkbox"&&!t.value.trim());
+}
+function toggleStageSecond(w,checked){
+ const e=w.closest(".ent");if(!e)return;
+ w.dataset.postOwn2="1";
+ // Closing an entire optional row is different from editing one input.
+ if(!checked)resetLegacyPostRow(e,1);
 }
 function noteLegacyPost(t){
  const e=t.closest(".ent"),p=t.closest(".g-post:not(.bpost)");
  if(!e||!p||p.hidden)return;
- const first=t.matches(".edb,.edp,.nc");
- if(first){delete e.dataset.bifPostFresh;notePostRevision(e);delete e.dataset.bifPostRetired1}
- else delete e.dataset.bifPostRetired2;
+ const c=bpstFields.flat().find(n=>t.classList.contains(n));if(!c)return;
+ if(bpstFields[0].includes(c)){delete e.dataset.bifPostFresh;notePostRevision(e)}
+ setLegacyPostRetired(e,c,false);
  delete t.dataset.postLegacyFrom;
 }
 function bifPostPanel(e){return $(".bpost",e)}
@@ -383,9 +412,13 @@ function bifPostLegacySize(e,i){
  const w=bifPostPanel(e);if(!w||w.hidden)return old;
  const draft=i===1&&!$(".bpst-on",w)?.checked?"":kissSourceValue($(".bpst-"+bpstFields[i][0],w));
  const a=PRESSURES.normDia(old),b=PRESSURES.normDia(draft);
- // Stage fields are not yet a clinical source. Hidden, unmatched legacy
- // data must not sneak into the still-legacy text when a draft is cleared.
- return a&&a===b?old:"";
+ const oldTuple=bifPostTuple(p,i,false,true),draftTuple=bifPostTuple(w,i,true,true);
+ const pressure=v=>PRESSURES.normalize(v)||String(v).trim();
+ // 16A still does not generate new BK text. Retained old fallback
+ // values are only eligible for its preview when the entire tuple
+ // agrees with the visible, active stage row. Export is independently
+ // blocked while any new diameter is nonempty.
+ return a&&a===b&&pressure(oldTuple[1])===pressure(draftTuple[1])&&oldTuple[2]===draftTuple[2]?old:"";
 }
 function bifPostPending(){
  if(!on("stent"))return [];
@@ -399,8 +432,8 @@ function bifPostHistory(){
  const rows=$$(".srow .ent:not(.bap),.srow .bent");
  return JSON.stringify(rows.map(e=>{
   const w=bifPostPanel(e),p=postLegacyPanel(e);
-  return [e.dataset.seq,e.dataset.bifPostFresh??null,e.dataset.bifPostRev||"",e.dataset.bifPostRetired1||"",e.dataset.bifPostRetired2||"",
-   w?.dataset.postOwn1||"",w?.dataset.postOwn2||"",w?.dataset.postFrom||"",
+  return [e.dataset.seq,e.dataset.bifPostFresh??null,e.dataset.bifPostRev||"",e.dataset.bifPostRetired1||"",e.dataset.bifPostRetired2||"",e.dataset.bifPostRetiredFields||"",
+   w?.dataset.postTouched||"",w?.dataset.postOwn1||"",w?.dataset.postOwn2||"",w?.dataset.postFrom||"",
    ...p?bpstFields.flat().map(n=>{const f=$("."+n,p);return [f?.dataset.u||"",f?.dataset.postLegacyFrom||"",f?.getAttribute("data-pressure-manual")??null]}):[]];
  }));
 }
@@ -419,13 +452,14 @@ function syncBifPost(){
   legacy.hidden=show;x.w.hidden=!show;
   if(!show){delete x.w.dataset.postFrom;continue}
   const w=x.w,explicit=c=>{
-   const f=$("."+c,legacy);return f.dataset.u||f.hasAttribute("data-pressure-manual");
+   const f=$("."+c,legacy);return !legacyPostRetired(x.e,c)&&(f.dataset.u||f.hasAttribute("data-pressure-manual"));
   };
   const proved=c=>{
+   if(legacyPostRetired(x.e,c))return false;
    if(explicit(c))return true;
    const f=$("."+c,legacy),origin=f.dataset.postLegacyFrom;
    const source=origin&&cards.find(r=>r.e.dataset.seq===origin);
-   if(!x.key||!source||source.key!==x.key||source.e.dataset.bifPostRetired1)return false;
+   if(!x.key||!source||source.key!==x.key||legacyPostRetired(source.e,c))return false;
    const old=$("."+c,postLegacyPanel(source.e));
    if(!old||!old.dataset.u&&!old.hasAttribute("data-pressure-manual"))return false;
    const norm=c==="edb"?PRESSURES.normDia:PRESSURES.normalize,value=norm(f.value);
@@ -437,13 +471,13 @@ function syncBifPost(){
   // manual pressure/NC on an old recipient is not proof of its diameter:
   // retain that diameter only if its recorded live physical source agrees.
   const fresh=x.e.hasAttribute("data-bif-post-fresh");
-  x.legacyOwn=!fresh&&!x.e.dataset.bifPostRetired1&&bpstFields[0].some(explicit);
+  x.legacyOwn=!fresh&&bpstFields[0].some(explicit);
   if(x.legacyOwn){
    x.saved[0]=bifPostTuple(legacy,0,false);
    if(!proved("edb"))x.saved[0][0]="";
-   if(!proved("edp"))x.saved[0][1]=postDefault(0)[1];
+   if(!proved("edp"))x.saved[0][1]=legacyPostRetired(x.e,"edp")&&!x.saved[0][1].trim()?"":postDefault(0)[1];
   }
-  const oldSecond=!fresh&&!x.e.dataset.bifPostRetired2&&$(".pb2on",legacy).checked;
+  const oldSecond=!fresh&&$(".pb2on",legacy).checked;
   if(oldSecond)x.saved[1]=bifPostTuple(legacy,1,false);
   x.own=!!w.dataset.postOwn1||x.legacyOwn;
   if(scope){
@@ -466,12 +500,25 @@ function syncBifPost(){
  for(const x of cards){
   const w=x.w;if(!w||w.hidden)continue;
   const peers=groups.get(x.key)||[],items=peers.includes(x)?peers:[];
+  // A deliberately cleared new source may cease being eligible before
+  // this loop reaches its former recipient. Revoke that recipient's old
+  // diameter too, even if its pre-stage legacy fallback came from a
+  // different old BAL source. Otherwise it would reappear on unlink.
+  const prior=w.dataset.postFrom&&cards.find(r=>r.e.dataset.seq===w.dataset.postFrom);
+  if(!x.own&&prior&&prior.key===x.key&&prior.w&&touchedPostFields(prior.w).includes("edb")&&!raw(prior,0)[0].trim()){
+   const old=$(".edb",postLegacyPanel(x.e));
+   if(!legacyPostRetired(x.e,"edb")||old.value.trim())retireLegacyPostField(x.e,"edb",false,true);
+  }
   const leader=from(x,items),source=!x.own&&leader&&leader!==x?leader:null;
   if(source){
    const [d,p,nc]=raw(source,0);
-   // New draft data deliberately chosen by a peer supersedes the
-   // recipient's old automatic legacy copy; do not generate it later.
-   if(source.w.dataset.postOwn1&&!x.e.dataset.bifPostRetired1)retireLegacyPost(x.e,0,false);
+   // Only the source components that were actually edited may retire
+   // the receiver's stale matching legacy components. Untouched old
+   // values, especially pressure and NC, retain their own provenance.
+   for(const c of touchedPostFields(source.w).filter(n=>bpstFields[0].includes(n))){
+    const clear=c==="edp"&&!p.trim();
+    if(!legacyPostRetired(x.e,c)||clear&&$("."+c,postLegacyPanel(x.e)).value.trim())retireLegacyPostField(x.e,c,false,clear);
+   }
    write(w,0,[PRESSURES.normDia(d),PRESSURES.normalize(p)||p,nc]);
    w.dataset.postFrom=source.e.dataset.seq;
   }else{
@@ -497,7 +544,7 @@ for(const ev of ["input","change"])document.addEventListener(ev,e=>{
  if(w&&t.matches("input")&&!t.matches(".bpst-on")){
   const second=bpstFields[1].some(c=>t.classList.contains("bpst-"+c));
   w.dataset["postOwn"+(second?2:1)]="1";
-  if(e.isTrusted&&t.type==="checkbox"&&ev==="change")touchBifPost(w,second?1:0);
+  if(e.isTrusted&&t.type==="checkbox"&&ev==="change")touchBifPost(w,bpstFields.flat().find(c=>t.classList.contains("bpst-"+c)));
  }else if(e.isTrusted&&t.matches?.(".ent .g-post:not(.bpost) .nc,.ent .g-post:not(.bpost) .edb,.ent .g-post:not(.bpost) .edp,.ent .g-post:not(.bpost) .nc2,.ent .g-post:not(.bpost) .edb2,.ent .g-post:not(.bpost) .edp2")&&ev==="change"){
   if(t.matches(".nc"))t.dataset.u="1";
   noteLegacyPost(t);
