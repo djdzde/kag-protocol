@@ -304,10 +304,9 @@ function syncBalloonScope(){
   }
  });
 }
-// 16A keeps this case-local data separate from the legacy post clauses.
-// As soon as a draft diameter exists, the ordinary export gate protects
-// all PCI outputs until an integration stage consumes these parameters.
-const BIF_POST_NOTICE="В этой тестовой сборке описание постдилатации бифуркационных стентов предварительное. Копирование ЧКВ недоступно при заполненном диаметре.";
+// Saved post fields are clinical only when the actual generator pass has
+// consumed every active row and verified the current procedure.
+const BIF_POST_NOTICE="Уточните параметры постдилатации и локализацию стентов перед копированием ЧКВ.";
 const bpstFields=[["edb","edp","nc"],["edb2","edp2","nc2"]];
 // A fresh replacement must not receive the old BK, but may receive a
 // new explicit edit after its own creation. Revisions and barriers live
@@ -584,7 +583,9 @@ function bifPostLegacySize(e,i){
 }
 function bifPostPending(){
  if(!on("stent"))return [];
- return $$("main .srow:not(.hid) .bpost:not([hidden])").flatMap(w=>{
+ // This is an independent proof obligation from the live input surface,
+ // including rows the model renderer may have rejected.
+ return [...document.querySelectorAll("main .srow:not(.hid) .bpost:not([hidden])")].flatMap(w=>{
   const e=w.closest(".ent");
   const x=e&&bifPostData(e);
   return x&&(x.first[0].trim()||x.second?.[0].trim())?[[e.dataset.seq,x]]:[];

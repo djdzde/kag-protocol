@@ -24,22 +24,45 @@ async function firstTuple(p,id,d,press,noncompliant,source){
  if(source!==undefined)assert.equal(x.inheritedFrom,source);
  return x
 }
+// 16C removes only the old unconditional preview block. Keep previous
+// state assertions, real clipboard checks, and fail-closed invalid cases.
+async function postExportOracle(p){
+ return p.evaluate(()=>{
+  const v16c=!BIF_POST_NOTICE.includes("тестовой сборке"),active=bifPostPending(),reason=ClinicalExport.reason("o2",{native:true}),text=GEN.o2||"";
+  const bad=MISS.some(e=>!(e?.closest?.("#arts .row")||e===$("#dom")||e?.querySelector?.("#frk,#mrk")))||/_{3,}/.test(text)||!!window.anomalyRouteIssue||active.some(([sq,data])=>{
+   const e=$('.ent[data-seq="'+sq+'"]'),b=e&&bifPostGroup(e),shape=b&&bfSideGeometry(b,e,e.dataset.bfPickRole);
+   return !e||quickPendingMember(e)||!wizardStentSize($(".ez",e).value)||unresolvedRcaTransition(e)||shape&&!bfSideClin(b,e)||[data.first,data.second].some(r=>r?.[0]?.trim()&&(!PRESSURES.normDia(r[0])||r[1]?.trim()&&!PRESSURES.normalize(r[1])));
+  });
+  return {v16c,active,reason,bad,text};
+ });
+}
 async function guard(p){
  assert((await pending(p)).length>0);
+ const proof=await postExportOracle(p);
  const reason=await p.evaluate(()=>Object.fromEntries(ClinicalExport.ids.map(id=>[id,ClinicalExport.reason(id,{native:true})])));
- assert.match(reason.o2,/тестовой сборке/);
+ if(!proof.v16c)assert.match(reason.o2,/тестовой сборке/);
+ else if(proof.bad)assert(reason.o2,"incomplete/invalid new post must block");
+ else{
+  assert.equal(reason.o2,"","complete active post must export");
+  const post=proof.text.match(/(?:Баллонным катетером \(БК\)|БК)[^.]*выполнена оптимизация[^.]*\./g)||[];
+  for(const [,d] of proof.active)for(const r of [d.first,d.second])if(r?.[0]?.trim())assert(post.some(x=>x.includes(r[0]+" мм")),"actual used diameter absent: "+r[0]);
+ }
  const independent=await p.evaluate(()=>{LS.pz={...(LS.pz||{}),intro:0,cz:0};upd(1);setTab("out");return ClinicalExport.reason("o1",{native:true})});
  assert.equal(independent,"","independent KAG must actually be copyable");
  const diag=p.locator("#o1"),diagButton=p.locator('[data-c="o1"]'),diagText=await diag.inputValue();
  await diagButton.click();await diagButton.filter({hasText:"Скопировано"}).waitFor();assert.equal(await grab(p),diagText);
  await diag.focus();await diag.selectText();await p.keyboard.press("Control+c");assert.equal(await grab(p),diagText);
  await p.evaluate(()=>{delete LS.pz.intro;delete LS.pz.cz;upd(1);setTab("out")});
- assert(await p.locator('[data-c="o2"]').isDisabled());
  const before=await p.locator("#o2").inputValue();
- for(const event of ["Control+c","Control+x"]){
-  const marker="P1 actual clipboard "+event;await markClipboard(p,marker);
-  const a=p.locator("#o2");await a.focus();await a.selectText();await p.keyboard.press(event);
-  assert.equal(await grab(p),marker);assert.equal(await a.inputValue(),before)
+ if(!proof.v16c||proof.bad){
+  assert(await p.locator('[data-c="o2"]').isDisabled());
+  for(const event of ["Control+c","Control+x"]){
+   const marker="P1 actual clipboard "+event;await markClipboard(p,marker);
+   const a=p.locator("#o2");await a.focus();await a.selectText();await p.keyboard.press(event);
+   assert.equal(await grab(p),marker);assert.equal(await a.inputValue(),before)
+  }
+ }else{
+  assert.equal(await clipboard(p,"button"),before);assert.equal(await clipboard(p,"native"),before);
  }
  await p.evaluate(()=>setTab("in"));
  return reason;

@@ -4,8 +4,8 @@ assert(OLD&&KAG&&BASE&&OUT,"Set OLD16P1, OLD16, KAG, BASE, QA_OUT");
 assert.equal(crypto.createHash("sha256").update(fs.readFileSync(OLD)).digest("hex"),"e09c3c5d64aacb9039eb71b2a50199ceb50831ffea5f7e69667599a265373b38");
 const prev=require.resolve("./post-p1-qa.cjs"),s=fs.readFileSync(prev,"utf8"),boundary=s.indexOf('\ntest("P1-original');
 assert(boundary>0);const m=new Module(prev,module);m.filename=prev;m.paths=module.paths;
-m._compile(s.slice(0,boundary)+"\nmodule.exports={open,reset,seed,snapshot,enter,clipboard,undo,frame,getEnt,remove,errors,http,cases,panel,fld,value,second,nc,input,model,pending,inspect,realGroup,tuple,normalized,grab,markClipboard,group,shown,openEdit,finalDilation,apply,quick,localFill,diagnoseDiag,guard,firstTuple,inspectLegacy};",prev);
-const {open,reset,seed,snapshot,enter,clipboard,undo,frame,getEnt,remove,errors,http,cases,panel,fld,value,second,nc,input,model,pending,inspect,realGroup,tuple,normalized,grab,markClipboard,group,shown,openEdit,finalDilation,apply,quick,localFill,diagnoseDiag,guard,firstTuple,inspectLegacy}=m.exports;
+m._compile(s.slice(0,boundary)+"\nmodule.exports={open,reset,seed,snapshot,enter,clipboard,undo,frame,getEnt,remove,errors,http,cases,panel,fld,value,second,nc,input,model,pending,inspect,realGroup,tuple,normalized,grab,markClipboard,group,shown,openEdit,finalDilation,apply,quick,localFill,diagnoseDiag,guard,postExportOracle,firstTuple,inspectLegacy};",prev);
+const {open,reset,seed,snapshot,enter,clipboard,undo,frame,getEnt,remove,errors,http,cases,panel,fld,value,second,nc,input,model,pending,inspect,realGroup,tuple,normalized,grab,markClipboard,group,shown,openEdit,finalDilation,apply,quick,localFill,diagnoseDiag,guard,postExportOracle,firstTuple,inspectLegacy}=m.exports;
 const tests=[],test=(n,f)=>tests.push([n,f]);
 async function withPage(b,fn,file=KAG){const p=await open(b,file);p.setDefaultTimeout(45000);try{return await fn(p)}finally{await p.context().close()}}
 const rawField=(p,id,c)=>getEnt(p,id).locator(".g-post:not(.bpost) ."+c);
@@ -129,7 +129,7 @@ for(const mode of ["auto","diameter","pressure","both","NC","diameter-cleared","
    const expected=[...before[1].stage.first];if(dependent)expected[n]="";
    assert.deepEqual(after[1].stage.first,expected,label+" independent recipient");
   }
-  if((await pending(p)).length)assert.match(await p.evaluate(()=>ClinicalExport.reason("o2",{native:true})),/тестовой сборке/);
+  if((await pending(p)).length){const x=await postExportOracle(p);if(!x.v16c)assert.match(x.reason,/тестовой сборке/);else if(x.bad)assert(x.reason,label+" invalid");else assert.equal(x.reason,"",label+" complete export")}
   else if(actor===0&&c==="edb"&&v===""){const copy=await nativeClinicalCopy(p);assert.doesNotMatch(copy,/выполнена оптимизация/,label)}
   records.push({actor,c,v,after});
   if(JSON.stringify(after)!==JSON.stringify(before)){await undo(p);assert.deepEqual(await state(p,ids),before,label+" exact single Undo")}else assert.equal(c!=="nc"&&v==="",true,label+" legitimate no-op");

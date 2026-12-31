@@ -118,17 +118,13 @@ test("copy-guard-with-real-clipboard-and-blank-parity",async b=>{
   await input(p,main,"edb","35");assert.equal((await pending(p)).length,1);const staged=await snapshot(p,ids);assert.match(staged.out[1],/3,5 мм[^.]*выполнена оптимизация/);assert.notEqual(staged.out[1],before.out[1]);
   await p.evaluate(()=>setTab("out"));
   const reason=await p.evaluate(()=>Object.fromEntries(ClinicalExport.ids.map(id=>[id,ClinicalExport.reason(id,{native:true})])));
-  for(const id of ["o2","o4","o5","o6"])assert.match(reason[id],/тестовой сборке/);
-  assert.match(reason.o1,/тестовой сборке/,"default KAG heading references PCI");
+  // This real complete saved TAP case must now export. The old 16A
+  // assertion was intentionally a temporary block, not a medical invariant.
+  assert.equal(reason.o2,"");assert.equal(reason.o1,"");
   const diag=await p.evaluate(()=>{LS.pz={...(LS.pz||{}),intro:0,cz:0};upd();return ClinicalExport.reason("o1",{native:true})});
-  assert.doesNotMatch(diag,/постдилатация/);
+  assert.equal(diag,"");
   await p.evaluate(()=>{delete LS.pz.intro;delete LS.pz.cz;upd()});
-  for(const event of ["Control+c","Control+x"]){
-   await markClipboard(p,"16A sentinEL");
-   const o=p.locator("#o2");await o.focus();await o.selectText();await p.keyboard.press(event);
-   assert.equal(await grab(p),"16A sentinEL");assert.equal(await o.inputValue(),staged.out[1]);
-  }
-  assert(await p.locator('[data-c="o2"]').isDisabled()||await p.locator('[data-c="o2"]').getAttribute("aria-disabled")==="true");
+  assert.equal(await clipboard(p,"button"),staged.out[1]);assert.equal(await clipboard(p,"native"),staged.out[1]);
   await p.evaluate(()=>setTab("in"));await input(p,main,"edb","");assert.deepEqual(await pending(p),[]);assert.equal(await clipboard(p,"button"),before.out[1]);
   return {reason};
  }finally{await old.context().close();await p.context().close()}
