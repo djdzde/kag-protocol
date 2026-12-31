@@ -193,7 +193,7 @@ function balloonCopy(entry,c,source,value){
   retireLegacyPostField(entry,c,false,true);return;
  }
  f.value=value;
- if(legacyPostName(c)){f.dataset.postValueRoute=postValueRoute(entry);delete f.dataset.postValueDormant;delete f.dataset.postLegacyLocal;f.dataset.postLegacyFrom=source.dataset.seq;setLegacyPostRetired(entry,c,false)}
+ if(legacyPostName(c)){f.dataset.postValueRoute=postValueRoute(entry);delete f.dataset.postValueDormant;delete f.dataset.postLegacyLocal;f.dataset.postLegacyFrom=source.dataset.seq;f.dataset.postLegacyDonorRoute=postValueRoute(source);setLegacyPostRetired(entry,c,false)}
 }
 function balloonRecipients(entry,field,write=false){
  if(entry.classList.contains("bap")||!BAL.includes(field))return [];
@@ -320,7 +320,7 @@ function notePostRevision(e){if(e)e.dataset.bifPostRev=String(bifPostEpoch()+1)}
 function postDefault(i){return ["",PRESSURES.get(i?"post2":"post")||"12-14",true]}
 function postLegacyPanel(e){return $(".g-post:not(.bpost)",e)}
 function eraseLegacyPostProvenance(f){
- delete f.dataset.u;delete f.dataset.postLegacyFrom;delete f.dataset.postLegacyLocal;delete f.dataset.postValueRoute;delete f.dataset.postValueDormant;f.removeAttribute("data-pressure-manual");
+ delete f.dataset.u;delete f.dataset.postLegacyFrom;delete f.dataset.postLegacyDonorRoute;delete f.dataset.postLegacyLocal;delete f.dataset.postValueRoute;delete f.dataset.postValueDormant;f.removeAttribute("data-pressure-manual");
 }
 // Retire only the component the clinician actually edited. The ordinary
 // generator's BAL sharing is per-field: an NC toggle cannot retire
@@ -368,14 +368,40 @@ function touchBifPost(w,c){
  if(i===0){delete e.dataset.bifPostFresh;notePostRevision(e);confirmLegacyPostCompanions(e,c,w)}
  retireLegacyPostField(e,c,true,t.type!=="checkbox"&&!t.value.trim());
 }
-function closeDormantLegacySecond(p){
- const e=p.closest(".ent");if(e&&bpstFields[1].some(c=>$("."+c,p).hasAttribute("data-post-value-dormant")))resetLegacyPostRow(e,1);
+// A closed row is still scoped to the route on which its fields were
+// entered. Same-route reopen preserves the established ordinary behavior;
+// opening on another route is a new row, with the usual fresh defaults.
+function secondRouteMismatch(p,draft,key){
+ return bpstFields[1].some(c=>{const f=$("."+(draft?"bpst-":"")+c,p),route=postFieldRoute(f);return !!route&&route!==key});
+}
+function bindSecondRoute(p,draft,key){
+ for(const c of bpstFields[1]){const f=$("."+(draft?"bpst-":"")+c,p);if(!postFieldRoute(f))f.dataset.postValueRoute=key}
+}
+function resetStageSecond(w){
+ const defaults=postDefault(1);
+ for(const [j,c] of bpstFields[1].entries()){
+  const f=$(".bpst-"+c,w);syncUiProp(f,j===2?"checked":"value",defaults[j]);eraseLegacyPostProvenance(f);
+ }
+ const touched=touchedPostFields(w).filter(c=>!bpstFields[1].includes(c));
+ if(touched.length)w.dataset.postTouched=touched.join(",");else delete w.dataset.postTouched;
+}
+function toggleLegacySecond(p,checked){
+ const e=p.closest(".ent");if(!e)return;const key=postValueRoute(e);
+ if(secondRouteMismatch(p,false,key)){
+  // Ordinary removal while already suspended used to reset the row;
+  // opening a hidden row on a different route likewise starts fresh.
+  resetLegacyPostRow(e,1);$(".pb2on",p).checked=checked;
+ }else if(!checked)bindSecondRoute(p,false,key);
 }
 function toggleStageSecond(w,checked){
- const e=w.closest(".ent");if(!e)return;
+ const e=w.closest(".ent");if(!e)return;const key=postValueRoute(e);
  w.dataset.postOwn2="1";
- // Closing an entire optional row is different from editing one input.
- if(!checked){resetLegacyPostRow(e,1);for(const n of bpstFields[1]){const f=$(".bpst-"+n,w);delete f.dataset.postValueRoute;delete f.dataset.postValueDormant}}
+ if(checked){if(secondRouteMismatch(w,true,key))resetStageSecond(w)}
+ else{
+  // Imported old values may not yet have explicit draft ownership.
+  // Keep their route association *before* removing the old fallback.
+  bindSecondRoute(w,true,key);resetLegacyPostRow(e,1);
+ }
 }
 function noteLegacyPost(t){
  const e=t.closest(".ent"),p=t.closest(".g-post:not(.bpost)");
@@ -383,7 +409,7 @@ function noteLegacyPost(t){
  const c=bpstFields.flat().find(n=>t.classList.contains(n));if(!c)return;
  if(bpstFields[0].includes(c)){delete e.dataset.bifPostFresh;notePostRevision(e)}
  setLegacyPostRetired(e,c,false);
- delete t.dataset.postLegacyFrom;delete t.dataset.postLegacyLocal;claimPostValue(t,postValueRoute(e));
+ delete t.dataset.postLegacyFrom;delete t.dataset.postLegacyDonorRoute;delete t.dataset.postLegacyLocal;claimPostValue(t,postValueRoute(e));
  const i=bpstFields[1].includes(c)?1:0;for(const n of bpstFields[i]){const f=$("."+n,p);if(!f.dataset.postValueRoute)f.dataset.postValueRoute=postValueRoute(e)}
  if(bpstFields[0].includes(c))confirmLegacyPostCompanions(e,c);
 }
@@ -438,11 +464,56 @@ function syncPostField(f,key){
   syncUiProp(f,prop,isNC?true:"");
  }else if(dormant){syncUiProp(f,prop,JSON.parse(f.dataset.postValueDormant));delete f.dataset.postValueDormant}
 }
-function syncPostRoutes(e,key){
- const p=postLegacyPanel(e),w=bifPostPanel(e);
- for(const c of bpstFields.flat()){
-  syncPostField($("."+c,p),key);if(w)syncPostField($(".bpst-"+c,w),key);
+// A legacy automatically copied field is a dependent reference, not
+// independent ownership. It may be revived only if the exact physical
+// donor still exists and proves that same current field and route.
+function legacyAutoDonor(e,c,f,live){
+ const found=live.get(f.dataset.postLegacyFrom),source=found?.e;
+ if(!source||source===e||ag(source.closest(".srow").dataset.k).sys!==ag(e.closest(".srow").dataset.k).sys)return null;
+ const old=$("."+c,postLegacyPanel(source));
+ if(!old||!old.dataset.u&&!old.hasAttribute("data-pressure-manual")||legacyPostRetired(source,c))return null;
+ return {source,old,route:found.route};
+}
+function legacyRestoreRouteAvailable(source){
+ const k=source.closest(".srow").dataset.k,main=k==="tr",transition=$(main?".tr1":".etx",source)?.checked;
+ if(!arteryAvailable(k)||unresolvedRcaTransition(source)||!wizardStentSize(kissSourceValue($(".ez",source))))return false;
+ const b=bifPostGroup(source);
+ if(b&&(!anatomyForkCompatible(b.dataset.src,$(".bm",b).value,$(".bs2",b).value)||quickPendingMember(source)))return false;
+ if(!transition)return true;
+ const target=$(main?".trs":".exb",source)?.value;
+ return !!target&&arteryAvailable(target)&&anatomyTransitionCompatible(k,target);
+}
+function syncLegacyAutoCopy(e,c,key,f,live){
+ const donor=legacyAutoDonor(e,c,f,live),returning=postFieldRoute(f)===key;
+ // A missing physical implant or a retired/manual ownership revocation
+ // invalidates even a currently dormant dependent. Undo restores both
+ // original cards and their snapshot, not an inferred replacement.
+ if(!donor){retireLegacyPostField(e,c,false,true);return}
+ const active=legacyPostEligible(donor.source,c),route=f.dataset.postLegacyDonorRoute;
+ if(active){
+  if(returning&&f.hasAttribute("data-post-value-dormant")&&!legacyRestoreRouteAvailable(donor.source)){retireLegacyPostField(e,c,false,true);return}
+  const norm=c==="edb"?PRESSURES.normDia:PRESSURES.normalize;
+  const value=f.hasAttribute("data-post-value-dormant")?JSON.parse(f.dataset.postValueDormant):f.value;
+  const current=kissSourceValue(donor.old);
+  const equal=value.trim()===""&&current.trim()===""||!!norm(value)&&norm(value)===norm(current);
+  if(!route||route!==donor.route||!equal){retireLegacyPostField(e,c,false,true);return}
+ }else if(returning){retireLegacyPostField(e,c,false,true);return}
+ syncPostField(f,key);
+}
+function syncPostRoutes(cards){
+ const live=new Map(cards.map(x=>[x.e.dataset.seq,x]));
+ // Restore/suspend the owners first regardless of ribbon/DOM order, so
+ // a receiver never tests a donor whose own pending restore is later.
+ for(const {e,route,w} of cards){const p=postLegacyPanel(e);
+  for(const c of bpstFields.flat()){
+   const f=$("."+c,p);
+   if(!legacyPostName(c)||!f.dataset.postLegacyFrom||legacyPostOwned(e,c))syncPostField(f,route);
+   if(w)syncPostField($(".bpst-"+c,w),route);
+  }
  }
+ // Validate dependents before exposing their old raw values to sl0,
+ // the draft importer or any export path, including a removed donor.
+ for(const {e,route} of cards){for(const c of ["edb","edp"]){const f=$("."+c,postLegacyPanel(e));if(f.dataset.postLegacyFrom&&!legacyPostOwned(e,c))syncLegacyAutoCopy(e,c,route,f,live)}}
 }
 // A manually affirmed recipient is independent only where its earlier
 // companion actually came from the same confirmed physical artery. Keep
@@ -462,7 +533,7 @@ function legacyPostProof(e,c,key){
  if(legacyPostDirect(e,c,key))return true;
  const f=$("."+c,postLegacyPanel(e)),origin=f?.dataset.postLegacyFrom;
  const source=origin&&$(".srow:not(.hid) .ent:not(.bap):not(.recan)[data-seq=\""+origin+"\"]");
- if(!key||!source||bifPostRoute(source,bifPostGroup(source))!==key||!legacyPostDirect(source,c,key))return false;
+ if(!key||!source||f.dataset.postLegacyDonorRoute!==postValueRoute(source)||bifPostRoute(source,bifPostGroup(source))!==key||!legacyPostDirect(source,c,key))return false;
  const old=$("."+c,postLegacyPanel(source));
  const norm=c==="edb"?PRESSURES.normDia:PRESSURES.normalize,value=norm(f.value);
  return !!value&&value===norm(old.value);
@@ -518,13 +589,13 @@ function bifPostHistory(){
   const w=bifPostPanel(e),p=postLegacyPanel(e);
   return [e.dataset.seq,e.dataset.bifPostFresh??null,e.dataset.bifPostRev||"",e.dataset.bifPostRetired1||"",e.dataset.bifPostRetired2||"",e.dataset.bifPostRetiredFields||"",
    w?.dataset.postTouched||"",w?.dataset.postOwn1||"",w?.dataset.postOwn2||"",w?.dataset.postFrom||"",...w?bpstFields.flat().map(n=>{const f=$(".bpst-"+n,w);return [f?.dataset.postValueRoute||"",f?.dataset.postValueDormant??null]}):[],
-   ...p?bpstFields.flat().map(n=>{const f=$("."+n,p);return [f?.dataset.u||"",f?.dataset.postLegacyFrom||"",f?.getAttribute("data-pressure-manual")??null,f?.dataset.postLegacyLocal||"",f?.dataset.postValueRoute||"",f?.dataset.postValueDormant??null]}):[]];
+   ...p?bpstFields.flat().map(n=>{const f=$("."+n,p);return [f?.dataset.u||"",f?.dataset.postLegacyFrom||"",f?.dataset.postLegacyDonorRoute||"",f?.getAttribute("data-pressure-manual")??null,f?.dataset.postLegacyLocal||"",f?.dataset.postValueRoute||"",f?.dataset.postValueDormant??null]}):[]];
  }));
 }
 function syncBifPost(){
  if(!on("stent"))return;
  const ents=$$(".srow:not(.hid) .ent:not(.bap):not(.recan)");
- const cards=ents.map(e=>{const b=bifPostGroup(e);syncPostRoutes(e,postValueRoute(e,b));return {e,b,key:bifPostRoute(e,b),w:bifPostPanel(e)}});
+ const cards=ents.map(e=>{const b=bifPostGroup(e);return {e,b,key:bifPostRoute(e,b),route:postValueRoute(e,b),w:bifPostPanel(e)}});syncPostRoutes(cards);
  const scopes=new Set(cards.filter(x=>x.b&&x.key).map(x=>x.key));
  const groups=new Map();
  for(const x of cards){
@@ -616,7 +687,7 @@ function syncBifPost(){
 for(const ev of ["input","change"])document.addEventListener(ev,e=>{
  const t=e.target,w=t.closest?.(".bpost");
  if(e.isTrusted&&ev==="input"&&t.hasAttribute?.("data-post-value-dormant")&&(w||t.closest?.(".ent .g-post:not(.bpost)"))){
-  const ent=t.closest(".ent");if(ent){claimPostValue(t,postValueRoute(ent));delete t.dataset.postLegacyLocal;delete t.dataset.postLegacyFrom}
+  const ent=t.closest(".ent");if(ent){claimPostValue(t,postValueRoute(ent));delete t.dataset.postLegacyLocal;delete t.dataset.postLegacyFrom;delete t.dataset.postLegacyDonorRoute}
  }
  if(w&&t.matches("input")&&!t.matches(".bpst-on")){
   const second=bpstFields[1].some(c=>t.classList.contains("bpst-"+c));
