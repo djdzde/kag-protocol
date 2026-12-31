@@ -949,7 +949,12 @@ const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return
 {const exOf=(u,x)=>u.bi<0&&x.bi>=0&&u.L.every(e=>!e.tr1&&!e.xt&&(e.k==mt(B[x.bi])||(TRM(B[x.bi].bm)&&e.k==TB(B[x.bi].bm))));
 units.slice().forEach(u=>{if(u.bi>=0||u.bap)return;const b=units.find(x=>exOf(u,x));if(!b)return;const i=units.indexOf(u),q=units.indexOf(b),btw=units.slice(Math.min(i,q)+1,Math.max(i,q));if(btw.every(x=>exOf(x,b))&&(!postCActive||!between.some(v=>v>Math.min(...u.L.concat(b.L,b.X||[]).map(LK))&&v<Math.max(...u.L.concat(b.L,b.X||[]).map(LK))))){b.X=(b.X||[]).concat(u.L);units.splice(i,1)}})}
 const taIx=k=>{const r_=row(k);if(!r_)return[0];const o=R(r_);let a=[0,1,2].filter(i=>o.occ&&o.oc[i]);if(!a.length&&o.th)a=[0,1,2].filter(i=>o.tv[i]!=null);if(!a.length&&o.ths)a=[0,1,2].filter(i=>o.ss[i]);if(!a.length)a=LES(o);return a.length?a:[0]};
-const accessGuides=new Map(),validExchanges=pciAccessPlan(kagSites).exchanges,EVs=[],EVL=[],TAM={},GPM={},BGM={},EVBY={},covU=k=>units.some(u=>u.L.some(e=>e.k==k||(e.tr1&&e.tb==k)||(e.xt&&e.xb==k)));
+// Use the very same actual physical implant/balloon route keys for the
+// primary ACS scheduler and automatic rendering. A protected but untreated
+// wire is not a covered artery. Include real attached implants, not a
+// globally preferred native/graft alias or a nominal bifurcation branch.
+const coveredACSKeys=u=>uniq((u.L||[]).concat(u.X||[]).flatMap(e=>[e.k,e.tr1?e.tb:e.xt?e.xb:null,e.bfSideRoute?.side]).filter(Boolean));
+const accessGuides=new Map(),validExchanges=pciAccessPlan(kagSites).exchanges,EVs=[],EVL=[],TAM={},GPM={},BGM={},EVBY={},covU=k=>units.some(u=>coveredACSKeys(u).includes(k));
 for(const {k,a,sr,t,order:m} of primaryACS){
  if(t==="ta"){const el=$(".tao",sr),x={id:"ta-"+k,t,k,ix:taIx(k),am:a.thr,prim:1,el,g:PG(k)};EVL.push(x);EVBY[x.id]=el;if(!isNaN(m)||!covU(k)){TAM[k]=1;x.key=!isNaN(m)?m:-1;EVs.push(x)}}
  else{const el=$(".gpo",sr),x={id:"gp-"+k,t,k,dr:a.dr,prim:1,el,gpPlan:gpPlans.get("gp-"+k)};EVL.push(x);EVBY[x.id]=el;if(!isNaN(m)||!covU(k)){GPM[k]=1;x.key=!isNaN(m)?m:-.5;EVs.push(x)}}
@@ -1528,7 +1533,7 @@ let OCC1=null;const wt_=()=>{
  if((isKiss||ready.length)&&miss.length>=2)return miss.map((k,i)=>`${["первый","второй","третий"][i]} проводник 0,014" проведен в дистальный отдел ${sh(k)}`).join(", ");
  if(wireHit&&miss.length===1)return wireClause(wireHit,'проводник 0,014"',miss[0]);
  if(wireHit&&miss.length===2&&u.bi>=0&&(wireHit.k===miss[0]||wireHit.e.tr1&&wireHit.e.tb===miss[0])){
-  OCC1={k:wireHit.e.k,w2:miss[1],ch:!(oks&&wireHit.o.ot==="a")};
+  OCC1={k:wireHit.e.k,acsK:wireHit.k,w1:miss[0],w2:miss[1],ch:!(oks&&wireHit.o.ot==="a")};
   return wireClause(wireHit,reset?'первый проводник 0,014"':'проводник 0,014"',miss[0]);
  }
  if(wireHit&&miss.length===2&&miss.includes(wireHit.k)){
@@ -1536,19 +1541,33 @@ let OCC1=null;const wt_=()=>{
   return miss.map(describe).join(", ");
  }
  if(miss.length>2)return`проводники 0,014\u0022 проведены в дистальные отделы ${j(miss.map(k=>sh(k)))}`;
-if(miss.length==2&&u.bi>=0&&!k0.startsWith("g_")&&crossing.some(x=>x.k===k0)){const o=R(row(k0)),ix=[0,1,2].filter(i=>o.occ&&o.oc[i]),ins=o.occ&&(o.ocs||o.ocx);if(ix.length||ins){OCC1={k:k0,w2:miss[1],ch:!(oks&&o.ot=="a")};return`${reset?"первый ":""}проводник 0,014\u0022 проведен через окклюзию ${ins?"в стенте":sp(ix,k0)+" "+sh(k0)} в дистальный отдел ${miss[0]==k0?"артерии":sh(miss[0])}`}}
+if(miss.length==2&&u.bi>=0&&!k0.startsWith("g_")&&crossing.some(x=>x.k===k0)){const o=R(row(k0)),ix=[0,1,2].filter(i=>o.occ&&o.oc[i]),ins=o.occ&&(o.ocs||o.ocx);if(ix.length||ins){OCC1={k:k0,acsK:k0,w1:miss[0],w2:miss[1],ch:!(oks&&o.ot=="a")};return`${reset?"первый ":""}проводник 0,014\u0022 проведен через окклюзию ${ins?"в стенте":sp(ix,k0)+" "+sh(k0)} в дистальный отдел ${miss[0]==k0?"артерии":sh(miss[0])}`}}
 if(miss.length==2)return`${reset?"первый ":""}проводник 0,014\u0022 проведен в дистальный отдел ${sh(miss[0])}, второй проводник 0,014\u0022 проведен в дистальный отдел ${sh(miss[1])}`;
 if(u.bi<0&&miss[0]==mk_){const o=R(row(k0)),ix=[0,1,2].filter(i=>o.occ&&o.oc[i]),G_=mk_.startsWith("g_");if(o.occ&&!G_&&!u.bap&&!crossing.some(x=>x.k===k0))return `проводник 0,014" проведен в дистальный отдел ${sh(mk_)}`;if(!G_&&o.occ&&(o.ocs||o.ocx))return`проводник 0,014\u0022 проведен через окклюзию в стенте в дистальный отдел ${sh(mk_)}`;return`проводник 0,014\u0022 проведен ${ix.length?`через окклюзию ${sp(ix,k0)} ${sh(k0)} `:G_||sys[0]=="G"?"по шунту ":""}в дистальный отдел ${ix.length?(mk_==k0?"артерии":sh(mk_)):G_?(()=>{const Q=SQ(mk_.slice(2));if(!Q)return sh(mk_.slice(2));const ks=Q.ns.slice(0,(Q.L.findIndex(x=>x.oc)+1||Q.ns.length));return sh(ks[ks.length-1])})():sh(mk_)}`}
 return`проводник 0,014\u0022 проведен ${sys[0]=="G"&&!miss[0].startsWith("g_")?"по шунту ":""}в дистальный отдел ${sh(miss[0])}`};
 if(!started)t.push(omitStartGuide?cap(wt_())+".":`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(sys)}, ${wt_()}.`);
 else if(cch)t.push(`Далее, проводниковый катетер ${guideAt(sys)} установлен ${procedurePlacement(sys)}, ${wt_()}.`);else if(miss.length)t.push(`Далее, ${wt_()}.`);
 need.forEach(WS);prevSys=sys;catSys=sys;stSys.add(sys);started=1;
-const xk=uniq(u.L.flatMap(e=>[e.k,e.tr1?e.tb:null])).find(k=>k&&ACS[k]),xa=xk?ACS[xk]:{};
+const acsKeys=coveredACSKeys(u).filter(k=>ACS[k]);
 const preSys=()=>{if(u.bap){if(reset&&JS[sys])PPS[sys]=1;return}if(!((reset||PPS[sys])&&JS[sys]))return;PPS[sys]=0;const al=E.concat(E.flatMap(e=>e.bfAttempts||[])).filter(e=>routeOf(e.k)==sys&&!PDs.has(e)&&Object.keys(cvr(e)).every(reach)),ref=al.find(e=>inB(e)<0)||al[0];preDone[sys]=1;if(!al.length)return;al.forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",al),preT([ref].concat(al.filter(e=>e!==ref))))};
+// A render unit can cover several actual ACS arteries, even when the
+// first row has an acute occlusion but no selected primary procedure.
+const emitPrimaryACS=xk=>{const xa=ACS[xk];
 if(oks&&xa.bg&&!BGM[xk]&&claimImplicitPrimary("bg",xk)){t.push(bgTxt(xk,xa));BGM[xk]=1}
 if(oks&&xa.thr&&!TAM[xk]&&claimImplicitPrimary("ta",xk)){const c_=CURS;CURS="ta";t.push(taTxt({k:xk,ix:taIx(xk),am:xa.thr,g:PG(xk)}));observeAspiration(sys,xk,PG(xk));if(PG(xk)("tae"))EMB[sys]=PG(xk)("tae");const el=EVBY["ta-"+xk];if(el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(el).dataset.so=so_})}CURS=c_}
 if(oks&&xa.gp&&!GPM[xk]&&claimImplicitPrimary("gp",xk)){const c_=CURS;CURS="gp";observeGP("gp-"+xk,gpPlans.get("gp-"+xk),sys);if(nAll==0&&!Object.keys(EVTXT).length&&!GP0&&!(xa.thr&&!TAM[xk])){GP0=1;t.unshift(gpTxt({dr:xa.dr,k:xk},true));TSR.unshift("gp");TKR.unshift(null);TAR.unshift({key:"event:gp-"+xk,raw:t[0]})}else t.push(gpTxt({dr:xa.dr}));const el=EVBY["gp-"+xk];if(el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(el).dataset.so=so_})}CURS=c_}
-if(OCC1){if(OCC1.ch||!xa.bg){const Lo=u.L.filter(e=>e.k==OCC1.k&&!PDs.has(e));if(Lo.length){const x=preT(Lo);if(x){Lo.forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",Lo),x)}}}t.push(`Второй проводник 0,014\u0022 проведен в дистальный отдел ${sh(OCC1.w2)}.`)}
+};
+// For genuinely staged wiring, finish the first traversed artery before
+// its delayed second-wire sentence; all other covered primary procedures
+// follow that wire and still precede their own implant(s).
+// In an inverted route the first wire may traverse the actual parent
+// lesion on its way into the branch; the second wire ending in that
+// parent does not undo that already established physical access.
+const firstACS=OCC1?new Set([OCC1.k,OCC1.acsK,OCC1.w1]):null;
+acsKeys.filter(k=>!firstACS||firstACS.has(k)).forEach(emitPrimaryACS);
+
+if(OCC1){if(OCC1.ch||!ACS[OCC1.acsK]?.bg){const Lo=u.L.filter(e=>e.k==OCC1.k&&!PDs.has(e));if(Lo.length){const x=preT(Lo);if(x){Lo.forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",Lo),x)}}}t.push(`Второй проводник 0,014\u0022 проведен в дистальный отдел ${sh(OCC1.w2)}.`)}
+if(firstACS)acsKeys.filter(k=>!firstACS.has(k)).forEach(emitPrimaryACS);
 if(IM&&(!u.bap||!u.L[0].kiss)){
  const candidates=uniq(preIVKeys(u)).filter(k=>reach(k)&&!ivDone.has(k)),following=[],parent=ivBifParent(u);
  // A combined study can include already wired arteries in this uninterrupted run.
