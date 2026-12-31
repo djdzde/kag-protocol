@@ -1009,7 +1009,7 @@ const t=[],TSR=[],TKR=[],TAR=[];let CURS=null,OWNSCOPE=null,OWNOVERRIDE=null,OWN
 const ownedDevices=(phase,entries)=>phase+":"+JSON.stringify(entries.map(implantIdentity).sort());
 const ownPush=(key,text)=>{const prev=OWNOVERRIDE;OWNOVERRIDE=key;try{return t.push(text)}finally{OWNOVERRIDE=prev}};
 {const _p=t.push.bind(t);t.push=(...a)=>{a.forEach(x=>{_p(x);TSR.push(CURS);TKR.push(null);TAR.push({key:OWNOVERRIDE||OWNSCOPE&&OWNSCOPE+":"+String(CURS).replace(/^b\d+$/,"bif")+":"+(OWNPHASE||"body"),raw:x})});return t.length}}let prevSys="",catSys="",started=0,stSys=new Set(),pwK=null,nAll=0,wired=new Set(),WV=new Set(),EMB={};let PPD=null,GP0=0;const CTLX=s=>{const p=[DXB[s]?"":"диссекции",EMB[s]=="y"?"":"дистальной эмболизации"].filter(Boolean);return p.length?`, признаков ${p.join(", ")} нет.`:"."};const RW_=k=>started&&WV.has(k),WS=k=>{wired.add(k);WV.add(k)};
-const done=[],usedRecanRetries=new Set(),PSL=STENT_OVERLAP.position;
+const done=[],usedRecanRetries=new Set(),postBFailureAt=new Set(),PSL=STENT_OVERLAP.position;
 const overlapSites=(a,b)=>STENT_OVERLAP.common(overlapShape(a),overlapShape(b),true);
 function ovFor(e,strict){
  if(!e.ovc)return null;
@@ -1044,7 +1044,7 @@ const previouslyImplantedCell=b=>{const f=b.bfFailure,g=f&&!f.historical&&B.find
 const failedAttempt=(b,cell)=>{const o=R(row(b.k)),oc=o&&o.occ&&(o.ocs||o.ocx||o.oost||b.ix.some(i=>o.oc[i]));return [brokenFailureText(b,oc),repeatFailure(b,cell)].filter(Boolean).join(" ")};
 const brkT=e=>{if(!e.brk||!e.brk.length||e.brkD)return"";e.brkD=1;const o=R(row(e.k)),oc=!e.k.startsWith("g_")&&o.occ&&(o.ocs||o.ocx||o.oost||e.ix.some(i=>o.oc[i]));
 const r=e.brk.slice().sort((a,b)=>a.sq-b.sq).map(b=>b.bfFailure?failedAttempt(b,e.repeatCell):brokenFailureText(b,oc));
-if(!e.brk.some(b=>b.bfFailure)&&e.b&&(e.pB==null||d1(e.b)!=d1(e.pB)))r.push(`${bk()} ${d1(e.b)} мм ${e.pB!=null?"повторно ":""}выполнена предилатация ${oc?"зоны окклюзии ":BZ(e.k)?"":"стеноза "}${spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);return r.join(" ")};
+if(!e.brk.some(b=>b.bfFailure)&&e.b&&(e.pB==null||d1(e.b)!=d1(e.pB)))r.push(`${bk()} ${d1(e.b)} мм ${e.pB!=null?"повторно ":""}выполнена предилатация ${oc?"зоны окклюзии ":BZ(e.k)?"":"стеноза "}${spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);if(r.length)postBFailureAt.add(t.length);return r.join(" ")};
 const stP=()=>{const first=!AS.has("СЛП");if(first)AS.add("СЛП");const o=E.length>1?ORD[nAll]:"";nAll++;return o?o+(first?" стент с лекарственным покрытием (СЛП)":" СЛП"):(first?"Стент с лекарственным покрытием (СЛП)":"СЛП")};
 const dxR=e=>{const c=e&&e.el&&dxOf(e.el);if(!c)return null;const g=q=>$(q,c),n=q=>num(g(q).value);return{o:g(".dxo").value=="o",t:g(".dxn").checked?g(".dxt").value:"",iv:g(".dxiv").checked,oc:g(".dxoc").checked,d:g(".dxd").value,a:n(".dxa"),l:n(".dxl"),p:n(".dxp"),w:n(".dxw")}},dxF=x=>String(x).replace(".",","),lcF=x=>x.charAt(0).toLowerCase()+x.slice(1);
 const dxPh=d=>{let r=`признаки ${d.o?"окклюзирующей":"неокклюзирующей"} диссекции${d.t?" (тип "+d.t+" по NHLBI)":""}`;if(d.iv||d.oc){const m=[d.iv?"ВСУЗИ":"",d.oc?"ОКТ":""].filter(Boolean).join(" и "),dp={i:"интимальная диссекция",m:"диссекция с вовлечением медии",a:"адвентициальная диссекция",h:"интрамуральная гематома"}[d.d]||"диссекция",pr=[];if(!isNaN(d.a))pr.push(`дугой ${d.a}°`);if(!isNaN(d.l))pr.push(`протяженностью ${dxF(d.l)} мм`);if(!isNaN(d.p))pr.push(`площадь просвета ${dxF(d.p)} мм²`);if(d.oc&&!isNaN(d.w))pr.push(`ширина лоскута ${d.w} мкм`);
@@ -1184,19 +1184,24 @@ function postBUses(e){
 }
 function postBBoundary(a,b){
  const lo=Math.min(postBOrder(a),postBOrder(b)),hi=Math.max(postBOrder(a),postBOrder(b));
- if(a.fc||b.fc||dxR(a)||dxR(b)||a.brk?.length||b.brk?.length||a.bfAttempts?.length||b.bfAttempts?.length)return true;
- // A real operation or explicitly positioned pressure/imaging/predilation
- // event between physical implants prohibits a shared optimization.
+ // The presence of a control on a card is not its clinical position.
+ // Card FC is rendered after the whole unit, just like deferred IVUS.
+ // Only an explicitly INTERVENING planned operation is a virtual cut;
+ // endpoint ties are decided by actually rendered placement below.
  const placedIV=IM?[...ivPlacements.values()].map(v=>E.find(e=>e.sq===v.sq)).filter(Boolean).map(e=>Number.isFinite(e.po)?e.po:postBOrder(e)):[];
- const keys=[...FF.map(x=>x.key),...EVs.map(x=>x.key),...EXPD.map(x=>x.key)];
- if(keys.some(k=>Number.isFinite(k)&&k>=lo&&k<=hi)||placedIV.some(k=>k>lo&&k<hi))return true;
- // A selected modality alone is not a boundary: the generator can do
- // IVUS/OCT before both implants and defer the control until after both.
- // Only an actual rendered intervening study/control/complication counts.
+ const keys=[...FF.map(x=>x.key),...EVs.map(x=>x.key),...EXPD.map(x=>x.key),...placedIV];
+ if(keys.some(k=>Number.isFinite(k)&&k>lo&&k<hi))return true;
+ // _ti is the index just BEFORE the implant's rendered line. A later
+ // implant's dissection lead or failed attempt prefix at _ti is between
+ // the two implants, but the earlier implant's prefix is before both.
  const from=Math.min(a._ti,b._ti),to=Math.max(a._ti,b._ti);
- for(let i=from+1;i<to;i++)if(t[i]&&(["iv","f","pd","dx","nr","de","ta","ac","ra","pf","ca","gp"].includes(TSR[i])||/^На контрольной ангиограмме|^Позиционирование и раскрытие/.test(t[i])))return true;
+ for(let i=from+1;i<=to;i++)if(postBFailureAt.has(i)||t[i]&&(["iv","f","pd","dx","bap","nr","de","ta","ac","ra","pf","ca","gp"].includes(TSR[i])||/^На контрольной ангиограмме|^Позиционирование и раскрытие/.test(t[i])))return true;
  return EA.some(e=>e!==a&&e!==b&&e.bap&&postBOrder(e)>lo&&postBOrder(e)<hi);
 }
+// Clinical cuts apply to the entire connected component. A middle
+// implant whose explicit order coincides with an event must not bridge
+// two other implants strictly separated by that event.
+const postBCompatible=(A,B)=>A.every(a=>B.every(b=>a===b||!postBBoundary(a,b)));
 function postBEdge(a,b,internal){
  if(postBBoundary(a,b))return false;
  if(internal&&inB(a)>=0&&inB(a)===inB(b)){
@@ -1209,9 +1214,13 @@ function postBEdge(a,b,internal){
  return !!ra&&ra===rb&&(a.ovl&&a.ovp===b||b.ovl&&b.ovp===a)&&overlapSites(a,b).includes(JSON.parse(ra)[0]);
 }
 function postBComponents(entries){
- const L=[...new Set(entries)].filter(postBImplantValid);
+ const L=[...new Set(entries)].filter(postBImplantValid).sort((a,b)=>a.on-b.on);
  const groups=[];
- for(const e of L){const linked=groups.filter(g=>g.some(p=>postBEdge(e,p,true)));const merged=[...new Set([e,...linked.flat()])];for(const g of linked)groups.splice(groups.indexOf(g),1);groups.push(merged)}
+ for(const e of L){
+  const merged=[e];
+  for(const g of groups.slice().reverse())if(g.some(p=>postBEdge(e,p,true))&&postBCompatible(merged,g)){merged.push(...g);groups.splice(groups.indexOf(g),1)}
+  groups.push(merged);
+ }
  return groups.sort((a,b)=>Math.min(...a.map(e=>e.on))-Math.min(...b.map(e=>e.on)));
 }
 function postBPressure(values){
@@ -1248,10 +1257,11 @@ function emitPostB(entries,u,ui,unitStart){
  // incoming components. Compute connected components, not a greedy
  // first-match merge which would consume the prior slot only once.
  for(const r of prior){
-  const linked=components.filter(g=>r.entries.some(a=>g.entries.some(b=>postBEdge(a,b,false))));
+  const linked=[],merged=[...r.entries];
+  for(const g of components)if(r.entries.some(a=>g.entries.some(b=>postBEdge(a,b,false)))&&postBCompatible(merged,g.entries)){linked.push(g);merged.push(...g.entries)}
   if(!linked.length)continue;
   for(const g of linked)components.splice(components.indexOf(g),1);
-  components.push({entries:[...new Set(r.entries.concat(linked.flatMap(g=>g.entries)))],previous:[...new Set([r,...linked.flatMap(g=>g.previous)])]});
+  components.push({entries:[...new Set(merged)],previous:[...new Set([r,...linked.flatMap(g=>g.previous)])]});
  }
  components.sort((a,b)=>Math.min(...a.entries.map(e=>e.on))-Math.min(...b.entries.map(e=>e.on)));
  const current=[];
@@ -1529,7 +1539,7 @@ const tail=e=>e.bfSideRoute?.tech==="cul"?loc(e):Bf.prv?(tech=="cul"?`от ра�
 const rc=BF_RECROSS_TEXT;let FRP=null;const lc2=x=>/^[А-ЯЁA-Z]{2}/.test(x)?x:lcF(x);
 const kl1=()=>IV?(sM?"в стенте ":"в ")+kn1():sM?"в стенте "+kn1():(TRM(bm)?INL()+"-"+sh(TRK(bm)):"в "+sh(bm)),kl2=()=>IV?(sS?"в стенте ":"в ")+sh(bs):sS?(sM?"в стенте "+kn2():"в стенте "+sd_()):("в "+sd_());
 const cellLocation=()=>`ячейки стента ${kn1()} ${IV||(TRM(bm)&&TB(bm)==bs)?"в направлении дистального отдела "+sh(bs):"в устье "+sd_()}`;
-const writeMissing=(attempts,cell)=>attempts.forEach(b=>t.push(failedAttempt(b,cell)));
+const writeMissing=(attempts,cell)=>attempts.forEach(b=>{const text=failedAttempt(b,cell);if(text)postBFailureAt.add(t.length);t.push(text)});
 const stagePost=hasPostB(u.L.concat(u.X||[]));let stagePostDone=false;
 const renderStagePost=()=>{if(stagePost&&!stagePostDone){stagePostDone=true;emitPostB(u.L.concat(u.X||[]),u,ui,unitStart)}};
 const STEP={
