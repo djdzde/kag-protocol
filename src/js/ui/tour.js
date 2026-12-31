@@ -241,11 +241,39 @@ const ribbon=[
  {n:2,title:'Сверьте порядок в тексте',body:'Плитка события стоит между двумя стентами. Порядок ленты задаёт, в какой последовательности действия попадут в протокол. Плитка стента и его карточка у артерии — одна запись.',ex:ribbonOrder,prep:()=>{sampleRibbon(true);return q('#stline')}}
 ];
 const steps={start,bif,ribbon}[kind];
-function position(){
+// The teaching frame is independent of the app zoom. Re-read viewport-space
+// geometry while the demo is open: wizard height/padding, scrolling and
+// responsive disclosures can move a target without firing resize on it.
+// Track clipped ancestors too, never highlight a control behind a scroller.
+let lastGeometry='';
+function targetBoxes(){
+ return (Array.isArray(target)?target:[target]).filter(e=>e?.isConnected).map(e=>{
+  const r=e.getBoundingClientRect();let {left,top,right,bottom}=r;
+  for(let a=e.parentElement;a&&a!==document.body&&a!==document.documentElement;a=a.parentElement){
+   const cs=getComputedStyle(a),clipX=/^(auto|scroll|hidden|clip)$/.test(cs.overflowX),clipY=/^(auto|scroll|hidden|clip)$/.test(cs.overflowY);
+   if(!clipX&&!clipY)continue;
+   const b=a.getBoundingClientRect(),z=a.currentCSSZoom||1,l=b.left+a.clientLeft*z,t=b.top+a.clientTop*z;
+   if(clipX){left=Math.max(left,l);right=Math.min(right,l+a.clientWidth*z)}
+   if(clipY){top=Math.max(top,t);bottom=Math.min(bottom,t+a.clientHeight*z)}
+  }
+  return {left,top,right,bottom,width:right-left,height:bottom-top};
+ }).filter(r=>r.width>0&&r.height>0&&r.bottom>4&&r.top<innerHeight-4&&r.left<innerWidth-4&&r.right>4);
+}
+const targetWizard=()=>Array.isArray(target)?null:target?.closest('#bfch .card');
+function geometry(){
+ const boxes=targetBoxes(),wr=targetWizard()?.getBoundingClientRect();
+ return {boxes,wr,key:JSON.stringify([innerWidth,innerHeight,...boxes.map(r=>[r.left,r.top,r.right,r.bottom]),wr&&[wr.left,wr.top,wr.right,wr.bottom]])};
+}
+function watchGeometry(){
+ const g=geometry();if(g.key!==lastGeometry)position(g);
+ requestAnimationFrame(watchGeometry);
+}
+function position(g=geometry()){
+ lastGeometry=g.key;
  raf=0;const w=innerWidth,h=innerHeight,margin=11,clamp=(n,l,u)=>Math.max(l,Math.min(n,u));
  const path2=q('#kt-path-2'),path3=q('#kt-path-3');path2.removeAttribute('d');path3.removeAttribute('d');
  const limit=r=>({left:Math.max(4,r.left-5),top:Math.max(4,r.top-5),right:Math.min(w-4,r.right+5),bottom:Math.min(h-4,r.bottom+5)});
- const boxes=(Array.isArray(target)?target:[target]).filter(Boolean).map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0&&r.bottom>4&&r.top<h-4&&r.left<w-4&&r.right>4);
+ const boxes=g.boxes;
  const rect=boxes.length?{left:Math.min(...boxes.map(r=>r.left)),top:Math.min(...boxes.map(r=>r.top)),right:Math.max(...boxes.map(r=>r.right)),bottom:Math.max(...boxes.map(r=>r.bottom)),width:1,height:1}:null;
  make.classList.toggle('kt-two',boxes.length>1);make.classList.toggle('kt-three',boxes.length>2);
  if(!rect||!rect.width||!rect.height||rect.bottom<20||rect.top>h-8||rect.right<2||rect.left>w-2){
@@ -266,7 +294,7 @@ function position(){
  hit.hidden=!now.click;
  if(now.click)style(hit,x,y,x2,y2);
  // Wizard steps should leave the entire form visible where there is room.
- const wizard=Array.isArray(target)?null:target?.closest('#bfch .card'),wr=wizard?.getBoundingClientRect();
+ const wr=g.wr;
  const outside=wr?{left:wr.left-margin-18,right:w-margin-wr.right-18}:null;
  const outsideSide=outside&&Math.max(outside.left,outside.right)>=220?(outside.right>=outside.left?'right':'left'):null;
  panel.style.width=outsideSide?Math.min(345,Math.floor(outside[outsideSide]))+'px':'';
@@ -304,7 +332,7 @@ function position(){
  if(Math.abs(ay-ty)+Math.abs(ax-tx)>15&&!(tx>bx&&tx<bx+pw&&ty>by&&ty<by+ph))path.setAttribute('d','M'+ax+' '+ay+'L'+tx+' '+ty);
  else path.removeAttribute('d');
 }
-const schedule=()=>{if(!raf)raf=requestAnimationFrame(position)};
+const schedule=()=>{if(!raf)raf=requestAnimationFrame(()=>position())};
 function render(){
  now=steps[i];seed();target=now.prep();
  const largest=steps.at(-1).n;
@@ -315,7 +343,7 @@ function render(){
  back.disabled=i===0;back.hidden=i===0;next.textContent=i===steps.length-1?'Вернуться к протоколу':'Далее';
  hit.setAttribute('aria-label',now.title);
  if(target&&!Array.isArray(target))target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
- q('#kt-content').scrollTop=0;head.focus({preventScroll:true});position();requestAnimationFrame(position);setTimeout(schedule,150);
+ q('#kt-content').scrollTop=0;head.focus({preventScroll:true});position();
 }
 const advance=()=>{if(i+1>=steps.length)send('close');else{i++;render()}};
 next.addEventListener('click',advance);hit.addEventListener('click',advance);
@@ -331,6 +359,6 @@ document.addEventListener('keydown',e=>{
  e.stopImmediatePropagation();if(!e.target.closest?.('#kt-panel'))e.preventDefault();
 },true);
 document.addEventListener('copy',e=>e.preventDefault(),true);
-addEventListener('scroll',schedule,{passive:true,capture:true});addEventListener('resize',schedule,{passive:true});
-render();send('ready');
+addEventListener('scroll',schedule,{passive:true,capture:true});addEventListener('resize',()=>{if(target&&!Array.isArray(target))target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});schedule()},{passive:true});
+render();requestAnimationFrame(watchGeometry);send('ready');
 })();
