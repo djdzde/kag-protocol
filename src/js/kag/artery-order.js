@@ -46,7 +46,7 @@ document.addEventListener("click",e=>{
  (show?$(".bpb2",root):$(".bpre2-add",root)).focus();
  upd();
 });
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pb2a,.pb2x");if(!b)return;const g=b.closest(".g-post"),draft=g?.classList.contains("bpost"),c=g&&g.querySelector(draft?".bpst-on":".pb2on");if(!c)return;e.preventDefault();c.checked=b.classList.contains("pb2a");if(draft)g.dataset.postOwn2="1";if(c.checked){const i=g.querySelector(draft?".bpst-edb2":".edb2");if(i)setTimeout(()=>i.focus(),0)}upd()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".pb2a,.pb2x");if(!b)return;const g=b.closest(".g-post"),draft=g?.classList.contains("bpost"),c=g&&g.querySelector(draft?".bpst-on":".pb2on");if(!c)return;e.preventDefault();c.checked=b.classList.contains("pb2a");if(draft)touchBifPost(g,1);if(c.checked){const i=g.querySelector(draft?".bpst-edb2":".edb2");if(i)setTimeout(()=>i.focus(),0)}upd()});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-dlbat]");if(!a)return;e.preventDefault();if(a.dataset.busy)return;a.dataset.busy=1;
 const GHR="https://raw.githubusercontent.com/djdzde/kag-protocol/main/",GHJ="https://cdn.jsdelivr.net/gh/djdzde/kag-protocol@main/",GHP="https://github.com/djdzde/kag-protocol/blob/main/";const GU="https://script.google.com/macros/s/AKfycbwFSkWdL2leEPQLkhmvBzV3FHJenHr20QwMn8E514GBBChEfTJrkJeBWjxWGGSNW32tSQ/exec",K=a.dataset.dlbat,F={bat:["open.bat","Открыть КАГ.bat"],lnk:["shortcut.bat","Создать ярлык КАГ.bat"],ico:["kag.ico","КАГ.ico"]}[K]||["open.bat","Открыть КАГ.bat"],st=a.closest("li").querySelector(".dlbs"),say=h=>{if(st)st.innerHTML=" "+h};say("— загрузка…");
 const fb=u=>fetch(u,{credentials:"omit",cache:"no-store"}).then(r=>r.ok?(K=="ico"?r.arrayBuffer():r.text()):Promise.reject(new Error("код "+r.status))).then(t=>{if(K=="ico"){const y=new Uint8Array(t);if(!(y.length>6&&y[0]==0&&y[1]==0&&y[2]==1&&y[3]==0))throw new Error("не значок");return t}if(!/^@?echo|^rem|chcp/im.test(String(t).slice(0,400)))throw new Error(String(t).slice(0,100).replace(/\s+/g," ")||"пустой ответ");return t});let q=fb(GHR+F[0]).catch(()=>fb(GHJ+F[0]));if(K=="bat")q=q.catch(()=>fb(GU+"?a=bat&t="+Date.now()));q.then(t=>{
@@ -58,7 +58,7 @@ const u=URL.createObjectURL(new Blob([K=="ico"?t:String(t).replace(/\r?\n/g,"\r\
 const sideEnts=b=>{const sd=$(".bs2",b).value;return $$(`.srow[data-k="${sd}"] .ent:not(.bap)`).filter(e=>$(".ebf",e).checked&&bfOfE(e)===b)};
 const addIn=(b,k,loc)=>{const sr=$(`.srow[data-k="${k}"]`);if(!sr)return null;$("#stent").checked=true;addSt(sr,loc||"0");const e=$$(".ent",sr).pop();if(e){e.dataset.bfx=b.dataset.seq;e.dataset.bfauto=1;$(".ebf",e).checked=true}return e};
 window.BFENS=b=>{if(!b||!b.isConnected||b.dataset.bfPick||$(".bt",b).value=="prov")return null;if($(".bprv",b)&&$(".bprv",b).checked)return null;bifFill(b);const bm=$(".bm",b).value;if(PTY(bm)){const k=TB(bm),sr=$(`.srow[data-k="${k}"]`);if(!sr)return null;const mem=$$(".ent:not(.bap)",sr).filter(e=>$(".ebf",e).checked&&bfOfE(e)===b);if(mem.length>=2)return null;const mx=Math.max(0,...mem.map(e=>{const q=entKey(e);return q=="o"?0:q[0]=="b"?+q[1]+1:+q||0}));{const n=addIn(b,k,String(Math.min(2,mx+1)));if(n)n.dataset.bfside=1;return n}}if(sideEnts(b).length)return null;{const n=addIn(b,$(".bs2",b).value);if(n)n.dataset.bfside=1;return n}};
-const dropEmpty=b=>{$$(".srow .ent[data-bfauto]").filter(e=>bfOfE(e)===b||!$(".ebf",e).checked).forEach(e=>{const v=c=>(($(c,e)||{}).value||"").trim();if(!v(".ez")&&!v(".edb"))e.remove()})};
+const dropEmpty=b=>{$$(".srow .ent[data-bfauto]").filter(e=>bfOfE(e)===b||!$(".ebf",e).checked).forEach(e=>{const v=c=>(($(c,e)||{}).value||"").trim();const post=bifPostData(e);if(!v(".ez")&&!v(".edb")&&!post?.first[0].trim()&&!post?.second?.[0].trim())e.remove()})};
 /* 4.22: смена основной/боковой ветви — стенты бифуркации, оказавшиеся вне её ветвей: пустой автоматический убирается (BFENS добавит новый), заполненный переносится в новую боковую с параметрами */
 const BFCP=["wireSupport","pre2on","eb","eq","bapz","eb2","eq2","en","ez","epp","nc","edb","edp","pb2on","nc2","edb2","edp2"];
 const bfMembers=b=>$$(".srow .ent:not(.bap)").filter(e=>$(".ebf",e).checked&&bfOfE(e)===b);
@@ -464,7 +464,7 @@ function applyBifPlan(target,choices,relink,{roles,keys,route,params,edit,kissTo
     $(".ez",e).value=choice.size?zs(choice.size):"";
     $(".en",e).value=choice.model;
     $(".epp",e).value=choice.pressure;
-    if(edit){e.dataset.bifPostFresh="1";for(const f of [".eb",".eq",".edb",".edp",".edp2"])$(f,e).value="";$(".wireSupport",e).checked=false}
+    if(edit){freshBifPost(e);for(const f of [".eb",".eq"])$(f,e).value="";$(".wireSupport",e).checked=false}
     if(isTransition(role)&&keys.main==="tr"){
      const toggle=$(".tr1",e),target=$(".trs",e),dest=TRK(route);
      if(toggle.checked&&target.value!==dest){
