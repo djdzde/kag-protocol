@@ -115,7 +115,7 @@ test("copy-guard-with-real-clipboard-and-blank-parity",async b=>{
   const before=await snapshot(p,ids),reference=await snapshot(old,olds);
   assert.deepEqual(before,reference,"six outputs, paths, diagrams and no model fallback");
   assert.equal(await clipboard(p,"button"),await clipboard(old,"button"));assert.equal(await clipboard(p,"native"),before.out[1]);
-  await input(p,main,"edb","35");assert.equal((await pending(p)).length,1);assert.deepEqual((await snapshot(p,ids)).out,before.out);
+  await input(p,main,"edb","35");assert.equal((await pending(p)).length,1);const staged=await snapshot(p,ids);assert.match(staged.out[1],/3,5 мм[^.]*выполнена оптимизация/);assert.notEqual(staged.out[1],before.out[1]);
   await p.evaluate(()=>setTab("out"));
   const reason=await p.evaluate(()=>Object.fromEntries(ClinicalExport.ids.map(id=>[id,ClinicalExport.reason(id,{native:true})])));
   for(const id of ["o2","o4","o5","o6"])assert.match(reason[id],/тестовой сборке/);
@@ -126,7 +126,7 @@ test("copy-guard-with-real-clipboard-and-blank-parity",async b=>{
   for(const event of ["Control+c","Control+x"]){
    await markClipboard(p,"16A sentinEL");
    const o=p.locator("#o2");await o.focus();await o.selectText();await p.keyboard.press(event);
-   assert.equal(await grab(p),"16A sentinEL");assert.equal(await o.inputValue(),before.out[1]);
+   assert.equal(await grab(p),"16A sentinEL");assert.equal(await o.inputValue(),staged.out[1]);
   }
   assert(await p.locator('[data-c="o2"]').isDisabled()||await p.locator('[data-c="o2"]').getAttribute("aria-disabled")==="true");
   await p.evaluate(()=>setTab("in"));await input(p,main,"edb","");assert.deepEqual(await pending(p),[]);assert.equal(await clipboard(p,"button"),before.out[1]);

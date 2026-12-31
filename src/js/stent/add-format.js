@@ -307,7 +307,7 @@ function syncBalloonScope(){
 // 16A keeps this case-local data separate from the legacy post clauses.
 // As soon as a draft diameter exists, the ordinary export gate protects
 // all PCI outputs until an integration stage consumes these parameters.
-const BIF_POST_NOTICE="В этой тестовой сборке постдилатация бифуркационных стентов ещё не включена в текст. Копирование ЧКВ недоступно при заполненном диаметре.";
+const BIF_POST_NOTICE="В этой тестовой сборке описание постдилатации бифуркационных стентов предварительное. Копирование ЧКВ недоступно при заполненном диаметре.";
 const bpstFields=[["edb","edp","nc"],["edb2","edp2","nc2"]];
 // A fresh replacement must not receive the old BK, but may receive a
 // new explicit edit after its own creation. Revisions and barriers live
