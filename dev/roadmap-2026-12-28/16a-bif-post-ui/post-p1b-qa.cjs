@@ -29,7 +29,7 @@ async function state(p,ids){
   const e=$('.ent[data-seq="'+id+'"]'),x=bifPostPanel(e),legacy=postLegacyPanel(e),row=sl0().find(o=>o.sq===+id);
   const fields=["edb","edp","nc","edb2","edp2","nc2"];
   return {id,ordinary:fields.map(c=>{const f=$("."+c,legacy);return f.type==="checkbox"?f.checked:f.value}),
-   oldProof:fields.map(c=>{const f=$("."+c,legacy);return [f.dataset.u||null,f.dataset.postLegacyFrom||null,f.getAttribute("data-pressure-manual"),legacyPostRetired(e,c)]}),
+   oldProof:fields.map(c=>{const f=$("."+c,legacy);return [f.dataset.u||null,f.dataset.postLegacyFrom||null,f.getAttribute("data-pressure-manual"),legacyPostRetired(e,c),f.dataset.postLegacyLocal||null]}),
    oldSecond:$(".pb2on",legacy).checked,stage:x&&!x.hidden?bifPostData(e):null,own:[x?.dataset.postOwn1||null,x?.dataset.postOwn2||null],touched:x?.dataset.postTouched||null,
    rev:e.dataset.bifPostRev||null,floor:e.dataset.bifPostFresh??null,retired:e.dataset.bifPostRetiredFields||null,
    legacyDb:[row?.db??null,row?.dp??null,row?.nc??null,row?.db2??null,row?.dp2??null,row?.nc2??null]};
@@ -42,7 +42,12 @@ function sameUntouched(before,after,exception,label){
 }
 function rejectChangedExcept(before,after,exceptions,label){
  sameUntouched(before.ordinary,after.ordinary,exceptions,label);
- sameUntouched(before.oldProof,after.oldProof,exceptions,label+" provenance");
+ // A valid recipient edit may affirm an untouched, proved companion.
+ // Only the route-local proof marker may be added, never another value.
+ for(let j=0;j<before.oldProof.length;j++)if(!exceptions.includes(j)){
+  assert.deepEqual(after.oldProof[j].slice(0,4),before.oldProof[j].slice(0,4),label+" provenance "+j);
+  if(after.oldProof[j][4]!==before.oldProof[j][4])assert(before.oldProof[j][1]&&!before.oldProof[j][4]&&after.oldProof[j][4],label+" only confirmed copied companion "+j);
+ }
  assert.equal(after.oldSecond,before.oldSecond,label+" old second toggle")
 }
 async function nativeClinicalCopy(p,expected){
@@ -94,11 +99,11 @@ test("P1b-Astra-mirror-2-fixed-untouched-diameter-undo",b=>withPage(b,async p=>{
  await nc(p,a);await firstTuple(p,b,"3,5","16",true,null);
  const changed=await state(p,[a,b]);assert.deepEqual(changed[1].ordinary,before[1].ordinary);
  await guard(p);await undo(p);assert.deepEqual(await state(p,[a,b]),before);
- // Clearing the corresponding old source diameter is different from NC:
- // revoke its actual auto copy, not the receiver's manually chosen pressure.
- await input(p,a,"edb","");await firstTuple(p,b,"","16",true,null);
+ // The same-artery prior diameter was confirmed by manual recipient pressure.
+ // It stays independent, even when the former source diameter is cleared.
+ await input(p,a,"edb","");await firstTuple(p,b,"3,5","16",true,null);
  await getEnt(p,b).locator("label:has(>.ebf)").click();assert.deepEqual(await pending(p),[]);
- const copy=await nativeClinicalCopy(p);assert.doesNotMatch(copy,/выполнена оптимизация/);
+ const copy=await nativeClinicalCopy(p,/БК NC 3,5 мм выполнена оптимизация[^.]*давлением 16 атм/);
  return {before,changed,after:await state(p,[a,b]),copy}
 }));
 for(const mode of ["auto","diameter","pressure","both","NC","diameter-cleared","pressure-cleared"])test("P1b-component-crossproduct-"+mode,b=>withPage(b,async p=>{
@@ -107,7 +112,7 @@ for(const mode of ["auto","diameter","pressure","both","NC","diameter-cleared","
   const n=D.indexOf(c),other=1-actor;await action(p,ids[actor],c,v);
   const after=await state(p,ids),label=mode+" "+actor+" "+c+" "+String(v);
   rejectChangedExcept(before[actor],after[actor],[n],label+" actor");
-  const dependent=actor===0&&n<2&&before[1].oldProof[n][1]===a&&!before[1].oldProof[n][0];
+  const dependent=actor===0&&n<2&&before[1].oldProof[n][1]===a&&!before[1].oldProof[n][0]&&!before[1].oldProof[n][4];
   const own=after[actor].stage.first,priorOwn=before[actor].stage.first;
   const propagated=actor===0&&mode==="auto"&&!!own[0];
   rejectChangedExcept(before[other],after[other],dependent||propagated?[n]:[],label+" other");
@@ -135,10 +140,10 @@ test("P1b-manually-owned-new-recipient-protected-from-next-source-edit",b=>withP
  const{a,b}=await setup(p,"auto");await nc(p,b);
  const prior=await model(p,b);assert.deepEqual(prior.first,["3,5","18-20",false]);
  await input(p,a,"edp","22");await input(p,a,"edb","4");
- // The new explicit receiver retains its whole chosen tuple. Its older
- // auto copies have been revoked by component, but cannot overwrite it.
+ // Explicit receiver affirms only the matching proven legacy companions.
+ // This protects both the visible draft and the confirmed old fields.
  assert.deepEqual((await model(p,b)).first,prior.first);
- const raw=await state(p,[a,b]);assert.equal(raw[1].ordinary[0],"");assert.equal(raw[1].ordinary[1],"");
+ const raw=await state(p,[a,b]);assert.equal(raw[1].ordinary[0],"3,5");assert.equal(raw[1].ordinary[1],"18-20");
  await input(p,b,"edb","");assert.equal((await model(p,b)).first[1],"18-20");
  await guard(p);return {prior,raw,after:await state(p,[a,b])}
 }));
@@ -236,6 +241,53 @@ test("P1b-new-replacement-first-NC-pressure-then-diameter",b=>withPage(b,async p
  const before=await state(p,[r,peer]);await undo(p);assert.equal(await value(p,peer,"edb"),"");await input(p,r,"edb","35");await firstTuple(p,peer,"3,5","20",false,r);
  return {before,after:await state(p,[r,peer])}
 }));
+// P1C: a valid manual recipient update affirms its proved companion,
+// independently of the source. 11B's former loss is not a clinical etalon.
+const OLD16P1B=process.env.OLD16P1B;
+const post35p16=/БК NC 3,5 мм выполнена оптимизация[^.]*давлением 16 атм/;
+async function validCut(p,expected){
+ await p.evaluate(()=>setTab("out"));const box=p.locator("#o2");await box.focus();await box.selectText();await p.keyboard.press("Control+x");
+ const result=await grab(p);assert.equal(result,expected);return result
+}
+test("P1c-parent-full-mirror-and-11B-not-etalon",async b=>{
+ assert(OLD16P1B);assert.equal(crypto.createHash("sha256").update(fs.readFileSync(OLD16P1B)).digest("hex"),"148357275e9102b8a95f9b93ba0107a5b02763d58e968844585dc74dcf030aed");
+ const old=await withPage(b,async p=>{const{a,b}=await setup(p,"pressure");await nc(p,a);await input(p,a,"edb","");await getEnt(p,b).locator("label:has(>.ebf)").click();const copy=await nativeClinicalCopy(p);assert.doesNotMatch(copy,post35p16);return copy},OLD16P1B);
+ const historical=await withPage(b,async p=>{const{a,b}=await setup(p,"pressure");await localNc(p,a);await localFill(p,a,"edb","");await getEnt(p,b).locator("label:has(>.ebf)").click();const copy=await nativeClinicalCopy(p);assert.doesNotMatch(copy,post35p16);return copy},BASE);
+ const fixed=await withPage(b,async p=>{const{a,b}=await setup(p,"pressure");await nc(p,a);await input(p,a,"edb","");await firstTuple(p,b,"3,5","16",true,null);await getEnt(p,b).locator("label:has(>.ebf)").click();const copy=await nativeClinicalCopy(p,post35p16);await validCut(p,copy);return copy});
+ return {old,historical,fixed};
+});
+for(const mode of ["diameter","pressure","NC","both"])test("P1c-ordinary-confirmed-"+mode,b=>withPage(b,async p=>{
+ const{a,b}=await setup(p,mode);await getEnt(p,b).locator("label:has(>.ebf)").click();
+ const before=(await state(p,[a,b]))[1];const [d,pressure,ncValue]=before.ordinary;
+ assert(d&&pressure);assert(before.oldProof[0][0]||before.oldProof[0][4]);assert(before.oldProof[1][0]||before.oldProof[1][4]||before.oldProof[1][2]!==null);
+ await localFill(p,a,"edp","22");await localFill(p,a,"edb","4");
+ assert.deepEqual((await state(p,[a,b]))[1],before);
+ await localFill(p,a,"edb","");await localFill(p,a,"edp","");assert.deepEqual((await state(p,[a,b]))[1],before);
+ await quick(p,getEnt(p,b));await firstTuple(p,b,d,pressure,ncValue,null);
+ const c=await enter(p,"pm","2");await firstTuple(p,c,d,pressure,ncValue,b);await guard(p);
+ const own=(await state(p,[b]))[0];await getEnt(p,b).locator("label:has(>.ebf)").click();
+ assert.deepEqual((await state(p,[b]))[0].ordinary,own.ordinary);assert.deepEqual(await pending(p),[]);
+ const copy=await nativeClinicalCopy(p,new RegExp(d.replace(",","[,]" )+" мм[^.]*"+pressure));return {before,own,copy};
+}));
+test("P1c-disjoint-graft-or-branch-not-confirmed",b=>withPage(b,async p=>{
+ await reset(p);await diagnoseDiag(p);const [ov,pm,graft,dv]=await seed(p,{graft:"pm",st:[["ov","1"],["pm","0"],["g_pm","1"],["dv","1"]]});
+ await localFill(p,ov,"edb","325");await localFill(p,ov,"edp","18-20");
+ await localFill(p,pm,"edp","16");await localNc(p,graft);await localNc(p,dv);
+ const rows=await state(p,[ov,pm,graft,dv]);
+ for(const row of rows.slice(1))assert(row.oldProof.slice(0,2).every(x=>!x[4]),"disjoint or graft must not become confirmed");
+ await quick(p,getEnt(p,pm));await firstTuple(p,pm,"","16",true,null);
+ assert.equal((await inspectLegacy(p,pm)).text,"");return {rows,converted:await state(p,[ov,pm,graft,dv])};
+}));
+test("P1c-source-delete-keeps-confirmed-recipient-and-Undo",b=>withPage(b,async p=>{
+ const{a,b}=await setup(p,"pressure");await getEnt(p,b).locator("label:has(>.ebf)").click();
+ const before=(await state(p,[b]))[0];assert(before.oldProof[0][4]);await remove(p,a);await frame(p);
+ assert.equal(await getEnt(p,a).count(),0);assert.deepEqual((await state(p,[b]))[0].ordinary,before.ordinary);
+ await undo(p);assert.equal(await getEnt(p,a).count(),1);assert.deepEqual((await state(p,[b]))[0],before);
+ await remove(p,a);await quick(p,getEnt(p,b));await firstTuple(p,b,"3,5","16",true,null);
+ const c=await enter(p,"pm","2");await firstTuple(p,c,"3,5","16",true,b);
+ return {before,after:await state(p,[b,c])};
+}));
+
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:["--no-sandbox","--disable-gpu","--disable-dev-shm-usage","--disable-background-networking","--allow-file-access-from-files"]});
  const passed=[],failed=[],match=new RegExp(process.env.MATCH||".*");

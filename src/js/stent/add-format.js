@@ -187,7 +187,7 @@ function setLegacyPostRetired(e,c,on){
 function legacyPostEligible(e,c){return !legacyPostName(c)||!legacyPostRetired(e,c)||!bifPostPanel(e)||bifPostPanel(e).hidden}
 function balloonCopy(entry,c,source,value){
  const f=$("."+c,entry);f.value=value;
- if(legacyPostName(c)){f.dataset.postLegacyFrom=source.dataset.seq;setLegacyPostRetired(entry,c,false)}
+ if(legacyPostName(c)){delete f.dataset.postLegacyLocal;f.dataset.postLegacyFrom=source.dataset.seq;setLegacyPostRetired(entry,c,false)}
 }
 function balloonRecipients(entry,field){
  if(entry.classList.contains("bap")||!BAL.includes(field))return [];
@@ -195,7 +195,7 @@ function balloonRecipients(entry,field){
  if(isPre&&"cutPre" in entry.dataset||!legacyPostEligible(entry,field))return [];
  const entries=sysEnts(entry).filter(x=>(!isPre||!("cutPre" in x.dataset))&&legacyPostEligible(x,field)),selector="."+field;
  const leader=entries.find(x=>$(selector,x).dataset.u);
- return leader&&leader!==entry?[]:entries.filter(x=>x!==entry&&!$(selector,x).dataset.u);
+ return leader&&leader!==entry?[]:entries.filter(x=>x!==entry&&!$(selector,x).dataset.u&&(!legacyPostName(field)||!legacyPostLocal(x,field)));
 }
 // A standalone cutting balloon replaces the automatic ordinary predilatation
 // only where the actual selected segments are fully covered in the same artery.
@@ -309,7 +309,7 @@ function notePostRevision(e){if(e)e.dataset.bifPostRev=String(bifPostEpoch()+1)}
 function postDefault(i){return ["",PRESSURES.get(i?"post2":"post")||"12-14",true]}
 function postLegacyPanel(e){return $(".g-post:not(.bpost)",e)}
 function eraseLegacyPostProvenance(f){
- delete f.dataset.u;delete f.dataset.postLegacyFrom;f.removeAttribute("data-pressure-manual");
+ delete f.dataset.u;delete f.dataset.postLegacyFrom;delete f.dataset.postLegacyLocal;f.removeAttribute("data-pressure-manual");
 }
 // Retire only the component the clinician actually edited. The ordinary
 // generator's BAL sharing is per-field: an NC toggle cannot retire
@@ -321,7 +321,7 @@ function retireLegacyPostField(e,c,dependents=true,cleared=false){
  if(dependents&&legacyPostName(c)&&(f.dataset.u||f.hasAttribute("data-pressure-manual"))){
   const sq=e.dataset.seq;
   for(const other of $$(".srow .ent:not(.bap) ."+c+"[data-post-legacy-from]")){
-   if(other.dataset.postLegacyFrom!==sq||other.dataset.u||other.hasAttribute("data-pressure-manual"))continue;
+   if(other.dataset.postLegacyFrom!==sq||other.dataset.u||other.hasAttribute("data-pressure-manual")||legacyPostLocal(other.closest(".ent"),c))continue;
    other.value="";delete other.dataset.postLegacyFrom;
    setLegacyPostRetired(other.closest(".ent"),c,true);
   }
@@ -353,7 +353,7 @@ function touchBifPost(w,c){
  const t=$(".bpst-"+c,w);if(!t||!bpstFields[i].includes(c))return;
  w.dataset["postOwn"+(i+1)]="1";
  w.dataset.postTouched=[...new Set([...touchedPostFields(w),c])].sort().join(",");
- if(i===0){delete e.dataset.bifPostFresh;notePostRevision(e)}
+ if(i===0){delete e.dataset.bifPostFresh;notePostRevision(e);confirmLegacyPostCompanions(e,c,w)}
  retireLegacyPostField(e,c,true,t.type!=="checkbox"&&!t.value.trim());
 }
 function toggleStageSecond(w,checked){
@@ -368,7 +368,8 @@ function noteLegacyPost(t){
  const c=bpstFields.flat().find(n=>t.classList.contains(n));if(!c)return;
  if(bpstFields[0].includes(c)){delete e.dataset.bifPostFresh;notePostRevision(e)}
  setLegacyPostRetired(e,c,false);
- delete t.dataset.postLegacyFrom;
+ delete t.dataset.postLegacyFrom;delete t.dataset.postLegacyLocal;
+ if(bpstFields[0].includes(c))confirmLegacyPostCompanions(e,c);
 }
 function bifPostPanel(e){return $(".bpost",e)}
 function bifPostGroup(e){
@@ -394,6 +395,41 @@ function bifPostRoute(e,b){
  }
  const graft=k.startsWith("g_")?k.slice(2):RVG(k),section=$(".esq",e);
  return JSON.stringify([k,graft||"",section&&!section.hidden?section.value:""]);
+}
+// A manually affirmed recipient is independent only where its earlier
+// companion actually came from the same confirmed physical artery. Keep
+// that affirmative proof locally, not as a new legacy basin-wide donor.
+function legacyPostLocal(e,c,key){
+ const f=$("."+c,postLegacyPanel(e)),local=f?.dataset.postLegacyLocal;
+ if(!local||legacyPostRetired(e,c))return false;
+ if(key===undefined)key=bifPostRoute(e,bifPostGroup(e));
+ return !!key&&local===key;
+}
+function legacyPostDirect(e,c,key){
+ const f=$("."+c,postLegacyPanel(e));
+ return !legacyPostRetired(e,c)&&!!(f?.dataset.u||f?.hasAttribute("data-pressure-manual")||legacyPostLocal(e,c,key));
+}
+function legacyPostProof(e,c,key){
+ if(legacyPostRetired(e,c))return false;
+ if(legacyPostDirect(e,c,key))return true;
+ const f=$("."+c,postLegacyPanel(e)),origin=f?.dataset.postLegacyFrom;
+ const source=origin&&$(".srow:not(.hid) .ent:not(.bap):not(.recan)[data-seq=\""+origin+"\"]");
+ if(!key||!source||bifPostRoute(source,bifPostGroup(source))!==key||!legacyPostDirect(source,c,key))return false;
+ const old=$("."+c,postLegacyPanel(source));
+ const norm=c==="edb"?PRESSURES.normDia:PRESSURES.normalize,value=norm(f.value);
+ return !!value&&value===norm(old.value);
+}
+function confirmLegacyPostCompanions(e,edited,w=null,key=bifPostRoute(e,bifPostGroup(e))){
+ if(!key)return;
+ const p=postLegacyPanel(e),norms={edb:PRESSURES.normDia,edp:PRESSURES.normalize};
+ const current=c=>w?$(".bpst-"+c,w).value:$("."+c,p).value;
+ // A clear or incomplete/invalid row is not confirmation of a companion.
+ if(!norms.edb(current("edb"))||!norms.edp(current("edp")))return;
+ for(const c of ["edb","edp"]){
+  if(c===edited||legacyPostDirect(e,c,key))continue;
+  const f=$("."+c,p);
+  if(legacyPostProof(e,c,key)&&norms[c](f.value)===norms[c](current(c)))f.dataset.postLegacyLocal=key;
+ }
 }
 function bifPostTuple(e,i,draft,committed=false){
  const [d,p,n]=bpstFields[i],pre=draft?".bpst-":".";
@@ -434,7 +470,7 @@ function bifPostHistory(){
   const w=bifPostPanel(e),p=postLegacyPanel(e);
   return [e.dataset.seq,e.dataset.bifPostFresh??null,e.dataset.bifPostRev||"",e.dataset.bifPostRetired1||"",e.dataset.bifPostRetired2||"",e.dataset.bifPostRetiredFields||"",
    w?.dataset.postTouched||"",w?.dataset.postOwn1||"",w?.dataset.postOwn2||"",w?.dataset.postFrom||"",
-   ...p?bpstFields.flat().map(n=>{const f=$("."+n,p);return [f?.dataset.u||"",f?.dataset.postLegacyFrom||"",f?.getAttribute("data-pressure-manual")??null]}):[]];
+   ...p?bpstFields.flat().map(n=>{const f=$("."+n,p);return [f?.dataset.u||"",f?.dataset.postLegacyFrom||"",f?.getAttribute("data-pressure-manual")??null,f?.dataset.postLegacyLocal||""]}):[]];
  }));
 }
 function syncBifPost(){
@@ -451,20 +487,8 @@ function syncBifPost(){
   if(!x.w){legacy.insertAdjacentHTML("afterend",stentPostPanel(true));x.w=bifPostPanel(x.e)}
   legacy.hidden=show;x.w.hidden=!show;
   if(!show){delete x.w.dataset.postFrom;continue}
-  const w=x.w,explicit=c=>{
-   const f=$("."+c,legacy);return !legacyPostRetired(x.e,c)&&(f.dataset.u||f.hasAttribute("data-pressure-manual"));
-  };
-  const proved=c=>{
-   if(legacyPostRetired(x.e,c))return false;
-   if(explicit(c))return true;
-   const f=$("."+c,legacy),origin=f.dataset.postLegacyFrom;
-   const source=origin&&cards.find(r=>r.e.dataset.seq===origin);
-   if(!x.key||!source||source.key!==x.key||legacyPostRetired(source.e,c))return false;
-   const old=$("."+c,postLegacyPanel(source.e));
-   if(!old||!old.dataset.u&&!old.hasAttribute("data-pressure-manual"))return false;
-   const norm=c==="edb"?PRESSURES.normDia:PRESSURES.normalize,value=norm(f.value);
-   return !!value&&value===norm(old.value);
-  };
+  const w=x.w,explicit=c=>legacyPostDirect(x.e,c,x.key);
+  const proved=c=>legacyPostProof(x.e,c,x.key);
   x.saved=[0,1].map(postDefault);
   // A previously ordinary implant may itself become the saved member.
   // Import a direct or provably same-artery prior legacy choice. A
@@ -473,6 +497,7 @@ function syncBifPost(){
   const fresh=x.e.hasAttribute("data-bif-post-fresh");
   x.legacyOwn=!fresh&&bpstFields[0].some(explicit);
   if(x.legacyOwn){
+   if(!w.dataset.postOwn1)confirmLegacyPostCompanions(x.e,null,null,x.key);
    x.saved[0]=bifPostTuple(legacy,0,false);
    if(!proved("edb"))x.saved[0][0]="";
    if(!proved("edp"))x.saved[0][1]=legacyPostRetired(x.e,"edp")&&!x.saved[0][1].trim()?"":postDefault(0)[1];
