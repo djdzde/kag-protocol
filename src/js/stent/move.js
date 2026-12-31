@@ -33,12 +33,31 @@ if(!rows.length){if(h)h.remove()}else $(".sqhn",h).textContent="П / С / Д в�
 rows.forEach((x,i)=>{const sk=$(".sqk",x),cur=sk.value,opts=A.filter(a=>a.k!="tr"&&a.k!=gk&&!rows.some((y,n)=>n!=i&&$(".sqk",y).value==a.k)),hh=opts.map(a=>`<option value="${a.k}">${BNm(a.k)}`).join("");if(sk.dataset.h!==hh){sk.innerHTML=hh;sk.dataset.h=hh;if(opts.some(a=>a.k==cur))sk.value=cur}
 $(".sqm",x).hidden=!(i==rows.length-1&&rows.length<2);$(".sqfr",x).textContent=BNm(i?$(".sqk",rows[i-1]).value:gk)+" →"});
 const sr=$(`.srow[data-k=g_${gk}]`);if(sr)$$(".esq",sr).forEach(q=>{const cur=q.value,hh=rows.length?`<option value="">по третям`+rows.map((x,i)=>{const a=BNm(i?$(".sqk",rows[i-1]).value:gk),b=BNm($(".sqk",x).value);return`<option value="s${i}">сегмент ${a}–${b}<option value="a${i}">анаст. с ${b}`}).join(""):"";if(q.dataset.h!==hh){q.innerHTML=hh;q.dataset.h=hh;if([...q.options].some(o=>o.value==cur))q.value=cur}q.hidden=!rows.length;const g=q.closest(".in");if(g)$$(".seg3,.dc:has(.ean)",g).forEach(z=>z.classList.toggle("sqoff",!!(rows.length&&q.value)))})}
+// Case-level access facts: the catalog distinguishes actual puncture sites, not
+// sheaths or ordered display positions. ACL includes both stages and resolves
+// replacements without adding a puncture. No side is inferred from old tags.
+const STAT_ACCESS_SIDE_TYPES=["лучевой (табакерка)","лучевой (обычный)","локтевой","плечевой","бедренный"];
+const STAT_ACCESS_SIDE_TAGS=new Set(STAT_ACCESS_SIDE_TYPES.flatMap(type=>["правый","левый"].map(side=>"доступ: "+type+", "+side)));
+function statAccessSideTag(access){
+ const a=access?.a,site=access?.site;
+ if(!Number.isInteger(site)||!a||AC[site]!==a)return "";
+ const [,side,vessel]=/^(правая|левая) (.+)$/.exec(a[0])||[];
+ if(!side)return "";
+ let type="";
+ if(a[2]==="r"&&vessel==="лучевая артерия")type="лучевой (обычный)";
+ else if(a[2]==="r"&&vessel==="лучевая артерия в области анатомической «табакерки»")type="лучевой (табакерка)";
+ else if(a[2]==="r"&&vessel==="локтевая артерия")type="локтевой";
+ else if(a[2]==="b"&&vessel==="плечевая артерия")type="плечевой";
+ else if(a[2]==="f"&&vessel==="общая бедренная артерия")type="бедренный";
+ return type?"доступ: "+type+", "+(side==="правая"?"правый":"левый"):"";
+}
 window.STATC=(count=0)=>{const c=["КАГ"],P=x=>{if(!c.includes(x))c.push(x)},accesses=ACL();
 if(on("oks")){P("ОКС");P("ОКС: "+({i:"ОИМ без подъёма ST",s:"ОКС с подъёмом ST",b:"ОКС без подъёма ST",n:"нестабильная стенокардия"})[$("#oksT").value])}else P("плановый");const combined=on("st2")&&on("stent");if(combined)P("2 этап");P("Режим: "+(combined?(on("nkg")?"Только ЧКВ":"Один протокол"):"Два протокола"));
 for(const {a:ac} of accesses){
  P("доступ: "+({r:/локтев/.test(ac[0])?"локтевой":"лучевой",b:"плечевой",f:"бедренный"})[ac[2]]);
  if(ac[2]==="r"&&/лучевая/.test(ac[0]))P("доступ: лучевой ("+(/табакерки/.test(ac[0])?"табакерка":"обычный")+")");
 }
+for(const access of accesses){const tag=statAccessSideTag(access);if(tag)P(tag)}
 if(accesses.length>1)P("доступов: "+accesses.length);
 for(const record of kagAccesses().slice(1))P("доп. доступ КАГ: "+KAG_ACCESS_REASONS[record.reason].toLowerCase());
 const GR=grafts();if(GR.length){

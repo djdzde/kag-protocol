@@ -1,7 +1,7 @@
 const PERSONAL_SHEET_ID="1j4v6CG3eSL9SMr7sQtTTkAoeJCeXESlHdScWDKxtKsk";
 // Batch 7 proposal only. Merge into verified current deployment before use.
 function doGet(event){
- if(event?.parameter?.a==='cap')return ContentService.createTextOutput(JSON.stringify({snapshot:1,caseMetrics:1}))
+ if(event?.parameter?.a==='cap')return ContentService.createTextOutput(JSON.stringify({snapshot:1,caseMetrics:1,accessLateralityOverflow:1}))
   .setMimeType(ContentService.MimeType.JSON);
  return ContentService.createTextOutput('KAG personal receiver');
 }
@@ -41,10 +41,14 @@ function doPost(event){
   return result(true);
  }catch(_){return result(false)}
 }
+// Item 15: exact finite allowlist; historical unsided labels are never converted.
+function accessSideTag_(value){
+ return /^доступ: (лучевой \(табакерка\)|лучевой \(обычный\)|локтевой|плечевой|бедренный), (правый|левый)$/.test(value);
+}
 function personalStatsRecord(x){
  if(typeof x.s!=="string"||!/^[a-z0-9]{6,80}$/.test(x.s)||typeof x.v!=="string"||!/^\d+(?:\.\d+){1,3}$/.test(x.v))return null;
  if(!Number.isSafeInteger(x.rev)||x.rev<1)return null;
- if(!Array.isArray(x.c)||!x.c.length||x.c.length>160||x.c.some(y=>typeof y!=="string"||!y||y.length>180||/[\r\n]/.test(y)))return null;
+ if(!Array.isArray(x.c)||!x.c.length||x.c.length>170||x.c.filter(y=>typeof y!=="string"||!accessSideTag_(y)).length>160||x.c.some(y=>typeof y!=="string"||!y||y.length>180||/[\r\n]/.test(y)))return null;
  const categories=[...new Set(x.c)],total=categories.find(y=>/^стентов: \d+$/.test(y));
  const now=new Date(),day=Utilities.formatDate(now,"Europe/Moscow","yyyy-MM-dd");
  const [h,m,s]=Utilities.formatDate(now,"Europe/Moscow","HH:mm:ss").split(":").map(Number);

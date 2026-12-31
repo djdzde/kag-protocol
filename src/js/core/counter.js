@@ -184,12 +184,23 @@ window.CNT_CAPTURE_COPY=(fieldId,buttonCopy)=>{
  let c;try{
   const detail=STATF(),total=detail.find(x=>x.startsWith("стентов: ")),count=Number(total?.slice(9)||0);
   const basic=STATC(count),mode=basic.find(x=>x.startsWith("Режим: "));
-  c=[...new Set([total,mode,...[...basic,...detail].sort()].filter(Boolean))];
+  // Keep legacy tags in exactly their former order: older receivers limit
+  // category count. New allowlisted access facts must not displace old tags.
+  const legacy=basic.filter(x=>!STAT_ACCESS_SIDE_TAGS.has(x)),sided=basic.filter(x=>STAT_ACCESS_SIDE_TAGS.has(x));
+  c=[...new Set([total,mode,...[...legacy,...detail].sort(),...sided.sort()].filter(Boolean))];
  }catch(_){ERR(_);return null}
  const syntaxText=String(G_("syn").value||"").trim(),score=Number(syntaxText.replace(",","."));
  const syntaxScore=G_("synon").checked&&/^\d+(?:[.,]\d+)?$/.test(syntaxText)&&Number.isFinite(score)?score:null;
  const aksh=!!G_("aksh").checked;
  return {auth,caseRef:current,caseKey:current.key,caseRevision:CASE_REV,formRevision:formEpoch,entry,entryRevision:entry.rev,target,fieldId,personal,password:personalPassword,c,syntaxScore,aksh,ownText,templateCreated};
+};
+// Old personal receiver rejects >160 categories. Never let newly added
+// access tags reject a formerly acceptable snapshot; publish extra capacity
+// only after the receiving deployment explicitly advertises it.
+const caseCategories=(c,templateCreated,ownText,cap,personal)=>{
+ const legacy=[...(templateCreated?["Создан шаблон"]:[]),...c.filter(x=>!STAT_ACCESS_SIDE_TAGS.has(x)),...(ownText&&cap?.caseMetrics===1?["Свой текст"]:[])];
+ const sided=c.filter(x=>STAT_ACCESS_SIDE_TAGS.has(x));
+ return [...legacy,...(personal&&cap?.accessLateralityOverflow!==1?sided.slice(0,Math.max(0,160-legacy.length)):sided)];
 };
 window.CNT_OWN_COPY=(snapshot)=>{
  if(!snapshot)return;
@@ -211,7 +222,7 @@ window.CNT_OWN_COPY=(snapshot)=>{
    const cap=await personalCapabilities();
    if(!routeIsCurrent()){drop();return}
    if(retry&&cap?.caseMetrics!==1){markLegacy();return}
-   const categories=[...(templateCreated?["Создан шаблон"]:[]),...c,...(ownText&&cap?.caseMetrics===1?["Свой текст"]:[])];
+   const categories=caseCategories(c,templateCreated,ownText,cap,personal);
    const payload=JSON.stringify({v:ver,s:caseKey,rev,c:categories,...(cap?.caseMetrics===1?metrics:{}),password});
    return fetch(PERSONAL_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:payload}).then(r=>r.json()).then(result=>{if(!result.ok)throw Error("personal statistics");if(cap?.caseMetrics!==1)markLegacy();toast("Личная статистика: записано")});
   }
@@ -219,7 +230,7 @@ window.CNT_OWN_COPY=(snapshot)=>{
   const cap=await commonCapabilities();
   if(!routeIsCurrent()){drop();return}
   if(retry&&cap?.caseMetrics!==1){markLegacy();return}
-  const categories=[...(templateCreated?["Создан шаблон"]:[]),...c,...(ownText&&cap?.caseMetrics===1?["Свой текст"]:[])];
+  const categories=caseCategories(c,templateCreated,ownText,cap,personal);
   const payload=JSON.stringify({t:"s",v:ver,id,s:caseKey,snapshot:1,rev,...(cap?.caseMetrics===1?metrics:{}),c:categories});
   return fetch(CNT_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain"},body:payload}).then(()=>{if(cap?.caseMetrics!==1)markLegacy()});
  }).catch(()=>{drop();if(personal)toast("Личная статистика: запись не подтверждена")});

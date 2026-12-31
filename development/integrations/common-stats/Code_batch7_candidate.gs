@@ -157,6 +157,10 @@ function testLatest() {
 
 // Сессия: дата, версия, пользователь и «1» в столбце каждой присланной категории.
 // Новая категория — новый столбец на «Сессиях» и новая строка с итогом на «Итогах».
+// Item 15: exact finite allowlist; historical unsided labels are never converted.
+function accessSideTag_(value){
+ return /^доступ: (лучевой \(табакерка\)|лучевой \(обычный\)|локтевой|плечевой|бедренный), (правый|левый)$/.test(value);
+}
 function session_(d) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   sheet_();
@@ -167,9 +171,10 @@ function session_(d) {
     sh.setFrozenRows(1);
     sh.getRange('A:A').setNumberFormat('dd.MM.yyyy HH:mm');
   }
-  const cats = [...new Set((Array.isArray(d.c) ? d.c : [])
+  const sanitized = [...new Set((Array.isArray(d.c) ? d.c : [])
     .filter(x => typeof x === 'string').map(x => x.trim().slice(0, 60))
-    .filter(x => x && x !== SESSION_KEY_HEADER && !['SYNTAX Score','На АКШ','Ревизия снимка (служебная)'].includes(x) && !/^[=+@-]/.test(x)))].slice(0, 60);
+    .filter(x => x && x !== SESSION_KEY_HEADER && !['SYNTAX Score','На АКШ','Ревизия снимка (служебная)'].includes(x) && !/^[=+@-]/.test(x)))];
+  const cats = [...sanitized.filter(x => !accessSideTag_(x)).slice(0, 60), ...sanitized.filter(accessSideTag_)];
   // Новые клиенты присылают текущую версию случая, а не список дополнений.
   const snapshot = d.snapshot === 1;
   const sessionId = typeof d.s === 'string' && /^[a-z0-9]{6,40}$/i.test(d.s) ? d.s : '';
