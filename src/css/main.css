@@ -1018,6 +1018,19 @@ body.stent #clear-pci{display:inline-flex;align-items:center}body.stent #rst{mar
 .ent.bif-focus[data-focus-palette="1"][data-focus-role=main]{--focus-ink:#3979ad}
 .ent.bif-focus[data-focus-palette="1"][data-focus-role=side]{--focus-ink:#854000}
 
+/* 4.40 item 12: approved subtle card tint, using the existing implant identity.
+   Do not tint balloon-only/recanalization, failed, or separate dual-bifurcation cards. */
+.ent:not(.bap,.kiss,.recan,.inbif,[data-dual-role]){--st-card-ink:var(--sc,var(--ok))}
+.ent.inbif.bif-focus[data-focus-role]:not(.bap,.kiss,.recan,[data-dual-role]){--st-card-ink:var(--focus-ink)}
+.ent:not(.bap,.kiss,.recan,.inbif,[data-dual-role]),
+.ent.inbif.bif-focus[data-focus-role]:not(.bap,.kiss,.recan,[data-dual-role]){
+ background:color-mix(in srgb,var(--st-card-ink) 3.5%,var(--card))!important;
+}
+.ent:not(.bap,.kiss,.recan,.inbif,[data-dual-role])>.eh,
+.ent.inbif.bif-focus[data-focus-role]:not(.bap,.kiss,.recan,[data-dual-role])>.eh{
+ background:color-mix(in srgb,var(--st-card-ink) 13%,var(--card))!important;
+}
+
 /* Neutral anatomical text only; CSS variables also inherit into stent miniature shadow SVGs. */
 :root[data-theme=dark]{--badge-anatomy-active:#d8eaf7;--badge-anatomy-muted:#b8cbd8}
 
