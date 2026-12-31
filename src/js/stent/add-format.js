@@ -368,38 +368,45 @@ function touchBifPost(w,c){
  if(i===0){delete e.dataset.bifPostFresh;notePostRevision(e);confirmLegacyPostCompanions(e,c,w)}
  retireLegacyPostField(e,c,true,t.type!=="checkbox"&&!t.value.trim());
 }
-// A closed row is still scoped to the route on which its fields were
-// entered. Same-route reopen preserves the established ordinary behavior;
-// opening on another route is a new row, with the usual fresh defaults.
-function secondRouteMismatch(p,draft,key){
- return bpstFields[1].some(c=>{const f=$("."+(draft?"bpst-":"")+c,p),route=postFieldRoute(f);return !!route&&route!==key});
-}
+// A closed row still has per-component physical provenance. A route
+// change suspends an old D, P or NC independently. Reopening must never
+// discard a new current-route component merely because a different
+// component is still bound to the old route (including dormant NC OFF
+// whose current visible value is the ordinary NC ON default).
 function bindSecondRoute(p,draft,key){
  for(const c of bpstFields[1]){const f=$("."+(draft?"bpst-":"")+c,p);if(!postFieldRoute(f))f.dataset.postValueRoute=key}
 }
-function resetStageSecond(w){
- const defaults=postDefault(1);
+function reconcileSecondRoute(e,p,draft,key){
+ const defaults=postDefault(1),discarded=new Set();
  for(const [j,c] of bpstFields[1].entries()){
-  const f=$(".bpst-"+c,w);syncUiProp(f,j===2?"checked":"value",defaults[j]);eraseLegacyPostProvenance(f);
+  const f=$("."+(draft?"bpst-":"")+c,p),route=postFieldRoute(f);
+  if(!route||route===key){syncPostField(f,key);continue}
+  // Only this incompatible component is replaced with the ordinary
+  // fresh default. An explicit current-route clear is also ownership;
+  // it must not be changed into a default by a sibling's stale route.
+  syncUiProp(f,j===2?"checked":"value",defaults[j]);eraseLegacyPostProvenance(f);
+  if(!draft)setLegacyPostRetired(e,c,true);
+  discarded.add(c);
  }
- const touched=touchedPostFields(w).filter(c=>!bpstFields[1].includes(c));
- if(touched.length)w.dataset.postTouched=touched.join(",");else delete w.dataset.postTouched;
+ if(draft&&discarded.size){
+  const touched=touchedPostFields(p).filter(c=>!discarded.has(c));
+  if(touched.length)p.dataset.postTouched=touched.join(",");else delete p.dataset.postTouched;
+ }
 }
 function toggleLegacySecond(p,checked){
  const e=p.closest(".ent");if(!e)return;const key=postValueRoute(e);
- if(secondRouteMismatch(p,false,key)){
-  // Ordinary removal while already suspended used to reset the row;
-  // opening a hidden row on a different route likewise starts fresh.
-  resetLegacyPostRow(e,1);$(".pb2on",p).checked=checked;
- }else if(!checked)bindSecondRoute(p,false,key);
+ // The ordinary row resets incompatible values on explicit close/open,
+ // but preserves the independently entered current-route components.
+ reconcileSecondRoute(e,p,false,key);
+ if(!checked)bindSecondRoute(p,false,key);
 }
 function toggleStageSecond(w,checked){
  const e=w.closest(".ent");if(!e)return;const key=postValueRoute(e);
  w.dataset.postOwn2="1";
- if(checked){if(secondRouteMismatch(w,true,key))resetStageSecond(w)}
+ if(checked)reconcileSecondRoute(e,w,true,key);
  else{
-  // Imported old values may not yet have explicit draft ownership.
-  // Keep their route association *before* removing the old fallback.
+  // Closing retains each component's own route until the next open.
+  // The hidden legacy fallback is disabled, not the current draft.
   bindSecondRoute(w,true,key);resetLegacyPostRow(e,1);
  }
 }
