@@ -95,4 +95,40 @@ test('ordinary-after-unlink-actual-ribbon-interruption',b=>withPage(b,async p=>{
  const x=await preview(p),q=phases(x.text),ev=x.text.indexOf('папаверин');assert.equal(q.post.length,2,x.text);assert.doesNotMatch(x.post.join(' '),/18-22 атм/);order(x.text,q.impl[0],q.post[0],ev,q.impl[1],q.post[1],q.control[0]);return {shared,x,q}
 }));
 
-(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--allow-file-access-from-files']});const passed=[],failed=[],match=new RegExp(process.env.MATCH||'.*');try{for(const[n,f] of tests.filter(([n])=>match.test(n)))try{const result=await f(b);fs.writeFileSync(path.join(OUT,n+'.json'),JSON.stringify(result,null,2));passed.push(n);console.log('PASS',n)}catch(e){failed.push([n,String(e.stack||e)]);console.error('FAIL',n,e.message)}}finally{await b.close()}const result={sha256:crypto.createHash('sha256').update(fs.readFileSync(KAG)).digest('hex'),bytes:fs.statSync(KAG).size,passed,failed,errors,http};fs.writeFileSync(path.join(OUT,'result.json'),JSON.stringify(result,null,2));console.log('TOTAL',passed.length,'FAILED',failed.length,'JS',errors.length,'HTTP',http.length);assert.deepEqual(failed,[]);assert.deepEqual(errors,[]);assert.deepEqual(http,[])})().catch(e=>{console.error(e);process.exitCode=1});
+
+// Primary ACS events are stored on the artery row (ACS.gpo / ACS.tao),
+// not SEM.ev. Use the actual ribbon arrow controls to place them between
+// the existing bifurcation unit and its physically overlapping neighbour.
+async function primaryAcs(p,k,type){
+ await p.evaluate(k=>{const r=row(k);$(".occ",r).checked=true;$(".ot",r).value="a";$$(".oc",r)[0].checked=true;$("#oks").checked=true;upd()},k);await frame(p);
+ const a=p.locator('.srow[data-k="'+k+'"] .acs');
+ if(type==='gp'){await a.locator('label:has(>.gp)').click()}else await a.locator('.thr2').selectOption('большое');await frame(p);
+ const id=type+'-'+k;assert(await p.evaluate(id=>EVL.some(e=>e.id===id&&e.prim),id));return id;
+}
+function acsPos(t,type){const r=type==='gp'?/начат[ао]? внутривенн\S* инфузия|внутривенн\S* инфузия/i:/выполнена (?:мануальная )?тромбаспирация|выполнена аспирация тромб/i;return t.search(r)}
+async function primaryOrder(p,id,main,ext){return p.evaluate(({id,main,ext})=>{const ev=EVBY[id],e=entBy(main),x=entBy(ext),b=bfOfE(e),block=stBlocks().filter(v=>!v.iv);return {keys:[parseFloat($('.bord',b).value),parseFloat(ev.value),parseFloat($('.eord',x).value)],index:[block.findIndex(v=>v.bf===b),block.findIndex(v=>v.L.includes(ev)),block.findIndex(v=>v.L.includes(x))],place:ev.closest('.acs').querySelector(id.startsWith('gp')?'.gpplace':'.taplace').value}}, {id,main,ext})}
+async function movePrimary(p,id,dir){const chip=p.locator('#stline .mb.ev[data-seq="v-'+id+'"]');await chip.hover();await chip.locator('[data-mv="'+dir+'"]').click();await frame(p)}
+for(const [k,side] of [['pm','dv'],['ov','vtk'],['pka','zbv']])for(const type of ['gp','ta'])for(const site of ['main','side'])test('primary-ACS-'+type+'-'+k+'-'+site,b=>withPage(b,async p=>{
+ let main,branch,ext;
+ if(k==='pm'&&!process.env.SEEDED_PRIMARY){const g=await realGroup(p,k,side,'T');[main,branch]=g.ids;ext=await enter(p,site==='main'?k:side,site==='main'?'2':'1')}
+ else {await reset(p);const ranked=k==='pka'||site==='side';[main,branch,ext]=await seed(p,{bifs:[{src:k,bm:k==='pka'?'pka-zmzhv':k,side,tech:'T',m:[0],s:[1]}],st:[[k,k==='pka'?'2':'1',{...(ranked?{rank:2.1}:{}),...(k==='pka'?{to:'zmzhv',end:0}:{})}],[side,'o',ranked?{rank:2.2}:{}],[site==='main'?(k==='pka'?'zmzhv':k):side,site==='main'&&k!=='pka'?'2':'1',ranked?{rank:3}:{}]]});await p.evaluate(k=>{const b=$('.bifb[data-src="'+k+'"]');$('.pb',b).value='3,5';$('.pp',b).value='20';upd()},k);await frame(p)}
+ await rowPost(p,main,'375','20-22',true);await rowPost(p,branch,'275','20-22',true);const neutral=k==='pka'&&site==='main';if(neutral){await localFill(p,ext,'edb','375');await localFill(p,ext,'edp','12')}else await rowPost(p,ext,site==='main'?'375':'275','12',true);
+ const id=await primaryAcs(p,k,type),steps=[];
+ for(let stage=0;stage<3;stage++){
+  let r=await primaryOrder(p,id,main,ext);for(let n=0;n<6&&(stage===0?r.index[1]>r.index[0]:stage===1?!(r.keys[0]<r.keys[1]&&r.keys[1]<r.keys[2]):r.index[1]<r.index[2]);n++){await movePrimary(p,id,stage===0?-1:1);r=await primaryOrder(p,id,main,ext)}
+  const t=(await preview(p)).text,q=phases(t),a=acsPos(t,type);assert(a>=0,t);assert.equal(q.impl.length,3,t);assert.equal(q.post.length,stage===1||neutral?2:1,t);
+  if(stage===0){assert(r.index[1]<r.index[0],JSON.stringify(r));if(neutral){order(t,a,q.impl[0],q.impl[1],q.post[0],last(q.kiss),q.pot[0]);assert(q.post[1]>q.impl[2],t)}else order(t,a,q.impl[0],q.impl[2],q.post[0],last(q.kiss),q.pot[0]);}
+  if(stage===1){assert(r.keys[0]<r.keys[1]&&r.keys[1]<r.keys[2],JSON.stringify(r));if(process.env.EXPECT_PRIMARY_BUG){order(t,q.impl[2],a);return {r,t,q,copy:await clipboard(p,'button')}}assert(r.index[0]<r.index[1]&&r.index[1]<r.index[2],JSON.stringify(r));order(t,q.impl[1],q.post[0],last(q.kiss),q.pot[0],a,q.impl[2],q.post[1]);assert.doesNotMatch(t.match(/[^.]*выполнена оптимизация[^.]*\./g).join(' '),/12-22 атм/);assert.equal(await clipboard(p,'button'),t);assert.equal(await clipboard(p,'native'),t);}
+  if(stage===2){assert(r.index[1]>r.index[2],JSON.stringify(r));if(neutral){assert(a>q.post[1]&&a>q.pot[0],t);assert.doesNotMatch(t.match(/[^.]*выполнена оптимизация[^.]*\./g).join(' '),/12-22 атм/)}else{order(t,q.impl[2],q.post[0],last(q.kiss),q.pot[0],a);assert.match((await preview(p)).post[0],/12-22 атм/)}}
+  steps.push({r,t,q});console.log('STAGE',id,site,stage,JSON.stringify(r));
+ }
+ await undo(p);const u=await preview(p);assert.equal(u.text,steps[1].t);await p.evaluate(()=>setTab('out'));const f=p.locator('#o2');await markClipboard(p,'primary ACS cut');await f.focus();await f.selectText();await p.keyboard.press('Control+x');assert.equal(await grab(p),u.text);return {steps,undo:u,cut:u.text};
+}));
+
+
+for(const type of ['gp','ta'])test('primary-ACS-ordinary-unit-'+type,b=>withPage(b,async p=>{
+ await reset(p);await reveal(p,['pm','dv']);const a=await enter(p,'pm','0');await quick(p,getEnt(p,a));await rowPost(p,a,'35','18',true);await unlink(p,a);await rowPost(p,a,'35','18',true);const c=await enter(p,'pm','1');await localFill(p,c,'edb','35');await localFill(p,c,'edp','22');
+ const id=await primaryAcs(p,'pm',type),shared=await preview(p);assert.equal(shared.post.length,1,shared.text);await movePrimary(p,id,1);const x=await preview(p),q=phases(x.text),ev=acsPos(x.text,type),r=await p.evaluate(({a,c,id})=>[parseFloat($('.eord',entBy(a)).value),parseFloat(EVBY[id].value),parseFloat($('.eord',entBy(c)).value)],{a,c,id});assert(r[0]<r[1]&&r[1]<r[2],JSON.stringify(r));assert.equal(q.post.length,2,x.text);order(x.text,q.impl[0],q.post[0],ev,q.impl[1],q.post[1],q.control[0]);assert.equal(await clipboard(p,'button'),x.text);assert.equal(await clipboard(p,'native'),x.text);await undo(p);assert.equal((await preview(p)).text,shared.text);return {shared,x,q,r};
+}));
+
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM,headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-background-networking','--allow-file-access-from-files']});const passed=[],failed=[],match=new RegExp(process.env.MATCH||'.*');try{for(const[n,f] of tests.filter(([n])=>match.test(n)))try{const result=await f(b);fs.writeFileSync(path.join(OUT,n+'.json'),JSON.stringify(result,null,2));passed.push(n);console.log('PASS',n)}catch(e){failed.push([n,String(e.stack||e)]);console.error('FAIL',n,e.stack||e.message)}}finally{await b.close()}const result={sha256:crypto.createHash('sha256').update(fs.readFileSync(KAG)).digest('hex'),bytes:fs.statSync(KAG).size,passed,failed,errors,http};fs.writeFileSync(path.join(OUT,'result.json'),JSON.stringify(result,null,2));console.log('TOTAL',passed.length,'FAILED',failed.length,'JS',errors.length,'HTTP',http.length);assert.deepEqual(failed,[]);assert.deepEqual(errors,[]);assert.deepEqual(http,[])})().catch(e=>{console.error(e);process.exitCode=1});

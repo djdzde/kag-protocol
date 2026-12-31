@@ -507,8 +507,16 @@ const postCArteries=new Set(postCActive?E.filter(e=>e.bifPost).map(e=>e.k):[]);
 const postCRoutes=new Set(postCActive?E.filter(e=>e.bifPost).map(e=>bifPostRoute(e.el,bifPostGroup(e.el))).filter(Boolean):[]);
 const postCSameRoute=e=>postCRoutes.has(bifPostRoute(e.el,bifPostGroup(e.el)));
 const postCOrder=controlOrder||postCActive;
+// Primary ACS interventions live on the artery row, not in SEM.ev.
+// Resolve the same active sources and explicit orders once for both the
+// render-unit boundary and the event renderer. A blank order stays implicit
+// in its original clinical stage; an inactive capsule cannot cut a unit.
+const primaryACS=oks?Object.entries(ACS).flatMap(([k,a])=>{
+ const sr=$(`.srow[data-k=${k}]`);if(!sr)return [];
+ return [a.thr&&{k,a,sr,t:"ta",order:parseFloat(a.tao)},a.gp&&{k,a,sr,t:"gp",order:parseFloat(a.gpo)}].filter(Boolean);
+}):[];
 const timeline=postCOrder?[...EA].sort((a,b)=>LK(a)-LK(b)):E;
-const between=postCOrder?[...FF.map(x=>x.key),...SEM.ev.filter(x=>!postCActive||x.ok).map(x=>anomalous&&x.t==="ac"?pciAccessEventKey(x.m,x.seq):x.m),...postCActive?E.filter(e=>Number.isFinite(e.po)).map(e=>e.po):[]].filter(Number.isFinite):[];
+const between=postCOrder?[...FF.map(x=>x.key),...SEM.ev.filter(x=>!postCActive||x.ok).map(x=>anomalous&&x.t==="ac"?pciAccessEventKey(x.m,x.seq):x.m),...postCActive?[...E.filter(e=>Number.isFinite(e.po)).map(e=>e.po),...primaryACS.map(e=>e.order)]:[]].filter(Number.isFinite):[];
 for(const e of timeline){
  if(e.bap){units.push({bi:-1,L:[e],bap:1});continue}
  const bi=inB(e),key=bi>=0?"bif"+bi:e.k;
@@ -942,8 +950,10 @@ const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return
 units.slice().forEach(u=>{if(u.bi>=0||u.bap)return;const b=units.find(x=>exOf(u,x));if(!b)return;const i=units.indexOf(u),q=units.indexOf(b),btw=units.slice(Math.min(i,q)+1,Math.max(i,q));if(btw.every(x=>exOf(x,b))&&(!postCActive||!between.some(v=>v>Math.min(...u.L.concat(b.L,b.X||[]).map(LK))&&v<Math.max(...u.L.concat(b.L,b.X||[]).map(LK))))){b.X=(b.X||[]).concat(u.L);units.splice(i,1)}})}
 const taIx=k=>{const r_=row(k);if(!r_)return[0];const o=R(r_);let a=[0,1,2].filter(i=>o.occ&&o.oc[i]);if(!a.length&&o.th)a=[0,1,2].filter(i=>o.tv[i]!=null);if(!a.length&&o.ths)a=[0,1,2].filter(i=>o.ss[i]);if(!a.length)a=LES(o);return a.length?a:[0]};
 const accessGuides=new Map(),validExchanges=pciAccessPlan(kagSites).exchanges,EVs=[],EVL=[],TAM={},GPM={},BGM={},EVBY={},covU=k=>units.some(u=>u.L.some(e=>e.k==k||(e.tr1&&e.tb==k)||(e.xt&&e.xb==k)));
-if(oks)Object.keys(ACS).forEach(k=>{const a=ACS[k],sr=$(`.srow[data-k=${k}]`);if(!sr)return;if(a.thr){const el=$(".tao",sr),m=parseFloat(a.tao),x={id:"ta-"+k,t:"ta",k,ix:taIx(k),am:a.thr,prim:1,el,g:PG(k)};EVL.push(x);EVBY[x.id]=el;if(!isNaN(m)||!covU(k)){TAM[k]=1;x.key=!isNaN(m)?m:-1;EVs.push(x)}}
-if(a.gp){const el=$(".gpo",sr),m=parseFloat(a.gpo),x={id:"gp-"+k,t:"gp",k,dr:a.dr,prim:1,el,gpPlan:gpPlans.get("gp-"+k)};EVL.push(x);EVBY[x.id]=el;if(!isNaN(m)||!covU(k)){GPM[k]=1;x.key=!isNaN(m)?m:-.5;EVs.push(x)}}});
+for(const {k,a,sr,t,order:m} of primaryACS){
+ if(t==="ta"){const el=$(".tao",sr),x={id:"ta-"+k,t,k,ix:taIx(k),am:a.thr,prim:1,el,g:PG(k)};EVL.push(x);EVBY[x.id]=el;if(!isNaN(m)||!covU(k)){TAM[k]=1;x.key=!isNaN(m)?m:-1;EVs.push(x)}}
+ else{const el=$(".gpo",sr),x={id:"gp-"+k,t,k,dr:a.dr,prim:1,el,gpPlan:gpPlans.get("gp-"+k)};EVL.push(x);EVBY[x.id]=el;if(!isNaN(m)||!covU(k)){GPM[k]=1;x.key=!isNaN(m)?m:-.5;EVs.push(x)}}
+}
 SEM.ev.forEach(z=>{const t_=z.t,el=z.el,d=z.d,m=z.m,x={id:"x"+z.seq,t:t_,k:z.k,ix:z.ix?z.ix.slice():null,am:z.am,mig:z.mig,dr:z.dr,el,key:!isNaN(m)?m:t_=="ac"?pciAccessEventKey(m,z.seq):1000+(+z.seq),d};if(!z.ok)return;{x.g=z.g;if(t_=="ra"&&isNaN(m)){const u=units.find(u_=>u_.L.some(e=>e.k==x.k||(e.tr1&&e.tb==x.k)||(e.xt&&e.xb==x.k)));if(u)x.key=u.key-.5}}if(t_==="gp")x.gpPlan=gpPlans.get(x.id);if(t_=="nr"){x.nk=z.nk;x.nm=z.nm;x.nr=z.nr;x.dr2=z.dr2.slice()}EVL.push(x);EVBY[x.id]=el;if(t_!=="ac"||x.g("adx")!=="r"||validExchanges.has(String(z.seq)))EVs.push(x)});
 FX.push(()=>{window.EVL=RLZ(EVL);window.EVBY=RLZ(EVBY)});let TAN=0;const NRF={},observedNR=[];let NRANY=false;const DXB={};const RMN=["0","I","II","III"];
 const appliedGp=new Set(),observeFlow=(route,k,grade,type)=>observedNR.push({route,k,grade,type});
