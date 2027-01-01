@@ -148,7 +148,7 @@ const manualTextReview=(()=>{
    const field=$("#"+id);
    const generated=GEN[id]?.trim();
    if(!field.dataset.d){
-    delete field.dataset.anomalyManual;delete field.dataset.anomalyManualBaseline;delete field.dataset.rpoManualDependent;delete field.dataset.rpoManualObservation;baselines.delete(field);
+    delete field.dataset.anomalyManual;delete field.dataset.anomalyManualBaseline;delete field.dataset.rpoManualDependent;delete field.dataset.rpoManualObservation;delete field.dataset.rpoManualNegative;baselines.delete(field);
    }else{
     // An exact regenerated independent value is the only automatic proof
     // that a manual diagnostic reference was removed. "Keep" is not this.
@@ -157,6 +157,8 @@ const manualTextReview=(()=>{
      else delete field.dataset.rpoManualDependent;
      const observed=ClinicalExport.manualObservationProvenance(id);
      if(observed)field.dataset.rpoManualObservation=observed;else delete field.dataset.rpoManualObservation;
+     const negative=ClinicalExport.manualNegativeProvenance(id);
+     if(negative)field.dataset.rpoManualNegative=negative;else delete field.dataset.rpoManualNegative;
     }
     if(ClinicalExport.guarded())field.dataset.anomalyManual="1";
     if(field.dataset.anomalyManual){
@@ -196,6 +198,8 @@ const manualTextReview=(()=>{
   // An existing independently authored manual text is not the current
   // generated observation solely because the clinician edits it again.
   if(!wasManual&&field.dataset.d&&observed&&!field.dataset.rpoManualObservation)field.dataset.rpoManualObservation=observed;
+  const negative=ClinicalExport.manualNegativeProvenance(field.id);
+  if(!wasManual&&field.dataset.d&&negative&&!field.dataset.rpoManualNegative)field.dataset.rpoManualNegative=negative;
   if(field.dataset.d&&ClinicalExport.generatedDiagnosticDependent(field.id))field.dataset.rpoManualDependent="1";
   if(field.dataset.d&&ClinicalExport.guarded()&&!field.dataset.anomalyManual){
    field.dataset.anomalyManual="1";saveBaseline(field,baselines.has(field)?baselines.get(field):GEN[field.id]?.trim());

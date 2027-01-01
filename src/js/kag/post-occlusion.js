@@ -362,6 +362,10 @@ const PostOcclusion=(()=>{
   if(d.originPercent&&d.source.kind==="micro")return issue("уточните способ наблюдения исходной зоны окклюзии.","[data-rpo-action=source][aria-pressed=true]");
   return issue("проверьте неучтённые находки русла за окклюзией.","[data-rpo-segment]:not(:disabled):not([readonly]), [data-rpo-action=details]");
  }
+ function manualNegativeIssue(k,id,{i,grade}){
+  const label=id==="o1"?"КАГ":id==="o3"?"заключения":"объединённого протокола";
+  return {k,manualField:id,manualOnly:true,diagnosticFields:[id],message:"Ручной текст "+label+" сохранён с прежней оценкой стента без рестеноза: "+BNm(k)+", "+thirdName[i]+". В ЧКВ выявлен рестеноз до "+RNGF(grade)+"%. Соберите текст заново."};
+ }
  function issueFor(d,verified,contradiction=null){
   const k=d.anchor.artery,name=ag(k)?.n??k;
   if(verified&&contradiction?.sites.length){
@@ -603,7 +607,7 @@ const PostOcclusion=(()=>{
    return {d,site,fields,old:rpoKnownOld(k).signature,fork:rpoForkOptions(k).map(x=>[x.value,x.signature]),primary:rpoPrimaryTaSite(k)};
   });
  }
- return {sync,snapshot,clear,showPreview,historySignature,issueFor,reveal,exportScope,hasDraft:()=>$$(".rpo-state").some(e=>e.value!==""),
+ return {sync,snapshot,clear,showPreview,historySignature,issueFor,manualNegativeIssue,reveal,exportScope,hasDraft:()=>$$(".rpo-state").some(e=>e.value!==""),
   pending:()=>$$(".rpo-wrap").some(w=>spans(read(w))),
   notice:"В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно."};
 })();

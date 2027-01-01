@@ -120,13 +120,15 @@ function genT0(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections
   const d=rpoDrafts.get(k);
   if(!cell||!d||d.conflict||!plan?.contributes||rpoEmissions.has(k))return;
   const anchor=JSON.stringify(d.anchor),identity=JSON.stringify([d.anchor,kind,position||"",ref??null]);
-  const negative=rpoKagNegative.get(k),hits=negative?plan.coverage.restenosis.flatMap((grade,i)=>grade!==null&&negative.mask[i]&&plan.coverage.oldImplants[i]?.startsWith("known:")?[{i,grade}]:[]):[];
+  const knownOld=rpoKnownOld(k),measuredKnown=plan.coverage.restenosis.flatMap((grade,i)=>grade!==null&&knownOld.mask[i]&&plan.coverage.oldImplants[i]?.startsWith("known:")?[{i,grade}]:[]);
+  const knownAssessment=measuredKnown.length?{signature:knownOld.signature,sites:measuredKnown}:null;
+  const negative=rpoKagNegative.get(k),hits=negative?measuredKnown.filter(({i})=>negative.mask[i]):[];
   // A diagnostic contradiction is evidence only when the initial KAG
   // actually asserts an absence for this known documented implant and
   // this very observed source measures restenosis inside its coverage.
   // Never infer a conflict with a different newly discovered stent.
   const contradiction=hits.length?{sites:hits,fields:[...negative.fields]}:null;
-  rpoEmissions.set(k,{k,anchor,kind,position:position||"",ref:ref??null,identity,contradiction,complete:!plan.partial&&!plan.medinaIssue});
+  rpoEmissions.set(k,{k,anchor,kind,position:position||"",ref:ref??null,identity,contradiction,knownAssessment,complete:!plan.partial&&!plan.medinaIssue});
   (cell.rpoSources??=[]).push(identity);
  };
  const rpoBgEmitted=(k,system)=>{
@@ -216,8 +218,10 @@ A.forEach(a=>{if(!vis(a.k)||anomalyGraph?.arteries?.[a.k]?.status==="unresolved"
  // text search. Its stated coverage is the explicitly marked old implant
  // thirds. The separately approved distal-neutral correction does not
  // enter this map, nor do occluded, thrombosed or assessed positive stents.
- if(rpoDrafts.has(a.k)&&o.stn&&o.ss.some(Boolean)&&!x.occInStent&&!(o.th&&o.ths)&&!x.stDist&&!o.rs)
-  rpoKagNegative.set(a.k,{mask:o.ss.slice(0,3),fields:["o1"]});
+ // Retain this typed actually assembled diagnostic claim even before RPO:
+ // a clinician may have made either diagnostic field manual at that time.
+ if(o.stn&&o.ss.some(Boolean)&&!x.occInStent&&!(o.th&&o.ths)&&!x.stDist&&!o.rs)
+  rpoKagNegative.set(a.k,{mask:o.ss.slice(0,3),signature:rpoKnownOld(a.k).signature,fields:["o1"]});
 if(anomalyLines.length&&x.descriptiveOnly)anomalyObservedNonstenotic=true;
 if(oks&&on("stent")&&o.timi&&["0","I","II"].includes(o.tm)&&E.some(e=>covK(e,a.k))){
  treatedLowTimi.set(a.k,"кровоток TIMI "+o.tm);
@@ -264,7 +268,7 @@ if(hasOc){
 }/* 4.26: диаметр при окклюзии без стенозов — в заключение тоже */}
 const shs=o.str&&o.stn?sh(a.k)+"-"+o.strb:sh(a.k);
 const sti=[0,1,2].filter(i=>o.ss[i]),oldPlural=oldStentPlural(o),cmb=o.stn&&!hasOc&&!x.occInStent&&!(o.th&&o.ths)&&!(o.th&&!o.ths)&&!x.stDist&&mx&&!omitWhole&&sti.length&&conclusionFi.length&&conclusionFi.some(i=>!sti.includes(i));
-if(cmb){const nm_=a.k=="tr"?"ствола ЛКА":sh(a.k),fz=conclusionFi.filter(i=>!sti.includes(i)).length?conclusionFi.filter(i=>!sti.includes(i)):conclusionFi;b.length=0;b.push((localized?localized+dzT:`${a.k=="tr"?"ствол ЛКА":BNm(a.k)} – стеноз до ${Math.max(...fz.map(i=>o.v[i]))}%${dzT} (${a.k=="tr"?j(fz.map(i=>["проксимальный","средний","дистальный"][i]))+(PLF(fz.length," сегмент"," сегменты")):j(fz.map(i=>["проксимальная","средняя","дистальная"][i]))+" треть"})`)+`, состояние после стентирования ${shs} (${a.k=="tr"?j(sti.map(i=>["проксимальный","средний","дистальный"][i]))+(PLF(sti.length," сегмент"," сегменты")):j(sti.map(i=>["проксимальная","средняя","дистальная"][i]))+" треть"}), ${o.rs?"рестеноз стента"+(o.rv?" до "+o.rv+"%":""):(oldPlural?"стенты":"стент")+(oks&&$("#oksT").value=="s"?(oldPlural?" проходимы,":" проходим,"):"")+" без признаков рестеноза"+(oks?" и тромбоза":"")}`)}
+if(cmb){const nm_=a.k=="tr"?"ствола ЛКА":sh(a.k),fz=conclusionFi.filter(i=>!sti.includes(i)).length?conclusionFi.filter(i=>!sti.includes(i)):conclusionFi;b.length=0;b.push((localized?localized+dzT:`${a.k=="tr"?"ствол ЛКА":BNm(a.k)} – стеноз до ${Math.max(...fz.map(i=>o.v[i]))}%${dzT} (${a.k=="tr"?j(fz.map(i=>["проксимальный","средний","дистальный"][i]))+(PLF(fz.length," сегмент"," сегменты")):j(fz.map(i=>["проксимальная","средняя","дистальная"][i]))+" треть"})`)+`, состояние после стентирования ${shs} (${a.k=="tr"?j(sti.map(i=>["проксимальный","средний","дистальный"][i]))+(PLF(sti.length," сегмент"," сегменты")):j(sti.map(i=>["проксимальная","средняя","дистальная"][i]))+" треть"}), ${o.rs?"рестеноз стента"+(o.rv?" до "+o.rv+"%":""):(oldPlural?"стенты":"стент")+(oks&&$("#oksT").value=="s"?(oldPlural?" проходимы,":" проходим,"):"")+" без признаков рестеноза"+(oks?" и тромбоза":"")}`);const negative=rpoKagNegative.get(a.k);if(negative){negative.fields.push("o3");negative.conclusionClaim=b.at(-1)}}
 else if(o.stn){if(!x.occInStent&&!(o.th&&o.ths)&&!x.stDist&&!o.rs){NST.push(shs);rpoKagNegative.get(a.k)?.fields.push("o3");if(oldPlural)NST.pl=1}else b.push(x.occInStent?`состояние после стентирования ${shs}, ${o.ocx?"окклюзирующий рестеноз стента":"тромботическая окклюзия стента"}`:o.th&&o.ths?`состояние после стентирования ${shs}, признаки пристеночного тромбоза стента`:x.stDist?`состояние после стентирования ${shs}`:`состояние после стентирования ${shs}, рестеноз стента${o.rv?" до "+o.rv+"%":""}`)}
 const f=physSummary(a.k,o,mx?physThirdSet:[]);if(f){if(b.length)b[b.length-1]+=f;else b.push((a.k=="tr"?"ствол ЛКА":BNm(a.k))+" –"+f)}
 if(o.tor&&o.tzc){const nm_=(a.k=="tr"?"ствол ЛКА":BNm(a.k))+" – ";if(b.length&&b[0].startsWith(nm_))b[0]+=`, ${o.tmd?"умеренная":"выраженная"} извитость`;else TZ.push({d:o.tmd?"Умеренная":"Выраженная",k:a.k=="tr"?"ствола ЛКА":sh(a.k)})}
@@ -277,7 +281,11 @@ b.forEach(x=>{CI.push(x);CIK.push(a.k);ownConclusion.push({k:a.k,text:x})})});
 {const SK=new Set(E.filter(e=>!(window.dxOf&&e.el&&dxOf(e.el))).flatMap(e=>[e.k,e.tr1?e.tb:null,e.xt?e.xb:null]).filter(Boolean));if(SK.size){const ix=CI.map((x,i)=>i),n_=ix.filter(i=>SK.has(CIK[i])).concat(ix.filter(i=>!SK.has(CIK[i]))).map(i=>CI[i]);CI.length=0;CI.push(...n_)}}
 {const MO=[];CI.forEach(x=>{const m=x.match(/^(хроническая|острая) окклюзия (\S+)$/),pv=MO[MO.length-1];if(m&&pv&&pv.t==m[1])pv.k.push(m[2]);else MO.push(m?{t:m[1],k:[m[2]]}:{x})});CI.length=0;MO.forEach(m=>CI.push(m.x||m.t+" окклюзия "+j(m.k)))}
 {const ac=x=>/острая окклюзия|тромботическая окклюзия стента/.test(x),a1=CI.filter(ac),a2=CI.filter(x=>!ac(x));CI.length=0;CI.push(...a1,...a2)}
-if(NST.length){const pl_=NST.length>1||NST.pl,st_=oks&&$("#oksT").value=="s";CI.push(`состояние после стентирования ${j(NST)}, ${pl_?"стенты":"стент"}${st_?(pl_?" проходимы,":" проходим,"):""} без признаков рестеноза${oks?" и тромбоза":""}`)}
+let rpoNegativeConclusion=null;
+if(NST.length){const pl_=NST.length>1||NST.pl,st_=oks&&$("#oksT").value=="s",names=j(NST),assessment=`${pl_?"стенты":"стент"}${st_?(pl_?" проходимы,":" проходим,"):""} без признаков рестеноза${oks?" и тромбоза":""}`;
+ const claim=`состояние после стентирования ${names}, ${assessment}`;
+ // Same native clause, including its existing grouped conclusion form.
+ rpoNegativeConclusion=[claim,`${names} (${assessment})`];CI.push(claim)}
 {const re_=/^состояние после стентирования (.+?), (.+)$/,ix_=CI.map((x,i)=>re_.test(x)?i:-1).filter(i=>i>=0);if(ix_.length>1){const pr_=ix_.map(i=>{const m=CI[i].match(re_);return`${m[1]} (${m[2]})`}),mg_="состояние после стентирования "+(pr_.some(x=>/ и /.test(x))?pr_.join(", "):j(pr_)),rest_=CI.map((x,i)=>i==ix_[0]?mg_:ix_.includes(i)?null:x).filter(x=>x!=null);CI.length=0;CI.push(...rest_)}}
 const GR=grafts();let GS="";if(GR.length){
  const mammaryHistory=GR.some(g=>g.t==="МКШ"&&(gRightTarget()||g.k==="pm"&&LS.pz?.lvga));
@@ -314,10 +322,14 @@ const exportProof={
  valid:!anomalyGraph||anomalyGraph.ok&&anomalyLines.length===anomalyGraph.records.length,
  rare:diagnosticOnly,occ:occDraft,findings:findingDraft.length>0,procedure:false,routeIssue:"",
  missingSyntax:on("synon")&&!syntaxScoreEntered(SYV),
- pciReferences:[],gpPending:GpTimiInputs().map(x=>x.id),postApplied:[],postPending:postCInputs.flatMap(([sq,data])=>[data.first,data.second].flatMap((r,i)=>r?.[0]?.trim()?[JSON.stringify([String(sq),i,r])]:[]))
+ pciReferences:[],manualNegativeClaims:{o1:[],o3:[],o2:[]},gpPending:GpTimiInputs().map(x=>x.id),postApplied:[],postPending:postCInputs.flatMap(([sq,data])=>[data.first,data.second].flatMap((r,i)=>r?.[0]?.trim()?[JSON.stringify([String(sq),i,r])]:[]))
 };
 FX.push(()=>{
  exportProof.rpo=[...rpoEmissions.values()].map(x=>({...x,status:rpoPreview.get(x.k)||""}));
+ // The combined generated PCI field uses GEN.o1, not a retained manual
+ // diagnostic field. Attach a negative claim only if this actual generated
+ // combined value includes that native negative diagnostic text.
+ if(ST2&&GEN.o1&&(GEN.o2===GEN.o1||GEN.o2?.startsWith(GEN.o1+"\n\n")))exportProof.manualNegativeClaims.o2=[...exportProof.manualNegativeClaims.o1];
  ClinicalExport.stage(exportProof,RLZ(occDraft),NK,ST2)
 });
 if(document.querySelector('.draft14')){
@@ -375,6 +387,19 @@ for(const {index,key,kagOrigin} of ownKagLines){
 
 if(includePci&&citedPci)exportProof.pciReferences.push("o3");
 put("o3",renderKagMammary((includePci&&citedPci?C.concat("",citedPci):C).join("\n")));
+// Field provenance is the native typed negative branch plus its actual
+// assembly in this field, not a search/interpretation of free manual text.
+// The two fields may have distinct claims. Grouped NST retains each
+// explicitly assessed member mask without assigning another artery's claim.
+const lower=v=>normalizeProtocolText(v).toLocaleLowerCase("ru"),kagActual=lower(GEN.o1),conclusionActual=lower(GEN.o3);
+const conclusionNegative=!!rpoNegativeConclusion?.some(v=>conclusionActual.includes(lower(v)));
+exportProof.manualNegativeClaims={o1:[],o3:[],o2:[]};
+for(const [k,n] of rpoKagNegative){
+ const claim={k,signature:n.signature,mask:[...n.mask]};
+ if(n.fields.includes("o1")&&T[k]&&ownKagLines.some(({key,index})=>key.startsWith("artery:")&&key.slice(7).split(",").includes(k)&&L[index]&&lower(L[index]).includes(lower(T[k]))&&kagActual.includes(lower(L[index]))))exportProof.manualNegativeClaims.o1.push(claim);
+ const emittedConclusion=n.conclusionClaim?conclusionActual.includes(lower(n.conclusionClaim)):conclusionNegative;
+ if(n.fields.includes("o3")&&emittedConclusion)exportProof.manualNegativeClaims.o3.push(claim);
+}
 let anomalyPrefix=anomalyConclusionPrefix;
 for(const x of anomalyLines){rangeOwn("o3",x.key,anomalyPrefix,anomalyPrefix+x.conclusion);anomalyPrefix+=x.conclusion+"\n"}
 // Individual conclusion item survives only if the original source item was

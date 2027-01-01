@@ -13,7 +13,7 @@ const ClinicalExport=(()=>{
  const anatomyGuarded=()=>KAGAnatomy.hasRecords()||pendingActualOstium();
  const retainedObservation=id=>field(id)?.dataset.d&&field(id)?.dataset.rpoManualObservation;
  const guarded=()=>anatomyGuarded()||GpTimiInputs().length>0||bifPostPending().length>0||PostOcclusion.pending()||!!retainedObservation("o2");
- let proof=null,staged=null,displayedRpo=[],generation=0,signature=null,legacy={occ:[],pciOnly:false,combined:false};
+ let proof=null,staged=null,displayedRpo=[],displayedNegativeClaims={o1:[],o3:[],o2:[]},generation=0,signature=null,legacy={occ:[],pciOnly:false,combined:false};
  function start(){staged=null;proof=null}
  function stage(data,occ,pciOnly,combined){
   staged=data&&{...data,scope:scope()};
@@ -24,6 +24,7 @@ const ClinicalExport=(()=>{
   // PCI text even if a later render is unverified. This records provenance,
   // not export permission (only the successful current proof permits it).
   displayedRpo=(staged?.rpo||[]).filter(e=>["stenosis","morphology","partial","medina-low","medina-high"].includes(e.status)).map(e=>e.identity).sort();
+  displayedNegativeClaims=staged?.manualNegativeClaims||{o1:[],o3:[],o2:[]};
   proof=success?staged:null;staged=null;
   const next=guarded()?JSON.stringify([scope(),proof,ids.map(id=>GEN[id])]):null;
   // Incidental redraws such as focus changes are not a new export revision.
@@ -56,11 +57,27 @@ const ClinicalExport=(()=>{
   const verified=!!(proof?.valid&&proof.procedure&&!proof.routeIssue&&proof.scope===scope());
   return PostOcclusion.snapshot().filter(rpoHasFindings).flatMap(d=>{
    const e=proof?.rpo?.find(x=>x.k===d.anchor.artery),kind=d.anchor.mode==="success"?"bg":d.source.kind;
-   const complete=verified&&!d.conflict&&!!(e?.complete&&["stenosis","morphology"].includes(e.status)&&
+   const emitted=verified&&!d.conflict&&!!(e&&["stenosis","morphology","partial","medina-low","medina-high"].includes(e.status)&&
     e.anchor===JSON.stringify(d.anchor)&&e.kind===kind&&
     (kind==="bg"||e.position===(d.source.position||"")&&e.ref===(d.source.ref??null)));
-   const problem=PostOcclusion.issueFor(d,complete,complete?e.contradiction:null);
-   return problem?[problem]:[];
+   const complete=emitted&&e.complete&&["stenosis","morphology"].includes(e.status),problems=[];
+   // A separately incomplete observation cannot undo an already actually
+   // emitted contradiction of the documented same known implant.
+   const direct=emitted&&e.contradiction?PostOcclusion.issueFor(d,true,e.contradiction):null;
+   if(direct)problems.push(direct);
+   if(emitted&&e.knownAssessment){
+    for(const id of ["o1","o3","o2"]){
+     if(direct?.diagnosticFields.includes(id)||id==="o2"&&direct)continue;
+     // Hidden separate diagnostics already obey their existing mode guard.
+     if(id!=="o2"&&diagnosisMode()!=="separate")continue;
+     const retained=retainedNegativeClaims(id).find(n=>n.k===e.k&&n.signature===e.knownAssessment.signature);
+     const hit=retained&&e.knownAssessment.sites.find(({i})=>retained.mask[i]);
+     if(hit)problems.push(PostOcclusion.manualNegativeIssue(e.k,id,hit));
+    }
+   }
+   const incomplete=PostOcclusion.issueFor(d,complete);
+   if(incomplete)problems.push(incomplete);
+   return problems;
   });
  }
  // Only the actual PCI text receives observation provenance. An ordinary
@@ -76,6 +93,13 @@ const ClinicalExport=(()=>{
   // The old manual output must be regenerated or its own valid source
   // restored (including Undo), never silently rebound to a replacement.
   return {manualField:id,message:"Ручной текст ЧКВ сохранён для прежнего наблюдения РПО. Восстановите РПО или соберите текст заново."};
+ }
+ // This is the generated field's actual typed negative old-implant
+ // assertion, not a judgment about arbitrary text the clinician typed.
+ function manualNegativeProvenance(id){const claims=displayedNegativeClaims[id];return ["o1","o3","o2"].includes(id)&&claims?.length?JSON.stringify(claims):""}
+ function retainedNegativeClaims(id){
+  const f=field(id);if(!["o1","o3","o2"].includes(id)||!f?.dataset.d||!f.dataset.rpoManualNegative)return [];
+  try{const claims=JSON.parse(f.dataset.rpoManualNegative);return Array.isArray(claims)?claims:[]}catch(_){return []}
  }
  function generatedDiagnosticDependent(id){
   if(!diagnostic(id))return false;
@@ -115,7 +139,7 @@ const ClinicalExport=(()=>{
    if(!proof||proof.scope!==scope()||!proof.postPending||proof.postPending.length||!proof.postApplied||expected.some(x=>!proof.postApplied.includes(x)))return BIF_POST_NOTICE;
   }
   if(rpoReference){
-   const problems=rpoIssues(),issue=problems.find(x=>x.diagnosticFields?.includes(id))||problems[0];if(issue)return issue.message;
+   const problems=rpoIssues().filter(x=>!x.manualOnly||x.diagnosticFields?.includes(id)),issue=problems.find(x=>x.diagnosticFields?.includes(id))||problems[0];if(issue)return issue.message;
    // Re-use previously existing restrictions. RPO itself does not impose
    // new global completeness rules on ordinary interventions. In the
    // guarded RPO path the same earlier button rules also protect native
@@ -172,5 +196,5 @@ const ClinicalExport=(()=>{
   event.preventDefault();event.stopImmediatePropagation();
  }
  for(const evt of ["copy","cut","dragstart"])document.addEventListener(evt,guardSelection,true);
- return {ids,start,stage,finish,reason,rpoIssues,rpoWarning,generatedDiagnosticDependent,manualObservationProvenance,retainedObservationIssue,generation:()=>generation,guarded};
+ return {ids,start,stage,finish,reason,rpoIssues,rpoWarning,generatedDiagnosticDependent,manualObservationProvenance,retainedObservationIssue,manualNegativeProvenance,generation:()=>generation,guarded};
 })();
