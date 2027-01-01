@@ -91,7 +91,7 @@ for(const [k,known] of [["pka",false],["tr",true],["pka",true]])test("P1-1-"+k+"
  if(rejected){a.doesNotMatch(t,/Medina/);await guard(p);return {old,before,beforeDedup,after,reproduced:true}}
  one(t,medina111);const sentence=t.split(/(?<=\.)\s+/).find(x=>/рестеноз(?:ом)? до 50%/.test(x));a(sentence?.includes(medina111),t);
  a.match(sentence,k==="pka"?/с вовлечением бифуркации ПКА \(ЗБВ и ЗМЖВ\)/:/с вовлечением устьев ПМЖВ и ОВ/);
- await guard(p);await undo(p);a.deepEqual(await outputs(p),beforeDedup);await fill(rest(s,2),50);a.deepEqual(await outputs(p),after);
+ await guard(p);await undo(p);a.deepEqual(await outputs(p),beforeDedup);await detail(s,"old");await fill(rest(s,2),50);a.deepEqual(await outputs(p),after);
  await exactClear(p,s,old,after);await reset(p,k);return {old,before,beforeDedup,after};
 });
 // P1-2: a native intentionally hidden daughter pair is not evidence merely
