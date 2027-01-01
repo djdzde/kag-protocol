@@ -244,8 +244,9 @@ function storeRecHours(changed){
   try{if(window.PERSIST)PERSIST()}catch(_){ERR(_)}
 }
 document.addEventListener("input",e=>{const t=e.target;if(t.matches("textarea[id^=o]")){
-  if(!t.dataset.d&&!rememberRecHours(t,GEN[t.id]))t.dataset.d=1;
-  manualTextReview.edited(t);
+  const wasManual=!!t.dataset.d;
+  if(!wasManual&&!rememberRecHours(t,GEN[t.id]))t.dataset.d=1;
+  manualTextReview.edited(t,wasManual);
   warnMark();
   if(ClinicalExport.guarded()||t.dataset.anomalyManual){syncClinicalCopy();fit()}
   return;

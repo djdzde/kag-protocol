@@ -391,6 +391,13 @@ const PostOcclusion=(()=>{
  }
  function reveal(problem){
   if(!problem)return false;
+  if(problem.manualField){
+   if(TAB!=="out")setTab("out");
+   const target=$('[data-rf="'+problem.manualField+'"]');
+   if(!target||!target.getClientRects().length)return false;
+   target.scrollIntoView({block:"center"});target.focus({preventScroll:true});
+   target.classList.add("wfl");setTimeout(()=>target.classList.remove("wfl"),1600);return true;
+  }
   const k=problem.k,sr=$('.srow[data-k="'+k+'"]'),wrap=sr&&$(".rpo-wrap",sr),d=wrap&&read(wrap),s=state(k);
   if(TAB==="out")setTab("in");
   const visible=e=>e&&e.getClientRects().length&&!e.disabled;

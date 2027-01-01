@@ -148,13 +148,15 @@ const manualTextReview=(()=>{
    const field=$("#"+id);
    const generated=GEN[id]?.trim();
    if(!field.dataset.d){
-    delete field.dataset.anomalyManual;delete field.dataset.anomalyManualBaseline;delete field.dataset.rpoManualDependent;baselines.delete(field);
+    delete field.dataset.anomalyManual;delete field.dataset.anomalyManualBaseline;delete field.dataset.rpoManualDependent;delete field.dataset.rpoManualObservation;baselines.delete(field);
    }else{
     // An exact regenerated independent value is the only automatic proof
     // that a manual diagnostic reference was removed. "Keep" is not this.
     if(generated===field.value.trim()){
      if(ClinicalExport.generatedDiagnosticDependent(id))field.dataset.rpoManualDependent="1";
      else delete field.dataset.rpoManualDependent;
+     const observed=ClinicalExport.manualObservationProvenance(id);
+     if(observed)field.dataset.rpoManualObservation=observed;else delete field.dataset.rpoManualObservation;
     }
     if(ClinicalExport.guarded())field.dataset.anomalyManual="1";
     if(field.dataset.anomalyManual){
@@ -188,7 +190,12 @@ const manualTextReview=(()=>{
   },500);
  }
 
- function edited(field){
+ function edited(field,wasManual=false){
+  const observed=ClinicalExport.manualObservationProvenance(field.id);
+  // Only an actual generated→manual transition establishes provenance.
+  // An existing independently authored manual text is not the current
+  // generated observation solely because the clinician edits it again.
+  if(!wasManual&&field.dataset.d&&observed&&!field.dataset.rpoManualObservation)field.dataset.rpoManualObservation=observed;
   if(field.dataset.d&&ClinicalExport.generatedDiagnosticDependent(field.id))field.dataset.rpoManualDependent="1";
   if(field.dataset.d&&ClinicalExport.guarded()&&!field.dataset.anomalyManual){
    field.dataset.anomalyManual="1";saveBaseline(field,baselines.has(field)?baselines.get(field):GEN[field.id]?.trim());

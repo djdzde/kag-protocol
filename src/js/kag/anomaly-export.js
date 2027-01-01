@@ -11,14 +11,19 @@ const ClinicalExport=(()=>{
   const route=post.length||rpo?$$("main .srow:not(.hid) .ent,main .srow:not(.hid) .bifb,#evts .evt").map(e=>[e.dataset.seq,e.closest(".srow")?.dataset.k,e.dataset.bfPickRole||"",e.dataset.bfSideConfirmed||"",...$$("input,select",e).map(f=>f.type==="checkbox"?f.checked:f.value)]):[];
   return JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent"),GpTimiInputs().map(x=>[x.id,x.grade]),post,route,rpo])};
  const anatomyGuarded=()=>KAGAnatomy.hasRecords()||pendingActualOstium();
- const guarded=()=>anatomyGuarded()||GpTimiInputs().length>0||bifPostPending().length>0||PostOcclusion.pending();
- let proof=null,staged=null,generation=0,signature=null,legacy={occ:[],pciOnly:false,combined:false};
+ const retainedObservation=id=>field(id)?.dataset.d&&field(id)?.dataset.rpoManualObservation;
+ const guarded=()=>anatomyGuarded()||GpTimiInputs().length>0||bifPostPending().length>0||PostOcclusion.pending()||!!retainedObservation("o2");
+ let proof=null,staged=null,displayedRpo=[],generation=0,signature=null,legacy={occ:[],pciOnly:false,combined:false};
  function start(){staged=null;proof=null}
  function stage(data,occ,pciOnly,combined){
   staged=data&&{...data,scope:scope()};
   legacy={occ,pciOnly,combined};
  }
  function finish(success){
+  // The actual displayed observation can be retained in a manually edited
+  // PCI text even if a later render is unverified. This records provenance,
+  // not export permission (only the successful current proof permits it).
+  displayedRpo=(staged?.rpo||[]).filter(e=>["stenosis","morphology","partial","medina-low","medina-high"].includes(e.status)).map(e=>e.identity).sort();
   proof=success?staged:null;staged=null;
   const next=guarded()?JSON.stringify([scope(),proof,ids.map(id=>GEN[id])]):null;
   // Incidental redraws such as focus changes are not a new export revision.
@@ -58,6 +63,20 @@ const ClinicalExport=(()=>{
    return problem?[problem]:[];
   });
  }
+ // Only the actual PCI text receives observation provenance. An ordinary
+ // manual field, or manual text authored before any emitted RPO, has none.
+ function manualObservationProvenance(id){return id==="o2"&&displayedRpo.length?JSON.stringify(displayedRpo):""}
+ function retainedObservationIssue(id){
+  const marked=retainedObservation(id);if(!marked)return null;
+  let wanted=[];try{wanted=JSON.parse(marked)}catch(_){}
+  const verified=!!(PostOcclusion.pending()&&proof?.valid&&proof.procedure&&!proof.routeIssue&&proof.scope===scope());
+  const actual=verified?proof.rpo?.filter(e=>e.complete&&["stenosis","morphology"].includes(e.status)).map(e=>e.identity)||[]:[];
+  if(Array.isArray(wanted)&&wanted.length&&wanted.every(x=>actual.includes(x)))return null;
+  // "Keep" after clearing the whole draft is not clinical source proof.
+  // The old manual output must be regenerated or its own valid source
+  // restored (including Undo), never silently rebound to a replacement.
+  return {manualField:id,message:"Ручной текст ЧКВ сохранён для прежнего наблюдения РПО. Восстановите РПО или соберите текст заново."};
+ }
  function generatedDiagnosticDependent(id){
   if(!diagnostic(id))return false;
   // References are evidence of the last generated text, even if a later
@@ -80,6 +99,7 @@ const ClinicalExport=(()=>{
   return id==="o1"?PZ("intro"):PZ("cz");
  }
  function rpoWarning(id,message){
+  const retained=retainedObservationIssue(id);if(retained?.message===message)return retained;
   if(!rpoDependent(id))return null;
   return rpoIssues().find(x=>x.message===message)||null;
  }
@@ -105,6 +125,7 @@ const ClinicalExport=(()=>{
    if(OwnText.blocked(id))return own;
    if(!f?.value.trim())return "В этом поле нет текста для копирования.";
   }
+  const retained=retainedObservationIssue(id);if(retained)return retained.message;
   if(!protect)return needsReview?review:historical(id,native);
   if(!proof||proof.scope!==scope()||!proof.valid)return unverified;
   if(isDiag&&mode!=="separate")return onlyDiagnostic;
@@ -151,5 +172,5 @@ const ClinicalExport=(()=>{
   event.preventDefault();event.stopImmediatePropagation();
  }
  for(const evt of ["copy","cut","dragstart"])document.addEventListener(evt,guardSelection,true);
- return {ids,start,stage,finish,reason,rpoIssues,rpoWarning,generatedDiagnosticDependent,generation:()=>generation,guarded};
+ return {ids,start,stage,finish,reason,rpoIssues,rpoWarning,generatedDiagnosticDependent,manualObservationProvenance,retainedObservationIssue,generation:()=>generation,guarded};
 })();
