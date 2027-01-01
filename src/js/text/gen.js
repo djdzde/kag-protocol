@@ -1121,14 +1121,23 @@ const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return
      // A shared physical BK can cover two independently confirmed old
      // implants. Keep each actually measured target explicit, rather than
      // promising one old stent across two different owners.
-     const owners=new Map(),native=[];
+     const hasObserved=x.ix.some(i=>{const f=observedAt(x.k,i);return f?.kind==="rs"&&f.oldImplant});
+     if(!hasObserved)return ["рестеноза в стенте "+label(x)];
+     const initial=R(row(x.k)),knownPlural=oldStentPlural(initial),owners=new Map(),native=[];
      for(const i of x.ix){
-      const f=observedAt(x.k,i),id=f?.kind==="rs"&&f.oldImplant;
+      const f=observedAt(x.k,i),observedId=f?.kind==="rs"&&f.oldImplant;
+      // An already assessed native restenosis need not be entered again
+      // after the source just to identify its explicitly recorded older
+      // implant. Use the same known owner invariant as rpoOldObservations;
+      // never merge it into a distinct discovered owner. Unknown native
+      // identity stays a separate existing target, not a guessed owner.
+      const knownId=initial.stn&&initial.rs&&initial.ss[i]?(knownPlural?"known:"+i:"known:one"):null;
+      const id=observedId||knownId;
       if(!id){native.push(i);continue}
       if(!owners.has(id))owners.set(id,[]);owners.get(id).push(i);
      }
-     if(owners.size<2)return ["рестеноза в стенте "+label(x)];
      const parts=[...owners.values(),...(native.length?[native]:[])].sort((a,b)=>a[0]-b[0]);
+     if(parts.length<2)return ["рестеноза в стенте "+label(x)];
      return parts.map(ix=>"рестеноза в стенте "+label({k:x.k,ix}));
     }));
     if(type==="oc")return j(ss.map(x=>"зоны окклюзии "+label(x)));
