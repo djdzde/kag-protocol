@@ -102,11 +102,11 @@ const OwnText=(()=>{
  // select text and its notes together, cut is non-destructively blocked in
  // fields containing notes (placed or unresolved). Ordinary cut is unchanged.
  document.addEventListener("cut",event=>{
-  const id=event.target?.id;if(valid(id)&&(list(id).length||quickProvisionalCopyBlocked(id)))event.preventDefault();
+  const id=event.target?.id;if(valid(id)&&(list(id).length||quickProvisionalCopyBlocked(id)||PostOcclusion.pending()&&ClinicalExport.reason(id,{native:true})))event.preventDefault();
  });
  document.addEventListener("copy",event=>{
   const field=event.target,id=field?.id;if(!valid(id))return;
-  if(quickProvisionalCopyBlocked(id)){event.preventDefault();return}
+  if(quickProvisionalCopyBlocked(id)||PostOcclusion.pending()&&ClinicalExport.reason(id,{native:true})){event.preventDefault();return}
   const items=list(id),composed=copyValue(id);
   if(composed===null){event.preventDefault();return}
   if(field.selectionStart!==0||field.selectionEnd!==field.value.length)return;

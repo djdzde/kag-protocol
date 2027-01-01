@@ -293,33 +293,142 @@ const PostOcclusion=(()=>{
   $(".rpo-draft",section).dataset.needsSource=String(need);
   status(section,wrap.dataset.rpoArtery,d,need);
  }
- function status(section,k,d,need){
-  const name=ag(k)?.n??k,shown=preview.get(k);
-  const facts=sources.get(k),kind=d?.source.kind;
-  let sourceIssue="";
-  if(facts&&!facts.slot){
-   if(kind==="ta"||kind==="micro"&&d.source.position==="ta"){
-    if(d.source.ref&&!facts.choices.some(x=>x.ref===d.source.ref))sourceIssue="Выбранная тромбаспирация "+name+" больше не подходит. Укажите другой этап визуализации.";
-    else if(facts.choices.length)sourceIssue="Укажите конкретную тромбаспирацию "+name+".";
-    else if(facts.reconfirm)sourceIssue="Подтвердите TIMI после тромбаспирации для текущей локализации "+name+".";
-    else sourceIssue=kind==="ta"?"Нет подходящей тромбаспирации с указанным TIMI I–III.":"Нет подходящей тромбаспирации на этом этапе.";
-   }else if(kind==="dilation"){
-    sourceIssue=d.source.ref&&(d.source.lost||!facts.choices.some(x=>x.ref===d.source.ref))?
-     "Выбранный БК больше не соответствует локализации окклюзии "+name+" или этапу вмешательства. Укажите другой БК.":
-     facts.choices.length?"Укажите конкретный БК дилатации "+name+".":"Нет подходящего БК после отрицательного бужирования и до имплантации стента.";
-   }else if(kind==="micro")sourceIssue="Этот этап введения микрокатетера пока не подтверждён.";
+ // The status text is informative only. ClinicalExport independently
+ // requires the proof of the actual emitted observation for every draft.
+ function sourceProblem(k,d,need,facts=sources.get(k)){
+  const name=ag(k)?.n??k,kind=d?.source.kind;
+  const source="[data-rpo-action=source]:not(:disabled)";
+  const issue=(message,selector=source,extra={})=>({k,message,selector,...extra});
+  if(need||d?.anchor.mode==="failed"&&!kind&&spans(d))return issue("Укажите этап визуализации русла "+name+".");
+  if(d?.anchor.mode!=="failed"||!kind||facts?.slot)return null;
+  if(kind==="ta"||kind==="micro"&&d.source.position==="ta"){
+   const choices=facts?.choices??[],selector=".rpo-ta-choice button:not(:disabled)";
+   if(d.source.ref&&!choices.some(x=>x.ref===d.source.ref))return issue("Выбранная тромбаспирация "+name+" больше не подходит. Укажите другой этап визуализации.",choices.length?selector:source);
+   if(choices.length)return issue("Укажите конкретную тромбаспирацию "+name+".",selector);
+   if(facts?.reconfirm)return issue("Подтвердите TIMI после тромбаспирации для текущей локализации "+name+".",source,{event:"ta-"+k});
+   const ta=(window.EVL||[]).filter(x=>x.t==="ta"&&x.k===k),event=ta.length===1?ta[0].id:null;
+   return issue(kind==="ta"?"Нет подходящей тромбаспирации с указанным TIMI I–III: "+name+".":"Нет подходящей тромбаспирации на этом этапе: "+name+".",source,{event});
   }
-  const value=need?"Укажите этап визуализации русла "+name+".":sourceIssue||(!spans(d)?
-   "Источник выбран. Находки не заполнены.":shown==="stenosis"?
-   "Стенозы добавлены в предпросмотр ЧКВ. Копирование недоступно.":shown==="morphology"?
-   "Находки добавлены в предпросмотр ЧКВ. Копирование недоступно.":shown==="medina-low"?
+  if(kind==="dilation"){
+   const choices=facts?.choices??[],selector=choices.length?".rpo-dilation-choice button:not(:disabled)":source;
+   return issue(d.source.ref&&(d.source.lost||!choices.some(x=>x.ref===d.source.ref))?
+    "Выбранный БК больше не соответствует локализации окклюзии "+name+" или этапу вмешательства. Укажите другой БК.":
+    choices.length?"Укажите конкретный БК дилатации "+name+".":"Нет подходящего БК после отрицательного бужирования и до имплантации стента: "+name+".",selector);
+  }
+  if(kind==="micro")return issue("Этот этап введения микрокатетера пока не подтверждён: "+name+".",".rpo-position button:not(:disabled)");
+  return issue("Укажите этап визуализации русла "+name+".");
+ }
+ // Select the actual field responsible for a partial observation. This
+ // diagnosis of the error is only navigation; it is NOT used to grant
+ // export. Accepted clinical validation/formatting stays in the renderer.
+ function observationProblem(d,shown){
+  const k=d.anchor.artery,name=ag(k)?.n??k,s=state(k),end=d.anchor.occluded.lastIndexOf(true);
+  const issue=(message,selector,detail="")=>({k,message:name+": "+message,selector,detail});
+  const first=(a,fn)=>a.findIndex(fn),pct=(v)=>rpoMeasuredOrigin(v);
+  if(s?.bg==="+"&&$( '.srow[data-k="'+k+'"] .bp')?.value.trim()&&!s.percent)return issue("уточните процент стеноза после бужирования.",".bp");
+  if(d.originPercent&&!pct(d.originPercent))return issue("уточните процент стеноза в зоне окклюзии.","[data-rpo-occluded]");
+  let i=first(d.percent,(v,j)=>v&&(!pct(v)||j<=end));
+  if(i>=0)return issue("уточните процент стеноза: "+thirdName[i]+".",'[data-rpo-segment="'+i+'"]' );
+  const old=rpoKnownOld(k);
+  if((d.old.some(Boolean)||d.restenosis.some(Boolean))&&(d.oldLost||d.oldAnchor!==old.signature))return issue("проверьте сведения о ранее установленном стенте. Прежняя оценка не перенесена.",".rpo-old-conflict button","old");
+  i=first(d.restenosis,(v,j)=>v&&(!pct(v)||j<=end||!old.mask[j]&&!d.old[j]));
+  if(i>=0)return issue("уточните рестеноз: "+thirdName[i]+".",'[data-rpo-restenosis="'+i+'"], [data-rpo-action=old][data-value="'+i+'"]' ,"old");
+  if(d.oldSingle&&!d.old.some(Boolean)||d.oldSingle&&rpoGroups(rpoMask(d.old,end)).length!==1)return issue("уточните локализацию ранее установленного стента.","[data-rpo-action=old-single], [data-rpo-action=old]:not(:disabled)","old");
+  for(const key of ["diam","tort"]){
+   const sites=d[key+"Sites"],label=key==="diam"?"диаметр":"извитость";
+   if(d[key]&&!sites.some((v,j)=>v&&j>end)||sites.some((v,j)=>v&&j<=end))return issue("укажите локализацию: "+label+".","[data-rpo-action="+key+"-site]:not(:disabled)",key);
+   if(!d[key]&&sites.some(Boolean))return issue("укажите "+label+".","[data-rpo-action="+key+"]:not(:disabled)",key);
+  }
+  if(d.aneDiameter&&!rpoDiameterValue(d.aneDiameter))return issue("уточните диаметр аневризмы.","[data-rpo-morph=aneDiameter]","more");
+  if(d.ectDiameter&&!rpoDiameterValue(d.ectDiameter))return issue("уточните диаметр эктазии.","[data-rpo-morph=ectDiameter]","more");
+  i=first(d.thrombusPercent,(v,j)=>v&&(!pct(v)||!d.findings.thrombus[j]||j<=end));
+  if(i>=0)return issue("уточните сужение тромбом: "+thirdName[i]+".",'[data-rpo-thrombus-percent="'+i+'"], [data-rpo-action=finding][data-kind=thrombus][data-value="'+i+'"]' ,"more");
+  if(d.ttg&&(!/^[1-4]$/.test(d.ttg)||!d.findings.thrombus.some(Boolean)))return issue("уточните пристеночный тромбоз и TTG.","[data-rpo-morph=ttg], [data-rpo-action=finding][data-kind=thrombus]:not(:disabled)","more");
+  if(d.aneThrombus&&d.findings.ane.some((v,j)=>v&&d.findings.thrombus[j]&&(d.ttg||d.thrombusPercent[j])))return issue("уточните, относится ли оценка тромбоза к аневризме.","[data-rpo-morph=ttg], [data-rpo-action=ane-thrombus]","more");
+  if(d.bif.active){
+   if(shown==="medina-low")return issue("первый бит Medina 1 требует стеноза не менее 50%. Измеренный стеноз сохранён, код не учтён.","[data-rpo-morph=medina]","more");
+   if(shown==="medina-high")return issue("нулевые главные биты Medina не соответствуют указанному стенозу ≥50%. Измеренный стеноз сохранён, код не учтён.","[data-rpo-morph=medina]","more");
+   const q=d.bif,site=/^[0-2]$/.test(q.site)?+q.site:-1;
+   if(site<=end||(["tr","pka"].includes(k)&&site!==2))return issue("укажите локализацию бифуркации.","[data-rpo-action=bif-site]:not(:disabled)","more");
+   if(q.lost||!rpoForkOptions(k).some(x=>x.value===q.branch&&x.signature===q.signature))return issue("уточните ветвь бифуркации.","[data-rpo-branch], [data-rpo-action=bif]","more");
+   if(q.code&&(!/^[01]{3}$/.test(q.code)||q.code==="000"))return issue("уточните код Medina.","[data-rpo-morph=medina]","more");
+   if(!d.percent[site]&&!d.restenosis[site]&&shown==="partial")return issue("укажите измеренный стеноз бифуркации.",'[data-rpo-segment="'+site+'"]' );
+  }
+  for(const ix of lkG({lk:d.links})){
+   const linked=ix.length>1,measured=ix.some(j=>j>end&&pct(d.percent[j])||j===end&&(s?.percent||pct(d.originPercent)));
+   if(linked&&!measured){const site=ix.find(j=>j>end);return issue("укажите измеренный стеноз на отмеченном протяжении.",'[data-rpo-segment="'+site+'"]' )}
+  }
+  if(d.multiple&&shown==="partial")return issue("уточните множественные участки стеноза.","[data-rpo-action=multiple]");
+  if(d.originPercent&&d.source.kind==="micro")return issue("уточните способ наблюдения исходной зоны окклюзии.","[data-rpo-action=source][aria-pressed=true]");
+  return issue("проверьте неучтённые находки русла за окклюзией.","[data-rpo-segment]:not(:disabled):not([readonly]), [data-rpo-action=details]");
+ }
+ function issueFor(d,verified,contradiction=null){
+  const k=d.anchor.artery,name=ag(k)?.n??k;
+  if(verified&&contradiction?.sites.length){
+   const {i,grade}=contradiction.sites[0];
+   return {k,message:"Проверьте описание ранее установленного стента: "+BNm(k)+", "+thirdName[i]+". В КАГ указано отсутствие рестеноза, в ЧКВ выявлен рестеноз до "+RNGF(grade)+"%.",selector:".rs",diagnostic:true,diagnosticFields:contradiction.fields};
+  }
+  if(d.conflict)return {k,message:"Изменилась локализация или способ наблюдения: "+name+". Уточните данные РПО.",selector:".rpo-conflict button",conflict:true};
+  if(verified)return null;
+  const source=sourceProblem(k,d,false);
+  if(source)return source;
+  const shown=preview.get(k);
+  if(["partial","medina-low","medina-high"].includes(shown)||!shown)return observationProblem(d,shown);
+  return {k,message:"Не подтверждено включение РПО "+name+" в текущий протокол ЧКВ. Проверьте этап наблюдения.",selector:d.anchor.mode==="failed"?"[data-rpo-action=source][aria-pressed=true]":".bp, [data-rpo-segment]:not(:disabled):not([readonly])"};
+ }
+ function status(section,k,d,need){
+  const shown=preview.get(k),source=sourceProblem(k,d,need);
+  const value=!spans(d)?"Источник выбран. Находки не заполнены.":(source?.message|| (shown==="stenosis"?
+   "Стенозы добавлены в описание ЧКВ.":shown==="morphology"?
+   "Находки добавлены в описание ЧКВ.":shown==="medina-low"?
    "Предпросмотр ЧКВ неполный: первый бит Medina 1 требует стеноза не менее 50%. Измеренный стеноз сохранён, код не учтён. Копирование недоступно.":shown==="medina-high"?
    "Предпросмотр ЧКВ неполный: нулевые главные биты Medina не соответствуют указанному стенозу ≥50%. Измеренный стеноз сохранён, код не учтён. Копирование недоступно.":shown==="partial"?
    "Предпросмотр ЧКВ неполный: показаны подтверждённые находки, остальные отметки не учтены. Копирование недоступно.":
-   "Данные РПО пока не включены в предпросмотр ЧКВ.");
+   "Данные РПО пока не включены в предпросмотр ЧКВ."));
   const pane=$(".rpo-draft",section);
-  pane.dataset.needsSource=String(need||!!sourceIssue&&spans(d));
+  pane.dataset.needsSource=String(need||!!source&&spans(d));
   const e=$(".rpo-status",section);if(e.textContent!==value)e.textContent=value;
+ }
+ function reveal(problem){
+  if(!problem)return false;
+  const k=problem.k,sr=$('.srow[data-k="'+k+'"]'),wrap=sr&&$(".rpo-wrap",sr),d=wrap&&read(wrap),s=state(k);
+  if(TAB==="out")setTab("in");
+  const visible=e=>e&&e.getClientRects().length&&!e.disabled;
+  const choose=(root,sel)=>root&&sel?$$(sel,root).find(visible):null;
+  let target=null;
+  if(problem.diagnostic){
+   const r=row(k);
+   if(r&&!r.hidden&&!r.classList.contains("hid")){
+    target=choose(r,problem.selector);
+    if(!target&&$(".mo",r)){$(".mo",r).click();target=choose(r,problem.selector)}
+   }
+  }else if(wrap&&s&&d&&same(s.anchor,d.anchor)&&!problem.conflict){
+   wrap.dataset.open="1";
+   if(problem.detail)wrap.dataset.detail=problem.detail;
+   update(wrap,s,d);
+   target=choose(sr,problem.selector)||choose(sr,".rpo-toggle");
+  }else if(wrap)target=choose(wrap,".rpo-conflict button");
+  if(!target){
+   const r=row(k);
+   if(!on("stent"))target=$("#stent");
+   else if(!on("oks"))target=$("#oks");
+   else if(r&&!r.hidden&&!r.classList.contains("hid")){
+    const oc=$(".occ",r);
+    if(!visible(oc) && $(".mo",r))$(".mo",r).click();
+    target=visible(oc)?oc:choose(r,".mo, .oc, .v");
+   }else if(KAGAnatomy.hasRecords())target=$("#kag-anomaly-toggle");
+   else target=choose(sr,".bug, .rpo-toggle")||$("#stent");
+  }
+  if(problem.event&&typeof EVPOP==="function"&&(window.EVL||[]).some(e=>e.id===problem.event)){
+   const pill=$('#stline .mb.ev[data-seq="v-'+problem.event+'"]');
+   if(visible(pill)){pill.scrollIntoView({block:"center"});EVPOP(problem.event);target=choose($("#evpop"),"[data-ptat].on, [data-nk=tat].on, [data-ptat='2'], [data-nk=tat][data-nv='2']")||target}
+  }
+  if(!visible(target))return false;
+  const focus=target.matches("input[data-rpo-link]")?target.closest("label"):target;
+  focus?.scrollIntoView({block:"center"});
+  target.focus({preventScroll:true});
+  focus?.classList.add("wfl");setTimeout(()=>focus?.classList.remove("wfl"),1600);
+  return true;
  }
  function showPreview(applied,observed){
   preview=applied;sources=observed;
@@ -480,7 +589,14 @@ const PostOcclusion=(()=>{
   return JSON.stringify($$(".tao,.ptat,#evts .evt[data-t=ta] .tat").map(
    e=>[e.dataset.rpoTaUid||"",e.dataset.rpoStale||""]));
  }
- return {sync,snapshot,clear,showPreview,historySignature,hasDraft:()=>$$(".rpo-state").some(e=>e.value!==""),
+ function exportScope(){
+  return snapshot().filter(spans).map(d=>{
+   const k=d.anchor.artery,sr=$('.srow[data-k="'+k+'"]'),site=state(k);
+   const fields=sr?[".bug",".bp",".thr2",".tao",".ptat",".ptae"].map(q=>{const e=$(q,sr);return [q,e?.value??null,e?.dataset.rpoTaUid||"",e?.dataset.rpoStale||""]}):[];
+   return {d,site,fields,old:rpoKnownOld(k).signature,fork:rpoForkOptions(k).map(x=>[x.value,x.signature]),primary:rpoPrimaryTaSite(k)};
+  });
+ }
+ return {sync,snapshot,clear,showPreview,historySignature,issueFor,reveal,exportScope,hasDraft:()=>$$(".rpo-state").some(e=>e.value!==""),
   pending:()=>$$(".rpo-wrap").some(w=>spans(read(w))),
   notice:"В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно."};
 })();

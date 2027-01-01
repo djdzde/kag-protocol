@@ -82,7 +82,7 @@ document.addEventListener("change",event=>{
  finishCellEdit();
 },true);
 document.addEventListener("focusout",event=>{if(cellEdit?.field===event.target)finishCellEdit()},true);
-document.addEventListener("copy",event=>{
+function finishRpoCellCopy(event){
  if(cellEdit?.field!==event.target)return;
  const {field,token,right}=cellEdit,a=field.selectionStart,b=field.selectionEnd;
  const end=field.value.length-right.length;
@@ -92,7 +92,8 @@ document.addEventListener("copy",event=>{
   const pos=i=>i<=token.from?i:i>=end?i+fresh.to-end:Math.min(fresh.to,fresh.from+i-token.from);
   field.setSelectionRange(pos(a),pos(b));
  }
-},true);
+}
+document.addEventListener("copy",finishRpoCellCopy,true);
 document.addEventListener("input",e=>{if(e.target&&e.target.id=="o2"){const w=e.target.parentNode,l=w&&w.querySelector&&w.querySelector(".sgl");if(l)l.remove();e.target.classList.remove("sgon")}},true);
 document.addEventListener("change",event=>{
  const field=event.target;

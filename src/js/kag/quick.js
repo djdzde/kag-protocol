@@ -148,8 +148,14 @@ const manualTextReview=(()=>{
    const field=$("#"+id);
    const generated=GEN[id]?.trim();
    if(!field.dataset.d){
-    delete field.dataset.anomalyManual;delete field.dataset.anomalyManualBaseline;baselines.delete(field);
+    delete field.dataset.anomalyManual;delete field.dataset.anomalyManualBaseline;delete field.dataset.rpoManualDependent;baselines.delete(field);
    }else{
+    // An exact regenerated independent value is the only automatic proof
+    // that a manual diagnostic reference was removed. "Keep" is not this.
+    if(generated===field.value.trim()){
+     if(ClinicalExport.generatedDiagnosticDependent(id))field.dataset.rpoManualDependent="1";
+     else delete field.dataset.rpoManualDependent;
+    }
     if(ClinicalExport.guarded())field.dataset.anomalyManual="1";
     if(field.dataset.anomalyManual){
      if(generated===field.value.trim())saveBaseline(field,generated);
@@ -183,6 +189,7 @@ const manualTextReview=(()=>{
  }
 
  function edited(field){
+  if(field.dataset.d&&ClinicalExport.generatedDiagnosticDependent(field.id))field.dataset.rpoManualDependent="1";
   if(field.dataset.d&&ClinicalExport.guarded()&&!field.dataset.anomalyManual){
    field.dataset.anomalyManual="1";saveBaseline(field,baselines.has(field)?baselines.get(field):GEN[field.id]?.trim());
   }

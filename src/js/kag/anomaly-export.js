@@ -5,11 +5,11 @@ const ClinicalExport=(()=>{
  const diagnostic=id=>id==="o1"||id==="o3";
  const field=id=>$("#"+id);
  const diagnosisMode=()=>on("stent")&&on("st2")?(on("nkg")?"pci":"combined"):"separate";
- const scope=()=>{const post=bifPostPending();
+ const scope=()=>{const post=bifPostPending(),rpo=PostOcclusion.pending()?PostOcclusion.exportScope():null;
   // Only for the new clinical pathway: include physical ownership, actual
   // route/role, selected overlap and the inputs which determine stage order.
-  const route=post.length?$$("main .srow:not(.hid) .ent,main .srow:not(.hid) .bifb,#evts .evt").map(e=>[e.dataset.seq,e.closest(".srow")?.dataset.k,e.dataset.bfPickRole||"",e.dataset.bfSideConfirmed||"",...$$("input,select",e).map(f=>f.type==="checkbox"?f.checked:f.value)]):[];
-  return JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent"),GpTimiInputs().map(x=>[x.id,x.grade]),post,route,PostOcclusion.pending()?PostOcclusion.snapshot():null])};
+  const route=post.length||rpo?$$("main .srow:not(.hid) .ent,main .srow:not(.hid) .bifb,#evts .evt").map(e=>[e.dataset.seq,e.closest(".srow")?.dataset.k,e.dataset.bfPickRole||"",e.dataset.bfSideConfirmed||"",...$$("input,select",e).map(f=>f.type==="checkbox"?f.checked:f.value)]):[];
+  return JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent"),GpTimiInputs().map(x=>[x.id,x.grade]),post,route,rpo])};
  const anatomyGuarded=()=>KAGAnatomy.hasRecords()||pendingActualOstium();
  const guarded=()=>anatomyGuarded()||GpTimiInputs().length>0||bifPostPending().length>0||PostOcclusion.pending();
  let proof=null,staged=null,generation=0,signature=null,legacy={occ:[],pciOnly:false,combined:false};
@@ -43,16 +43,67 @@ const ClinicalExport=(()=>{
  const own="Уточните привязку вставок «Свой текст» в этом поле.";
  const onlyDiagnostic="Переключите режим на «Два протокола», чтобы скопировать отдельно КАГ или заключение.";
  const missingDiag=e=>e?.closest?.("#arts .row")||e===field("dom")||e?.querySelector?.("#frk,#mrk");
+ // A retained draft remains guarded even when resolved. The new permission
+ // is conditional on the actual successful final generator pass, current
+ // physical source/site identity, and every meaningful observation.
+ function rpoIssues(){
+  if(!PostOcclusion.pending())return [];
+  const verified=!!(proof?.valid&&proof.procedure&&!proof.routeIssue&&proof.scope===scope());
+  return PostOcclusion.snapshot().filter(rpoHasFindings).flatMap(d=>{
+   const e=proof?.rpo?.find(x=>x.k===d.anchor.artery),kind=d.anchor.mode==="success"?"bg":d.source.kind;
+   const complete=verified&&!d.conflict&&!!(e?.complete&&["stenosis","morphology"].includes(e.status)&&
+    e.anchor===JSON.stringify(d.anchor)&&e.kind===kind&&
+    (kind==="bg"||e.position===(d.source.position||"")&&e.ref===(d.source.ref??null)));
+   const problem=PostOcclusion.issueFor(d,complete,complete?e.contradiction:null);
+   return problem?[problem]:[];
+  });
+ }
+ function generatedDiagnosticDependent(id){
+  if(!diagnostic(id))return false;
+  // References are evidence of the last generated text, even if a later
+  // preference or route has changed. Only an absent generator proof needs
+  // the conservative live preference fallback.
+  return proof?proof.pciReferences.includes(id):on("stent")&&(id==="o1"?PZ("intro"):PZ("cz"));
+ }
+ function rpoDependent(id,mode=diagnosisMode()){
+  if(!PostOcclusion.pending())return false;
+  if(!diagnostic(id)||mode!=="separate")return true;
+  // Keeping an older manually edited diagnostic text does not remove its
+  // actual prior PCI reference when the generated preference is toggled off.
+  if(field(id)?.dataset.d&&field(id)?.dataset.rpoManualDependent)return true;
+  if(rpoIssues().some(x=>x.diagnosticFields?.includes(id)))return true;
+  // A diagnostic field containing a reference to the intervention is not
+  // independent. With stale or missing proof conservatively use the live
+  // preferences; actual generated references take precedence on a proof.
+  if(!on("stent"))return false;
+  if(proof&&proof.scope===scope())return proof.pciReferences.includes(id);
+  return id==="o1"?PZ("intro"):PZ("cz");
+ }
+ function rpoWarning(id,message){
+  if(!rpoDependent(id))return null;
+  return rpoIssues().find(x=>x.message===message)||null;
+ }
  function reason(id,{native=false}={}){
   if(!ids.includes(id))return unverified;
   const f=field(id),isDiag=diagnostic(id),mode=diagnosisMode(),combined=id==="o2"&&mode==="combined",postRows=bifPostPending(),postActive=postRows.length>0,postReference=postActive&&(!isDiag||mode!=="separate"||proof?.pciReferences?.includes(id)),protect=anatomyGuarded()||postReference;
-  if(PostOcclusion.pending()&&(!isDiag||mode!=="separate"))return PostOcclusion.notice;
+  const rpoReference=rpoDependent(id,mode);
   const needsReview=!!f?.dataset.anomalyManual&&f.classList.contains("manual-text-conflict");
   const pendingGp=GpTimiInputs().length&&(!proof||proof.scope!==scope()||!proof.gpPending||proof.gpPending.length);
   if(pendingGp&&(!isDiag||mode!=="separate"||proof?.pciReferences.includes(id)))return GP_TIMI_NOTICE;
   if(postReference){
    const expected=postRows.flatMap(([sq,data])=>[data.first,data.second].flatMap((r,i)=>r?.[0]?.trim()?[JSON.stringify([String(sq),i,r])]:[]));
    if(!proof||proof.scope!==scope()||!proof.postPending||proof.postPending.length||!proof.postApplied||expected.some(x=>!proof.postApplied.includes(x)))return BIF_POST_NOTICE;
+  }
+  if(rpoReference){
+   const problems=rpoIssues(),issue=problems.find(x=>x.diagnosticFields?.includes(id))||problems[0];if(issue)return issue.message;
+   // Re-use previously existing restrictions. RPO itself does not impose
+   // new global completeness rules on ordinary interventions. In the
+   // guarded RPO path the same earlier button rules also protect native
+   // clipboard actions, rather than permitting an alternate path.
+   if(isDiag&&mode!=="separate")return onlyDiagnostic;
+   const earlier=historical(id,false);if(earlier)return earlier;
+   if(OwnText.blocked(id))return own;
+   if(!f?.value.trim())return "В этом поле нет текста для копирования.";
   }
   if(!protect)return needsReview?review:historical(id,native);
   if(!proof||proof.scope!==scope()||!proof.valid)return unverified;
@@ -85,6 +136,11 @@ const ClinicalExport=(()=>{
  const sources=".out textarea:is(#o1,#o2,#o3,#o4,#o5,#o6),.out [data-own-content],.out [data-own-field],"+columns;
  const idOf=node=>node.id&&ids.includes(node.id)?node.id:node.dataset.ownContent||node.dataset.ownField||node.closest("[data-manual-text-field]")?.dataset.manualTextField;
  function guardSelection(event){
+  // The numeric-cell clipboard handler used to finish the edit after this
+  // capture listener. In the active RPO path commit it BEFORE assessing
+  // current proof and checking selected ranges; the later listener is then
+  // a no-op. No ordinary non-RPO ordering is changed.
+  if(PostOcclusion.pending()&&["copy","cut"].includes(event.type))finishRpoCellCopy(event);
   const strict=guarded()||ids.some(id=>field(id)?.dataset.anomalyManual);
   if(!strict)return;
   const near=event.target instanceof Element?event.target.closest(sources):null;
@@ -95,5 +151,5 @@ const ClinicalExport=(()=>{
   event.preventDefault();event.stopImmediatePropagation();
  }
  for(const evt of ["copy","cut","dragstart"])document.addEventListener(evt,guardSelection,true);
- return {ids,start,stage,finish,reason,generation:()=>generation,guarded};
+ return {ids,start,stage,finish,reason,rpoIssues,rpoWarning,generatedDiagnosticDependent,generation:()=>generation,guarded};
 })();

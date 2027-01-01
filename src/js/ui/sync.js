@@ -18,13 +18,23 @@ function syncClinicalCopy(){
   const message=ClinicalExport.reason(id),blocked=!!message;
   syncUiProp(b,"disabled",blocked);
   syncUiProp(note,"hidden",!blocked);
-  syncUiProp(note,"textContent",message);
+  const rpo=blocked&&ClinicalExport.rpoWarning(id,message);
+  if(rpo){
+   let link=$("[data-rpo-warning]",note);
+   if(!link){link=document.createElement("button");link.type="button";link.className="rpo-warning-link";link.dataset.rpoWarning=id;note.replaceChildren(link)}
+   syncUiProp(link,"textContent",message);
+  }else if(note.children.length||note.textContent!==message)note.textContent=message;
   if(blocked){
    if(b.getAttribute("aria-describedby")!==note.id)b.setAttribute("aria-describedby",note.id);
    if(b.classList.contains("cpd")){b.classList.remove("cpd");b.textContent=b.dataset.o||"Копировать"}
   }else if(b.hasAttribute("aria-describedby"))b.removeAttribute("aria-describedby");
  }
 }
+document.addEventListener("click",event=>{
+ const link=event.target.closest?.("[data-rpo-warning]");if(!link)return;
+ const id=link.dataset.rpoWarning,problem=ClinicalExport.rpoWarning(id,ClinicalExport.reason(id));
+ if(problem){event.preventDefault();PostOcclusion.reveal(problem)}
+});
 function syncBeforeText(){syncLeftMain();const restored=syncAnomalyOcclusions();syncAnomalyStemTransitions();$("#acc").dataset.accessSite=$("#acc").value;const right=$("#gRightTarget");if(right?.value&&!gRightTarget())right.value="";["L","R"].forEach(k=>{const a=document.getElementById("cal"+k),v=document.getElementById("cal"+k+"v");if(a&&v&&!a.checked&&v.checked)v.checked=false});{const a=document.getElementById("acc"),o=a&&a.selectedOptions[0];if(o&&a.title!==o.title)a.title=o.title}if(window.XPSYNC)XPSYNC();A.forEach(a=>{const r=row(a.k);if(!r)return;const g=RVG(a.k);if(g&&(!r.dataset.rv||restored?.has(a.k))){if(r.classList.contains("hid")&&!a.h){r.classList.remove("hid");r.dataset.rv=g}}else if(!g&&r.dataset.rv){const hd_=$$(".v",r).some(x=>x.value.trim()!=="")||[".occ",".stn",".unev",".nrm"].some(q=>$(q,r)&&$(q,r).checked)||!!$(`.srow[data-k=${a.k}] .ent`)||restored!==null&&anomalyDiagnosticEntered(r);if(!hd_&&!restored?.has(a.k))r.classList.add("hid");delete r.dataset.rv}});{const st_=on("stent"),pb=$("#pblk"),o5=$("#o5"),sx=$("#sexb");if(pb&&o5){const tw=o5.closest(".tw")||o5;if(tw.nextElementSibling!==pb)tw.after(pb);pb.hidden=!(st_&&!on("oks"))}if(sx){const rf=$('[data-rf="o2"]');if(st_&&rf){if(rf.previousElementSibling!==sx)rf.before(sx);sx.classList.add("inb")}else{const h=$("#o3").closest(".card").querySelector("h2");if(h&&sx.parentNode!==h)h.append(sx);sx.classList.remove("inb")}sx.classList.remove("inp");const m=on("male"),t=m?"пол: мужской — нажмите, чтобы выбрать женский":"пол: женский — нажмите, чтобы выбрать мужской";if(sx.title!==t)sx.title=t}}[["dv","dv2","dv3"],["vtk","vtk2","vtk3"],["zbv","zbv2","zbv3"]].forEach(F=>{const vs=F.filter(x=>row(x)&&vis(x)),r0=vs[0]&&row(vs[0]);F.forEach(x=>{const r=row(x);if(!r)return;let b=[...r.children].find(c=>c.classList.contains("fnl"));const want=vs.length>1&&r===r0;if(b)b.remove()})});["dv","vtk","zbv"].forEach(k=>{const n=BNm(k);[$(`#arts .row[data-k=${k}]:not(.grow)>.h>b`),$(`.srow[data-k=${k}]>.h>b`)].forEach(b=>{if(b&&b.textContent!==n)b.textContent=n})});{
  const numberedSources=new Set(A.filter(({k})=>/[23]$/.test(k)&&(vis(k)||$(".cabg",row(k))?.checked)).map(({k})=>k));
  $$(".row:not(.grow) .gsrc").forEach(q=>{
