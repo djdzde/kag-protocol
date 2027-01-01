@@ -9,8 +9,9 @@ function rpoBgGroups(d,bg,rawOrigin){
  return rpoStenosisGroups(d,bg==="+"?rawOrigin:"",d.originPercent!=="");
 }
 function rpoSourceGroups(d,kind){
- if(d?.anchor.mode!=="failed"||!["ta","micro"].includes(kind))return null;
- return rpoStenosisGroups(d,kind==="ta"?d.originPercent:"",kind!=="ta"&&d.originPercent!=="",kind==="ta");
+ if(d?.anchor.mode!=="failed"||!["ta","micro","dilation"].includes(kind))return null;
+ const origin=kind!=="micro";
+ return rpoStenosisGroups(d,origin?d.originPercent:"",!origin&&d.originPercent!=="",origin);
 }
 function rpoStenosisGroups(d,rawOrigin,unhandledOrigin,newOrigin=false){
  if(!rpoHasFindings(d)||d.conflict)return null;

@@ -45,14 +45,14 @@ function rpoTaRef(x,primaryEpoch){
 }
 function rpoSourcePlan(d,trace){
  const source=d.source,a=trace?.bg&&trace.wire?trace.ta:[],kind=source.kind;
- const choices=kind==="ta"?a.filter(e=>["1","2","3"].includes(e.grade)):kind==="micro"&&source.position==="ta"?a:[];
- const candidate=source.ref?choices.find(e=>e.ref===source.ref):
-  choices.length===1&&(kind==="micro"||["2","3"].includes(choices[0].grade))?choices[0]:null;
+ const choices=kind==="dilation"?(trace?.bg&&trace.wire?trace.dilation??[]:[]):kind==="ta"?a.filter(e=>["1","2","3"].includes(e.grade)):kind==="micro"&&source.position==="ta"?a:[];
+ const candidate=source.lost?null:source.ref?choices.find(e=>e.ref===source.ref):
+  choices.length===1&&(kind==="dilation"||kind==="micro"||["2","3"].includes(choices[0].grade))?choices[0]:null;
  const needsChoice=kind==="ta"&&candidate&&(candidate.grade==="1"&&!source.low||
-  choices.length>1&&!source.manual);
+  choices.length>1&&!source.manual)||kind==="dilation"&&candidate&&choices.length>1&&!source.manual;
  const picked=needsChoice?null:candidate;
  const positionOK=trace?.bg&&trace.wire;
- const slot=kind==="ta"?picked:kind==="micro"&&positionOK?
+ const slot=kind==="ta"||kind==="dilation"?picked:kind==="micro"&&positionOK?
   source.position==="ta"?picked:source.position==="wire"?trace.wire:trace.bg:null;
  return {choices,picked,slot,auto:!source.ref&&!!picked,wire:!!positionOK,bg:!!positionOK,ta:a.length>0,
   reconfirm:kind==="ta"&&a.some(e=>e.stale&&(!source.ref||e.ref===source.ref))};
@@ -79,6 +79,7 @@ const PostOcclusion=(()=>{
   '<div class="rpo-source" hidden><span>Русло визуализировано</span><span class="diameter-capsule" role="group" aria-label="Источник наблюдения">'+choices(sourceTypes)+'</span></div>'+
   '<div class="rpo-position" hidden><span>Порядок манипуляции</span><span class="diameter-capsule" role="group" aria-label="Когда введён микрокатетер">'+choices(sourcePositions)+'</span></div>'+
   '<div class="rpo-ta-choice" hidden><span>Тромбаспирация</span><span class="diameter-capsule" role="group" aria-label="Выбор тромбаспирации"></span></div>'+
+  '<div class="rpo-dilation-choice" hidden><span>Дилатация</span><span class="diameter-capsule" role="group" aria-label="Выбор БК дилатации"></span></div>'+
   '<b class="rpo-heading"></b>'+
   '<div class="rpo-observed"><span class="sgw rpo-capsule"><span class="sg"><span class="l rpo-ostium" title="Исходная локализация, только для чтения">устье</span>'+segments+'</span></span><span class="rpo-tools">'+controls.map(minor).join("")+'</span></div>'+
   mini("Диаметр","diam",[["small","менее 2 мм"],["about","около 2 мм"]])+
@@ -130,18 +131,19 @@ const PostOcclusion=(()=>{
  }
  const checkedAttr=(e,name,b)=>e.setAttribute(name,String(!!b));
  function sourceControls(section,d,facts){
-  const chooser=$(".rpo-ta-choice",section),group=$(".diameter-capsule",chooser);
+  const dilation=d?.source.kind==="dilation",chooser=$(dilation?".rpo-dilation-choice":".rpo-ta-choice",section),group=$(".diameter-capsule",chooser);
+  $(dilation?".rpo-ta-choice":".rpo-dilation-choice",section).hidden=true;
   const c=facts?.choices??[],picked=facts?.picked;
   const show=!!d&&(c.length>1||c.length===1&&!picked);
   chooser.hidden=!show;
   if(!show)return;
-  const sig=JSON.stringify(c.map(e=>[e.ref,e.grade,e.rank,e.site,e.ref===picked?.ref]));
+  const sig=JSON.stringify(c.map(e=>[e.ref,e.grade,e.rank,e.site,e.label,e.ref===picked?.ref]));
   if(group.dataset.rpoKey===sig)return;
   group.dataset.rpoKey=sig;
   group.replaceChildren(...c.map(e=>{
    const b=document.createElement("button"),grade=["0","I","II","III"][Number(e.grade)];
-   b.type="button";b.dataset.rpoAction="ta";b.dataset.value=e.ref;
-   b.textContent="ТА № "+e.rank+" · "+e.site+(e.grade&&grade?" · TIMI "+grade:"");
+   b.type="button";b.dataset.rpoAction=dilation?"dilation":"ta";b.dataset.value=e.ref;
+   b.textContent=dilation?e.label:"ТА № "+e.rank+" · "+e.site+(e.grade&&grade?" · TIMI "+grade:"");
    b.setAttribute("aria-pressed",String(e.ref===picked?.ref));return b;
   }));
  }
@@ -215,6 +217,10 @@ const PostOcclusion=(()=>{
     else if(facts.choices.length)sourceIssue="Укажите конкретную тромбаспирацию "+name+".";
     else if(facts.reconfirm)sourceIssue="Подтвердите TIMI после тромбаспирации для текущей локализации "+name+".";
     else sourceIssue=kind==="ta"?"Нет подходящей тромбаспирации с указанным TIMI I–III.":"Нет подходящей тромбаспирации на этом этапе.";
+   }else if(kind==="dilation"){
+    sourceIssue=d.source.ref&&(d.source.lost||!facts.choices.some(x=>x.ref===d.source.ref))?
+     "Выбранный БК больше не соответствует локализации окклюзии "+name+" или этапу вмешательства. Укажите другой БК.":
+     facts.choices.length?"Укажите конкретный БК дилатации "+name+".":"Нет подходящего БК дилатации до имплантации стента.";
    }else if(kind==="micro")sourceIssue="Этот этап введения микрокатетера пока не подтверждён.";
   }
   const value=need?"Укажите этап визуализации русла "+name+".":sourceIssue||(!spans(d)?
@@ -232,6 +238,9 @@ const PostOcclusion=(()=>{
    const k=w.dataset.rpoArtery,s=state(k),d=read(w),facts=sources.get(k);
    // Save an automatic choice once; a later similar TA never inherits it.
    // This is applied only on the real generation path, before Undo snapshots.
+   if(d?.source.kind==="dilation"&&d.source.ref&&!d.source.lost&&!facts?.choices.some(e=>e.ref===d.source.ref)){
+    d.source.lost=true;write(w,d);
+   }
    if(s&&d&&same(s.anchor,d.anchor)&&facts?.auto&&spans(d)){
     d.source.ref=facts.picked.ref;d.source.manual=false;write(w,d);
    }
@@ -296,6 +305,10 @@ const PostOcclusion=(()=>{
    const choice=sources.get(wrap.dataset.rpoArtery)?.choices.find(x=>x.ref===v);
    if(!choice||d.source.kind!=="ta"&&!(d.source.kind==="micro"&&d.source.position==="ta"))return;
    d.source.ref=v;d.source.manual=true;d.source.low=choice.grade==="1";
+  }else if(key==="dilation"){
+   const choice=sources.get(wrap.dataset.rpoArtery)?.choices.find(x=>x.ref===v);
+   if(!choice||d.source.kind!=="dilation")return;
+   d.source.ref=v;d.source.manual=true;delete d.source.lost;
   }else if(key==="old")d.old[+v]=!d.old[+v];
   else if(key==="finding"&&d.findings[finding])d.findings[finding][+v]=!d.findings[finding][+v];
   else if(key==="diam"||key==="tort")d[key]=d[key]===v?"":v;

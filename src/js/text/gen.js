@@ -79,7 +79,7 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections,
  FX.push(()=>WIREPROJECT(wirePrefs,wireBasins,wireText));
  AS=null;SEM=SEMB();
  const rpoDrafts=new Map((SEM.rpoDraft||[]).map(d=>[d.anchor.artery,d])),rpoPreview=new Map(),rpoSources=new Map();
- const rpoTrace=new Map([...rpoDrafts].filter(([,d])=>!d.conflict&&d.anchor.mode==="failed").map(([k])=>[k,{ta:[]}]));
+ const rpoTrace=new Map([...rpoDrafts].filter(([,d])=>!d.conflict&&d.anchor.mode==="failed").map(([k])=>[k,{ta:[],dilation:[]}]));
  FX.push(()=>PostOcclusion.showPreview(rpoPreview,rpoSources));
  const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&(M.focus!=="syn"||SYT===null)?SYT??"":sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hepDose=num(SEM.op.hep),hep=Number.isFinite(hepDose)&&hepDose>0?SEM.op.hep:"",EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
 const postCInputs=bifPostPending(),postCActive=postCInputs.length>0;
@@ -591,14 +591,26 @@ const spg=(ix,k)=>j(ix.map(i=>(k=="tr"?N3:N1)[i]))+SEGW(k,ix,"р"),acu=k=>{const
 const RPD=[],bifPre2Used=new Set(),bifPre2ByGroup=new Map();
 FX.push(()=>{window.PDL=RLZ(RPD);window.bifPre2Count=bifPre2Used.size});
 const pbOf=e=>e.brk&&e.brk.length&&e.brk[0].b?e.brk[0]:e;
-const preT=(M,S)=>preT1(S?.length?M.concat(S):M);
+const rpoDilationActive=()=>[...rpoDrafts.values()].some(d=>!d.conflict&&d.anchor.mode==="failed"&&d.source.kind==="dilation");
+const rpoPrePackets=new Map();
+function emitPre(entries,sys,owner=entries,pushEmpty=true){
+ const packets=rpoDilationActive()?[]:null,text=preT1(entries,packets);
+ if(!text&&!pushEmpty)return false;
+ ownPush(ownedDevices("pre",owner),text);
+ if(packets?.length&&text){
+  const cell=TAR.at(-1);rpoPrePackets.set(cell,packets);
+  for(const phase of packets)for(const chunk of phase)for(const item of chunk.items)
+   for(const app of item.apps)rpoDilationAt(sys,cell,app);
+ }
+ return !!text;
+}
 const pdNumber=value=>{
  const str=String(value||"").trim().replace(".",",");
  return /^\d+(?:,\d+)?$/.test(str)?String(Number(str.replace(",","."))).replace(".",","):str;
 };
 const pdSize=value=>{const size=pdNumber(d1(value));return /^\d+$/.test(size)?size+",0":size};
 
-function preT1(entries){
+function preT1(entries,packets=null){
  const all=entries.filter(e=>String(pbOf(e).b||"").trim());
  if(!all.length)return "";
  // Реканализированный участок описывается отдельно, даже при повторном применении того же БК.
@@ -607,10 +619,10 @@ function preT1(entries){
  const affected=new Set(recanalized.flatMap(e=>chronicOf(e).map(hit=>hit.k)));
  const other=all.filter(e=>!recanalized.includes(e)&&Object.keys(cvr(e)).some(k=>affected.has(k)));
  const phases=other.length?[recanalized,all.filter(e=>!recanalized.includes(e))]:[all];
- return phases.map((phase,i)=>describePrePhase(phase,other.length>0&&i===0,other.length>0&&i===1,i===0&&other.length?phases[1]:[])).join(" ");
+ return phases.map((phase,i)=>describePrePhase(phase,other.length>0&&i===0,other.length>0&&i===1,i===0&&other.length?phases[1]:[],packets)).join(" ");
 }
 
-function describePrePhase(all,onlyRecanalized,afterRecanalization,laterPhase=[]){
+function describePrePhase(all,onlyRecanalized,afterRecanalization,laterPhase=[],packets=null){
  // Лента хранит карточки этапа, а текст объединяет одинаковые БК внутри этапа.
  const primary=new Map(),pre2=new Map();
  for(const e of all){
@@ -629,9 +641,13 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization,laterPhase=[])
   // Two explicitly entered identical group balloons are one two-device action.
   // Keep the group key so participants share it, but neighboring stents/groups cannot absorb it.
   if((f===e||f.bfFailure)&&groups.has(bi)&&extra[0]===b&&extra[1]===steps[0][1])
-   return {e,steps:[{d:b,p:extra[1],key:JSON.stringify([b,extra[1],"bif2",bi]),twice:true}]};
+   return {e,steps:[{d:b,p:extra[1],key:JSON.stringify([b,extra[1],"bif2",bi]),twice:true,slots:[1,2]}]};
   if(extra)steps.push(extra);
-  return {e,steps:[...new Map(steps.map(([d,p])=>[JSON.stringify([d,p]),{d,p,key:JSON.stringify([d,p])}])).values()]};
+  const grouped=new Map();
+  steps.forEach(([d,p],i)=>{const key=JSON.stringify([d,p]),old=grouped.get(key);
+   if(old)old.slots.push(i+1);else grouped.set(key,{d,p,key,slots:[i+1]});
+  });
+  return {e,steps:[...grouped.values()]};
  };
  const pending=all.map(e=>{
   const f=pbOf(e),b=pdSize(f.b);
@@ -673,7 +689,30 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization,laterPhase=[])
   const step=(ordered.find(x=>!later.has(x.steps[0].key))||ordered[0]).steps[0];
   const batch=active.filter(x=>x.steps[0].key===step.key);
   const target=preTarget(batch.map(x=>x.e),onlyRecanalized,afterRecanalization,true,laterCoverage.get(step.key));
-  sequence.push({step,...target});
+  const applications=new Map();
+  if(packets)for(const x of batch.slice().sort((a,b)=>LK(a.e)-LK(b.e))){
+   const e=x.e,bi=inB(e),group=bi>=0?B[bi]:null,f=pbOf(e);
+   // One saved group BK is not duplicated by each of its participating cards.
+   const owner=group?"b"+group.el.dataset.seq:"s"+f.sq;
+   for(const slot of x.steps[0].slots||[1]){
+    const key=owner+":"+slot;
+    if(!applications.has(key))applications.set(key,{key,owner,slot,group,entries:[],step:x.steps[0]});
+    applications.get(key).entries.push(e);
+   }
+  }
+  const calc=entries=>preTarget(entries,onlyRecanalized,afterRecanalization,true,laterCoverage.get(step.key));
+  if(packets){
+   const whole=rpoSiteMap(target.rpoSite??target.site),saved=AS&&new Set(AS);
+   // Eligibility follows the actual narrated preparation, not the wider
+   // future implant route or the legacy kissing-source coordinates.
+   try{for(const app of applications.values()){
+    const own=calc(app.entries),site=rpoSiteMap(own.rpoSite??own.site);
+    app.sites=[...site].flatMap(([k,ix])=>{
+     const both=[...ix].filter(i=>whole.get(k)?.has(i));return both.length?[[k,both]]:[];
+    });
+   }}finally{if(saved){AS.clear();saved.forEach(v=>AS.add(v))}}
+  }
+  sequence.push({step,...target,apps:[...applications.values()],entries:batch.map(x=>x.e),calc});
   // Record only actual group participants in this structured predilatation
   // step. Even if the clinical phrase merges neighboring implants, their
   // balloons cannot become the source of another group's side kissing.
@@ -697,23 +736,80 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization,laterPhase=[])
 
   batch.forEach(x=>x.steps.shift());
  }
- const text=[];
+ const text=[],chunks=[];
  for(let i=0;i<sequence.length;i++){
   const current=sequence[i],next=sequence[i+1];
   const paired=next&&!current.step.twice&&!next.step.twice&&current.target===next.target&&current.site===next.site;
-  text.push(prePhrase(current.target,current.step,paired?next.step:null));
+  const abbrev=!AS||AS.has("БК"),line=prePhrase(current.target,current.step,paired?next.step:null);
+  text.push(line);
+  if(packets)chunks.push({items:paired?[current,next]:[current],line,abbrev});
   if(paired)i++;
  }
+ if(packets)packets.push(chunks);
  return text.join(" ");
 }
 
-function prePhrase(target,first,second){
+// Generate a selected split from its structured clinical steps, never by
+// matching already-rendered protocol text. The original grouping is kept in
+// all chunks untouched by an observation (including an observation after BK2).
+function rpoPreText(phases,observations){
+ const sideEffectsFree=fn=>{const before=AS&&new Set(AS);try{return fn()}finally{if(before){AS.clear();before.forEach(v=>AS.add(v))}}};
+ const renderChunk=c=>{
+  const apps=c.items.flatMap(item=>item.apps.map(app=>({item,app})));
+  const cuts=apps.flatMap((x,i)=>observations.has(x.app)?[i]:[]);
+  if(!cuts.length)return c.line;
+  const clauses=index=>observations.get(apps[index].app).join(" ");
+  // Legacy ordinary cards can collapse equal BK1/BK2 into a single
+  // device phrase. Do not retain that collapse in an active source chunk.
+  const repeatedOwners=item=>new Set(item.step.twice?[]:item.apps.filter(a=>a.slot===2&&item.apps.some(b=>b.owner===a.owner&&b.slot===1)).map(a=>a.owner));
+  if(cuts.length===1&&cuts[0]===apps.length-1&&!c.items.some(item=>repeatedOwners(item).size))return c.line+" "+clauses(cuts[0]);
+  const result=[];let start=0,abbrev=c.abbrev;
+  for(const end of [...cuts,...(cuts.at(-1)===apps.length-1?[]:[apps.length-1])]){
+   const pieces=[];
+   for(const x of apps.slice(start,end+1)){
+    let part=pieces.at(-1);
+    if(!part||part.item!==x.item){part={item:x.item,apps:[]};pieces.push(part)}
+    part.apps.push(x.app);
+   }
+   const seq=pieces.flatMap(({item,apps:use})=>{
+    const repeat=repeatedOwners(item);
+    if(!repeat.size&&use.length===item.apps.length)return [item];
+    // An ordinary duplicate owner gets its own two-device phrase if both
+    // applications precede this boundary. Do not describe another owner's
+    // identical neighbor as though its balloon had also been used twice.
+    const buckets=[];
+    for(const a of use){
+     const key=repeat.has(a.owner)?a.owner:"shared",last=buckets.at(-1);
+     if(last?.key===key)last.apps.push(a);else buckets.push({key,apps:[a]});
+    }
+    return buckets.map(({apps:part})=>{
+     const entries=[...new Set(part.flatMap(a=>a.entries))];
+     const target=sideEffectsFree(()=>item.calc(entries));
+     const twice=part.length===2&&part[0].owner===part[1].owner&&part[0].slot===1&&part[1].slot===2;
+     return {...target,step:{...item.step,twice}};
+    });
+   });
+   for(let j=0;j<seq.length;j++){
+    const cur=seq[j],next=seq[j+1],paired=next&&!cur.step.twice&&!next.step.twice&&cur.target===next.target&&cur.site===next.site;
+    result.push(prePhrase(cur.target,cur.step,paired?next.step:null,abbrev));abbrev=true;
+    if(paired)j++;
+   }
+   if(observations.has(apps[end].app))result.push(clauses(end));
+   start=end+1;
+  }
+  return result.join(" ");
+ };
+ return phases.map(phase=>phase.map(renderChunk).join(" ")).join(" ");
+}
+
+function prePhrase(target,first,second,forceAbbrev){
  if(first.twice){
-  const device=AS?.has("БК")||!AS?"Двумя БК":ab("БК","Двумя баллонными катетерами");
+  const device=forceAbbrev==null?(AS?.has("БК")||!AS?"Двумя БК":ab("БК","Двумя баллонными катетерами")):forceAbbrev?"Двумя БК":"Двумя баллонными катетерами (БК)";
   return `${device} ${first.d} мм последовательно выполнена предилатация ${target}${first.p?" давлением "+first.p+" атм":""}.`;
  }
  const cuff=({d,p})=>d+" мм"+(p?" (давлением "+p+" атм.)":"");
- const device=second?bk()+" "+cuff(first)+" и БК "+cuff(second):bk()+" "+first.d+" мм";
+ const firstDevice=forceAbbrev==null?bk():forceAbbrev?"БК":"Баллонным катетером (БК)";
+ const device=second?firstDevice+" "+cuff(first)+" и БК "+cuff(second):firstDevice+" "+first.d+" мм";
  const start=device+(second?" последовательно":"")+" выполнена предилатация ";
  const q=second||!first.p?".":" давлением "+first.p+" атм.";
  return start+target+q;
@@ -829,7 +925,8 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
    const confirmedTarget=preTarget(classified.filter(x=>!x.neutral).map(x=>x.e),false,afterRecanalization,true);
    const neutralTarget=preTarget(classified.filter(x=>x.neutral).map(x=>x.e),false,afterRecanalization,true);
    return {target:confirmedTarget.target+" и предилатация "+neutralTarget.target,
-    site:JSON.stringify([confirmedTarget.site,neutralTarget.site]),sourceSite};
+    site:JSON.stringify([confirmedTarget.site,neutralTarget.site]),sourceSite,
+    rpoSite:JSON.stringify([confirmedTarget.rpoSite??confirmedTarget.site,neutralTarget.rpoSite??neutralTarget.site])};
   }
   // Named sequential locations and ordinary graft thirds use different
   // coordinates. Even when all are confirmed (or all neutral), their labels
@@ -837,14 +934,16 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
   const namedOc=all.filter(e=>namedKind(e)==="oc"),namedOther=all.filter(e=>namedKind(e)!=null&&namedKind(e)!=="oc");
   if(namedOc.length&&namedOther.length){
    const parts=[preTarget(namedOther,false,afterRecanalization,true),preTarget(all.filter(e=>!namedOther.includes(e)),false,afterRecanalization,true)];
-   return {target:j(parts.map(x=>x.target)),site:JSON.stringify(parts.map(x=>x.site)),sourceSite,neutral:parts.every(x=>x.neutral)};
+   return {target:j(parts.map(x=>x.target)),site:JSON.stringify(parts.map(x=>x.site)),sourceSite,neutral:parts.every(x=>x.neutral),
+    rpoSite:JSON.stringify(parts.map(x=>x.rpoSite??x.site))};
   }
   const isNamed=e=>namedKind(e)!=null;
   const mixedGrafts=new Set(all.filter(isNamed).filter(e=>all.some(x=>x.k===e.k&&!isNamed(x))).map(e=>e.k));
   if(mixedGrafts.size){
    const named=all.filter(e=>mixedGrafts.has(e.k)&&isNamed(e)),plain=all.filter(e=>!named.includes(e));
    const parts=[preTarget(plain,false,afterRecanalization,true),preTarget(named,false,afterRecanalization,true)];
-   return {target:j(parts.map(x=>x.target)),site:JSON.stringify(parts.map(x=>x.site)),sourceSite,neutral:parts.every(x=>x.neutral)};
+   return {target:j(parts.map(x=>x.target)),site:JSON.stringify(parts.map(x=>x.site)),sourceSite,neutral:parts.every(x=>x.neutral),
+    rpoSite:JSON.stringify(parts.map(x=>x.rpoSite??x.site))};
   }
  }
 const place=({k,ix})=>ix.includes(3)
@@ -872,7 +971,8 @@ if(chronic.length){
  if(describeLinks&&!onlyRecanalized&&all.some(e=>!(e.ocHits||[]).some(h=>h.o.ot==="c"))){
   const rec=all.filter(e=>(e.ocHits||[]).some(h=>h.o.ot==="c")),other=all.filter(e=>!rec.includes(e));
   const A=preTarget(rec,false,afterRecanalization,true),B=preTarget(other,false,afterRecanalization,true);
-  return {target:A.target+(B.neutral?" и предилатация ":" и ")+B.target,site:JSON.stringify([A.site,B.site]),sourceSite};
+  return {target:A.target+(B.neutral?" и предилатация ":" и ")+B.target,site:JSON.stringify([A.site,B.site]),sourceSite,
+   rpoSite:JSON.stringify([A.rpoSite??A.site,B.rpoSite??B.site])};
  }
  const hit=chronic[0],ix=uniq(chronic.filter(x=>x.k===hit.k).flatMap(x=>x.ix)).sort();
  const isOther=(k,i)=>!chronic.some(h=>h.k===k&&h.ix.includes(i))&&["stenosis","rs","oc","thrombus"].includes(kindAt(k,i));
@@ -904,7 +1004,8 @@ if(chronic.length){
     const loc=spg(others.filter(x=>x.k===k&&x.type===type).map(x=>x.i),k)+" "+sh(k);
     extra.push(({stenosis:"стеноза ",rs:"рестеноза в стенте ",oc:"зоны окклюзии ",thrombus:"участка тромбоза в ранее установленном стенте "})[type]+loc);
    }
-   return {target:j(rec.concat(extra)),site,sourceSite:onlyRecanalized&&legacySame?JSON.stringify([[hit.k,ix]]):sourceSite};
+   return {target:j(rec.concat(extra)),site,sourceSite:onlyRecanalized&&legacySame?JSON.stringify([[hit.k,ix]]):sourceSite,
+   rpoSite:JSON.stringify([...by].map(([k,ix])=>[k,[...ix]]).concat(others.map(({k,i})=>[k,[i]])))};
   }
  }
  return {target:j(st.map(place)),site};
@@ -1088,6 +1189,44 @@ const ownPush=(key,text)=>{const prev=OWNOVERRIDE;OWNOVERRIDE=key;try{return t.p
 // ribbon steps, wire, TA, BG, or text-based chronology are manufactured.
 // A slot follows its annotation object through list shifts (e.g. early GP).
 const rpoProjection=new Map();
+// preTarget's structured site keys can contain typed/recursive groups.
+ // A chronic phase may additionally report its own actual narrative sites.
+function rpoSiteMap(encoded){
+ const result=new Map(),visit=x=>{
+  if(typeof x==="string"){if(x.startsWith("["))visit(JSON.parse(x));return}
+  if(!Array.isArray(x))return;
+  if(x.length===2&&typeof x[0]==="string"&&Array.isArray(x[1])&&x[1].every(Number.isInteger)){
+   const set=result.get(x[0])||new Set();x[1].forEach(i=>set.add(i));result.set(x[0],set);return;
+  }
+  x.forEach(visit);
+ };visit(encoded);return result;
+}
+function rpoDilationAt(system,cell,app){
+ if(!cell||!system||system.startsWith("G")||!PRESSURES.normDia(app.step.d))return;
+ if(app.group?.el.hasAttribute("data-bf-create-draft"))return;
+ const entries=app.entries.filter(e=>!e.recan&&!e.kiss&&!e.fail&&(!e.bap||!!app.bap));
+ if(!entries.length)return;
+ const physical=entries.map(e=>[String(e.sq),Object.entries(cvr(e)).map(([k,ix])=>[k,e.ost&&k===e.k?uniq([0,...ix]).sort():ix]).sort(),!!e.ost]).sort();
+ for(const [k,trace] of rpoTrace){
+  if(rpoDrafts.get(k)?.source.kind!=="dilation"||trace.dilationClosed||!trace.wire||system!==procedureSystem(k))continue;
+  const mask=rpoDrafts.get(k).anchor.occluded,covered=uniq(physical.flatMap(([,sites])=>sites.find(([key])=>key===k)?.[1]||[])).sort();
+  const actual=app.bap?covered:app.sites?.find(([key])=>key===k)?.[1]||[],ix=covered.filter(i=>actual.includes(i));
+  if(!ix.some(i=>mask[i]))continue; // actual native site, not another branch/basin
+  const ref=JSON.stringify(["dilation",app.key,k,physical,ix]);
+  if(trace.dilation.some(e=>e.ref===ref))continue;
+  trace.dilation.push({ref,cell,app,rank:trace.dilation.length+1,site:BNm(k)+" · "+sp(ix,k)});
+ }
+}
+function rpoDilationLabel(e){
+ const app=e.app,group=app.group,implant=app.entries.find(x=>!x.fail&&!x.bap);
+ const owner=app.bap?(app.entries[0].cut?"режущий":"обычный")+" БК":
+  group?"бифуркация "+bfShort(group.el):implant&&Number.isInteger(implant.on)?"стент № "+(implant.on+1):"стент";
+ return (app.bap?"БАП":app.slot+"-й БК")+" · "+owner+" · "+e.site+" · "+app.step.d+" мм"+(app.step.p?" · "+app.step.p+" атм":"")+" · № "+e.rank;
+}
+function rpoCloseDilation(e){
+ if(!rpoDilationActive())return;
+ for(const k of Object.keys(cvr(e)))if(rpoTrace.has(k))rpoTrace.get(k).dilationClosed=true;
+}
 function rpoAt(k,system,phase,event){
  const trace=rpoTrace.get(k);
  if(!trace||trace.closed||!system||system!==procedureSystem(k)||system.startsWith("G"))return;
@@ -1108,10 +1247,15 @@ function rpoAt(k,system,phase,event){
 }
 function rpoApply(){
  if(anomalyRouteIssue)return;
+ const dilationObservations=new Map();
+ const patch=(cell,next)=>{const i=TAR.indexOf(cell);if(i<0)return;const current=t[i];t[i]=next;
+  if(cell.raw===current)cell.raw=next;
+  const projection=rpoProjection.get(cell);if(projection)projection.record[projection.i]=next;
+ };
  for(const [k,trace] of rpoTrace){
   const d=rpoDrafts.get(k),source=d.source.kind,p=rpoSourcePlan(d,trace);
   // Only view data is handed to the UI; render slots belong to this pass.
-  const brief=e=>e?{ref:e.ref,grade:e.grade,rank:e.rank,site:e.site}:null;
+  const brief=e=>e?{ref:e.ref,grade:e.grade,rank:e.rank,site:e.site,...(e.app?{label:rpoDilationLabel(e)}:{})}:null;
   rpoSources.set(k,{...p,slot:!!p.slot,choices:p.choices.map(brief),picked:brief(p.picked)});
   if(!p.slot)continue;
   const plan=rpoSourceGroups(d,source),i=TAR.indexOf(p.slot.cell);
@@ -1119,13 +1263,13 @@ function rpoApply(){
   const name=rpoBgNominative(k,""),sameAngiogram=source==="ta"&&p.slot.ctl;
   const observed=rpoBgStenosisText(k,sameAngiogram?cap(name):name,plan.groups,sameAngiogram?"ta":false);
   if(!observed)continue;
-  const current=t[i],next=current+" "+(source==="micro"?rpoMicrocatheterText+" ":"")+observed;
-  t[i]=next;
-  if(TAR[i].raw===current)TAR[i].raw=next;
-  const projection=rpoProjection.get(p.slot.cell);
-  if(projection)projection.record[projection.i]=next;
+  if(source==="dilation"&&rpoPrePackets.has(p.slot.cell)){
+   const obs=dilationObservations.get(p.slot.cell)||new Map(),app=p.slot.app;
+   obs.set(app,[...(obs.get(app)||[]),observed]);dilationObservations.set(p.slot.cell,obs);
+  }else patch(p.slot.cell,t[i]+" "+(source==="micro"?rpoMicrocatheterText+" ":"")+observed);
   rpoPreview.set(k,plan.partial?"partial":"stenosis");
  }
+ for(const [cell,obs] of dilationObservations)patch(cell,rpoPreText(rpoPrePackets.get(cell),obs));
 }
 const done=[],usedRecanRetries=new Set(),postBFailureAt=new Set(),postCRealControl=new Set(),postCClosures=[],postCOutputs=[],postCWireAt=new Map(),PSL=STENT_OVERLAP.position;
 const overlapSites=(a,b)=>STENT_OVERLAP.common(overlapShape(a),overlapShape(b),true);
@@ -1235,7 +1379,7 @@ const dxLead=(e,sb,tail)=>{
  else if(p?.kind==="segment")where=" "+loc(e);
  return "На ангиограмме"+where+" визуализируются "+dxPh(d)+", в связи с чем ";
 };
-const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;if(pv)overlapApplied.set(STENT_OVERLAP.id(e),STENT_OVERLAP.id(pv));e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
+const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{rpoCloseDilation(e);e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;if(pv)overlapApplied.set(STENT_OVERLAP.id(e),STENT_OVERLAP.id(pv));e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
 const kkA=e=>e.tr1?e.tb:e.xt?e.xb:e.k,mArt=()=>{let b0=0;for(let i=t.length-1;i>=0;i--){if(/^(Далее, |Через ранее установленный)/.test(String(t[i]||""))){b0=i;break}}return new Set(done.filter(e=>e._ti!=null&&e._ti>=b0).map(kkA)).size>1},inA=e=>{const k=kkA(e);return mArt()&&!k.startsWith("g_")?" в "+(k=="tr"?"стволе "+tgn("L"):sh(k)):""};
 /* постдилатация: стенты объединяются по баллону (NC + диаметр), давление — общий диапазон;
    несколько баллонов — одной фразой; разница диаметров ≥ 0,5 мм — с третями */
@@ -1642,7 +1786,7 @@ if(miss.length&&rpoTrace.size){
 }
 need.forEach(WS);prevSys=sys;catSys=sys;stSys.add(sys);started=1;
 const acsKeys=coveredACSKeys(u).filter(k=>ACS[k]);
-const preSys=()=>{if(u.bap){if(reset&&JS[sys])PPS[sys]=1;return}if(!((reset||PPS[sys])&&JS[sys]))return;PPS[sys]=0;const al=E.concat(E.flatMap(e=>e.bfAttempts||[])).filter(e=>routeOf(e.k)==sys&&!PDs.has(e)&&Object.keys(cvr(e)).every(reach)),ref=al.find(e=>inB(e)<0)||al[0];preDone[sys]=1;if(!al.length)return;al.forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",al),preT([ref].concat(al.filter(e=>e!==ref))))};
+const preSys=()=>{if(u.bap){if(reset&&JS[sys])PPS[sys]=1;return}if(!((reset||PPS[sys])&&JS[sys]))return;PPS[sys]=0;const al=E.concat(E.flatMap(e=>e.bfAttempts||[])).filter(e=>routeOf(e.k)==sys&&!PDs.has(e)&&Object.keys(cvr(e)).every(reach)),ref=al.find(e=>inB(e)<0)||al[0];preDone[sys]=1;if(!al.length)return;al.forEach(e=>PDs.add(e));emitPre([ref].concat(al.filter(e=>e!==ref)),sys,al)};
 // A render unit can cover several actual ACS arteries, even when the
 // first row has an acute occlusion but no selected primary procedure.
 const emitPrimaryACS=xk=>{const xa=ACS[xk];
@@ -1660,7 +1804,7 @@ if(oks&&xa.gp&&!GPM[xk]&&claimImplicitPrimary("gp",xk)){const c_=CURS;CURS="gp";
 const firstACS=OCC1?new Set([OCC1.k,OCC1.acsK,OCC1.w1]):null;
 acsKeys.filter(k=>!firstACS||firstACS.has(k)).forEach(emitPrimaryACS);
 
-if(OCC1){if(OCC1.ch||!ACS[OCC1.acsK]?.bg){const Lo=u.L.filter(e=>e.k==OCC1.k&&!PDs.has(e));if(Lo.length){const x=preT(Lo);if(x){Lo.forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",Lo),x)}}}t.push(`Второй проводник 0,014\u0022 проведен в дистальный отдел ${sh(OCC1.w2)}.`);rpoAt(OCC1.w2,sys,"wire")}
+if(OCC1){if(OCC1.ch||!ACS[OCC1.acsK]?.bg){const Lo=u.L.filter(e=>e.k==OCC1.k&&!PDs.has(e));if(Lo.length){if(emitPre(Lo,sys,Lo,false))Lo.forEach(e=>PDs.add(e))}}t.push(`Второй проводник 0,014\u0022 проведен в дистальный отдел ${sh(OCC1.w2)}.`);rpoAt(OCC1.w2,sys,"wire")}
 if(firstACS)acsKeys.filter(k=>!firstACS.has(k)).forEach(emitPrimaryACS);
 // The end of the actual pre-implant window is arterial, not basin-wide.
 if(rpoTrace.size){
@@ -1688,7 +1832,7 @@ if(IM&&(!u.bap||!u.L[0].kiss)){
  const prepare=entries=>{
   if(!entries.length)return;
   entries.forEach(e=>PDs.add(e));
-  const c=CURS;CURS="pd";ownPush(ownedDevices("pre",entries),preT(entries));CURS=c;
+  const c=CURS;CURS="pd";emitPre(entries,sys);CURS=c;
  };
  const prepEntries=units.filter(unit=>sysOf(unit)===sys&&!unit.bap).flatMap(unit=>unit.L);
  const shared=parent?u.L.filter(e=>e.k===parent&&pbOf(e).b):[];
@@ -1714,9 +1858,9 @@ if(e.kiss){
  t.push(text.join(" и ")+" выполнена «киссинг»-дилатация.");
  return;
 }
-const o_=e.k.startsWith("g_")?null:R(row(e.k));if(e.fail&&e.bfFailure){const prep=standaloneBifPre(e);if(prep)t.push(prep);t.push([e,...e.brk||[]].map(b=>failedAttempt(b,previouslyImplantedCell(b))).join(" "));return}if(e.fail){const oc=o_&&o_.occ&&(o_.ocs||o_.ocx||o_.oost||e.ix.some(i=>o_.oc[i])),w=b=>b.ean?`в область ${gtype(b.k.slice(2))=="МКШ"?"":"дистального "}анастомоза ${sh(b.k)}`:`в ${oc?"зону окклюзии":"область стеноза"} ${b.ost?"устья и ":""}${spg(b.ix,b.k)} ${sh(b.k)}`,me={k:e.k,ix:e.ix,ost:e.ost,ean:e.ean,n:e.n,z:e.z};if(e.b)t.push(`${bk()} ${d1(e.b)} мм выполнена предилатация ${oc?"зоны окклюзии ":BZ(e.k)?"":"стеноза "}${e.ost&&!e.k.startsWith("g_")?"устья и ":""}${e.ean?"области анастомоза":spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);[me].concat(e.brk||[]).forEach(b=>{const first=!AS.has("СЛП");if(first)AS.add("СЛП");t.push(`${first?"Стент с лекарственным покрытием (СЛП)":"СЛП"} ${b.n} ${b.z?zs(b.z):"___"} мм провести ${w(b)} не удалось. При визуальном осмотре отмечается деформация ячеек стента, в связи с чем его повторное использование невозможно.`)});return}t.push(`${e.cut?"Режущим "+(bk()==="БК"?"БК":"баллонным катетером (БК)"):bk()} ${d1(e.b)} мм выполнена баллонная ангиопластика ${e.ost&&!e.k.startsWith("g_")?"устья и ":""}${e.ean?"области анастомоза":spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);{const d=dxR(e);if(d){t.push(`На ангиограмме ${e.ean?"в области анастомоза":spS(e.ix,e.k)} ${sh(e.k)} визуализируются ${dxPh(d)}${d.o?"":", кровоток TIMI III"}.`);DXB[sys]=1;NRANY=true}}return}
+const o_=e.k.startsWith("g_")?null:R(row(e.k));if(e.fail&&e.bfFailure){const prep=standaloneBifPre(e);if(prep)t.push(prep);t.push([e,...e.brk||[]].map(b=>failedAttempt(b,previouslyImplantedCell(b))).join(" "));return}if(e.fail){const oc=o_&&o_.occ&&(o_.ocs||o_.ocx||o_.oost||e.ix.some(i=>o_.oc[i])),w=b=>b.ean?`в область ${gtype(b.k.slice(2))=="МКШ"?"":"дистального "}анастомоза ${sh(b.k)}`:`в ${oc?"зону окклюзии":"область стеноза"} ${b.ost?"устья и ":""}${spg(b.ix,b.k)} ${sh(b.k)}`,me={k:e.k,ix:e.ix,ost:e.ost,ean:e.ean,n:e.n,z:e.z};if(e.b)t.push(`${bk()} ${d1(e.b)} мм выполнена предилатация ${oc?"зоны окклюзии ":BZ(e.k)?"":"стеноза "}${e.ost&&!e.k.startsWith("g_")?"устья и ":""}${e.ean?"области анастомоза":spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);[me].concat(e.brk||[]).forEach(b=>{const first=!AS.has("СЛП");if(first)AS.add("СЛП");t.push(`${first?"Стент с лекарственным покрытием (СЛП)":"СЛП"} ${b.n} ${b.z?zs(b.z):"___"} мм провести ${w(b)} не удалось. При визуальном осмотре отмечается деформация ячеек стента, в связи с чем его повторное использование невозможно.`)});return}t.push(`${e.cut?"Режущим "+(bk()==="БК"?"БК":"баллонным катетером (БК)"):bk()} ${d1(e.b)} мм выполнена баллонная ангиопластика ${e.ost&&!e.k.startsWith("g_")?"устья и ":""}${e.ean?"области анастомоза":spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);if(rpoDilationActive())rpoDilationAt(sys,TAR.at(-1),{key:"bap:"+e.sq+":"+(e.cut?"cut":"plain"),owner:"bap:"+e.sq,slot:1,bap:true,entries:[e],step:{d:pdSize(e.b),p:pdNumber(e.q)}});{const d=dxR(e);if(d){t.push(`На ангиограмме ${e.ean?"в области анастомоза":spS(e.ix,e.k)} ${sh(e.k)} визуализируются ${dxPh(d)}${d.o?"":", кровоток TIMI III"}.`);DXB[sys]=1;NRANY=true}}return}
 if(!Bf){const L=u.L;
-if(!preDone[sys]){const L_=L.filter(e=>!PDs.has(e));L_.forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",L_),preT(L_))}else{const rm=L.filter(e=>!PDs.has(e));if(rm.length){rm.forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",rm),preT(rm))}}L.forEach(e=>{(u.inj||[]).filter(q=>!q.dn&&q.key<LK(e)).sort((a,b)=>a.key-b.key).forEach(q=>{q.dn=1;CURS="pd";writePlacedPD(q.pd,sys)});CURS="s"+e.sq;const ld=dxLead(e),x=stT(e);if(ld){CURS="dx";ownPush("dissection:"+dxIdentity(e),ld.trimEnd());CURS="s"+e.sq;ownPush("implant:"+implantIdentity(e),lcF(x))}else ownPush("implant:"+implantIdentity(e),x);e._postAt=t.length-1});{if(hasPostB(L)||postCActive&&L.some(e=>e.bifPost||postCSameRoute(e))){emitPostB(L,u,ui,unitStart);return}const hasW=X_=>X_.some(e=>e.db||e.db2);if(PPD&&hasW(PPD.L)&&hasW(L)&&L.some(e=>e.ovl&&e.ovp&&PPD.L.includes(e.ovp))){const M_=PPD.L.concat(L);t[PPD.i]="";ownPush(ownedDevices("post",M_),post(M_,1));PPD={L:M_,i:t.length-1}}else{L.forEach(e=>{if(e.el){FX.push(()=>{const E_=RL(e.el);E_.classList.remove("pb2off");const r_=E_.querySelector(".pb2");if(r_)r_.title=""})}});{const b0=post(L);ownPush(ownedDevices("post",L),L.some(e=>e.db2)&&(L.some(e=>e.ovl)||!L.some(e=>e.db))?postAll(L):post2(L,b0)||b0)}PPD={L,i:t.length-1}}}
+if(!preDone[sys]){const L_=L.filter(e=>!PDs.has(e));L_.forEach(e=>PDs.add(e));emitPre(L_,sys)}else{const rm=L.filter(e=>!PDs.has(e));if(rm.length){rm.forEach(e=>PDs.add(e));emitPre(rm,sys)}}L.forEach(e=>{(u.inj||[]).filter(q=>!q.dn&&q.key<LK(e)).sort((a,b)=>a.key-b.key).forEach(q=>{q.dn=1;CURS="pd";writePlacedPD(q.pd,sys)});CURS="s"+e.sq;const ld=dxLead(e),x=stT(e);if(ld){CURS="dx";ownPush("dissection:"+dxIdentity(e),ld.trimEnd());CURS="s"+e.sq;ownPush("implant:"+implantIdentity(e),lcF(x))}else ownPush("implant:"+implantIdentity(e),x);e._postAt=t.length-1});{if(hasPostB(L)||postCActive&&L.some(e=>e.bifPost||postCSameRoute(e))){emitPostB(L,u,ui,unitStart);return}const hasW=X_=>X_.some(e=>e.db||e.db2);if(PPD&&hasW(PPD.L)&&hasW(L)&&L.some(e=>e.ovl&&e.ovp&&PPD.L.includes(e.ovp))){const M_=PPD.L.concat(L);t[PPD.i]="";ownPush(ownedDevices("post",M_),post(M_,1));PPD={L:M_,i:t.length-1}}else{L.forEach(e=>{if(e.el){FX.push(()=>{const E_=RL(e.el);E_.classList.remove("pb2off");const r_=E_.querySelector(".pb2");if(r_)r_.title=""})}});{const b0=post(L);ownPush(ownedDevices("post",L),L.some(e=>e.db2)&&(L.some(e=>e.ovl)||!L.some(e=>e.db))?postAll(L):post2(L,b0)||b0)}PPD={L,i:t.length-1}}}
 return}
 const S=u.L.filter(e=>isSide(e,Bf)),M=u.L.filter(e=>!S.includes(e));let c=0;
 const kSource=kissSourceOf(Bf.el.dataset.seq),physical=(entries,role)=>entries.filter(e=>!e.fail&&!e.bap&&!e.recan).map(e=>{
@@ -1774,7 +1918,7 @@ FR:()=>{const sig=FSIG(Bf.bfk,Bf.bfr),MSb=Bf.bfk=="ФРК"?ab("ФРК","фрак
 pot:()=>{renderStagePost();if(PREPOT){const x_=PREPOT();PREPOT=null;if(x_)t.push(x_)}if(G(".pb"))finalPhase(()=>t.push(`${bk()} NC ${d1(G(".pb"))} мм выполнена ${ab("ПОТ","проксимальная оптимизация")} ${IV&&M[0]&&M[0].on!=null&&E.length>1&&ORDP[M[0].on]?(M[0].on==1?"во ":"в ")+ORDP[M[0].on]+" стенте":"в СЛП "+(TRM(bm)?sh(tb_):ml())} давлением ${G(".pp")} атм.`))}};if(IV){const P=overlapInverse.get(u);M.concat(S).forEach(e=>e.ivp=P);if(S[0]){const g=$(".es",S[0].el);const w=g&&g.closest(".in");if(w){const tt_=`Отметьте сегменты ${sh(bs)} для обоих стентов: самый проксимальный – стент ${sh(bs)} с переходом в ${sh(bm)}, самый дистальный – стент ${sh(bs)} после отхождения ${sh(bm)}`;FX.push(()=>{const W_=RL(w);W_.classList.add("bfz");W_.title=tt_})}}}
 const PLAN={prov:["M","comp","rcK","K","pot"],tt:["M","rc","cell","S","K","pot"],rtt:["S","M","rc","K","pot"],T:["M","rc","cell","S","K","pot"],rT:["S","K","M","rcK","K","pot"],crush:["S","crush","M","rcK","K","pot"],dk:["S","crush","rc","K","M","rcK","K","pot"],cul:["M","rc","K","S","rcK","K","pot"]};
 const X=u.X||[],m0=Math.min(...u.L.map(LK)),XB=X.filter(e=>LK(e)<m0),XA=X.filter(e=>!XB.includes(e));let PREPOT=!stagePost&&G(".pb")&&X.some(e=>e.db)?()=>postE((Bf.prv?S:M).concat(X)):null;
-if(!preDone[sys]){const a=M.concat(failedM,X).filter(e=>!PDs.has(e)),b=tech=="prov"?null:S.concat(failedS).filter(e=>!PDs.has(e));if(a.length)ownPush(ownedDevices("pre",a.concat(b||[])),preT(a,b));else if(b&&b.length)ownPush(ownedDevices("pre",b),preT(b))}else{const rM=M.concat(failedM,X).filter(e=>!PDs.has(e)),rS=S.concat(failedS).filter(e=>!PDs.has(e));if(rM.length||rS.length){rM.concat(rS).forEach(e=>PDs.add(e));ownPush(ownedDevices("pre",rM.concat(rS)),preT(rM.length?rM:rS,rM.length&&tech!="prov"&&rS.length?rS:null))}}
+if(!preDone[sys]){const a=M.concat(failedM,X).filter(e=>!PDs.has(e)),b=tech=="prov"?null:S.concat(failedS).filter(e=>!PDs.has(e));if(a.length)emitPre(a.concat(b||[]),sys);else if(b&&b.length)emitPre(b,sys)}else{const rM=M.concat(failedM,X).filter(e=>!PDs.has(e)),rS=S.concat(failedS).filter(e=>!PDs.has(e));if(rM.length||rS.length){rM.concat(rS).forEach(e=>PDs.add(e));emitPre((rM.length?rM:rS).concat(rM.length&&tech!="prov"&&rS.length?rS:[]),sys,rM.concat(rS))}}
 const writeExtra=e=>{
  const lead=dxR(e)?dxLead(e,{loc:loc(e)}):"",implant=stT(e);
  if(!lead){ownPush("implant:"+implantIdentity(e),implant);e._postAt=t.length-1;return}
@@ -1821,7 +1965,7 @@ function writePlacedPD(entries,sys){
   if(keys.length)writeIV(keys,sys,false,ivPlacements.get(keys[0]).defaultAfter,after,()=>ids);
  };
  write(false);
- const text=preT1(entries);if(text)ownPush(ownedDevices("pre",entries),text);
+ emitPre(entries,sys,entries,false);
  write(true);
 }
 const ivPrep=(e,k)=>Object.prototype.hasOwnProperty.call(cvr(e),k);
@@ -1958,7 +2102,7 @@ const rs_=!stSys.has(s0)||cc,aN_=JS[s0]?uniq(units.filter(z=>sysOf(z)==s0).flatM
 }
 if(w2_){wE=`первый ${wE}, второй проводник 0,014\u0022 проведен в дистальный отдел ${sh(w2_)}`;wired.add(w2_);stSys.add(s0);PPS[s0]=1}
 if(!started)pre=omitStartGuide?cap(wE)+".":`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(s0)}, ${wE}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен ${procedurePlacement(s0)}, ${wE}.`;else if(!wired.has(k))pre=`Далее, ${RW_(k)?`проводник 0,014\u0022 повторно проведен в дистальный отдел ${sh(k)}`:W2&&wired.size&&!WV.has(k)&&(!anomalous||!wireBasin(catSys)||wireBasin(catSys)===wireBasin(s0))?wE.replace(/^проводник 0,014/,"второй проводник 0,014"):wE}.`;
-if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k);if(w2_)alternateWires.add(w2_);t.push(pre);rpoAt(k,s0,"wire");if(w2_)rpoAt(w2_,s0,"wire");if(cc||!started){wired=new Set();WV=new Set()}else if(!W2&&!w2_)wired=new Set();WS(k);if(w2_)WS(w2_)}started=1;catSys=s0;if(x.prim&&ACS[k]&&ACS[k].bg&&oks&&!BGM[k]&&claimImplicitPrimary("bg",k)){const tx=bgTxt(k,ACS[k],s0);t.push(tx);BGM[k]=1;if(ACS[k].bg==="-")rpoAt(k,s0,"bg");if(x.t==="bg")EVTXT[x.id]=tx}if(x.t=="ta"){const de_=DEAD[x.id],tx=taTxt(x,de_);t.push(tx);rpoAt(k,s0,"ta",x);EVTXT[x.id]=tx;if(de_)EVTXT[de_.id]=tx;observeAspiration(s0,k,x.g);if(x.g&&x.g("tae"))EMB[s0]=x.g("tae")}}else if(x.t=="ra"){const rk=k=="tr"?RWB_(x,g):k,cc=!sameEntry(s0,catSys),wn=`проводник ${x.g("raw")=="e"?"RotaWire Extra Support":"RotaWire Floppy"}`;let pre="";if(!started)pre=omitStartGuide?`${cap(wn)} проведен в дистальный отдел ${sh(rk)}.`:`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен ${procedurePlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(!wired.has(rk))pre=`Далее, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else pre=`Проводник заменен на ${wn.slice(10)}.`;if(!cc&&started&&wired.has(rk)!==alternateWires.has(rk))wire.choice=true;if(cc||!started)alternateWires.clear();alternateWires.add(rk);t.push(pre);if(cc||!started)wired=new Set();wired.add(rk);started=1;catSys=s0;const tx=REP(x,raTxt(x));t.push(tx);EVTXT[x.id]=pre+" "+tx}else if(x.t=="pf"){const tx=REP(x,pfTxt(x));t.push(tx);EVTXT[x.id]=tx;if(x.g("t_pap")==="1"&&rpoTrace.has(k))rpoTrace.get(k).closed=true}else if(x.t=="ca"){const tx=REP(x,caTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ac"){
+if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k);if(w2_)alternateWires.add(w2_);t.push(pre);rpoAt(k,s0,"wire");if(w2_)rpoAt(w2_,s0,"wire");if(cc||!started){wired=new Set();WV=new Set()}else if(!W2&&!w2_)wired=new Set();WS(k);if(w2_)WS(w2_)}started=1;catSys=s0;if(x.prim&&ACS[k]&&ACS[k].bg&&oks&&!BGM[k]&&claimImplicitPrimary("bg",k)){const tx=bgTxt(k,ACS[k],s0);t.push(tx);BGM[k]=1;if(ACS[k].bg==="-")rpoAt(k,s0,"bg");if(x.t==="bg")EVTXT[x.id]=tx}if(x.t=="ta"){const de_=DEAD[x.id],tx=taTxt(x,de_);t.push(tx);rpoAt(k,s0,"ta",x);EVTXT[x.id]=tx;if(de_)EVTXT[de_.id]=tx;observeAspiration(s0,k,x.g);if(x.g&&x.g("tae"))EMB[s0]=x.g("tae")}}else if(x.t=="ra"){const rk=k=="tr"?RWB_(x,g):k,cc=!sameEntry(s0,catSys),wn=`проводник ${x.g("raw")=="e"?"RotaWire Extra Support":"RotaWire Floppy"}`;let pre="";if(!started)pre=omitStartGuide?`${cap(wn)} проведен в дистальный отдел ${sh(rk)}.`:`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен ${procedurePlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(!wired.has(rk))pre=`Далее, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else pre=`Проводник заменен на ${wn.slice(10)}.`;if(!cc&&started&&wired.has(rk)!==alternateWires.has(rk))wire.choice=true;if(cc||!started)alternateWires.clear();alternateWires.add(rk);t.push(pre);if(cc||!started)wired=new Set();wired.add(rk);started=1;catSys=s0;const tx=REP(x,raTxt(x));t.push(tx);EVTXT[x.id]=pre+" "+tx}else if(x.t=="pf"){const tx=REP(x,pfTxt(x));t.push(tx);EVTXT[x.id]=tx;if(x.g("t_pap")==="1"&&rpoTrace.has(k)){rpoTrace.get(k).closed=true;rpoTrace.get(k).dilationClosed=true}}else if(x.t=="ca"){const tx=REP(x,caTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ac"){
  if(!unresolvedAccessOstium(x.d)){
  const replacesInitial=x.g("adx")==="r"&&(x.g("ara")===""||+x.g("ara")===lastKagSite.site);
  if(extraKag&&!anomalous&&!started&&!replacesInitial){
