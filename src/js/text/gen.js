@@ -77,7 +77,10 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections,
  const wireText={L:[],R:[]};
  const wireFor=sys=>wirePrefs[wireBasin(sys)||wireBasins[0]||"L"];
  FX.push(()=>WIREPROJECT(wirePrefs,wireBasins,wireText));
- AS=null;SEM=SEMB();const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&(M.focus!=="syn"||SYT===null)?SYT??"":sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hepDose=num(SEM.op.hep),hep=Number.isFinite(hepDose)&&hepDose>0?SEM.op.hep:"",EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
+ AS=null;SEM=SEMB();
+ const rpoDrafts=new Map((SEM.rpoDraft||[]).map(d=>[d.anchor.artery,d])),rpoPreview=new Map();
+ FX.push(()=>PostOcclusion.showPreview(rpoPreview));
+ const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&(M.focus!=="syn"||SYT===null)?SYT??"":sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hepDose=num(SEM.op.hep),hep=Number.isFinite(hepDose)&&hepDose>0?SEM.op.hep:"",EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
 const postCInputs=bifPostPending(),postCActive=postCInputs.length>0;
 const B=SEM.bif.map(x=>Object.assign({},x)),inB=e=>{if(!e.bf)return-1;const b=bfOfE(e.el);return b?B.findIndex(x=>x.el===b):-1},fem=!on("male"),oks=on("oks");
  const overlapApplied=new Map(),overlapCache=new WeakMap();
@@ -1011,12 +1014,27 @@ const nrTxt=(x,s0)=>{const b=x.nk=="sf"?2:x.nk=="n1"?1:0,k=x.k;let r=x.nk=="sf"?
 function PG(k){return c=>{const e=$(`.srow[data-k="${k}"] .p${c}`);return e?e.value.trim():""}};const taTxt=(x,de)=>{const rep=TAN>0;TAN++;const got=x.am?`, получено ${x.am} количество тромботических масс`:"";const tt=x.g?x.g("tat"):"",te=x.g?x.g("tae"):"",cp=[tt==="0"?"антеградный кровоток не получен (TIMI 0)":tt?`антеградный кровоток TIMI ${RMN[+tt]}`:"",te=="n"?"признаков дистальной эмболизации нет":te=="y"?"отмечаются признаки дистальной эмболизации":""].filter(Boolean),ctl=cp.length?` На ангиограмме ${cp.join(", ")}.`:"";if(de){const gq=deG(de);return REP(de,deB(de))+`, в связи с чем выполнена ${rep?"повторная ":""}мануальная тромбаспирация из ${spg(x.ix,x.k)} ${sh(x.k)}${got}${gq?", "+gq:""}.`+ctl}return (x.mig?`На ангиограмме визуализируется миграция тромботических масс в ${spaS(x.ix,x.k)} ${sh(x.k)}, в связи с чем выполнена ${rep?"повторная ":""}мануальная тромбаспирация${got}.`:`Выполнена ${rep?"повторная ":""}мануальная тромбаспирация из ${spg(x.ix,x.k)} ${sh(x.k)}${got}.`)+ctl},
 gpWhy=k0=>{const th_=k=>{const r_=row(k);if(!r_)return null;const o=R(r_);if(o.occ&&o.ot=="a")return 5;if(o.th)return +o.tg||null;return null},ks=uniq([k0,...SRL().filter(x=>!x.classList.contains("hid")).map(x=>x.dataset.k)].filter(Boolean)),k=ks.find(q=>th_(q));if(!k)return"В связи с высоким риском тромботических осложнений начата";const g=th_(k);return`В связи с ангиографическими признаками ${g>=4?"массивного ":""}тромбоза ${k=="tr"?"ствола ЛКА":BNm(k)} (TTG ${g}) начата`},
 gpTxt=(x,why)=>why?`${gpWhy(x.k)} внутривенная инфузия ${x.dr=="Интегрилина"?"эптифибатида (Интегрилин)":"эптифибатида"} по схеме (см. запись анестезиолога).`:`Начата внутривенная инфузия ${x.dr=="Интегрилина"?"эптифибатида (Интегрилин)":"эптифибатида"} по схеме (см. запись анестезиолога).`,
-bgTxt=(xk,xa)=>{const xo=[0,1,2].filter(i=>{const o=R(row(xk));return o.occ&&o.oc[i]}),name=sh(xk),xl=`${name} ${spS(xo.length?xo:[0],xk)}`;
+bgTxt=(xk,xa,system)=>{const xo=[0,1,2].filter(i=>{const o=R(row(xk));return o.occ&&o.oc[i]}),name=sh(xk),xl=`${name} ${spS(xo.length?xo:[0],xk)}`;
  // A negative observation has no subsequent lesion clause. When more
  // than one vessel is covered/recorded, explicitly name its actual artery.
  // Preserve the established single-vessel negative sentence verbatim.
  const qualify=uniq(Object.keys(ACS).concat(units.flatMap(coveredACSKeys))).length>1;
- return xa.bg==="-"?`После бужирования ${qualify?name:"артерии"} баллонным катетером антеградный кровоток не получен.`:`После бужирования артерии баллонным катетером получен антеградный кровоток. На ангиограмме ${xl} ${xa.bg=="t"?"визуализируются признаки массивного тромбоза артерии (TTG 4)":`стенозирован${AGR(xk,"","а")} до ${xa.bp||90}%`}.`};
+ if(xa.bg==="-")return `После бужирования ${qualify?name:"артерии"} баллонным катетером антеградный кровоток не получен.`;
+ const prefix="После бужирования артерии баллонным катетером получен антеградный кровоток.";
+ const thrombus="визуализируются признаки массивного тромбоза артерии (TTG 4).";
+ const draft=rpoDrafts.get(xk);
+ // RPO-1 records a native artery/ostium, not a graft source. Keep a draft
+ // pending if the actual stage uses a different path, even for the same key.
+ const plan=system===procedureSystem(xk)?rpoBgGroups(draft,xa.bg,xa.bp):null;
+ if(!plan)return prefix+` На ангиограмме ${xl} ${xa.bg==="t"?thrombus:`стенозирован${AGR(xk,"","а")} до ${xa.bp||90}%.`}`;
+ rpoPreview.set(xk,plan.partial?"partial":"stenosis");
+ const observed=rpoBgStenosisText(xk,rpoBgNominative(xk,name),plan.groups);
+ if(xa.bg!=="t")return prefix+" "+observed;
+ // Preserve TTG4 as its own observation; never substitute the hidden
+ // legacy default percent or treat thrombus as an origin stenosis.
+ const ix=draft.anchor.occluded.flatMap((v,i)=>v?[i]:[]);
+ return prefix+` На ангиограмме ${name} ${spS(ix,xk)} ${thrombus} `+observed;
+};
 const DEAD={},DEPD={};{const C0=units.concat(FF.map(x=>({ffr:[x],key:x.key,sys:routeOf(x.k)}))).concat(EVs.map(x=>({ev:x,key:x.key,sys:x.t==="gp"?(gpActive(x.gpPlan)?x.gpPlan.system:null):x.t==="bg"?x.bgSystem:x.k?["nr","de","ta"].includes(x.t)?gpFlowRoute(x):routeOf(x.k):null}))).sort((a,b)=>a.key-b.key);
 // An IV infusion with no confirmed angiographic grade cannot establish a
 // coronary stage. Use its independent plan only if it matches an actual
@@ -1563,7 +1581,7 @@ const preSys=()=>{if(u.bap){if(reset&&JS[sys])PPS[sys]=1;return}if(!((reset||PPS
 // A render unit can cover several actual ACS arteries, even when the
 // first row has an acute occlusion but no selected primary procedure.
 const emitPrimaryACS=xk=>{const xa=ACS[xk];
-if(oks&&xa.bg&&!BGM[xk]&&claimImplicitPrimary("bg",xk)){t.push(bgTxt(xk,xa));BGM[xk]=1}
+if(oks&&xa.bg&&!BGM[xk]&&claimImplicitPrimary("bg",xk)){t.push(bgTxt(xk,xa,sys));BGM[xk]=1}
 if(oks&&xa.thr&&!TAM[xk]&&claimImplicitPrimary("ta",xk)){const c_=CURS;CURS="ta";t.push(taTxt({k:xk,ix:taIx(xk),am:xa.thr,g:PG(xk)}));observeAspiration(sys,xk,PG(xk));if(PG(xk)("tae"))EMB[sys]=PG(xk)("tae");const el=EVBY["ta-"+xk];if(el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(el).dataset.so=so_})}CURS=c_}
 if(oks&&xa.gp&&!GPM[xk]&&claimImplicitPrimary("gp",xk)){const c_=CURS;CURS="gp";observeGP("gp-"+xk,gpPlans.get("gp-"+xk),sys);if(nAll==0&&!Object.keys(EVTXT).length&&!GP0&&!(xa.thr&&!TAM[xk])){GP0=1;t.unshift(gpTxt({dr:xa.dr,k:xk},true));TSR.unshift("gp");TKR.unshift(null);TAR.unshift({key:"event:gp-"+xk,raw:t[0]})}else t.push(gpTxt({dr:xa.dr}));const el=EVBY["gp-"+xk];if(el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(el).dataset.so=so_})}CURS=c_}
 };
@@ -1868,7 +1886,7 @@ const rs_=!stSys.has(s0)||cc,aN_=JS[s0]?uniq(units.filter(z=>sysOf(z)==s0).flatM
 }
 if(w2_){wE=`первый ${wE}, второй проводник 0,014\u0022 проведен в дистальный отдел ${sh(w2_)}`;wired.add(w2_);stSys.add(s0);PPS[s0]=1}
 if(!started)pre=omitStartGuide?cap(wE)+".":`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(s0)}, ${wE}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен ${procedurePlacement(s0)}, ${wE}.`;else if(!wired.has(k))pre=`Далее, ${RW_(k)?`проводник 0,014\u0022 повторно проведен в дистальный отдел ${sh(k)}`:W2&&wired.size&&!WV.has(k)&&(!anomalous||!wireBasin(catSys)||wireBasin(catSys)===wireBasin(s0))?wE.replace(/^проводник 0,014/,"второй проводник 0,014"):wE}.`;
-if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k);if(w2_)alternateWires.add(w2_);t.push(pre);if(cc||!started){wired=new Set();WV=new Set()}else if(!W2&&!w2_)wired=new Set();WS(k);if(w2_)WS(w2_)}started=1;catSys=s0;if(x.prim&&ACS[k]&&ACS[k].bg&&oks&&!BGM[k]&&claimImplicitPrimary("bg",k)){const tx=bgTxt(k,ACS[k]);t.push(tx);BGM[k]=1;if(x.t==="bg")EVTXT[x.id]=tx}if(x.t=="ta"){const de_=DEAD[x.id],tx=taTxt(x,de_);t.push(tx);EVTXT[x.id]=tx;if(de_)EVTXT[de_.id]=tx;observeAspiration(s0,k,x.g);if(x.g&&x.g("tae"))EMB[s0]=x.g("tae")}}else if(x.t=="ra"){const rk=k=="tr"?RWB_(x,g):k,cc=!sameEntry(s0,catSys),wn=`проводник ${x.g("raw")=="e"?"RotaWire Extra Support":"RotaWire Floppy"}`;let pre="";if(!started)pre=omitStartGuide?`${cap(wn)} проведен в дистальный отдел ${sh(rk)}.`:`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен ${procedurePlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(!wired.has(rk))pre=`Далее, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else pre=`Проводник заменен на ${wn.slice(10)}.`;if(!cc&&started&&wired.has(rk)!==alternateWires.has(rk))wire.choice=true;if(cc||!started)alternateWires.clear();alternateWires.add(rk);t.push(pre);if(cc||!started)wired=new Set();wired.add(rk);started=1;catSys=s0;const tx=REP(x,raTxt(x));t.push(tx);EVTXT[x.id]=pre+" "+tx}else if(x.t=="pf"){const tx=REP(x,pfTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ca"){const tx=REP(x,caTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ac"){
+if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k);if(w2_)alternateWires.add(w2_);t.push(pre);if(cc||!started){wired=new Set();WV=new Set()}else if(!W2&&!w2_)wired=new Set();WS(k);if(w2_)WS(w2_)}started=1;catSys=s0;if(x.prim&&ACS[k]&&ACS[k].bg&&oks&&!BGM[k]&&claimImplicitPrimary("bg",k)){const tx=bgTxt(k,ACS[k],s0);t.push(tx);BGM[k]=1;if(x.t==="bg")EVTXT[x.id]=tx}if(x.t=="ta"){const de_=DEAD[x.id],tx=taTxt(x,de_);t.push(tx);EVTXT[x.id]=tx;if(de_)EVTXT[de_.id]=tx;observeAspiration(s0,k,x.g);if(x.g&&x.g("tae"))EMB[s0]=x.g("tae")}}else if(x.t=="ra"){const rk=k=="tr"?RWB_(x,g):k,cc=!sameEntry(s0,catSys),wn=`проводник ${x.g("raw")=="e"?"RotaWire Extra Support":"RotaWire Floppy"}`;let pre="";if(!started)pre=omitStartGuide?`${cap(wn)} проведен в дистальный отдел ${sh(rk)}.`:`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен ${procedurePlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(!wired.has(rk))pre=`Далее, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else pre=`Проводник заменен на ${wn.slice(10)}.`;if(!cc&&started&&wired.has(rk)!==alternateWires.has(rk))wire.choice=true;if(cc||!started)alternateWires.clear();alternateWires.add(rk);t.push(pre);if(cc||!started)wired=new Set();wired.add(rk);started=1;catSys=s0;const tx=REP(x,raTxt(x));t.push(tx);EVTXT[x.id]=pre+" "+tx}else if(x.t=="pf"){const tx=REP(x,pfTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ca"){const tx=REP(x,caTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ac"){
  if(!unresolvedAccessOstium(x.d)){
  const replacesInitial=x.g("adx")==="r"&&(x.g("ara")===""||+x.g("ara")===lastKagSite.site);
  if(extraKag&&!anomalous&&!started&&!replacesInitial){
@@ -1959,6 +1977,7 @@ t.forEach((line,i)=>{
  const owner=TAR[i];if(owner?.key&&owner.raw===line)ownPciOffsets.push({key:owner.key,from:start,to:pciBody.length});
 });
 if(anomalyRouteIssue){
+ rpoPreview.clear();
  pciBody="";cellOffsets.length=0;ownPciOffsets.length=0;
  for(const k of Object.keys(EVTXT))delete EVTXT[k];
 }

@@ -37,6 +37,7 @@
   "js/kag/syntax.js",
   "js/text/model.js",
   "js/text/own-text.js",
+  "js/text/post-occlusion.js",
   "js/stent/overlap.js",
   "js/text/gen.js",
   "js/text/consilium.js",

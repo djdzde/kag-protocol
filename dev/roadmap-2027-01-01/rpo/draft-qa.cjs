@@ -1,6 +1,7 @@
 const a=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const {browser,fixture,lesion,sr,bg,ta,implant,outputs,native,issues}=require("./fixture.cjs");
 const file=process.env.KAG,out=process.env.QA_OUT,tests=[];
+const rendered=process.env.RPO_STAGE==="2";
 const test=(n,f,cfg)=>tests.push([n,f,cfg]),selected=(s,k,v)=>s.locator('[data-rpo-action="'+k+'"][data-value="'+v+'"]');
 const segment=(s,i)=>s.locator('[data-rpo-segment="'+i+'"]'),link=(s,i)=>s.locator('[data-rpo-link="'+i+'"]');
 const view=s=>s.locator(".rpo-panel"),toggle=s=>s.locator(".rpo-toggle");
@@ -60,7 +61,11 @@ test("success-shared-mirror-and-boundaries",async p=>{
  await bg(p,"pm","+",86);
  a.equal(await segment(s,0).inputValue(),"86");a.equal(await segment(s,1).inputValue(),"86");
  a.deepEqual((await snapshot(p))[0].percent,["","","60"]);
- await bg(p,"pm","+",90);a.deepEqual(await outputs(p),base);
+ await bg(p,"pm","+",90);
+ if(rendered){
+  const after=await outputs(p);a.match(after[1],/с участками стеноза до 60-90%/);
+  a.deepEqual(after.filter((_,i)=>i!==1),base.filter((_,i)=>i!==1));
+ }else a.deepEqual(await outputs(p),base);
  a.equal(await p.locator("#stline .mb").count(),num);
  a.equal(await view(s).locator(".row,.v,.lk,.stn,.occ").count(),0);
  await shot(s,"rpo-multi-segment");
@@ -127,7 +132,10 @@ test("history-guard-and-no-clinical-reassignment",async p=>{
  await toggle(s).click();a.equal(await view(s).isVisible(),false);
  await toggle(s).click();
  a.equal(await segment(s,1).inputValue(),"72");
- a.deepEqual(await outputs(p),base);
+ if(rendered){
+  const after=await outputs(p);a.match(after[1],/в средней трети – до 72%/);
+  a.deepEqual(after.filter((_,i)=>i!==1),base.filter((_,i)=>i!==1));
+ }else a.deepEqual(await outputs(p),base);
  a.match(await p.evaluate(()=>ClinicalExport.reason("o2")),/Черновик|черновике/);
  a.equal(await p.evaluate(()=>ClinicalExport.reason("o1")),"");
  await p.evaluate(()=>setTab("out"));

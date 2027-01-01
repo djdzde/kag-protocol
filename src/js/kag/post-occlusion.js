@@ -1,8 +1,16 @@
-/* Post-occlusion observations are case-scoped drafts until RPO-2+ can
-   verify their source and place them in the protocol. Never write into LES,
+/* Post-occlusion observations are case-scoped drafts. From RPO-2, only
+   stenoses after a verified successful BG enter the internal preview. Never write into LES,
    existing angiography controls, device ownership or the procedural ribbon. */
+// The existing BG field accepts one percentage or a range. Mirror only
+// an actual recorded value; never import its legacy rendering fallback.
+const rpoMeasuredOrigin=raw=>{
+ const m=/^(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?$/.exec(String(raw??"").trim());
+ if(!m||Number(m[1])===0||m[2]&&Number(m[2])<Number(m[1]))return "";
+ return m[2]?m[1]+"-"+m[2]:m[1];
+};
 const PostOcclusion=(()=>{
  const title="Русло за окклюзией";
+ let preview=new Map();
  const third=["П","С","Д"],thirdName=["проксимальная треть","средняя треть","дистальная треть"];
  const sourceTypes=[["ta","После ТА"],["dilation","После дилатации"],["micro","Микрокатетер"]];
  const sourcePositions=[["wire","После проводника"],["bg","После бужирования"],["ta","После ТА"]];
@@ -57,7 +65,7 @@ const PostOcclusion=(()=>{
   // Keep the baseline BG percent as a single reference, never copy into draft JSON.
   return {anchor:{artery:k,route:[...a.path],ostium:KAGAnatomy.ostiumKey(a.ostium),occluded:mask,fromOstium,
     inStent:inStent?(o.ocs?o.ocsg:o.ocxg):null,mode:bg==="-"?"failed":"success"},
-    bg,percent:bg==="+"?($(".bp",acs).value.trim().match(/^[0-9]{1,2}$/)?.[0]??""):""};
+    bg,percent:bg==="+"?rpoMeasuredOrigin($(".bp",acs).value):""};
  }
  const spanEnd=s=>s.anchor.occluded.lastIndexOf(true);
  // A boundary link is an extension of a measured origin, not a second
@@ -134,8 +142,23 @@ const PostOcclusion=(()=>{
   $(".rpo-draft",section).hidden=!d;
   const need=failed&&!kind&&spans(d);
   $(".rpo-draft",section).dataset.needsSource=String(need);
-  $(".rpo-status",section).textContent=need?"Укажите этап визуализации русла "+name+".":spans(d)?
-   "Черновик РПО ещё не включён в текст ЧКВ.":"Источник выбран. Находки не заполнены.";
+  status(section,wrap.dataset.rpoArtery,d,need);
+ }
+ function status(section,k,d,need){
+  const name=ag(k)?.n??k,shown=preview.get(k);
+  const value=need?"Укажите этап визуализации русла "+name+".":!spans(d)?
+   "Источник выбран. Находки не заполнены.":shown==="stenosis"?
+   "Стенозы добавлены в предпросмотр ЧКВ. Копирование недоступно.":shown==="partial"?
+   "Предпросмотр ЧКВ неполный: показаны измеренные стенозы, остальные отметки не учтены. Копирование недоступно.":
+   "Данные РПО пока не включены в предпросмотр ЧКВ.";
+  const e=$(".rpo-status",section);if(e.textContent!==value)e.textContent=value;
+ }
+ function showPreview(applied){
+  preview=applied;
+  for(const w of $$(".rpo-wrap")){
+   const section=$(".rpo-panel",w),notice=$(".rpo-draft",section);
+   status(section,w.dataset.rpoArtery,read(w),notice.dataset.needsSource==="true");
+  }
  }
  function sync(){
   for(const sr of $$(".srow:not(.gsr)")){
@@ -205,7 +228,7 @@ const PostOcclusion=(()=>{
   });
  }
  function clear(){for(const w of $$(".rpo-wrap")){write(w,null);delete w.dataset.open;delete w.dataset.detail}}
- return {sync,snapshot,clear,hasDraft:()=>$$(".rpo-state").some(e=>e.value!==""),
+ return {sync,snapshot,clear,showPreview,hasDraft:()=>$$(".rpo-state").some(e=>e.value!==""),
   pending:()=>$$(".rpo-wrap").some(w=>spans(read(w))),
-  notice:"В черновике РПО есть неучтённые данные. Скопируйте КАГ отдельно или очистите черновик, чтобы скопировать ЧКВ."};
+  notice:"В черновике РПО доступен только предпросмотр стенозов после успешного бужирования. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно."};
 })();
