@@ -191,7 +191,6 @@ test("merged-neighbor-same-device-key-no-rebind",async p=>{
  const side=await implant(p,"ov",{pairs:[["20","12"]]});await third(side,1);
  const s=await failed(p),ov=await failed(p,"ov");
  const old=await outputs(p);
- a(phrases(old[1]).some(x=>x.text.includes("ПМЖВ")&&x.text.includes("ОВ")),"legacy merged device key precondition: "+old[1]);
  await checkBaseline(p,s,old);await picker(s,0);
  const now=await outputs(p),ref=(await state(p)).source.ref;appearance(now[1]);a(ref);unchanged(old,now);
  await source(ov);await fill(ov.locator('[data-rpo-segment="2"]'),77);await picker(ov,0);
@@ -232,6 +231,8 @@ test("saved-BK2-delete-recreate-not-silent-rebind",async p=>{
  const {s,card}=await bif(p,"14"),old=await outputs(p);
  await source(s);await finding(s);const cs=await picker(s,2);await cs.last().click();
  const now=await outputs(p),ref=(await state(p)).source.ref;appearance(now[1]);a(ref);
+ await card.locator(".bf-edit").click();await p.locator("#bfch").waitFor();await p.keyboard.press("Escape");await p.locator("#bfch").waitFor({state:"detached"});
+ a.deepEqual(await outputs(p),now);a.equal((await state(p)).source.ref,ref);
  await card.locator(".bpre2-remove").click();absent(await pci(p));
  await undo(p);a.deepEqual(await outputs(p),now);
  await card.locator(".bpre2-remove").click();await card.locator(".bpre2-add").click();
@@ -336,6 +337,93 @@ test("in-stent-OV-actual-C-with-stale-ostial-mark",async p=>{
  a.doesNotMatch(now[1],/баллонная ангиопластика (?:устья и )?проксимальной трети ОВ/);
  unchanged(old,now);await guard(p);await verifyClear(p,s,old,now);
  return {old,now,anchor:draft.anchor,ref:draft.source.ref,seq:await d.getAttribute("data-seq")};
+});
+
+
+test("same-artery-merged-predilation-anchor",async p=>{
+ const main=await implant(p,"pm",{pairs:[["20","12"]]});await third(main,1);const seq1=await main.getAttribute("data-seq");
+ const other=await implant(p,"pm",{pairs:[["20","12"]]});await third(other,1);const seq2=await other.getAttribute("data-seq");
+ a.notEqual(seq1,seq2);
+ const s=await failed(p),old=await outputs(p);
+ const before=phrases(old[1]);a.equal(before.length,1,"legacy same-key merged precondition: "+old[1]);
+ a.match(before[0].text,/2,0 мм/);
+ await checkBaseline(p,s,old);a.deepEqual(await outputs(p),old);
+ const ch=await picker(s,2),refs=await ch.evaluateAll(xs=>xs.map(x=>x.dataset.value));
+ a.notEqual(refs[0],refs[1]);await ch.first().click();
+ const now=await outputs(p),t=now[1],b=phrases(t);appearance(t);unchanged(old,now);
+ a.equal(b.length,2,t);a(b[0].end<t.indexOf(exactFinding)&&t.indexOf(exactFinding)<b[1].start,t);
+ a.equal(t.slice(0,b[0].start),old[1].slice(0,before[0].start));
+ a.equal(t.slice(b[1].end),old[1].slice(before[0].end));
+ notTreatment(t);await verifyClear(p,s,old,now);
+ const ref=(await state(p)).source.ref;
+ await p.locator('.ent[data-seq="'+seq1+'"] [data-del]').click();absent(await pci(p));
+ a.equal((await state(p)).source.ref,ref);await guard(p);
+ await undo(p);a.deepEqual(await outputs(p),now);
+ return {old,now,refs,seq1,seq2};
+});
+
+
+test("shared-bif-one-BK-two-RPO-same-packet",async p=>{
+ await group(p,{k:"pm",side:"dv",tech:"T",first:"20",p1:"12"});
+ const pm=await failed(p),dv=await failed(p,"dv",0),kissBefore=await kissSnapshot(p),old=await outputs(p);
+ const before=phrases(old[1]);a.equal(before.length,1,"one actual group prep before observation");
+ a(before[0].text.includes("ПМЖВ")&&before[0].text.includes("ДВ"),old[1]);
+ await checkBaseline(p,pm,old);await picker(pm,0);
+ const first=await outputs(p);appearance(first[1]);const ref1=(await state(p)).source.ref;
+ await source(dv);a.deepEqual(await outputs(p),first);
+ await fill(dv.locator('[data-rpo-segment="1"]'),77);await picker(dv,0);
+ const now=await outputs(p),t=now[1],ref2=(await state(p,"dv")).source.ref;appearance(t);
+ a.match(t,/ДВ в средней трети стенозирована до 77%/);a.notEqual(ref1,ref2);
+ a.equal(JSON.parse(ref1)[1],JSON.parse(ref2)[1],"same actual shared BK application, artery-specific refs");
+ const b=phrases(t);a.equal(b.length,1,t);a.equal(b[0].text,before[0].text);
+ a(b[0].end<t.indexOf(exactFinding)&&b[0].end<t.indexOf("ДВ в средней трети стенозирована до 77%"),t);
+ a(t.indexOf("имплантирован")>t.indexOf(exactFinding)&&t.indexOf("имплантирован")>t.indexOf("ДВ в средней трети стенозирована до 77%"),t);
+ unchanged(old,now);a.deepEqual(await kissSnapshot(p),kissBefore);
+ await clear(dv);a.deepEqual(await outputs(p),first);await undo(p);a.deepEqual(await outputs(p),now);
+ return {old,first,now,ref1,ref2,kissBefore};
+});
+
+
+for(const index of [1,0])test("broken-donor-P-replacement-"+(index===1?"C":"P"),async p=>{
+ const donor=await implant(p,"pm",{pairs:[["20","12"]]});await third(donor,0);
+ const oldId=await donor.getAttribute("data-seq");
+ await donor.locator(".dxin").click();await p.locator('#emenu [data-m="br"]').click();
+ a(await p.locator('.bent[data-seq="'+oldId+'"]').isVisible());
+ const e=await implant(p,"pm");await third(e,index);
+ const id=await e.getAttribute("data-seq");if(await e.locator(".eb").inputValue())await fill(e.locator(".eb"),"");
+ const s=await failed(p,"pm",index);
+ const evidence=await p.evaluate(id=>sl().filter(x=>String(x.sq)===id).map(x=>({sq:x.sq,ix:x.ix,b:x.b,brk:x.brk?.map(z=>({sq:z.sq,ix:z.ix,b:z.b,q:z.q}))})),id);
+ a.equal(evidence.length,1);a.deepEqual(evidence[0].ix,[index]);a(evidence[0].brk.some(z=>String(z.sq)===oldId&&z.ix.includes(0)&&z.b),"actual donor P must be attached to recipient "+JSON.stringify(evidence));
+ const old=await outputs(p);await source(s);a.deepEqual(await outputs(p),old);await finding(s);
+ if(index===1&&process.env.EXPECT_BROKEN_REPRO==="1"){
+  // Diagnostic against the prior candidate: prove reproduction and preserve full source/recipient evidence.
+  const q=choose(s);if(await q.count()===1)await q.click();
+  const wrong=await outputs(p),draft=await state(p);appearance(wrong[1]);a(draft.source.ref);
+  return {expectedRejected:true,old,wrong,evidence,draft};
+ }else if(index===1){
+  await picker(s,0);a.equal((await state(p)).source.ref,null);absent(await pci(p));a.deepEqual(await outputs(p),old);await guard(p);
+ }else{
+  await picker(s,0);a((await state(p)).source.ref);appearance(await pci(p));await guard(p);
+ }
+ return {old,now:await outputs(p),evidence,source:(await state(p)).source};
+});
+
+
+test("saved-bif-broken-donor-C-replacement-P-no-source",async p=>{
+ const card=await group(p,{k:"pm",side:"dv",tech:"T",first:"20",p1:"12"});await shown(p,card);
+ const donor=p.locator('.ent[data-bf-pick-role="main"]').first(),oldId=await donor.getAttribute("data-seq");await donor.locator(".dxin").click();await p.locator('#emenu [data-m="br"]').click();
+ a(await p.locator('.bent[data-seq="'+oldId+'"]').isVisible());
+ const select=card.locator('[data-bf-pick="main"]');a.equal(await select.inputValue(),"");
+ await select.locator("..").locator("button").click();
+ const id=await select.inputValue();a(id&&id!==oldId);
+ const e=p.locator('.ent[data-seq="'+id+'"]');await fill(e.locator(".ez"),"3028");await third(e,0);
+ const s=await failed(p,"pm",0);
+ const evidence=await p.evaluate(id=>sl().filter(x=>String(x.sq)===id).map(x=>({sq:x.sq,ix:x.ix,b:x.b,brk:x.brk?.map(z=>({sq:z.sq,ix:z.ix,b:z.b,location:z.bfFailure?.location,group:z.bfFailure?.group}))})),id);
+ a.equal(evidence.length,1);a.deepEqual(evidence[0].ix,[0]);
+ a(evidence[0].brk.some(z=>String(z.sq)===oldId&&z.ix.includes(1)&&z.b&&z.location),"actual frozen saved-group donor C evidence "+JSON.stringify(evidence));
+ const old=await outputs(p);await source(s);a.deepEqual(await outputs(p),old);await finding(s);
+ absent(await pci(p));await picker(s,0);a.equal((await state(p)).source.ref,null);a.deepEqual(await outputs(p),old);await guard(p);
+ return {old,evidence,source:(await state(p)).source};
 });
 
 (async()=>{

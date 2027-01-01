@@ -230,9 +230,15 @@ test("legacy-TA-but-no-actual-BG-stays-pending",async p=>{
 });
 test("dilation-no-scope-and-source-zero-guard",async p=>{
  const {s}=await setup(p);await bap(p,"pm");const old=await outputs(p);
- await select(s,"dilation");await fill(s.locator("[data-rpo-occluded]"),78);await fill(segment(s,1),85);
- a.deepEqual(await outputs(p),old);a.match(await notice(s).textContent(),/пока не включены/);
- await clear(s);await select(s,"micro");await fill(segment(s,1),0);
+ // RPO-3's pending-only dilation expectation still tests RPO-3 itself.
+ // RPO-4 activates dilation and has its own focused source/chronology matrix;
+ // the independent zero guard remains exactly the same.
+ if(process.env.RPO_STAGE!=="4"){
+  await select(s,"dilation");await fill(s.locator("[data-rpo-occluded]"),78);await fill(segment(s,1),85);
+  a.deepEqual(await outputs(p),old);a.match(await notice(s).textContent(),/пока не включены/);
+  await clear(s);
+ }
+ await select(s,"micro");await fill(segment(s,1),0);
  a.deepEqual(await outputs(p),old);a.equal(await native(p,"o2","Cut"),"rpo-check");
  return {text:old[1]};
 });
