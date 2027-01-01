@@ -20,6 +20,23 @@ function rpoEffectiveSite(o){
  if(fromOstium)mask[0]=true;
  return {inStent,fromOstium,mask,terminal:!inStent&&o.oterm};
 }
+// A primary TA on an acute occlusion uses the same physical thirds as
+// the RPO panel. Hidden native thirds do not locate an in-stent procedure.
+function rpoPrimaryTaIx(o){
+ if(!o?.occ||o.ot!=="a")return null;
+ const ix=rpoEffectiveSite(o).mask.flatMap((v,i)=>v?[i]:[]);
+ return ix.length?ix:null;
+}
+// Record the site even before RPO is opened. BG result and aspiration
+// amount can change without altering the physical operation's identity.
+function rpoPrimaryTaSite(k){
+ const r=row(k),o=r&&R0(r);
+ if(!o)return "";
+ const {inStent,fromOstium,mask,terminal}=rpoEffectiveSite(o),a=KAGAnatomy.live().arteries[k];
+ const disease=o.occ?[o.ot,mask,fromOstium,terminal,inStent?(o.ocs?o.ocsg:o.ocxg):null]:
+  [o.th,o.ths,o.tv.map(v=>v!=null),o.ths?o.ss:null,LES(o)];
+ return JSON.stringify([a?.path??null,a?.ostium?KAGAnatomy.ostiumKey(a.ostium):null,disease]);
+}
 // Source references name a physical event and its effective vessel/site,
 // never a displayed ordinal, text fragment, or an inferred final TIMI.
 function rpoTaRef(x,primaryEpoch){
@@ -37,7 +54,8 @@ function rpoSourcePlan(d,trace){
  const positionOK=trace?.bg&&trace.wire;
  const slot=kind==="ta"?picked:kind==="micro"&&positionOK?
   source.position==="ta"?picked:source.position==="wire"?trace.wire:trace.bg:null;
- return {choices,picked,slot,auto:!source.ref&&!!picked,wire:!!positionOK,bg:!!positionOK,ta:a.length>0};
+ return {choices,picked,slot,auto:!source.ref&&!!picked,wire:!!positionOK,bg:!!positionOK,ta:a.length>0,
+  reconfirm:kind==="ta"&&a.some(e=>e.stale&&(!source.ref||e.ref===source.ref))};
 }
 const PostOcclusion=(()=>{
  const title="Русло за окклюзией";
@@ -195,6 +213,7 @@ const PostOcclusion=(()=>{
    if(kind==="ta"||kind==="micro"&&d.source.position==="ta"){
     if(d.source.ref&&!facts.choices.some(x=>x.ref===d.source.ref))sourceIssue="Выбранная тромбаспирация "+name+" больше не подходит. Укажите другой этап визуализации.";
     else if(facts.choices.length)sourceIssue="Укажите конкретную тромбаспирацию "+name+".";
+    else if(facts.reconfirm)sourceIssue="Подтвердите TIMI после тромбаспирации для текущей локализации "+name+".";
     else sourceIssue=kind==="ta"?"Нет подходящей тромбаспирации с указанным TIMI I–III.":"Нет подходящей тромбаспирации на этом этапе.";
    }else if(kind==="micro")sourceIssue="Этот этап введения микрокатетера пока не подтверждён.";
   }
@@ -224,12 +243,20 @@ const PostOcclusion=(()=>{
    const s=state(sr.dataset.k),p=$(".tao",sr);
    if(p){
     const grade=$(".ptat",sr);
-    if($(".thr2",sr)?.value){if(!p.dataset.rpoTaUid)p.dataset.rpoTaUid="p"+(++taEpoch);}
-    else if(p.dataset.rpoTaUid){
+    if($(".thr2",sr)?.value){
+     const site=rpoPrimaryTaSite(sr.dataset.k),old=p.dataset.rpoTaSite;
+     if(!p.dataset.rpoTaUid||old!==site){
+      // A retained grade belongs to the old site. Give the relocated TA
+      // its own identity, and require an explicit grade even when the
+      // clinician only opens RPO after the relocation.
+      if(old!==undefined&&grade?.value)grade.dataset.rpoStale=grade.value;
+      p.dataset.rpoTaUid="p"+(++taEpoch);p.dataset.rpoTaSite=site;
+     }
+    }else if(p.dataset.rpoTaUid){
      // The legacy event UI retains its grade when a primary TA is deleted.
      // It is not a measurement of a newly created TA until reconfirmed.
      if(grade?.value)grade.dataset.rpoStale=grade.value;
-     delete p.dataset.rpoTaUid;
+     delete p.dataset.rpoTaUid;delete p.dataset.rpoTaSite;
     }
     if(grade&&!grade.value&&grade.dataset.rpoStale)delete grade.dataset.rpoStale;
    }
@@ -308,7 +335,7 @@ const PostOcclusion=(()=>{
  // Reconfirming an unchanged TIMI value can change source provenance
  // without changing ordinary field values. Preserve that step in Undo too.
  function historySignature(){
-  if(!$$(".rpo-state").some(e=>e.value!==""))return "";
+  if(!$(".ptat[data-rpo-stale]")&&!$$(".rpo-state").some(e=>e.value!==""))return "";
   return JSON.stringify($$(".tao,.ptat,#evts .evt[data-t=ta] .tat").map(
    e=>[e.dataset.rpoTaUid||"",e.dataset.rpoStale||""]));
  }

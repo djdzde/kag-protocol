@@ -952,7 +952,12 @@ const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return
 }
 {const exOf=(u,x)=>u.bi<0&&x.bi>=0&&u.L.every(e=>!e.tr1&&!e.xt&&(e.k==mt(B[x.bi])||(TRM(B[x.bi].bm)&&e.k==TB(B[x.bi].bm))));
 units.slice().forEach(u=>{if(u.bi>=0||u.bap)return;const b=units.find(x=>exOf(u,x));if(!b)return;const i=units.indexOf(u),q=units.indexOf(b),btw=units.slice(Math.min(i,q)+1,Math.max(i,q));if(btw.every(x=>exOf(x,b))&&(!postCActive||!between.some(v=>v>Math.min(...u.L.concat(b.L,b.X||[]).map(LK))&&v<Math.max(...u.L.concat(b.L,b.X||[]).map(LK))))){b.X=(b.X||[]).concat(u.L);units.splice(i,1)}})}
-const taIx=k=>{const r_=row(k);if(!r_)return[0];const o=R(r_);let a=[0,1,2].filter(i=>o.occ&&o.oc[i]);if(!a.length&&o.th)a=[0,1,2].filter(i=>o.tv[i]!=null);if(!a.length&&o.ths)a=[0,1,2].filter(i=>o.ss[i]);if(!a.length)a=LES(o);return a.length?a:[0]};
+const taIx=(k,primary=false)=>{const r_=row(k);if(!r_)return[0];const o=R(r_);
+ // On the active failed-BG preview, the procedure's printed location must
+ // agree with its real source. Without a finding keep the legacy text.
+ const physical=primary&&rpoTrace.has(k)&&rpoHasFindings(rpoDrafts.get(k))&&rpoPrimaryTaIx(o);
+ if(physical)return physical;
+ let a=[0,1,2].filter(i=>o.occ&&o.oc[i]);if(!a.length&&o.th)a=[0,1,2].filter(i=>o.tv[i]!=null);if(!a.length&&o.ths)a=[0,1,2].filter(i=>o.ss[i]);if(!a.length)a=LES(o);return a.length?a:[0]};
 // Use the very same actual physical implant/balloon route keys for the
 // primary ACS scheduler and automatic rendering. A protected but untreated
 // wire is not a covered artery. Include real attached implants, not a
@@ -965,7 +970,7 @@ for(const {k,a,sr,t,order:m} of primaryACS){
  // existing lead-in owns BG. An uncovered BG-only row otherwise needs a
  // genuine treatment/wire step, not a fictional TA or implant.
  if(t==="bg"){if(!covU(k)){const paths=flowPaths(k,-1,false);EVs.push({id:"bg-"+k,t,k,ix:taIx(k),prim:1,key:-1,bgSystem:paths.length===1?paths[0]:routeOf(k)})}continue}
- if(t==="ta"){const el=$(".tao",sr),x={id:"ta-"+k,t,k,ix:taIx(k),am:a.thr,prim:1,el,g:PG(k)};EVL.push(x);EVBY[x.id]=el;if(!isNaN(m)||!covU(k)){TAM[k]=1;x.key=!isNaN(m)?m:-1;EVs.push(x)}}
+ if(t==="ta"){const el=$(".tao",sr),x={id:"ta-"+k,t,k,ix:taIx(k,true),am:a.thr,prim:1,el,g:PG(k)};EVL.push(x);EVBY[x.id]=el;if(!isNaN(m)||!covU(k)){TAM[k]=1;x.key=!isNaN(m)?m:-1;EVs.push(x)}}
  else{const el=$(".gpo",sr),x={id:"gp-"+k,t,k,dr:a.dr,prim:1,el,gpPlan:gpPlans.get("gp-"+k)};EVL.push(x);EVBY[x.id]=el;if(!isNaN(m)||!covU(k)){GPM[k]=1;x.key=!isNaN(m)?m:-.5;EVs.push(x)}}
 }
 SEM.ev.forEach(z=>{const t_=z.t,el=z.el,d=z.d,m=z.m,x={id:"x"+z.seq,t:t_,k:z.k,ix:z.ix?z.ix.slice():null,am:z.am,mig:z.mig,dr:z.dr,el,key:!isNaN(m)?m:t_=="ac"?pciAccessEventKey(m,z.seq):1000+(+z.seq),d};if(!z.ok)return;{x.g=z.g;if(t_=="ra"&&isNaN(m)){const u=units.find(u_=>u_.L.some(e=>e.k==x.k||(e.tr1&&e.tb==x.k)||(e.xt&&e.xb==x.k)));if(u)x.key=u.key-.5}}if(t_==="gp")x.gpPlan=gpPlans.get(x.id);if(t_=="nr"){x.nk=z.nk;x.nm=z.nm;x.nr=z.nr;x.dr2=z.dr2.slice()}EVL.push(x);EVBY[x.id]=el;if(t_!=="ac"||x.g("adx")!=="r"||validExchanges.has(String(z.seq)))EVs.push(x)});
@@ -1090,11 +1095,16 @@ function rpoAt(k,system,phase,event){
  if(phase==="wire"){trace.wire??={cell};return}
  if(phase==="bg"){trace.bg??={cell};return}
  if(!trace.wire)return;
- const epoch=event.prim?EVBY["ta-"+k]?.dataset.rpoTaUid:null,ref=rpoTaRef(event,epoch);
+ const epoch=event.prim?EVBY["ta-"+k]?.dataset.rpoTaUid:null;
+ // Choosing a source before entering findings must already bind its real
+ // site, not the text's legacy location from the empty preview.
+ const physical=event.prim?rpoPrimaryTaIx(R(row(k))):null;
+ const source=physical?{...event,ix:physical}:event,ref=rpoTaRef(source,epoch);
  if(!ref||trace.ta.some(a=>a.ref===ref))return;
  const rawGrade=event.g?.("tat")||"",gradeField=event.prim?$(".ptat",EVBY["ta-"+k]?.closest(".srow")):$(".tat",event.d);
- const grade=gradeField?.dataset.rpoStale===rawGrade?"":rawGrade,ctl=!!(rawGrade||["n","y"].includes(event.g?.("tae")));
- trace.ta.push({ref,grade,ctl,cell,rank:trace.ta.length+1,site:BNm(k)+" · "+sp(event.ix,k)});
+ const stale=!!rawGrade&&gradeField?.dataset.rpoStale===rawGrade;
+ const grade=stale?"":rawGrade,ctl=!!(rawGrade||["n","y"].includes(event.g?.("tae")));
+ trace.ta.push({ref,grade,stale:event.prim&&stale,ctl,cell,rank:trace.ta.length+1,site:BNm(k)+" · "+sp(source.ix,k)});
 }
 function rpoApply(){
  if(anomalyRouteIssue)return;
@@ -1637,7 +1647,7 @@ const preSys=()=>{if(u.bap){if(reset&&JS[sys])PPS[sys]=1;return}if(!((reset||PPS
 // first row has an acute occlusion but no selected primary procedure.
 const emitPrimaryACS=xk=>{const xa=ACS[xk];
 if(oks&&xa.bg&&!BGM[xk]&&claimImplicitPrimary("bg",xk)){t.push(bgTxt(xk,xa,sys));BGM[xk]=1;if(xa.bg==="-")rpoAt(xk,sys,"bg")}
-if(oks&&xa.thr&&!TAM[xk]&&claimImplicitPrimary("ta",xk)){const c_=CURS;CURS="ta";const aspiration={k:xk,ix:taIx(xk),am:xa.thr,g:PG(xk),prim:1};
+if(oks&&xa.thr&&!TAM[xk]&&claimImplicitPrimary("ta",xk)){const c_=CURS;CURS="ta";const aspiration={k:xk,ix:taIx(xk,true),am:xa.thr,g:PG(xk),prim:1};
  t.push(taTxt(aspiration));rpoAt(xk,sys,"ta",aspiration);observeAspiration(sys,xk,PG(xk));if(PG(xk)("tae"))EMB[sys]=PG(xk)("tae");const el=EVBY["ta-"+xk];if(el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(el).dataset.so=so_})}CURS=c_}
 if(oks&&xa.gp&&!GPM[xk]&&claimImplicitPrimary("gp",xk)){const c_=CURS;CURS="gp";observeGP("gp-"+xk,gpPlans.get("gp-"+xk),sys);if(nAll==0&&!Object.keys(EVTXT).length&&!GP0&&!(xa.thr&&!TAM[xk])){GP0=1;t.unshift(gpTxt({dr:xa.dr,k:xk},true));TSR.unshift("gp");TKR.unshift(null);TAR.unshift({key:"event:gp-"+xk,raw:t[0]})}else t.push(gpTxt({dr:xa.dr}));const el=EVBY["gp-"+xk];if(el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(el).dataset.so=so_})}CURS=c_}
 };
