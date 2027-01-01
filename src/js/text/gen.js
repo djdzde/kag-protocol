@@ -1117,7 +1117,20 @@ const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return
    const label=({k,ix})=>spg(ix,k)+" "+sh(k);
    const targetOf=(type,ss)=>{
     if(type==="stenosis")return formatKnown(ss);
-    if(type==="rs")return j(ss.map(x=>"рестеноза в стенте "+label(x)));
+    if(type==="rs")return j(ss.flatMap(x=>{
+     // A shared physical BK can cover two independently confirmed old
+     // implants. Keep each actually measured target explicit, rather than
+     // promising one old stent across two different owners.
+     const owners=new Map(),native=[];
+     for(const i of x.ix){
+      const f=observedAt(x.k,i),id=f?.kind==="rs"&&f.oldImplant;
+      if(!id){native.push(i);continue}
+      if(!owners.has(id))owners.set(id,[]);owners.get(id).push(i);
+     }
+     if(owners.size<2)return ["рестеноза в стенте "+label(x)];
+     const parts=[...owners.values(),...(native.length?[native]:[])].sort((a,b)=>a[0]-b[0]);
+     return parts.map(ix=>"рестеноза в стенте "+label({k:x.k,ix}));
+    }));
     if(type==="oc")return j(ss.map(x=>"зоны окклюзии "+label(x)));
     if(type==="thrombus")return j(ss.map(x=>"участка тромбоза в ранее установленном стенте "+label(x)));
     if(type==="namedOc")return j(ss.map(x=>"зоны окклюзии "+j(uniq(all.filter(e=>e.k===x.k&&namedKind(e)==="oc").map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return "межанастомозного сегмента "+P.a+"–"+P.b})))+" "+sh(x.k)));
@@ -1328,7 +1341,10 @@ function rpoTreatmentContext(entries,system,app=null){
   for(const [k,selected] of Object.entries(cvr(e))){
    const view=rpoObserved.get(k);
    if(!view||k.startsWith("g_")||system!==procedureSystem(k))continue;
-   const sites=new Map(),ix=e.ost&&k===e.k?uniq([0,...selected]).sort():selected;
+   // An explicit actual ostial route to D also physically traverses C,
+   // even when only D is selected as its endpoint. This is treatment-only:
+   // the accepted source identity and original cvr()/LES stay unchanged.
+   const sites=new Map(),ix=e.ost&&k===e.k?[0,1,2].filter(i=>i<=Math.max(...selected)):selected;
    for(const i of ix)if(view[i])sites.set(i,view[i]);
    if(sites.size)by.set(k,sites);
   }
@@ -1554,8 +1570,18 @@ const dxLead=(e,sb,tail)=>{
  return "На ангиограмме"+where+" визуализируются "+dxPh(d)+", в связи с чем ";
 };
 const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{rpoCloseDilation(e);e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;if(pv)overlapApplied.set(STENT_OVERLAP.id(e),STENT_OVERLAP.id(pv));e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));const previouslyKnown=o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0));
-const observedOld=!e.xt&&rpoEntryFacts(e,e.k,catSys,false),inObserved=observedOld&&e.ix.length>0&&e.ix.every(i=>observedOld.get(i)?.kind==="rs");
-return previouslyKnown||inObserved?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
+const observedOld=!e.xt&&rpoEntryFacts(e,e.k,catSys,false),observedRest=observedOld&&e.ix.some(i=>observedOld.get(i)?.kind==="rs");
+// A continuous newly recorded target does not prove a continuous prior
+// implant. A singular qualifier requires the entire actual ordinary
+// target within one explicitly assessed prior implant, not two adjacent
+// separate stents of equal grade. Leave native no-RPO wording intact.
+const oldImplant=observedRest&&observedOld.get(e.ix[0])?.oldImplant,inObserved=oldImplant&&e.ix.every(i=>observedOld.get(i)?.kind==="rs"&&observedOld.get(i)?.oldImplant===oldImplant);
+// An already established single continuous old implant does not require
+// measuring every third twice. It can supply its own explicitly recorded
+// extent, but never combine with a distinct newly discovered implant.
+const knownWhole=observedRest&&o.stn&&!oldStentPlural(o)&&e.ix.every(i=>o.ss[i]&&
+ (observedOld.get(i)?.kind!=="rs"||observedOld.get(i).oldImplant==="known:one"));
+return (observedRest?inObserved||knownWhole:previouslyKnown)?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
 const kkA=e=>e.tr1?e.tb:e.xt?e.xb:e.k,mArt=()=>{let b0=0;for(let i=t.length-1;i>=0;i--){if(/^(Далее, |Через ранее установленный)/.test(String(t[i]||""))){b0=i;break}}return new Set(done.filter(e=>e._ti!=null&&e._ti>=b0).map(kkA)).size>1},inA=e=>{const k=kkA(e);return mArt()&&!k.startsWith("g_")?" в "+(k=="tr"?"стволе "+tgn("L"):sh(k)):""};
 /* постдилатация: стенты объединяются по баллону (NC + диаметр), давление — общий диапазон;
    несколько баллонов — одной фразой; разница диаметров ≥ 0,5 мм — с третями */

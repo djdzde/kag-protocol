@@ -56,7 +56,7 @@ function rpoStenosisGroups(d,rawOrigin,unhandledOrigin,newOrigin=false){
  // Distinguish the existing measured BG origin from added observations.
  const contributes=distal.some(v=>v!==null)||usedLinks.size>0||newOrigin&&origin!==null||morphology.contributes;
  return {groups,partial,contributes,morphology:morphology.contributes,records:morphology.records,medinaIssue:morphology.medinaIssue,
-  coverage:{groups:coveredGroups,restenosis:[...old.measured]}};
+  coverage:{groups:coveredGroups,restenosis:[...old.measured],oldImplants:[...old.implants]}};
 }
 // RPO-6: factual, typed coordinate observations for the PCI renderer only.
 // They have no clinical time until the actual emitted source activates this
@@ -77,7 +77,7 @@ function rpoTreatmentView(plan){
  for(const [i,grade] of plan.coverage.restenosis.entries())if(grade!==null){
   // Two independent observed lesions in one third remain two diagnoses.
   // Third-level treatment coordinates cannot prove which lesion was covered.
-  sites[i]=sites[i]?{kind:"ambiguous",group:null,grade:null}:{kind:"rs",group:"rpo:rs:"+i,grade};
+  sites[i]=sites[i]?{kind:"ambiguous",group:null,grade:null}:{kind:"rs",group:"rpo:rs:"+i,grade,oldImplant:plan.coverage.oldImplants[i]};
  }
  return sites.some(Boolean)?sites:null;
 }
@@ -108,10 +108,10 @@ const rpoSameSites=(a,b)=>a.length===b.length&&a.every(i=>b.includes(i));
 const rpoGenitive=k=>k==="tr"?"ствола ЛКА":BNm(k);
 const rpoDiameterValue=raw=>{const s=String(raw??"").trim().replace(".",",");return /^\d{1,3}(?:,\d{1,2})?$/.test(s)&&+s.replace(",",".")>0?s:""};
 function rpoOldObservations(d,end){
- const k=d.anchor.artery,known=rpoKnownOld(k),entered=d.old.some(Boolean)||d.restenosis.some(Boolean),records=[],measured=[null,null,null];
+ const k=d.anchor.artery,known=rpoKnownOld(k),entered=d.old.some(Boolean)||d.restenosis.some(Boolean),records=[],measured=[null,null,null],implants=[null,null,null];
  let partial=!!d.oldSingle&&!d.old.some(Boolean);
- if(!entered)return {records,partial,measured};
- if(d.oldLost||d.oldAnchor!==known.signature)return {records,partial:true,measured};
+ if(!entered)return {records,partial,measured,implants};
+ if(d.oldLost||d.oldAnchor!==known.signature)return {records,partial:true,measured,implants};
  const discovered=rpoMask(d.old,end).filter(i=>!known.mask[i]);
  for(let i=0;i<3;i++){
   const v=rpoStenosisPercent(d.restenosis[i]);
@@ -127,10 +127,18 @@ function rpoOldObservations(d,end){
  // Known stent existence/location has already been documented in KAG.
  // Describe only the actual newly entered assessment, never its creation.
  const byEqual=ix=>ix.reduce((a,i)=>{const g=a.at(-1);if(g&&g.at(-1)+1===i&&measured[g[0]]===measured[i])g.push(i);else a.push([i]);return a},[]);
- const knownGroups=oldStentPlural(o)?knownMeasured.map(i=>[i]):byEqual(knownMeasured);
+ // The diagnostic grouping by measured grade is not implant identity.
+ // Multiple implants remain distinct even if their adjacent percentages are
+ // equal. A known initial implant and a separate newly discovered implant
+ // never share an identity. Only the explicit contiguous single-stent
+ // controls authorize one multi-third implant.
+ const knownPlural=oldStentPlural(o),oneDiscovered=d.oldSingle&&discovered.length>1&&rpoGroups(discovered).length===1;
+ for(const i of knownMeasured)implants[i]=knownPlural?"known:"+i:"known:one";
+ for(const i of discovered)if(measured[i]!==null)implants[i]=oneDiscovered?"discovered:one":"discovered:"+i;
+ const knownGroups=knownPlural?knownMeasured.map(i=>[i]):byEqual(knownMeasured);
  for(const ix of knownGroups)add(ix,"в установленном ранее стенте "+where(ix)+" выявлен рестеноз до "+RNGF(measured[ix[0]])+"%");
  if(discovered.length){
-  if(d.oldSingle&&discovered.length>1&&rpoGroups(discovered).length===1){
+  if(oneDiscovered){
    const first=measured[discovered[0]],allSame=discovered.every(i=>measured[i]===first);
    let text=where(discovered)+" визуализируется установленный ранее стент";
    if(allSame)text+=rest(first);
@@ -144,7 +152,7 @@ function rpoOldObservations(d,end){
    for(const ix of byEqual(discovered))add(ix,where(ix)+(ix.length===1?" визуализируется установленный ранее стент":" визуализируются установленные ранее стенты")+rest(measured[ix[0]]));
   }
  }
- return {records,partial,measured};
+ return {records,partial,measured,implants};
 }
 function rpoMorphology(d,end,groups,old,duplicate){
  const k=d.anchor.artery,records=[...old.records];let partial=old.partial,attached=false,medinaIssue="";
