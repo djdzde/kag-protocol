@@ -59,7 +59,7 @@ async function run(){
     if(o.bap)a.match(out[1],/2,5 мм выполнена баллонная ангиопластика/);
     if(o.bg==="")a.doesNotMatch(out[1],/После бужирования/);
     if(name==="01-success-empty"){a.match(out[1],/На ангиограмме ПМЖВ в проксимальной трети стенозирована до 90%\./);a.equal(await native(p,"o2"),out[1]);}
-    if(name==="15-known-previous-stent")a.match(out[0],/установленный ранее стент без признаков рестеноза и тромбоза/);
+    if(name==="15-known-previous-stent"){a.match(out[0],/в средней трети визуализируется установленный ранее стент\./);a.doesNotMatch(out[0],/установленный ранее стент без признаков рестеноза и тромбоза/)}
     if(name==="20-legacy-chronic-known-stent")a.doesNotMatch(out[0],/установленный ранее стент без признаков рестеноза и тромбоза/);
     if(name==="21-acute-explicit-restenosis")a.match(out[0],/рестенозом до 65%/);
     console.log("PASS",name);
@@ -67,9 +67,30 @@ async function run(){
   }
  }finally{await b.close()}
  a.deepEqual(issues,{js:[],http:[]});
- if(process.env.FREEZE==="1")fs.writeFileSync(pathGolden,JSON.stringify(actual,null,2)+"\n");
- else a.deepEqual(actual,JSON.parse(fs.readFileSync(pathGolden,"utf8")));
- console.log("TOTAL",cases.length,"six-field captures;",cases.length*6,"field values,",issues.js.length,"JS,",issues.http.length,"HTTP");
+ // The original golden file is intentionally immutable. RPO-5 authorizes
+ // only these two explicitly enumerated neutral KAG and conclusion wording corrections.
+ a.equal(process.env.FREEZE,undefined,"Do not mutate frozen parent oracle");
+ a.equal(crypto.createHash("sha256").update(fs.readFileSync(pathGolden)).digest("hex"),"4c3405626031931501f133ead8fb7954e3d6accde56766217ca9d67816dda332");
+ const frozen=JSON.parse(fs.readFileSync(pathGolden,"utf8"));
+ const target="15-known-previous-stent",field=0, conclusion=2;
+ const from="в средней трети визуализируется установленный ранее стент без признаков рестеноза и тромбоза.";
+ const to="в средней трети визуализируется установленный ранее стент.";
+ const original=frozen[target].outputs[field];
+ a.equal(original.split(from).length,2,"Exactly one known old-stent phrase in the exact designated field");
+ const expected=JSON.parse(JSON.stringify(frozen));
+ expected[target].outputs[field]=original.replace(from,to);
+ const originalConclusion=frozen[target].outputs[conclusion];
+ const fromConclusion="Окклюзия ПМЖВ, состояние после стентирования ПМЖВ, стент без признаков рестеноза и тромбоза.";
+ const toConclusion="Окклюзия ПМЖВ, состояние после стентирования ПМЖВ.";
+ a.equal(originalConclusion.split(fromConclusion).length,2,"Exactly one known old-stent assessment in designated conclusion");
+ expected[target].outputs[conclusion]=originalConclusion.replace(fromConclusion,toConclusion);
+ a.deepEqual(actual,expected);
+ const deltas=[];
+ for(const n of Object.keys(frozen))for(let i=0;i<6;i++)if(actual[n].outputs[i]!==frozen[n].outputs[i])deltas.push({name:n,field:i,before:frozen[n].outputs[i],after:actual[n].outputs[i]});
+ a.deepEqual(deltas,[{name:target,field,before:original,after:expected[target].outputs[field]},{name:target,field:conclusion,before:originalConclusion,after:expected[target].outputs[conclusion]}]);
+ const report={sha256:sha,bytes:fs.statSync(file).size,unchangedFields:148,approvedExactDeltaFields:2,totalFields:150,deltas,issues};
+ if(process.env.QA_OUT)fs.writeFileSync(path.join(process.env.QA_OUT,"baseline-delta-result.json"),JSON.stringify(report,null,2)+"\n");
+ console.log("TOTAL",cases.length,"six-field captures; 148 unchanged + 2 exact approved neutral KAG and conclusion deltas = 150 field values, 0 JS, 0 HTTP");
 }
 if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={cases,prepare};

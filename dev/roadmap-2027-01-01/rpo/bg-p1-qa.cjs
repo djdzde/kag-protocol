@@ -117,10 +117,13 @@ if(!old){
   const base=await outputs(p);
   await s.locator('[data-rpo-action="details"][data-value="more"]').click();
   await s.locator('[data-kind="ane"][data-value="2"]').click();
-  const mor=await text(p);noResidual(mor);a.doesNotMatch(mor,/аневризм/i);a(await pending(p));
-  a.match(await status(s).textContent(),/не включены/);
-  await bg(p,"pm","+",86);assertPhase(await text(p),pct("ПМЖВ","средней",86));
-  await bg(p,"pm","t");assertPhase(await text(p),ttg("средней"));
+  // RPO-5 now renders selected, actually observed distal morphology.
+  // Keep the old source/phase, no-fabricated-90, clear and copy checks.
+  const mor=await text(p),morph="На ангиограмме ПМЖВ в дистальной трети аневризматически расширена.";
+  assertPhase(mor,morph);a.doesNotMatch(mor,/стенозирован[а-я]* до (90|0)%/);a(await pending(p));
+  a.equal((await status(s).textContent()).trim(),"Находки добавлены в предпросмотр ЧКВ. Копирование недоступно.");
+  await bg(p,"pm","+",86);const with86=await text(p);assertPhase(with86,pct("ПМЖВ","средней",86));a.match(with86,/ПМЖВ в дистальной трети аневризматически расширена\./);
+  await bg(p,"pm","t");const withTTG=await text(p);assertPhase(withTTG,ttg("средней"));a(withTTG.includes(ttg("средней")+" ПМЖВ в дистальной трети аневризматически расширена."),withTTG);
   a.doesNotMatch(await text(p),/90%/);await toggle(s).click();await noncopy(p);await toggle(s).click();
   await bg(p,"pm","+",90);await change(s.locator(".bp"),"");await clear(s);
   a.deepEqual(await outputs(p),base);

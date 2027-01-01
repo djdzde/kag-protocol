@@ -192,13 +192,15 @@ test("unrendered-mixed-plus-guard-all-modes",async p=>{
  const s=await setup(p),before=await outputs(p);
  await choose(s,"details","more").click();
  await s.locator('[data-kind="ane"][data-value="2"]').click();
- a.deepEqual(await outputs(p),before);
- a.match(await status(s).textContent(),/пока не включены/);
+ // The old morphology-only/pending assertions are superseded in RPO-5;
+ // the existing source, numeric clause and all six field/copy guards stay.
+ const morphology="ПМЖВ в дистальной трети аневризматически расширена.";
+ exactChange(before,await outputs(p),p90,p90+" "+morphology);
+ a.equal((await status(s).textContent()).trim(),"Находки добавлены в предпросмотр ЧКВ. Копирование недоступно.");
  await change(sign(s,1),73);
  const after=await outputs(p);
- a.match(after[1],/в средней трети – до 73%/);
- a.doesNotMatch(after[1],/аневризм/);
- a.match(await status(s).textContent(),/Предпросмотр ЧКВ неполный.*остальные отметки не учтены/);
+ exactChange(before,after,p90,"На ангиограмме ПМЖВ в проксимальной трети стенозирована до 90%, в средней трети – до 73%. "+morphology);
+ a.equal((await status(s).textContent()).trim(),"Находки добавлены в предпросмотр ЧКВ. Копирование недоступно.");
  await toggle(s).click();
  for(const [combined,pciOnly] of [[false,false],[true,false],[true,true]]){
   await p.evaluate(([c,n])=>{$("#st2").checked=c;$("#nkg").checked=n;upd();setTab("out")},[combined,pciOnly]);
