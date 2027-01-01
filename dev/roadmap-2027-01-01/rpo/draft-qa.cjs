@@ -1,7 +1,7 @@
 const a=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
 const {browser,fixture,lesion,sr,bg,ta,implant,outputs,native,issues}=require("./fixture.cjs");
 const file=process.env.KAG,out=process.env.QA_OUT,tests=[];
-const rendered=process.env.RPO_STAGE==="2";
+const rendered=["2","3"].includes(process.env.RPO_STAGE),sources=process.env.RPO_STAGE==="3";
 const test=(n,f,cfg)=>tests.push([n,f,cfg]),selected=(s,k,v)=>s.locator('[data-rpo-action="'+k+'"][data-value="'+v+'"]');
 const segment=(s,i)=>s.locator('[data-rpo-segment="'+i+'"]'),link=(s,i)=>s.locator('[data-rpo-link="'+i+'"]');
 const view=s=>s.locator(".rpo-panel"),toggle=s=>s.locator(".rpo-toggle");
@@ -97,7 +97,11 @@ test("failed-sources-no-hidden-90-or-events-and-micro",async p=>{
  a(await link(s,1).isEnabled());
  a(await s.locator("[data-rpo-occluded]").isDisabled());
  a.equal((await snapshot(p))[0].source.position,"ta");
- a.deepEqual(await outputs(p),withTa);
+ if(sources){
+  const after=await outputs(p);
+  a.match(after[1],/TIMI II\. За зону окклюзии проведён микрокатетер, выполнено контрастирование дистального русла\. На ангиограмме ПМЖВ в средней трети стенозирована до 75%\./);
+  a.deepEqual(after.filter((_,i)=>i!==1),withTa.filter((_,i)=>i!==1));
+ }else a.deepEqual(await outputs(p),withTa);
  a.equal(await p.locator("#stline .mb").count(),ev+1);
  a.match(before[1],/антеградный кровоток не получен/);
  await shot(s,"rpo-microcatheter");

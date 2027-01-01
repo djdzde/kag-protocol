@@ -1,15 +1,22 @@
 /* RPO-2: a measured origin is one observation even when its location
-   covers two segments. Only the successful, actually emitted BG provides
-   a text anchor at this stage. Nothing is written back to LES or SEM.les. */
+   covers two segments. Nothing is written back to LES or SEM.les. */
 const rpoStenosisPercent=raw=>{
  const s=String(raw??"").trim();
  return /^\d{1,2}$/.test(s)&&Number(s)>0 ? Number(s) : null;
 };
 function rpoBgGroups(d,bg,rawOrigin){
- if(!rpoHasFindings(d)||d.conflict||d.anchor.mode!=="success"||!["+","t"].includes(bg))return null;
+ if(d?.anchor.mode!=="success"||!["+","t"].includes(bg))return null;
+ return rpoStenosisGroups(d,bg==="+"?rawOrigin:"",d.originPercent!=="");
+}
+function rpoSourceGroups(d,kind){
+ if(d?.anchor.mode!=="failed"||!["ta","micro"].includes(kind))return null;
+ return rpoStenosisGroups(d,kind==="ta"?d.originPercent:"",kind!=="ta"&&d.originPercent!=="",kind==="ta");
+}
+function rpoStenosisGroups(d,rawOrigin,unhandledOrigin,newOrigin=false){
+ if(!rpoHasFindings(d)||d.conflict)return null;
  const mask=d.anchor.occluded,end=mask.lastIndexOf(true);
  if(end<0||end>1)return null;
- const originValue=bg==="+"?rpoMeasuredOrigin(rawOrigin):"",origin=originValue?num(originValue):null;
+ const originValue=rpoMeasuredOrigin(rawOrigin),origin=originValue?num(originValue):null;
  const distal=d.percent.map((v,i)=>i>end?rpoStenosisPercent(v):null);
  // A boundary link can extend a measured origin, not a thrombosis-only
  // location. A recorded zero is not a stenosis and cannot bridge a group.
@@ -28,14 +35,14 @@ function rpoBgGroups(d,bg,rawOrigin){
  // An active, valid observation can have no renderable stenosis at all.
  // Keep its empty/partial plan distinct from no RPO; the latter alone may
  // use historical BG text, including its legacy default percentage.
- const partial=bg==="+"&&!!String(rawOrigin??"").trim()&&!originValue||
+ const partial=!!String(rawOrigin??"").trim()&&!originValue||
   d.links.some((v,i)=>v&&!usedLinks.has(i))||
   d.percent.some((v,i)=>v!==""&&distal[i]===null)||
-  d.originPercent!==""||!!d.diam||!!d.tort||d.old.some(Boolean)||
+  unhandledOrigin||!!d.diam||!!d.tort||d.old.some(Boolean)||
   Object.values(d.findings).some(v=>v.some(Boolean));
  // Distinguish the existing measured BG origin from added RPO details.
  // An origin-only safe render still leaves all entered RPO findings pending.
- const contributes=distal.some(v=>v!==null)||usedLinks.size>0;
+ const contributes=distal.some(v=>v!==null)||usedLinks.size>0||newOrigin&&origin!==null;
  return {groups,partial,contributes};
 }
 function rpoBgStenosisText(k,name,groups,continuation=false){
@@ -44,7 +51,7 @@ function rpoBgStenosisText(k,name,groups,continuation=false){
  let seen=false;
  return (continuation?"":"На ангиограмме "+name+" ")+groups.map(({thirds,values})=>{
   const long=thirds.length>1,where=sp(thirds,k);
-  const site=continuation&&!seen?cap(where)+" "+name:where;
+  const site=continuation&&!seen?(continuation==="ta"?name+" "+where:cap(where)+" "+name):where;
   const q=RNGF(values.length>1?rngE(values):values[0])+"%";
   const detail=long?" на протяжении "+verb+(values.length>1?
    " с участками стеноза до ":" с участком стеноза до ")+q:
@@ -62,3 +69,5 @@ function rpoBgNominative(k,legacyName){
   "правая коронарная артерия":AFN(k,"и",AN(k)!==short?1:0);
  return first+" ("+(k==="tr"?"ЛКА":short)+")";
 }
+
+const rpoMicrocatheterText="За зону окклюзии проведён микрокатетер, выполнено контрастирование дистального русла.";

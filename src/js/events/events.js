@@ -211,8 +211,8 @@ if(D.ivjoin){
  $("#ivsplit").value=JSON.stringify(IVCLUSTERS().filter(g=>!g.includes(k)));
  upd();IVPOP(k,"pre");return;
 }
-if(D.eam!=null)ch((x,sr)=>{if(x.prim){$(".thr2",sr).value=D.eam}else $(".eva",x.d).value=D.eam});if(D.ptat!=null)ch((x,sr)=>{if(sr)$(".ptat",sr).value=D.ptat});if(D.ptae!=null)ch((x,sr)=>{if(sr)$(".ptae",sr).value=D.ptae});
-if(D.eix!=null)ch(x=>{$(".evi",x.d).value=D.eix});
+if(D.eam!=null)ch((x,sr)=>{if(x.prim){$(".thr2",sr).value=D.eam}else $(".eva",x.d).value=D.eam});if(D.ptat!=null)ch((x,sr)=>{if(sr){const f=$(".ptat",sr);f.value=D.ptat;delete f.dataset.rpoStale}});if(D.ptae!=null)ch((x,sr)=>{if(sr)$(".ptae",sr).value=D.ptae});
+if(D.eix!=null)ch(x=>{const f=$(".evi",x.d),g=$(".tat",x.d);if(g?.value&&f.value!==D.eix)g.dataset.rpoStale=g.value;f.value=D.eix});
 if(D.nrk!=null)ch(x=>{$(".nrk",x.d).value=D.nrk});
 if(D.nk==="adx"&&D.nv==="r")ch(x=>{
  const sites=pciAccessPlan().before.get(x.d.dataset.seq)||[], field=$(".ara",x.d);
@@ -220,6 +220,7 @@ if(D.nk==="adx"&&D.nv==="r")ch(x=>{
  $(".adx",x.d).value="r";
 });
 else if(D.nk!=null)ch(x=>{let h_=$("."+D.nk,x.d);if(!h_){h_=document.createElement("input");h_.className=D.nk;x.d.append(h_)}h_.value=D.nv;
+if(D.nk==="tat")delete h_.dataset.rpoStale;
 if(D.nk==="ado"){
  let manual=$(".adom",x.d);
  if(!manual){manual=document.createElement("input");manual.className="adom";x.d.append(manual)}
@@ -240,7 +241,7 @@ if(D.egd)ch((x,sr)=>{(x.prim?$(".gpd",sr):$(".gpd",x.d)).value=D.egd});
 if(D.evback)ch(x=>{x.el.value="";const f=GpTimiPlaceField(x);if(f)f.value="";return "close"});
 if(D.evdel)ch((x,sr)=>{if(x.prim){if(x.t=="ta"){$(".thr2",sr).value="";x.el.value=""}else{const d=$(".acs",sr);$(".gp",d).checked=false;clearPrimaryGpTimi(d);x.el.value=""}}else x.d.remove();return "close"})});
 document.addEventListener("input",e=>{const t=e.target,p=$("#evpop");if(!p||!p.contains(t)||!t.dataset.nf)return;const id=p.dataset.id,x=(window.EVL||[]).find(z=>z.id==id);if(!x||!x.d)return;const h=$("."+t.dataset.nf,x.d);if(h){h.value=t.type=="checkbox"?(t.checked?"1":""):t.value;PRESSURES.edit(h,e)}if(t.dataset.ck&&t.value.trim()){const c=$(`input[type=checkbox][data-nf="${t.dataset.ck}"]`,p),h2=$("."+t.dataset.ck,x.d);if(c&&!c.checked)c.checked=true;if(h2)h2.value="1"}if(t.classList.contains("nrv")&&t.value.trim()){const c=$(`[data-nf="d_${t.dataset.nf.slice(2)}"]`,p);if(c&&!c.checked){c.checked=true;const h2=$(".d_"+t.dataset.nf.slice(2),x.d);if(h2)h2.value="1"}}upd();const pv=$(".pvw",p);if(pv)pv.textContent=(window.EVTXT||{})[id]||""});
-document.addEventListener("change",e=>{const t=e.target,p=$("#evpop");if(!p||!p.contains(t))return;if(t.matches(".gp-timi-target"))ch((x,sr)=>{if(x.gpPlan?.choices.includes(t.value)||t.value==="")GpTimiPin(x.prim?$(".acs",sr):x.d,x.gpPlan,t.value)});else if(t.matches(".acsel"))ch(()=>{});else if(t.matches(".evks"))ch(x=>{$(".evk",x.d).value=t.value});if(t.matches(".evms")){const id_=p.dataset.id,x=(window.EVL||[]).find(z=>z.id==id_);if(!x)return;$(".evm",x.d).checked=false;const dj=(window.DEADJ||{})[id_];if(t.checked&&!dj){const y=EVADD("de",x.k);upd();const a_=(window.EVBY||{})[y.id],b_=(window.EVBY||{})[id_];if(a_&&b_)stMove(a_,b_,false,false,true)}else if(!t.checked&&dj){const dd=$(`#evts .evt[data-seq="${dj.slice(1)}"]`);if(dd)dd.remove();$$(`#evts .evt[data-t=gp][data-nrof="${dj}"]`).forEach(g=>g.remove())}upd();setTimeout(()=>EVPOP(id_),0)}});
+document.addEventListener("change",e=>{const t=e.target,p=$("#evpop");if(!p||!p.contains(t))return;if(t.matches(".gp-timi-target"))ch((x,sr)=>{if(x.gpPlan?.choices.includes(t.value)||t.value==="")GpTimiPin(x.prim?$(".acs",sr):x.d,x.gpPlan,t.value)});else if(t.matches(".acsel"))ch(()=>{});else if(t.matches(".evks"))ch(x=>{const f=$(".evk",x.d),g=x.t==="ta"&&$(".tat",x.d);if(g?.value&&f.value!==t.value)g.dataset.rpoStale=g.value;f.value=t.value});if(t.matches(".evms")){const id_=p.dataset.id,x=(window.EVL||[]).find(z=>z.id==id_);if(!x)return;$(".evm",x.d).checked=false;const dj=(window.DEADJ||{})[id_];if(t.checked&&!dj){const y=EVADD("de",x.k);upd();const a_=(window.EVBY||{})[y.id],b_=(window.EVBY||{})[id_];if(a_&&b_)stMove(a_,b_,false,false,true)}else if(!t.checked&&dj){const dd=$(`#evts .evt[data-seq="${dj.slice(1)}"]`);if(dd)dd.remove();$$(`#evts .evt[data-t=gp][data-nrof="${dj}"]`).forEach(g=>g.remove())}upd();setTimeout(()=>EVPOP(id_),0)}});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"){const p=$("#evpop");if(p)p.remove()}})}
 document.addEventListener("change",e=>{if(e.target.matches(".acs .gp")&&!e.target.checked)clearPrimaryGpTimi(e.target.closest(".acs"))},true);
 

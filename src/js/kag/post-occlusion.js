@@ -1,6 +1,5 @@
-/* Post-occlusion observations are case-scoped drafts. From RPO-2, only
-   stenoses after a verified successful BG enter the internal preview. Never write into LES,
-   existing angiography controls, device ownership or the procedural ribbon. */
+/* Case-scoped observations for the internal PCI preview. Never write into
+   LES, KAG findings, device ownership or the procedural ribbon. */
 // The existing BG field accepts one percentage or a range. Mirror only
 // an actual recorded value; never import its legacy rendering fallback.
 const rpoMeasuredOrigin=raw=>{
@@ -21,9 +20,28 @@ function rpoEffectiveSite(o){
  if(fromOstium)mask[0]=true;
  return {inStent,fromOstium,mask,terminal:!inStent&&o.oterm};
 }
+// Source references name a physical event and its effective vessel/site,
+// never a displayed ordinal, text fragment, or an inferred final TIMI.
+function rpoTaRef(x,primaryEpoch){
+ const id=x.prim?primaryEpoch:x.id;
+ return id?JSON.stringify([id,x.k,x.ix]):null;
+}
+function rpoSourcePlan(d,trace){
+ const source=d.source,a=trace?.bg&&trace.wire?trace.ta:[],kind=source.kind;
+ const choices=kind==="ta"?a.filter(e=>["1","2","3"].includes(e.grade)):kind==="micro"&&source.position==="ta"?a:[];
+ const candidate=source.ref?choices.find(e=>e.ref===source.ref):
+  choices.length===1&&(kind==="micro"||["2","3"].includes(choices[0].grade))?choices[0]:null;
+ const needsChoice=kind==="ta"&&candidate&&(candidate.grade==="1"&&!source.low||
+  choices.length>1&&!source.manual);
+ const picked=needsChoice?null:candidate;
+ const positionOK=trace?.bg&&trace.wire;
+ const slot=kind==="ta"?picked:kind==="micro"&&positionOK?
+  source.position==="ta"?picked:source.position==="wire"?trace.wire:trace.bg:null;
+ return {choices,picked,slot,auto:!source.ref&&!!picked,wire:!!positionOK,bg:!!positionOK,ta:a.length>0};
+}
 const PostOcclusion=(()=>{
  const title="Русло за окклюзией";
- let preview=new Map();
+ let preview=new Map(),sources=new Map(),taEpoch=0;
  const third=["П","С","Д"],thirdName=["проксимальная треть","средняя треть","дистальная треть"];
  const sourceTypes=[["ta","После ТА"],["dilation","После дилатации"],["micro","Микрокатетер"]];
  const sourcePositions=[["wire","После проводника"],["bg","После бужирования"],["ta","После ТА"]];
@@ -42,6 +60,7 @@ const PostOcclusion=(()=>{
  const panel=k=>'<div class="rpo-wrap" data-rpo-artery="'+k+'"><input class="rpo-state" type="hidden"><div class="rpo-conflict" role="status" hidden><span>Изменилась локализация или способ наблюдения. Данные не перенесены.</span><button type="button" class="sm" data-rpo-action="clear">Очистить черновик</button></div><section class="rpo-panel" id="rpo-'+k+'" aria-label="'+title+'" hidden>'+
   '<div class="rpo-source" hidden><span>Русло визуализировано</span><span class="diameter-capsule" role="group" aria-label="Источник наблюдения">'+choices(sourceTypes)+'</span></div>'+
   '<div class="rpo-position" hidden><span>Порядок манипуляции</span><span class="diameter-capsule" role="group" aria-label="Когда введён микрокатетер">'+choices(sourcePositions)+'</span></div>'+
+  '<div class="rpo-ta-choice" hidden><span>Тромбаспирация</span><span class="diameter-capsule" role="group" aria-label="Выбор тромбаспирации"></span></div>'+
   '<b class="rpo-heading"></b>'+
   '<div class="rpo-observed"><span class="sgw rpo-capsule"><span class="sg"><span class="l rpo-ostium" title="Исходная локализация, только для чтения">устье</span>'+segments+'</span></span><span class="rpo-tools">'+controls.map(minor).join("")+'</span></div>'+
   mini("Диаметр","diam",[["small","менее 2 мм"],["about","около 2 мм"]])+
@@ -92,9 +111,21 @@ const PostOcclusion=(()=>{
   return entered(d)?d:null;
  }
  const checkedAttr=(e,name,b)=>e.setAttribute(name,String(!!b));
- function hasTa(sr){
-  const k=sr.dataset.k;
-  return !!$(".thr2",sr)?.value||$$("#evts .evt[data-t=ta]").some(e=>$(".evk",e)?.value===k);
+ function sourceControls(section,d,facts){
+  const chooser=$(".rpo-ta-choice",section),group=$(".diameter-capsule",chooser);
+  const c=facts?.choices??[],picked=facts?.picked;
+  const show=!!d&&(c.length>1||c.length===1&&!picked);
+  chooser.hidden=!show;
+  if(!show)return;
+  const sig=JSON.stringify(c.map(e=>[e.ref,e.grade,e.rank,e.site,e.ref===picked?.ref]));
+  if(group.dataset.rpoKey===sig)return;
+  group.dataset.rpoKey=sig;
+  group.replaceChildren(...c.map(e=>{
+   const b=document.createElement("button"),grade=["0","I","II","III"][Number(e.grade)];
+   b.type="button";b.dataset.rpoAction="ta";b.dataset.value=e.ref;
+   b.textContent="ТА № "+e.rank+" · "+e.site+(e.grade&&grade?" · TIMI "+grade:"");
+   b.setAttribute("aria-pressed",String(e.ref===picked?.ref));return b;
+  }));
  }
  function update(wrap,s,d){
   const sr=wrap.closest(".srow"),toggle=$(".rpo-toggle",sr),section=$(".rpo-panel",wrap),conflict=$(".rpo-conflict",wrap);
@@ -116,11 +147,14 @@ const PostOcclusion=(()=>{
    checkedAttr(e,"aria-pressed",e.dataset.value===kind);e.disabled=spans(d)&&!!kind&&e.dataset.value!==kind;
    if(e.disabled)e.title="Чтобы сменить источник, сначала очистите наблюдение";else e.removeAttribute("title");
   }
+  const facts=sources.get(sr.dataset.k);
   for(const e of $$("[data-rpo-action=position]",section)){
-   e.hidden=e.dataset.value==="ta"&&!hasTa(sr)&&d?.source.position!=="ta";
-   e.disabled=e.hidden;
-   checkedAttr(e,"aria-pressed",e.dataset.value===d?.source.position);
+   const v=e.dataset.value;
+   e.hidden=!!facts&&!facts[v]&&d?.source.position!==v;
+   e.disabled=e.hidden||!!facts&&!facts[v];
+   checkedAttr(e,"aria-pressed",v===d?.source.position);
   }
+  sourceControls(section,failed?d:null,facts);
   $(".rpo-ostium",section).dataset.occluded=s.anchor.fromOstium?"1":"0";
   for(const e of $$("[data-rpo-segment]",section)){
    const i=+e.dataset.rpoSegment,blocked=i<=end,mirror=!failed&&s.anchor.occluded[i];
@@ -155,23 +189,51 @@ const PostOcclusion=(()=>{
  }
  function status(section,k,d,need){
   const name=ag(k)?.n??k,shown=preview.get(k);
-  const value=need?"Укажите этап визуализации русла "+name+".":!spans(d)?
+  const facts=sources.get(k),kind=d?.source.kind;
+  let sourceIssue="";
+  if(facts&&!facts.slot){
+   if(kind==="ta"||kind==="micro"&&d.source.position==="ta"){
+    if(d.source.ref&&!facts.choices.some(x=>x.ref===d.source.ref))sourceIssue="Выбранная тромбаспирация "+name+" больше не подходит. Укажите другой этап визуализации.";
+    else if(facts.choices.length)sourceIssue="Укажите конкретную тромбаспирацию "+name+".";
+    else sourceIssue=kind==="ta"?"Нет подходящей тромбаспирации с указанным TIMI I–III.":"Нет подходящей тромбаспирации на этом этапе.";
+   }else if(kind==="micro")sourceIssue="Этот этап введения микрокатетера пока не подтверждён.";
+  }
+  const value=need?"Укажите этап визуализации русла "+name+".":sourceIssue||(!spans(d)?
    "Источник выбран. Находки не заполнены.":shown==="stenosis"?
    "Стенозы добавлены в предпросмотр ЧКВ. Копирование недоступно.":shown==="partial"?
    "Предпросмотр ЧКВ неполный: показаны измеренные стенозы, остальные отметки не учтены. Копирование недоступно.":
-   "Данные РПО пока не включены в предпросмотр ЧКВ.";
+   "Данные РПО пока не включены в предпросмотр ЧКВ.");
+  const pane=$(".rpo-draft",section);
+  pane.dataset.needsSource=String(need||!!sourceIssue&&spans(d));
   const e=$(".rpo-status",section);if(e.textContent!==value)e.textContent=value;
  }
- function showPreview(applied){
-  preview=applied;
+ function showPreview(applied,observed){
+  preview=applied;sources=observed;
   for(const w of $$(".rpo-wrap")){
-   const section=$(".rpo-panel",w),notice=$(".rpo-draft",section);
-   status(section,w.dataset.rpoArtery,read(w),notice.dataset.needsSource==="true");
+   const k=w.dataset.rpoArtery,s=state(k),d=read(w),facts=sources.get(k);
+   // Save an automatic choice once; a later similar TA never inherits it.
+   // This is applied only on the real generation path, before Undo snapshots.
+   if(s&&d&&same(s.anchor,d.anchor)&&facts?.auto&&spans(d)){
+    d.source.ref=facts.picked.ref;d.source.manual=false;write(w,d);
+   }
+   update(w,s,d);
   }
  }
  function sync(){
   for(const sr of $$(".srow:not(.gsr)")){
-   const s=state(sr.dataset.k);let wrap=$(".rpo-wrap",sr);
+   const s=state(sr.dataset.k),p=$(".tao",sr);
+   if(p){
+    const grade=$(".ptat",sr);
+    if($(".thr2",sr)?.value){if(!p.dataset.rpoTaUid)p.dataset.rpoTaUid="p"+(++taEpoch);}
+    else if(p.dataset.rpoTaUid){
+     // The legacy event UI retains its grade when a primary TA is deleted.
+     // It is not a measurement of a newly created TA until reconfirmed.
+     if(grade?.value)grade.dataset.rpoStale=grade.value;
+     delete p.dataset.rpoTaUid;
+    }
+    if(grade&&!grade.value&&grade.dataset.rpoStale)delete grade.dataset.rpoStale;
+   }
+   let wrap=$(".rpo-wrap",sr);
    // Ordinary cases do not acquire any new controls/history fields. An
    // already mounted case is retained if its original location later hides.
    if(!wrap&&s){mount(sr);wrap=$(".rpo-wrap",sr)}
@@ -200,8 +262,14 @@ const PostOcclusion=(()=>{
     if(d.source.kind&&spans(d))return;
     d.source={kind:v,ref:null,position:v==="micro"?"bg":""};
    }
-  }else if(key==="position"&&d.source.kind==="micro")d.source={kind:"micro",position:v,ref:null};
-  else if(key==="old")d.old[+v]=!d.old[+v];
+  }else if(key==="position"&&d.source.kind==="micro"){
+   if(d.source.position===v)return;
+   d.source={kind:"micro",position:v,ref:null};
+  }else if(key==="ta"){
+   const choice=sources.get(wrap.dataset.rpoArtery)?.choices.find(x=>x.ref===v);
+   if(!choice||d.source.kind!=="ta"&&!(d.source.kind==="micro"&&d.source.position==="ta"))return;
+   d.source.ref=v;d.source.manual=true;d.source.low=choice.grade==="1";
+  }else if(key==="old")d.old[+v]=!d.old[+v];
   else if(key==="finding"&&d.findings[finding])d.findings[finding][+v]=!d.findings[finding][+v];
   else if(key==="diam"||key==="tort")d[key]=d[key]===v?"":v;
   write(wrap,d);upd();
@@ -237,7 +305,14 @@ const PostOcclusion=(()=>{
   });
  }
  function clear(){for(const w of $$(".rpo-wrap")){write(w,null);delete w.dataset.open;delete w.dataset.detail}}
- return {sync,snapshot,clear,showPreview,hasDraft:()=>$$(".rpo-state").some(e=>e.value!==""),
+ // Reconfirming an unchanged TIMI value can change source provenance
+ // without changing ordinary field values. Preserve that step in Undo too.
+ function historySignature(){
+  if(!$$(".rpo-state").some(e=>e.value!==""))return "";
+  return JSON.stringify($$(".tao,.ptat,#evts .evt[data-t=ta] .tat").map(
+   e=>[e.dataset.rpoTaUid||"",e.dataset.rpoStale||""]));
+ }
+ return {sync,snapshot,clear,showPreview,historySignature,hasDraft:()=>$$(".rpo-state").some(e=>e.value!==""),
   pending:()=>$$(".rpo-wrap").some(w=>spans(read(w))),
-  notice:"В черновике РПО доступен только предпросмотр стенозов после успешного бужирования. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно."};
+  notice:"В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно."};
 })();
