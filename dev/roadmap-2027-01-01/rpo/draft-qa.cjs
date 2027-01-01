@@ -20,9 +20,14 @@ async function geo(s,p,z){
  const dims=await s.evaluate((r)=>{
   const panel=$(".rpo-panel",r),sg=$(".sg",panel),v=$("[data-rpo-segment]",panel),old=$(".sg .v",row(r.dataset.k)),t=$(".rpo-toggle",r);
   const a=panel.getBoundingClientRect(),b=sg.getBoundingClientRect(),g=t.getBoundingClientRect(),vBox=v.getBoundingClientRect();
-  return {outer:a.width,right:a.right,inner:b.width,seg:vBox.width,old:old.getBoundingClientRect().width,client:document.documentElement.clientWidth,zoom:Number(getComputedStyle(document.documentElement).getPropertyValue("--zm")),inside:g.right>a.left,background:getComputedStyle(sg).backgroundColor,baseline:getComputedStyle(old.closest(".sg")).backgroundColor}
+  const paint=document.createElement("canvas").getContext("2d",{willReadFrequently:true});
+  const rgb=color=>{paint.clearRect(0,0,1,1);paint.fillStyle=color.trim();paint.fillRect(0,0,1,1);return [...paint.getImageData(0,0,1,1).data].slice(0,3)};
+  const root=getComputedStyle(v),pale=rgb(root.backgroundColor),fg=rgb(root.color),neutral=rgb(root.getPropertyValue("--soft")),severe=rgb(root.getPropertyValue("--hi"));
+  const dist=(x,y)=>Math.hypot(...x.map((v,i)=>v-y[i])),luma=a=>a.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0),ls=[luma(pale),luma(fg)].sort((a,b)=>a-b);
+  return {outer:a.width,right:a.right,inner:b.width,seg:vBox.width,old:old.getBoundingClientRect().width,client:document.documentElement.clientWidth,zoom:Number(getComputedStyle(document.documentElement).getPropertyValue("--zm")),inside:g.right>a.left,background:getComputedStyle(sg).backgroundColor,baseline:getComputedStyle(old.closest(".sg")).backgroundColor,mirrorRatio:dist(pale,neutral)/dist(severe,neutral),mirrorContrast:(ls[1]+.05)/(ls[0]+.05)}
  });
- a.equal(dims.zoom,z);a.equal(dims.seg,dims.old);a.equal(dims.background,dims.baseline);a(dims.right<=dims.client+2,JSON.stringify(dims));a(dims.inner<dims.outer,JSON.stringify(dims));a(dims.inside);
+ a.equal(dims.zoom,z);a.equal(dims.seg,dims.old);a.equal(dims.background,dims.baseline);
+ a(dims.mirrorRatio<.2,JSON.stringify(dims));a(dims.mirrorContrast>=4.5,JSON.stringify(dims));a(dims.right<=dims.client+2,JSON.stringify(dims));a(dims.inner<dims.outer,JSON.stringify(dims));a(dims.inside);
  await segment(s,2).scrollIntoViewIfNeeded();
  a(await segment(s,2).evaluate(e=>{const b=e.getBoundingClientRect();return document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===e}));
  return dims;

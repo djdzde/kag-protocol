@@ -12,7 +12,8 @@
 .rpo-panel .rpo-capsule{margin:0;min-width:0}
 .rpo-panel .sg input.rpo-segment{width:50px;border:0;border-left:1px solid var(--bd);border-radius:0;text-align:center;padding:6px 0;background:transparent;font-weight:600;font-size:14px}
 .rpo-panel .sg input.rpo-segment:disabled,.rpo-panel .sg input.rpo-segment[readonly]:placeholder-shown{background:var(--soft);color:var(--mut);cursor:default}
-.rpo-panel .sg input.rpo-segment[readonly]:not(:placeholder-shown){background:var(--hi);color:var(--card)}
+.rpo-panel .sg input.rpo-segment[readonly]:not(:placeholder-shown){background:color-mix(in srgb,var(--soft) 90%,var(--hi));color:var(--fg);cursor:default}
+.rpo-panel .sg input.rpo-segment[readonly]::placeholder{color:var(--mut);opacity:1}
 .rpo-panel .sg input.rpo-segment[data-sev=mid]{background:var(--midbg);color:var(--mid)}
 .rpo-panel .sg input.rpo-segment[data-sev=hi]{background:var(--hibg);color:var(--hi)}
 .rpo-panel .sg label:has(input:disabled){opacity:.5;cursor:default}
