@@ -40,7 +40,38 @@ function ffrItems(){
 }
 /* этап 3: gen() = сборка текста genT() + применение записей в страницу (FX) после неё */
 function gen(){const FX=[];let verified=false;ClinicalExport.start();window.GFX=FX;try{window.MDLON=1;prepareModelRows();MEL=modelElementMap;const M=MODEL(),els=MEL;MEL=null;window.MDLON=0;GM=M;GMV=MVIEW(M,els);try{genT(FX,M);verified=true}catch(e){/* запасной путь: если модели чего-то не хватило — собрать текст по странице, как до этапа 3 */ERR(e);FX.length=0;GM=null;GMV=null;window.GENFB=(window.GENFB||0)+1;genT(FX,M)}}finally{if(SEM)SEM.byRow=null;window.SEM=SEM;GM=null;GMV=null;MEL=null;window.MDLON=0;window.GFX=null;window.GFXAPPLY=1;try{FX.forEach(f=>f());ClinicalExport.finish(verified)}finally{window.GFXAPPLY=0}}}
+// RPO-6 source selection may require the complete actually emitted
+// timeline (e.g. a second eligible TA/BK). Resolve those identities in a
+// discard-only render before using any subsequent lesion information.
+// The ordinary generator, wizard's hypothetical plans and empty RPO
+// retain their single legacy pass.
 function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections,plannedKissSources){
+ const args=[FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections,plannedKissSources];
+ const drafts=!plannedNumbers&&PostOcclusion.hasDraft()?PostOcclusion.snapshot().filter(d=>!d.conflict&&rpoHasFindings(d)):[];
+ if(!drafts.length)return genT0(...args);
+ const capture=()=>({gen:{...GEN},sem:SEM,as:AS,sf:SF,gfx:window.GFX});
+ const restore=saved=>{
+  if(SEM&&SEM!==saved.sem)SEM.byRow=null;
+  SEM=saved.sem;AS=saved.as;SF=saved.sf;window.GFX=saved.gfx;
+  for(const k in GEN)delete GEN[k];Object.assign(GEN,saved.gen);
+ };
+ const saved=capture(),pins=new Map();
+ const needsProbe=drafts.some(d=>d.anchor.mode==="failed"&&
+  (d.percent.some(rpoStenosisPercent)||d.restenosis.some(rpoStenosisPercent)||
+   d.source.kind!=="micro"&&rpoStenosisPercent(d.originPercent)));
+ if(needsProbe){
+  const scratch=[];
+  try{window.GFX=scratch;genT0(scratch,M,null,null,null,null,null,{probe:true,pins})}
+  finally{restore(saved)}
+ }
+ const context={enabled:true,pins,activated:new Set(),invalid:false},at=FX.length;
+ genT0(...args,context);
+ // A different actual source/procedure set may not silently inherit the
+ // probe's observation. Re-render the accepted source-only preview and
+ // leave its status incomplete rather than applying a stale treatment.
+ if(context.invalid){FX.length=at;restore(saved);genT0(...args,{blocked:true})}
+}
+function genT0(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections,plannedKissSources,rpoContext){
  const cellPlans=new Map(),cellRanges=[],kissPlans=new Map(),kissSources=plannedKissSources||new Map();
  const kissSourceOf=seq=>{if(!kissSources.has(seq))kissSources.set(seq,{main:[],side:[],pre:[]});return kissSources.get(seq)};
  // Legacy relationship is acceptable only when there is exactly one
@@ -80,6 +111,21 @@ function genT(FX,M,plannedNumbers,plannedCells,plannedKisses,plannedDissections,
  AS=null;SEM=SEMB();
  const rpoDrafts=new Map((SEM.rpoDraft||[]).map(d=>[d.anchor.artery,d])),rpoPreview=new Map(),rpoSources=new Map();
  const rpoTrace=new Map([...rpoDrafts].filter(([,d])=>!d.conflict&&d.anchor.mode==="failed").map(([k])=>[k,{ta:[],dilation:[]}]));
+ const rpoObserved=new Map(),rpoBgPlans=new Map();
+ // Identity and activation are scoped to this one render and actual
+ // native source; no data are written into the original SEM.les.
+ const rpoPin=(d,p)=>p.slot?JSON.stringify([d.source.kind,d.source.position||"",p.picked?.ref??null]):null;
+ const rpoActivate=(k,system,plan)=>{
+  if(!rpoContext?.enabled||anomalyRouteIssue||!system||system.startsWith("G")||system!==procedureSystem(k)||rpoObserved.has(k))return;
+  const view=rpoTreatmentView(plan);if(!view)return;
+  rpoObserved.set(k,view);rpoContext.activated.add(k);
+ };
+ const rpoActivateFailed=(k,system,kind,position,ref=null)=>{
+  const d=rpoDrafts.get(k),pin=rpoContext?.pins?.get(k);
+  if(!rpoContext?.enabled||!pin||d?.conflict)return;
+  if(pin!==JSON.stringify([kind,position||"",ref]))return;
+  rpoActivate(k,system,rpoSourceGroups(d,kind));
+ };
  FX.push(()=>PostOcclusion.showPreview(rpoPreview,rpoSources));
  const NK=on("st2")&&on("stent")&&!!($("#nkg")||{}).checked,ST2=on("st2")&&on("stent")&&!NK;let ST2T_=null,H0_="";FX.push(()=>{window.ST2T=null;window.bifPre2Count=0;$$(".bfz").forEach(x=>{x.classList.remove("bfz");x.title=""})});const SYT=synCalc(FX),SYV=(()=>{const sy=$("#syn");return!sy.dataset.t&&(M.focus!=="syn"||SYT===null)?SYT??"":sy.value})();let sz=SEM.op.sz;const ac=AC[SEM.op.acc],hepDose=num(SEM.op.hep),hep=Number.isFinite(hepDose)&&hepDose>0?SEM.op.hep:"",EA=SEM.st.map(SCPE).filter(e=>!e.recan||e.recan.valid),E=EA.filter(e=>!e.bap),EB=EA.filter(e=>e.bap);
 const postCInputs=bifPostPending(),postCActive=postCInputs.length>0;
@@ -594,13 +640,21 @@ const pbOf=e=>e.brk&&e.brk.length&&e.brk[0].b?e.brk[0]:e;
 const rpoDilationActive=()=>[...rpoDrafts.values()].some(d=>!d.conflict&&d.anchor.mode==="failed"&&d.source.kind==="dilation");
 const rpoPrePackets=new Map();
 function emitPre(entries,sys,owner=entries,pushEmpty=true){
- const packets=rpoDilationActive()?[]:null,text=preT1(entries,packets);
+ // Baseline targets remain the source/kissing provenance. Preserve
+ // structured applications also when an already observed later lesion
+ // might affect this real packet.
+ const packets=rpoDilationActive()||rpoContext?.enabled&&rpoObserved.size?[]:null,text=preT1(entries,packets);
  if(!text&&!pushEmpty)return false;
  ownPush(ownedDevices("pre",owner),text);
  if(packets?.length&&text){
   const cell=TAR.at(-1);rpoPrePackets.set(cell,packets);
   for(const phase of packets)for(const chunk of phase)for(const item of chunk.items)
-   for(const app of item.apps)rpoDilationAt(sys,cell,app);
+   for(const app of item.apps){
+    // Snapshot strictly BEFORE each physical application, including an
+    // identical second BK grouped with the actual observation source.
+    if(rpoContext?.enabled)app.treatment=rpoTreatmentContext(app.entries,sys,app);
+    rpoDilationAt(sys,cell,app);
+   }
  }
  return !!text;
 }
@@ -688,6 +742,7 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization,laterPhase=[],
   // При встречном порядке двух БК нельзя объединить все их применения в одну запись.
   const step=(ordered.find(x=>!later.has(x.steps[0].key))||ordered[0]).steps[0];
   const batch=active.filter(x=>x.steps[0].key===step.key);
+  const targetAbbrev=AS&&new Set(AS);
   const target=preTarget(batch.map(x=>x.e),onlyRecanalized,afterRecanalization,true,laterCoverage.get(step.key));
   const applications=new Map();
   if(packets)for(const x of batch.slice().sort((a,b)=>LK(a.e)-LK(b.e))){
@@ -700,7 +755,14 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization,laterPhase=[],
     applications.get(key).entries.push(e);
    }
   }
-  const calc=entries=>preTarget(entries,onlyRecanalized,afterRecanalization,true,laterCoverage.get(step.key));
+  const calc=(entries,treatment)=>{
+   if(!treatment?.size)return preTarget(entries,onlyRecanalized,afterRecanalization,true,laterCoverage.get(step.key));
+   // Recompute only the changed narrative using abbreviation state
+   // captured at this original stage, not at the end of the protocol.
+   const before=AS;if(targetAbbrev)AS=new Set(targetAbbrev);
+   try{return preTarget(entries,onlyRecanalized,afterRecanalization,true,laterCoverage.get(step.key),treatment)}
+   finally{AS=before}
+  };
   if(packets){
    const whole=rpoSiteMap(target.rpoSite??target.site),saved=AS&&new Set(AS);
    // Eligibility follows the actual narrated preparation, not the wider
@@ -756,13 +818,13 @@ function rpoPreText(phases,observations){
  const sideEffectsFree=fn=>{const before=AS&&new Set(AS);try{return fn()}finally{if(before){AS.clear();before.forEach(v=>AS.add(v))}}};
  const renderChunk=c=>{
   const apps=c.items.flatMap(item=>item.apps.map(app=>({item,app})));
-  const cuts=apps.flatMap((x,i)=>observations.has(x.app)?[i]:[]);
-  if(!cuts.length)return c.line;
+  const cuts=apps.flatMap((x,i)=>observations.has(x.app)?[i]:[]),hasTreatment=apps.some(x=>x.app.treatment?.size);
+  if(!cuts.length&&!hasTreatment)return c.line;
   const clauses=index=>observations.get(apps[index].app).join(" ");
   // Legacy ordinary cards can collapse equal BK1/BK2 into a single
   // device phrase. Do not retain that collapse in an active source chunk.
   const repeatedOwners=item=>new Set(item.step.twice?[]:item.apps.filter(a=>a.slot===2&&item.apps.some(b=>b.owner===a.owner&&b.slot===1)).map(a=>a.owner));
-  if(cuts.length===1&&cuts[0]===apps.length-1&&!c.items.some(item=>repeatedOwners(item).size))return c.line+" "+clauses(cuts[0]);
+  if(!hasTreatment&&cuts.length===1&&cuts[0]===apps.length-1&&!c.items.some(item=>repeatedOwners(item).size))return c.line+" "+clauses(cuts[0]);
   const result=[];let start=0,abbrev=c.abbrev;
   for(const end of [...cuts,...(cuts.at(-1)===apps.length-1?[]:[apps.length-1])]){
    const pieces=[];
@@ -772,8 +834,12 @@ function rpoPreText(phases,observations){
     part.apps.push(x.app);
    }
    const seq=pieces.flatMap(({item,apps:use})=>{
-    const repeat=repeatedOwners(item);
-    if(!repeat.size&&use.length===item.apps.length)return [item];
+    const repeat=repeatedOwners(item),treatment=rpoCombineTreatmentContexts(use);
+    if(use.length===item.apps.length&&(!repeat.size||!cuts.length)){
+     if(!treatment.size)return [item];
+     const target=sideEffectsFree(()=>item.calc(item.entries,treatment));
+     return [{...item,...target}];
+    }
     // An ordinary duplicate owner gets its own two-device phrase if both
     // applications precede this boundary. Do not describe another owner's
     // identical neighbor as though its balloon had also been used twice.
@@ -784,7 +850,7 @@ function rpoPreText(phases,observations){
     }
     return buckets.map(({apps:part})=>{
      const entries=[...new Set(part.flatMap(a=>a.entries))];
-     const target=sideEffectsFree(()=>item.calc(entries));
+     const target=sideEffectsFree(()=>item.calc(entries,rpoCombineTreatmentContexts(part)));
      const twice=part.length===2&&part[0].owner===part[1].owner&&part[0].slot===1&&part[1].slot===2;
      return {...target,step:{...item.step,twice}};
     });
@@ -837,7 +903,7 @@ function standaloneBifPre(e){
   :prePhrase(targetText,{d,p},{d:pdSize(d2),p:pdNumber(p2)});
 }
 
-function preTarget(all,onlyRecanalized,afterRecanalization,describeLinks=true,deferredCoverage){
+function preTarget(all,onlyRecanalized,afterRecanalization,describeLinks=true,deferredCoverage,treatment){
 const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
  const m={};
  for(const e of all){
@@ -885,7 +951,7 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
   const hit=SQ(e.k.slice(2))?.L[+match[1]];
   return P.t==="s"&&hit?.oc?"oc":(P.t==="s"?hit?.sv>0:hit?.av>0)?"stenosis":"neutral";
  };
- const kindAt=(k,i)=>{
+ const nativeKindAt=(k,i)=>{
   const o=R(row(k)),ss=o.ss.some(Boolean)?o.ss:[true,false,false];
   const ocSite=o.occ&&i<3&&(o.ocs||o.ocx?o.ss[i]:o.oc[i]);
   if(ocSite)return BZ(k)?"hidden":"oc";
@@ -907,6 +973,21 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
   if(o.th&&o.ths&&o.ss[i])return BZ(k)?"hidden":"thrombus";
   return "neutral";
  };
+ const observed=rpoNarrativeSites(all,treatment),observedAt=(k,i)=>{
+  const fact=describeLinks?observed.get(k)?.get(i):null;
+  return fact?.kind==="ambiguous"?null:fact;
+ };
+ // An explicit ostial start covers P (the same physical rule used by
+ // RPO-4 source identities). Only a confirmed observed coordinate may
+ // enlarge the later narrative intersection, never the legacy/sourceSite.
+ if(narrative)for(const [k,sites] of observed)if(m[k])for(const i of sites.keys())if(observedAt(k,i))m[k].add(i);
+ const kindAt=(k,i)=>{
+  const native=nativeKindAt(k,i),fact=observedAt(k,i);
+  // A measured post-source lesion may refine the original occluded
+  // coordinate. An independently recorded prior restenosis is not
+  // silently relabelled by an ordinary new stenosis measurement.
+  return fact?fact.kind==="stenosis"&&native==="rs"?native:fact.kind:native;
+ };
  const confirmed=new Map();
  if(narrative)for(const k of keys){
   const cv=[...m[k]],ge=all.filter(e=>e.k===k),named=ge.length&&ge.every(e=>namedKind(e)!=null);
@@ -920,10 +1001,10 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
  // In particular, sequential graft routes have named sites even when their
  // numeric coverage coordinates are identical.
  if(narrative&&all.length>1){
-  const classified=all.map(e=>({e,neutral:!!preTarget([e],false,afterRecanalization,true).neutral}));
+  const classified=all.map(e=>({e,neutral:!!preTarget([e],false,afterRecanalization,true,undefined,treatment).neutral}));
   if(classified.some(x=>x.neutral)&&classified.some(x=>!x.neutral)){
-   const confirmedTarget=preTarget(classified.filter(x=>!x.neutral).map(x=>x.e),false,afterRecanalization,true);
-   const neutralTarget=preTarget(classified.filter(x=>x.neutral).map(x=>x.e),false,afterRecanalization,true);
+   const confirmedTarget=preTarget(classified.filter(x=>!x.neutral).map(x=>x.e),false,afterRecanalization,true,undefined,treatment);
+   const neutralTarget=preTarget(classified.filter(x=>x.neutral).map(x=>x.e),false,afterRecanalization,true,undefined,treatment);
    return {target:confirmedTarget.target+" и предилатация "+neutralTarget.target,
     site:JSON.stringify([confirmedTarget.site,neutralTarget.site]),sourceSite,
     rpoSite:JSON.stringify([confirmedTarget.rpoSite??confirmedTarget.site,neutralTarget.rpoSite??neutralTarget.site])};
@@ -933,7 +1014,7 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
   // must not be resolved from the other coordinate system.
   const namedOc=all.filter(e=>namedKind(e)==="oc"),namedOther=all.filter(e=>namedKind(e)!=null&&namedKind(e)!=="oc");
   if(namedOc.length&&namedOther.length){
-   const parts=[preTarget(namedOther,false,afterRecanalization,true),preTarget(all.filter(e=>!namedOther.includes(e)),false,afterRecanalization,true)];
+   const parts=[preTarget(namedOther,false,afterRecanalization,true,undefined,treatment),preTarget(all.filter(e=>!namedOther.includes(e)),false,afterRecanalization,true,undefined,treatment)];
    return {target:j(parts.map(x=>x.target)),site:JSON.stringify(parts.map(x=>x.site)),sourceSite,neutral:parts.every(x=>x.neutral),
     rpoSite:JSON.stringify(parts.map(x=>x.rpoSite??x.site))};
   }
@@ -941,7 +1022,7 @@ const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
   const mixedGrafts=new Set(all.filter(isNamed).filter(e=>all.some(x=>x.k===e.k&&!isNamed(x))).map(e=>e.k));
   if(mixedGrafts.size){
    const named=all.filter(e=>mixedGrafts.has(e.k)&&isNamed(e)),plain=all.filter(e=>!named.includes(e));
-   const parts=[preTarget(plain,false,afterRecanalization,true),preTarget(named,false,afterRecanalization,true)];
+   const parts=[preTarget(plain,false,afterRecanalization,true,undefined,treatment),preTarget(named,false,afterRecanalization,true,undefined,treatment)];
    return {target:j(parts.map(x=>x.target)),site:JSON.stringify(parts.map(x=>x.site)),sourceSite,neutral:parts.every(x=>x.neutral),
     rpoSite:JSON.stringify(parts.map(x=>x.rpoSite??x.site))};
   }
@@ -970,7 +1051,7 @@ if(chronic.length){
  // each diagnosis without reclassifying the co-treated non-CTO site.
  if(describeLinks&&!onlyRecanalized&&all.some(e=>!(e.ocHits||[]).some(h=>h.o.ot==="c"))){
   const rec=all.filter(e=>(e.ocHits||[]).some(h=>h.o.ot==="c")),other=all.filter(e=>!rec.includes(e));
-  const A=preTarget(rec,false,afterRecanalization,true),B=preTarget(other,false,afterRecanalization,true);
+  const A=preTarget(rec,false,afterRecanalization,true,undefined,treatment),B=preTarget(other,false,afterRecanalization,true,undefined,treatment);
   return {target:A.target+(B.neutral?" и предилатация ":" и ")+B.target,site:JSON.stringify([A.site,B.site]),sourceSite,
    rpoSite:JSON.stringify([A.rpoSite??A.site,B.rpoSite??B.site])};
  }
@@ -1018,7 +1099,7 @@ if(chronic.length){
  const formatKnown=st=>{
 const n=st.reduce((a,x)=>a+x.ix.length,0),ocZ=x=>{if(x.k.startsWith("g_"))return false;const o=R(row(x.k));return narrative?x.ix.some(i=>kindAt(x.k,i)==="oc"):o.occ&&(o.ocs||o.ocx||o.oost||x.ix.some(i=>o.oc[i]))},rsZ=x=>{const o=R(row(x.k));return narrative?x.ix.some(i=>kindAt(x.k,i)==="rs"):o.stn&&o.rs&&!ocZ(x)},pfx=x=>ocZ(x)?"зоны окклюзии ":rsZ(x)?"рестеноза в стенте ":BZ(x.k)?"":"стеноза ";
 
- return `${n>2?"пораженных сегментов "+j(st.map(x=>sh(x.k))):st.some(x=>ocZ(x)||rsZ(x)||BZ(x.k))?j(st.map(x=>pfx(x)+(rsZ(x)?(()=>{const o=R(row(x.k)),si=x.ix.filter(i=>o.ss[i]);return spg(si.length?si:x.ix,x.k)})():spg(x.ix,x.k))+" "+sh(x.k))):(st.reduce((a,x)=>{if(x.k.startsWith("g_"))return a+1;const g=lkG(R(row(x.k)));return a+uniq(x.ix.map(i=>g.findIndex(q=>q.includes(i)))).length},0)-uniq(all.map(e=>e.xt&&e.xb?e.k+">"+e.xb:e.tr1&&e.tb?e.k+">"+e.tb:"").filter(Boolean)).filter(pk=>{const[pa,br]=pk.split(">"),P=st.find(x=>x.k==pa),B=st.find(x=>x.k==br);return P&&B&&!pa.startsWith("g_")&&!br.startsWith("g_")&&P.ix.includes(2)&&B.ix.includes(0)}).length>1?"стенозов ":"стеноза ")+j(st.map(x=>(()=>{const ge=all.filter(e=>e.k==x.k);if(ge.length&&ge.every(e=>e.sqx&&sqPart(e.k.slice(2),e.sqx)))return j(uniq(ge.map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return P.t=="s"?`межанастомозного сегмента ${P.a}–${P.b}`:`анастомоза с ${P.b}`})));const an=x.k.startsWith("g_")&&(narrative?x.ix.includes(3):ge.some(e=>e.ean)),at=an?(gtype(x.k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза"):"";if(!an)return spg(x.ix,x.k);if(narrative){const thirds=x.ix.filter(i=>i<3);return thirds.length?spg(thirds,x.k)+" и "+at:at}if(ge.every(e=>e.ean))return at;const nix=uniq(ge.filter(e=>!e.ean).flatMap(e=>e.ix)).sort(),ls=lesOf(x.k).filter(i=>nix.includes(i));return spg(ls.length?ls:nix,x.k)+" и "+at})()+" "+sh(x.k)))}`;
+ return `${n>2&&!st.some(x=>x.ix.some(i=>observedAt(x.k,i)))?"пораженных сегментов "+j(st.map(x=>sh(x.k))):st.some(x=>ocZ(x)||rsZ(x)||BZ(x.k))?j(st.map(x=>pfx(x)+(rsZ(x)?(()=>{const o=R(row(x.k)),si=x.ix.filter(i=>o.ss[i]);return spg(si.length?si:x.ix,x.k)})():spg(x.ix,x.k))+" "+sh(x.k))):(st.reduce((a,x)=>{if(x.k.startsWith("g_"))return a+1;const g=lkG(R(row(x.k)));return a+uniq(x.ix.map(i=>observedAt(x.k,i)?.group??g.findIndex(q=>q.includes(i)))).length},0)-uniq(all.map(e=>e.xt&&e.xb?e.k+">"+e.xb:e.tr1&&e.tb?e.k+">"+e.tb:"").filter(Boolean)).filter(pk=>{const[pa,br]=pk.split(">"),P=st.find(x=>x.k==pa),B=st.find(x=>x.k==br);return P&&B&&!pa.startsWith("g_")&&!br.startsWith("g_")&&P.ix.includes(2)&&B.ix.includes(0)}).length>1?"стенозов ":"стеноза ")+j(st.map(x=>(()=>{const ge=all.filter(e=>e.k==x.k);if(ge.length&&ge.every(e=>e.sqx&&sqPart(e.k.slice(2),e.sqx)))return j(uniq(ge.map(e=>{const P=sqPart(e.k.slice(2),e.sqx);return P.t=="s"?`межанастомозного сегмента ${P.a}–${P.b}`:`анастомоза с ${P.b}`})));const an=x.k.startsWith("g_")&&(narrative?x.ix.includes(3):ge.some(e=>e.ean)),at=an?(gtype(x.k.slice(2))=="МКШ"?"анастомоза":"дистального анастомоза"):"";if(!an)return spg(x.ix,x.k);if(narrative){const thirds=x.ix.filter(i=>i<3);return thirds.length?spg(thirds,x.k)+" и "+at:at}if(ge.every(e=>e.ean))return at;const nix=uniq(ge.filter(e=>!e.ean).flatMap(e=>e.ix)).sort(),ls=lesOf(x.k).filter(i=>nix.includes(i));return spg(ls.length?ls:nix,x.k)+" и "+at})()+" "+sh(x.k)))}`;
  };
  // For mixed diagnoses, render each group from its own typed intersection,
  // not from the untyped union. Even 3+ targets cannot erase a lesion type.
@@ -1140,7 +1221,12 @@ bgTxt=(xk,xa,system)=>{const xo=[0,1,2].filter(i=>{const o=R(row(xk));return o.o
  const site=rpoEffectiveSite(R(row(xk))),ix=site.mask.flatMap((v,i)=>v?[i]:[]);
  const loc=site.terminal?"в терминальном отделе":ix.length?spS(ix,xk):"";
  const observed=plan?rpoObservationText(xk,rpoBgNominative(xk,name),plan,xa.bg==="t"):"";
- if(plan?.contributes&&observed)rpoPreview.set(xk,plan.medinaIssue||(plan.partial?"partial":plan.morphology?"morphology":"stenosis"));
+ if(plan?.contributes&&observed){
+  rpoPreview.set(xk,plan.medinaIssue||(plan.partial?"partial":plan.morphology?"morphology":"stenosis"));
+  // The actual emitter activates this plan after its source sentence
+  // has been emitted, never while the observation itself is prepared.
+  rpoBgPlans.set(xk,plan);
+ }
  if(xa.bg==="t"){
   // Preserve the first clause and concise distal continuation; TTG4 is
   // never treated as a measured origin stenosis.
@@ -1228,6 +1314,46 @@ function rpoPreparationDonorMatches(e,app){
   x.transition?x.target:null,x.transition?x.end:null,x.transition?x.confirmed:null]);
  return signature(former)===signature(now);
 }
+// A treatment view is attached to actual explicit card coordinates, not
+// a copied donor, neighbor, display ordinal or legacy [0] fallback.
+// The entry-level map allows recursive preTarget calls to keep exactly
+// their own physical coverage and immutable observation-time snapshot.
+function rpoTreatmentContext(entries,system,app=null){
+ const result=new Map();
+ if(!rpoContext?.enabled||!rpoObserved.size||!system||system.startsWith("G"))return result;
+ for(const e of entries){
+  if(e.k.startsWith("g_")||e.recan||e.fail||e.kiss||app?.group?.el.hasAttribute("data-bf-create-draft"))continue;
+  if(!rpoExplicitDilationLocation(bfFailureLocation(e.el))||app&&!rpoPreparationDonorMatches(e,app))continue;
+  const by=new Map();
+  for(const [k,selected] of Object.entries(cvr(e))){
+   const view=rpoObserved.get(k);
+   if(!view||k.startsWith("g_")||system!==procedureSystem(k))continue;
+   const sites=new Map(),ix=e.ost&&k===e.k?uniq([0,...selected]).sort():selected;
+   for(const i of ix)if(view[i])sites.set(i,view[i]);
+   if(sites.size)by.set(k,sites);
+  }
+  if(by.size)result.set(e,by);
+ }
+ return result;
+}
+function rpoNarrativeSites(entries,context){
+ const result=new Map();
+ for(const e of entries)for(const [k,sites] of context?.get(e)||[]){
+  const by=result.get(k)||new Map();
+  for(const [i,v] of sites)by.set(i,v);
+  result.set(k,by);
+ }
+ return result;
+}
+function rpoCombineTreatmentContexts(apps){
+ const result=new Map();
+ for(const a of apps)for(const [e,sites] of a.treatment||[])result.set(e,sites);
+ return result;
+}
+function rpoEntryFacts(e,k,system,prep){
+ const app=prep?{group:B[inB(e)]||null,bap:!!e.bap}:null;
+ return rpoTreatmentContext([e],system,app).get(e)?.get(k);
+}
 function rpoDilationAt(system,cell,app){
  if(!cell||!system||system.startsWith("G")||!PRESSURES.normDia(app.step.d))return;
  if(app.group?.el.hasAttribute("data-bf-create-draft"))return;
@@ -1245,6 +1371,7 @@ function rpoDilationAt(system,cell,app){
   const ref=JSON.stringify(["dilation",app.key,k,physical,ix]);
   if(trace.dilation.some(e=>e.ref===ref))continue;
   trace.dilation.push({ref,cell,app,rank:trace.dilation.length+1,site:BNm(k)+" · "+sp(ix,k)});
+  rpoActivateFailed(k,system,"dilation","",ref);
  }
 }
 function rpoDilationLabel(e){
@@ -1262,8 +1389,8 @@ function rpoAt(k,system,phase,event){
  const trace=rpoTrace.get(k);
  if(!trace||trace.closed||!system||system!==procedureSystem(k)||system.startsWith("G"))return;
  const cell=TAR.at(-1);if(!cell)return;
- if(phase==="wire"){trace.wire??={cell};return}
- if(phase==="bg"){trace.bg??={cell};return}
+ if(phase==="wire"){if(!trace.wire){trace.wire={cell};rpoActivateFailed(k,system,"micro","wire")}return}
+ if(phase==="bg"){if(!trace.bg){trace.bg={cell};rpoActivateFailed(k,system,"micro","bg")}return}
  if(!trace.wire)return;
  const epoch=event.prim?EVBY["ta-"+k]?.dataset.rpoTaUid:null;
  // Choosing a source before entering findings must already bind its real
@@ -1275,6 +1402,8 @@ function rpoAt(k,system,phase,event){
  const stale=!!rawGrade&&gradeField?.dataset.rpoStale===rawGrade;
  const grade=stale?"":rawGrade,ctl=!!(rawGrade||["n","y"].includes(event.g?.("tae")));
  trace.ta.push({ref,grade,stale:event.prim&&stale,ctl,cell,rank:trace.ta.length+1,site:BNm(k)+" · "+sp(source.ix,k)});
+ rpoActivateFailed(k,system,"ta","",ref);
+ rpoActivateFailed(k,system,"micro","ta",ref);
 }
 function rpoApply(){
  if(anomalyRouteIssue)return;
@@ -1288,9 +1417,14 @@ function rpoApply(){
   // Only view data is handed to the UI; render slots belong to this pass.
   const brief=e=>e?{ref:e.ref,grade:e.grade,rank:e.rank,site:e.site,...(e.app?{label:rpoDilationLabel(e)}:{})}:null;
   rpoSources.set(k,{...p,slot:!!p.slot,choices:p.choices.map(brief),picked:brief(p.picked)});
-  if(!p.slot)continue;
-  const plan=rpoSourceGroups(d,source),i=TAR.indexOf(p.slot.cell);
-  if(!plan?.contributes||i<0||!t[i])continue;
+  const i=p.slot?TAR.indexOf(p.slot.cell):-1;
+  const plan=i>=0&&t[i]?rpoSourceGroups(d,source):null,pin=rpoTreatmentView(plan)?rpoPin(d,p):null;
+  if(rpoContext?.probe&&pin)rpoContext.pins.set(k,pin);
+  if(rpoContext?.enabled){
+   const prior=rpoContext.pins.get(k)||null;
+   if(prior!==pin||pin&&!rpoContext.activated.has(k))rpoContext.invalid=true;
+  }
+  if(!p.slot||!plan?.contributes||i<0||!t[i])continue;
   const name=rpoBgNominative(k,""),sameAngiogram=source==="ta"&&p.slot.ctl;
   const observed=rpoObservationText(k,sameAngiogram?cap(name):name,plan,sameAngiogram?"ta":false);
   if(!observed)continue;
@@ -1300,7 +1434,16 @@ function rpoApply(){
   }else patch(p.slot.cell,t[i]+" "+(source==="micro"?rpoMicrocatheterText+" ":"")+observed);
   rpoPreview.set(k,plan.medinaIssue||(plan.partial?"partial":plan.morphology?"morphology":"stenosis"));
  }
- for(const [cell,obs] of dilationObservations)patch(cell,rpoPreText(rpoPrePackets.get(cell),obs));
+ if(rpoContext?.blocked)for(const k of rpoPreview.keys())rpoPreview.set(k,"partial");
+ // Both the observation split and subsequent clinical targets are
+ // rendered from the same structured packets. Even when the source was
+ // BG/TA/micro or a separate BAP, subsequent packets retain their own
+ // observation-time contexts; there is no string replacement of lesions.
+ for(const [cell,packets] of rpoPrePackets){
+  const obs=dilationObservations.get(cell)||new Map();
+  if(obs.size||packets.some(phase=>phase.some(chunk=>chunk.items.some(item=>item.apps.some(app=>app.treatment?.size)))))
+   patch(cell,rpoPreText(packets,obs));
+ }
 }
 const done=[],usedRecanRetries=new Set(),postBFailureAt=new Set(),postCRealControl=new Set(),postCClosures=[],postCOutputs=[],postCWireAt=new Map(),PSL=STENT_OVERLAP.position;
 const overlapSites=(a,b)=>STENT_OVERLAP.common(overlapShape(a),overlapShape(b),true);
@@ -1410,7 +1553,9 @@ const dxLead=(e,sb,tail)=>{
  else if(p?.kind==="segment")where=" "+loc(e);
  return "На ангиограмме"+where+" визуализируются "+dxPh(d)+", в связи с чем ";
 };
-const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{rpoCloseDilation(e);e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;if(pv)overlapApplied.set(STENT_OVERLAP.id(e),STENT_OVERLAP.id(pv));e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));return o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0))?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
+const stT=(e,tail)=>{const BP=brkT(e);return BP?BP+" "+stT0(e,tail):stT0(e,tail)},stT0=(e,tail)=>{rpoCloseDilation(e);e._ti=t.length;const pv=e.dxContext?e.dxContext.overlap:resolvedOverlap(e,tail),ot=pv?ovTxt(pv):"";e.ovl=!!pv;e.ovp=pv;if(pv)overlapApplied.set(STENT_OVERLAP.id(e),STENT_OVERLAP.id(pv));e.on=nAll;plannedNumbers?.set(String(e.sq),nAll+1);{const n_=nAll;FX.push(()=>{RL(e.el).dataset.on=n_})}done.push(e);const L_=tail||(()=>{const l=loc(e);const nb=l.startsWith("на границе ");if(e.k.startsWith("g_")||e.tr1||e.ost||!(l.startsWith("в ")||nb))return l;const o=R(row(e.k));const previouslyKnown=o.stn&&(o.rs||(o.occ&&(o.ocs||o.ocx))||(o.th&&o.ths))&&e.ix.some(i=>o.ss[i]||(!o.ss.some(Boolean)&&i==0));
+const observedOld=!e.xt&&rpoEntryFacts(e,e.k,catSys,false),inObserved=observedOld&&e.ix.length>0&&e.ix.every(i=>observedOld.get(i)?.kind==="rs");
+return previouslyKnown||inObserved?"в ранее установленный стент "+(nb?l:l.slice(2)):l})();const gz_=e.el&&e.el.querySelector&&e.el.querySelector(".gzc .gzm");return`${stP()} ${e.n} ${e.z?zs(e.z):"___"} мм ${gz_?"позиционирован с помощью гайд-экстензора "+gz_.value+" и ":""}имплантирован ${L_}${pv?" с образованием зоны перекрытия "+ot+(dxR(e)?" и полным покрытием зоны диссекции":""):dxR(e)?(tail&&/ с /.test(L_)?" и":"")+" с полным покрытием зоны диссекции":""}${atm(e.p)}`};
 const kkA=e=>e.tr1?e.tb:e.xt?e.xb:e.k,mArt=()=>{let b0=0;for(let i=t.length-1;i>=0;i--){if(/^(Далее, |Через ранее установленный)/.test(String(t[i]||""))){b0=i;break}}return new Set(done.filter(e=>e._ti!=null&&e._ti>=b0).map(kkA)).size>1},inA=e=>{const k=kkA(e);return mArt()&&!k.startsWith("g_")?" в "+(k=="tr"?"стволе "+tgn("L"):sh(k)):""};
 /* постдилатация: стенты объединяются по баллону (NC + диаметр), давление — общий диапазон;
    несколько баллонов — одной фразой; разница диаметров ≥ 0,5 мм — с третями */
@@ -1821,7 +1966,9 @@ const preSys=()=>{if(u.bap){if(reset&&JS[sys])PPS[sys]=1;return}if(!((reset||PPS
 // A render unit can cover several actual ACS arteries, even when the
 // first row has an acute occlusion but no selected primary procedure.
 const emitPrimaryACS=xk=>{const xa=ACS[xk];
-if(oks&&xa.bg&&!BGM[xk]&&claimImplicitPrimary("bg",xk)){t.push(bgTxt(xk,xa,sys));BGM[xk]=1;if(xa.bg==="-")rpoAt(xk,sys,"bg")}
+if(oks&&xa.bg&&!BGM[xk]&&claimImplicitPrimary("bg",xk)){
+ t.push(bgTxt(xk,xa,sys));BGM[xk]=1;if(xa.bg==="-")rpoAt(xk,sys,"bg");else rpoActivate(xk,sys,rpoBgPlans.get(xk))
+}
 if(oks&&xa.thr&&!TAM[xk]&&claimImplicitPrimary("ta",xk)){const c_=CURS;CURS="ta";const aspiration={k:xk,ix:taIx(xk,true),am:xa.thr,g:PG(xk),prim:1};
  t.push(taTxt(aspiration));rpoAt(xk,sys,"ta",aspiration);observeAspiration(sys,xk,PG(xk));if(PG(xk)("tae"))EMB[sys]=PG(xk)("tae");const el=EVBY["ta-"+xk];if(el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(el).dataset.so=so_})}CURS=c_}
 if(oks&&xa.gp&&!GPM[xk]&&claimImplicitPrimary("gp",xk)){const c_=CURS;CURS="gp";observeGP("gp-"+xk,gpPlans.get("gp-"+xk),sys);if(nAll==0&&!Object.keys(EVTXT).length&&!GP0&&!(xa.thr&&!TAM[xk])){GP0=1;t.unshift(gpTxt({dr:xa.dr,k:xk},true));TSR.unshift("gp");TKR.unshift(null);TAR.unshift({key:"event:gp-"+xk,raw:t[0]})}else t.push(gpTxt({dr:xa.dr}));const el=EVBY["gp-"+xk];if(el){const so_=nAll*10+5+(++FQ)*.01;FX.push(()=>{RL(el).dataset.so=so_})}CURS=c_}
@@ -1844,20 +1991,24 @@ if(rpoTrace.size){
  for(const k of physical)if(rpoTrace.has(k))rpoTrace.get(k).closed=true;
 }
 if(IM&&(!u.bap||!u.L[0].kiss)){
- const candidates=uniq(preIVKeys(u)).filter(k=>reach(k)&&!ivDone.has(k)),following=[],parent=ivBifParent(u);
+ const candidates=uniq(preIVKeys(u)).filter(k=>reach(k)&&!ivDone.has(k)),following=[],studyUnits=[u],parent=ivBifParent(u);
  // A combined study can include already wired arteries in this uninterrupted run.
  if(candidates.length&&!parent&&!u.bap&&!stagedWire(u)){
   for(const next of C2.slice(ui+1)){
    if(next.ev||next.ffr||next.pd||next.bap||SYc(next)!==sys||stagedWire(next)||ivBifParent(next))break;
    const keys=preIVKeys(next).filter(k=>!ivDone.has(k));
    if(!keys.every(k=>reach(k)))break;
-   following.push(...keys);
+   following.push(...keys);studyUnits.push(next);
   }
  }
  const pending=PDQ[sys]||[];
  const atPendingPD=k=>ivPlacements.has(k)&&pending.some(g=>g.some(e=>e.sq===ivPlacements.get(k).sq));
  const ks=aOrd(uniq(candidates.concat(following))).filter(k=>!atPendingPD(k));
- const delayed=ks.filter(ivAfterPD),defaultAfter=!!parent||delayed.length>0;
+ // RPO must not pull a future independent BK over a separately ordered
+ // event or another completed study. Only the current uninterrupted
+ // study run can supply new observed-severity preparation evidence.
+ const observedPrep=new Set(studyUnits.filter(x=>!x.bap).flatMap(x=>x.L));
+ const delayed=ks.filter(k=>ivAfterPD(k,observedPrep)),defaultAfter=!!parent||delayed.length>0;
  const before=ks.filter(k=>ivChoice(k)==="before"||(ivChoice(k)!=="after"&&!defaultAfter));
  const after=ks.filter(k=>!before.includes(k));
  const prepare=entries=>{
@@ -1867,7 +2018,16 @@ if(IM&&(!u.bap||!u.L[0].kiss)){
  };
  const prepEntries=units.filter(unit=>sysOf(unit)===sys&&!unit.bap).flatMap(unit=>unit.L);
  const shared=parent?u.L.filter(e=>e.k===parent&&pbOf(e).b):[];
- const plannedPrep=shared.length?shared:prepEntries.filter(e=>pbOf(e).b&&delayed.some(k=>ivPrep(e,k)));
+ const observedOnly=new Set(delayed.filter(k=>!ivAfterPD(k,new Set())&&ivChoice(k)!=="after"));
+ const neededObserved=(e,k)=>{
+  if(!observedPrep.has(e)||!ivPrep(e,k)||PDs.has(e))return false;
+  const facts=rpoEntryFacts(e,k,sys,true);
+  return !!facts&&[...facts.values()].some(rpoImagingSevere);
+ };
+ const observedGroups=new Set(prepEntries.filter(e=>[...observedOnly].some(k=>neededObserved(e,k))).map(inB).filter(i=>i>=0));
+ const duePrep=(e,k)=>!observedOnly.has(k)?ivPrep(e,k):
+  neededObserved(e,k)||observedPrep.has(e)&&observedGroups.has(inB(e));
+ const plannedPrep=shared.length?shared:prepEntries.filter(e=>pbOf(e).b&&delayed.some(k=>duePrep(e,k)));
  const anchors=k=>(plannedPrep.length?plannedPrep:prepEntries.filter(e=>ivPrep(e,k)&&pbOf(e).b))
   .filter(e=>!e.ocHits?.length).map(e=>e.sq);
  if(before.length)writeIV(before,sys,u.bap,defaultAfter,false,anchors);
@@ -1875,7 +2035,7 @@ if(IM&&(!u.bap||!u.L[0].kiss)){
  if(parent)prepare(shared.filter(e=>!PDs.has(e)));
  if(after.length){
   const due=ks.filter(k=>delayed.includes(k)||ivChoice(k)==="after");
-  prepare(prepEntries.filter(e=>!PDs.has(e)&&pbOf(e).b&&due.some(k=>ivPrep(e,k))));
+  prepare(prepEntries.filter(e=>!PDs.has(e)&&pbOf(e).b&&due.some(k=>duePrep(e,k))));
   writeIV(after,sys,u.bap,defaultAfter,true,anchors);
  }
 }else flushPD(sys);
@@ -2000,12 +2160,22 @@ function writePlacedPD(entries,sys){
  write(true);
 }
 const ivPrep=(e,k)=>Object.prototype.hasOwnProperty.call(cvr(e),k);
-function ivAfterPD(k){
+function ivAfterPD(k,observedPrep=new Set()){
  const r=row(k),o=r&&R(r);
- return units.some(u=>!u.bap&&u.L.some(e=>pbOf(e).b&&ivPrep(e,k)&&(
-  e.ocHits?.some(hit=>hit.k===k&&hit.o.ot==="c")||
-  (o&&cvr(e)[k].some(i=>o.v[i]>=90&&o.v[i]<=95))
- )));
+ return units.some(u=>!u.bap&&u.L.some(e=>{
+  if(!pbOf(e).b||!ivPrep(e,k))return false;
+  if(e.ocHits?.some(hit=>hit.k===k&&hit.o.ot==="c"))return true;
+  // Existing initial-data thresholds keep their old behavior. New
+  // observations apply only to not-yet-performed actual covered BKs
+  // in the actual uninterrupted study run.
+  const facts=observedPrep.has(e)&&!PDs.has(e)&&rpoEntryFacts(e,k,sysOf(u),true);
+  const local=cvr(e)[k];
+  if(facts&&[...facts.values()].some(rpoImagingSevere))return true;
+  return !!o&&local.some(i=>{
+   const fact=facts&&facts.get(i);
+   return fact&&fact.grade!==null?rpoImagingSevere(fact):o.v[i]>=90&&o.v[i]<=95;
+  });
+ }));
 }
 function ivBifParent(u){
  if(u.bi<0)return null;
@@ -2013,9 +2183,13 @@ function ivBifParent(u){
  if(!TRM(main))return null;
  const k=TB(main);
  if(k!=="tr"&&k!=="pka")return null;
- const o=R(row(k));
- if(!(o.v[2]>=90&&o.v[2]<=95)&&!(o.occ&&o.ot==="c"&&o.oc[2]))return null;
- return u.L.some(e=>e.k===k&&pbOf(e).b&&cvr(e)[k]?.includes(2))?k:null;
+ const o=R(row(k)),legacy=o.v[2]>=90&&o.v[2]<=95,cto=o.occ&&o.ot==="c"&&o.oc[2];
+ return u.L.some(e=>{
+  if(e.k!==k||!pbOf(e).b||!cvr(e)[k]?.includes(2))return false;
+  if(cto)return true;
+  const facts=!PDs.has(e)&&rpoEntryFacts(e,k,sysOf(u),true),fact=facts&&facts.get(2);
+  return fact&&fact.grade!==null?rpoImagingSevere(fact):legacy;
+ })?k:null;
 }
 function formatIV(ks){
  const models=ks.map(ivMod),sharedModel=models.every(m=>m===models[0])?models[0]:"";
@@ -2133,7 +2307,7 @@ const rs_=!stSys.has(s0)||cc,aN_=JS[s0]?uniq(units.filter(z=>sysOf(z)==s0).flatM
 }
 if(w2_){wE=`первый ${wE}, второй проводник 0,014\u0022 проведен в дистальный отдел ${sh(w2_)}`;wired.add(w2_);stSys.add(s0);PPS[s0]=1}
 if(!started)pre=omitStartGuide?cap(wE)+".":`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(s0)}, ${wE}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен ${procedurePlacement(s0)}, ${wE}.`;else if(!wired.has(k))pre=`Далее, ${RW_(k)?`проводник 0,014\u0022 повторно проведен в дистальный отдел ${sh(k)}`:W2&&wired.size&&!WV.has(k)&&(!anomalous||!wireBasin(catSys)||wireBasin(catSys)===wireBasin(s0))?wE.replace(/^проводник 0,014/,"второй проводник 0,014"):wE}.`;
-if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k);if(w2_)alternateWires.add(w2_);t.push(pre);rpoAt(k,s0,"wire");if(w2_)rpoAt(w2_,s0,"wire");if(cc||!started){wired=new Set();WV=new Set()}else if(!W2&&!w2_)wired=new Set();WS(k);if(w2_)WS(w2_)}started=1;catSys=s0;if(x.prim&&ACS[k]&&ACS[k].bg&&oks&&!BGM[k]&&claimImplicitPrimary("bg",k)){const tx=bgTxt(k,ACS[k],s0);t.push(tx);BGM[k]=1;if(ACS[k].bg==="-")rpoAt(k,s0,"bg");if(x.t==="bg")EVTXT[x.id]=tx}if(x.t=="ta"){const de_=DEAD[x.id],tx=taTxt(x,de_);t.push(tx);rpoAt(k,s0,"ta",x);EVTXT[x.id]=tx;if(de_)EVTXT[de_.id]=tx;observeAspiration(s0,k,x.g);if(x.g&&x.g("tae"))EMB[s0]=x.g("tae")}}else if(x.t=="ra"){const rk=k=="tr"?RWB_(x,g):k,cc=!sameEntry(s0,catSys),wn=`проводник ${x.g("raw")=="e"?"RotaWire Extra Support":"RotaWire Floppy"}`;let pre="";if(!started)pre=omitStartGuide?`${cap(wn)} проведен в дистальный отдел ${sh(rk)}.`:`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен ${procedurePlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(!wired.has(rk))pre=`Далее, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else pre=`Проводник заменен на ${wn.slice(10)}.`;if(!cc&&started&&wired.has(rk)!==alternateWires.has(rk))wire.choice=true;if(cc||!started)alternateWires.clear();alternateWires.add(rk);t.push(pre);if(cc||!started)wired=new Set();wired.add(rk);started=1;catSys=s0;const tx=REP(x,raTxt(x));t.push(tx);EVTXT[x.id]=pre+" "+tx}else if(x.t=="pf"){const tx=REP(x,pfTxt(x));t.push(tx);EVTXT[x.id]=tx;if(x.g("t_pap")==="1"&&rpoTrace.has(k)){rpoTrace.get(k).closed=true;rpoTrace.get(k).dilationClosed=true}}else if(x.t=="ca"){const tx=REP(x,caTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ac"){
+if(pre){if(cc||!started||(W2&&!w2_))alternateWires.clear();alternateWires.add(k);if(w2_)alternateWires.add(w2_);t.push(pre);rpoAt(k,s0,"wire");if(w2_)rpoAt(w2_,s0,"wire");if(cc||!started){wired=new Set();WV=new Set()}else if(!W2&&!w2_)wired=new Set();WS(k);if(w2_)WS(w2_)}started=1;catSys=s0;if(x.prim&&ACS[k]&&ACS[k].bg&&oks&&!BGM[k]&&claimImplicitPrimary("bg",k)){const tx=bgTxt(k,ACS[k],s0);t.push(tx);BGM[k]=1;if(ACS[k].bg==="-")rpoAt(k,s0,"bg");else rpoActivate(k,s0,rpoBgPlans.get(k));if(x.t==="bg")EVTXT[x.id]=tx}if(x.t=="ta"){const de_=DEAD[x.id],tx=taTxt(x,de_);t.push(tx);rpoAt(k,s0,"ta",x);EVTXT[x.id]=tx;if(de_)EVTXT[de_.id]=tx;observeAspiration(s0,k,x.g);if(x.g&&x.g("tae"))EMB[s0]=x.g("tae")}}else if(x.t=="ra"){const rk=k=="tr"?RWB_(x,g):k,cc=!sameEntry(s0,catSys),wn=`проводник ${x.g("raw")=="e"?"RotaWire Extra Support":"RotaWire Floppy"}`;let pre="";if(!started)pre=omitStartGuide?`${cap(wn)} проведен в дистальный отдел ${sh(rk)}.`:`${VIA_} катетер ${guideSize(sz,cat1)} установлен ${initialPlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(cc)pre=`Далее, проводниковый катетер ${guideAt(s0)} установлен ${procedurePlacement(s0)}, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else if(!wired.has(rk))pre=`Далее, ${wn} проведен в дистальный отдел ${sh(rk)}.`;else pre=`Проводник заменен на ${wn.slice(10)}.`;if(!cc&&started&&wired.has(rk)!==alternateWires.has(rk))wire.choice=true;if(cc||!started)alternateWires.clear();alternateWires.add(rk);t.push(pre);if(cc||!started)wired=new Set();wired.add(rk);started=1;catSys=s0;const tx=REP(x,raTxt(x));t.push(tx);EVTXT[x.id]=pre+" "+tx}else if(x.t=="pf"){const tx=REP(x,pfTxt(x));t.push(tx);EVTXT[x.id]=tx;if(x.g("t_pap")==="1"&&rpoTrace.has(k)){rpoTrace.get(k).closed=true;rpoTrace.get(k).dilationClosed=true}}else if(x.t=="ca"){const tx=REP(x,caTxt(x));t.push(tx);EVTXT[x.id]=tx}else if(x.t=="ac"){
  if(!unresolvedAccessOstium(x.d)){
  const replacesInitial=x.g("adx")==="r"&&(x.g("ara")===""||+x.g("ara")===lastKagSite.site);
  if(extraKag&&!anomalous&&!started&&!replacesInitial){

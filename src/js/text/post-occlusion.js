@@ -28,7 +28,7 @@ function rpoStenosisGroups(d,rawOrigin,unhandledOrigin,newOrigin=false){
  // A truly linked or differently measured lesion remains separate.
  const duplicate=distal.map((v,i)=>v!==null&&old.measured[i]===v&&!lk[i-1]&&!lk[i]);
  for(let i=0;i<3;i++)if(duplicate[i])distal[i]=null;
- const usedLinks=new Set(),groups=[];
+ const usedLinks=new Set(),groups=[],coveredGroups=[];
  for(const ix of lkG({lk})){
   const originHere=origin!==null&&ix.includes(end);
   const local=ix.filter(i=>distal[i]!==null);
@@ -37,6 +37,13 @@ function rpoStenosisGroups(d,rawOrigin,unhandledOrigin,newOrigin=false){
   ix.slice(0,-1).forEach(i=>usedLinks.add(i));
   const thirds=originHere?[...new Set(mask.flatMap((v,i)=>v?[i]:[]).concat(ix))].sort():ix;
   groups.push({thirds,values,multiple:!!d.multiple&&thirds.length>1,suffix:""});
+  // Keep the actual measurement's coordinate(s) separately from the
+  // written connected extent. A linked blank is an observed extension,
+  // not another independently measured percentage.
+  coveredGroups.push({thirds:[...thirds],measurements:[
+   ...(originHere?[{sites:mask.flatMap((v,i)=>v?[i]:[]),value:origin}]:[]),
+   ...local.map(i=>({sites:[i],value:distal[i]}))
+  ]});
  }
  // An active, valid observation can have no renderable stenosis at all.
  // Keep its empty/partial plan distinct from no RPO; the latter alone may
@@ -48,8 +55,34 @@ function rpoStenosisGroups(d,rawOrigin,unhandledOrigin,newOrigin=false){
   !!d.multiple&&!groups.some(g=>g.multiple)||unhandledOrigin||morphology.partial;
  // Distinguish the existing measured BG origin from added observations.
  const contributes=distal.some(v=>v!==null)||usedLinks.size>0||newOrigin&&origin!==null||morphology.contributes;
- return {groups,partial,contributes,morphology:morphology.contributes,records:morphology.records,medinaIssue:morphology.medinaIssue};
+ return {groups,partial,contributes,morphology:morphology.contributes,records:morphology.records,medinaIssue:morphology.medinaIssue,
+  coverage:{groups:coveredGroups,restenosis:[...old.measured]}};
 }
+// RPO-6: factual, typed coordinate observations for the PCI renderer only.
+// They have no clinical time until the actual emitted source activates this
+// view. The grade of one explicitly linked measurement may inform the
+// existing imaging threshold for its unmeasured linked extent; with more
+// than one separate measurement, prefer the actually measured local grade
+// and do not invent a grade for the unmeasured interval.
+function rpoTreatmentView(plan){
+ if(!plan?.contributes||!plan.coverage)return null;
+ const sites=[null,null,null];
+ for(const [g,{thirds,measurements}] of plan.coverage.groups.entries()){
+  for(const i of thirds){
+   const local=measurements.find(m=>m.sites.includes(i));
+   const grade=local?local.value:measurements.length===1?measurements[0].value:null;
+   sites[i]={kind:"stenosis",group:"rpo:"+g,grade};
+  }
+ }
+ for(const [i,grade] of plan.coverage.restenosis.entries())if(grade!==null){
+  // Two independent observed lesions in one third remain two diagnoses.
+  // Third-level treatment coordinates cannot prove which lesion was covered.
+  sites[i]=sites[i]?{kind:"ambiguous",group:null,grade:null}:{kind:"rs",group:"rpo:rs:"+i,grade};
+ }
+ return sites.some(Boolean)?sites:null;
+}
+// Preserve the native numeric comparator, including encoded ranges.
+const rpoImagingSevere=f=>!!f&&f.grade!==null&&f.grade>=90&&f.grade<=95;
 function rpoBgStenosisText(k,name,groups,continuation=false){
  if(!groups.length)return "";
  const verb="стенозирован"+AGR(k,"","а");
