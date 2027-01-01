@@ -5,7 +5,7 @@ f833d58846601e9f6c8081685d42008920e69f7a, offline SHA-256
 0e36a3e88505cf78a36867bdcd7b12c53d03b049b9eab9331dc0cd7a37c4fed7.
 Candidate offline SHA-256
 5320684c644ce901f4e82b3d6c1de619c5172f57eb5387366875510ca2b65f35
-(2,463,043 bytes). The wrapped offline build does not replace KAG.html.
+(2,463,091 bytes). The wrapped offline build does not replace KAG.html.
 
 ## Scope and guard
 

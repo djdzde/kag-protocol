@@ -205,7 +205,7 @@ test("two-real-arterial-drafts-track-own-TA",async p=>{
  const t=await pci(p);
  a.match(t,/TIMI II\. ПМЖВ в средней трети стенозирована до 85%\./);
  a.match(t,/TIMI III\. ОВ в дистальной трети стенозирована до 77%\./);
- a.equal(n(t,fail),2);a.equal((t.match(TA)||[]).length,2);
+ a.equal((t.match(/После бужирования [^.]+? баллонным катетером антеградный кровоток не получен\./g)||[]).length,2);a.equal((t.match(TA)||[]).length,2);
  a.notEqual((await state(p)).source.ref,(await state(p,"ov")).source.ref);
  return {text:t};
 });
@@ -213,8 +213,9 @@ test("protected-side-primary-without-side-stent",async p=>{
  a(await group(p,"pm","dv","prov"));
  await lesion(p,{k:"dv",oc:[0]});await bg(p,"dv","-");const s=sr(p,"dv");
  await toggle(s).click();await primary(p,"dv","2");await select(s,"ta");await fill(segment(s,1),85);
- const t=await pci(p);order(t,fail,"TIMI II. ДВ в средней трети стенозирована до 85%.",impl);
- a.equal(n(t,fail),1);a.equal((t.match(TA)||[]).length,1);
+ const t=await pci(p),sideBg=fail.replace("артерии","ДВ");
+ order(t,sideBg,"TIMI II. ДВ в средней трети стенозирована до 85%.",impl);
+ a.equal(n(t,sideBg),1);a.equal((t.match(TA)||[]).length,1);
  a.equal((await counts(p)).stents,1);
  return {text:t};
 });
