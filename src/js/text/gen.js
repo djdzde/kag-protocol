@@ -1201,16 +1201,24 @@ function rpoSiteMap(encoded){
   x.forEach(visit);
  };visit(encoded);return result;
 }
+// sl0 preserves a historical [0] fallback in the ordinary text.
+// That fallback is not a recorded balloon site (nor is a defaulted
+// transition end). Only the explicit applied card coordinates can
+// establish a clinical RPO observation boundary.
+const rpoExplicitDilationLocation=x=>!!x&&(x.es?.some(Boolean)||x.egb?.some(Boolean))&&
+ (!x.transition||!!x.target&&["0","1","2"].includes(String(x.end)));
 function rpoPreparationDonorMatches(e,app){
+ const now=bfFailureLocation(e.el);
+ if(!rpoExplicitDilationLocation(now))return false;
  if(app.bap)return true;
  const f=pbOf(e);
  if(f===e&&!f.bfFailure)return true;
  // Legacy broken-stent preparation can be carried to a replacement on
  // the same row even when their sites do not intersect. That legacy text
  // alone is not evidence that the earlier application reached the new site.
- const failure=f.bfFailure,group=app.group,now=bfFailureLocation(e.el);
+ const failure=f.bfFailure,group=app.group;
  const former=failure?.location??(!failure?bfFailureLocation(f.el):null);
- if(!former)return false;
+ if(!rpoExplicitDilationLocation(former))return false;
  if(failure){
   if(!group||failure.historical||String(failure.group)!==String(group.el.dataset.seq)||
    failure.bm!==group.bm||failure.bs!==group.bs||failure.tech!==group.tech||
@@ -1227,7 +1235,10 @@ function rpoDilationAt(system,cell,app){
  if(!entries.length||!entries.every(e=>rpoPreparationDonorMatches(e,app)))return;
  const physical=entries.map(e=>[String(e.sq),Object.entries(cvr(e)).map(([k,ix])=>[k,e.ost&&k===e.k?uniq([0,...ix]).sort():ix]).sort(),!!e.ost,String(app.bap?e.sq:pbOf(e).sq)]).sort();
  for(const [k,trace] of rpoTrace){
-  if(rpoDrafts.get(k)?.source.kind!=="dilation"||trace.dilationClosed||!trace.wire||system!==procedureSystem(k))continue;
+  // A later negative BG cannot establish an earlier dilation boundary.
+  // This is per actual artery and per emitted packet; TA/micro source
+  // chronology intentionally retains the separately accepted RPO-3 rules.
+  if(rpoDrafts.get(k)?.source.kind!=="dilation"||trace.dilationClosed||!trace.wire||!trace.bg||system!==procedureSystem(k))continue;
   const mask=rpoDrafts.get(k).anchor.occluded,covered=uniq(physical.flatMap(([,sites])=>sites.find(([key])=>key===k)?.[1]||[])).sort();
   const actual=app.bap?covered:app.sites?.find(([key])=>key===k)?.[1]||[],ix=covered.filter(i=>actual.includes(i));
   if(!ix.some(i=>mask[i]))continue; // actual native site, not another branch/basin

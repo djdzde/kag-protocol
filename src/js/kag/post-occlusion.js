@@ -220,7 +220,7 @@ const PostOcclusion=(()=>{
    }else if(kind==="dilation"){
     sourceIssue=d.source.ref&&(d.source.lost||!facts.choices.some(x=>x.ref===d.source.ref))?
      "Выбранный БК больше не соответствует локализации окклюзии "+name+" или этапу вмешательства. Укажите другой БК.":
-     facts.choices.length?"Укажите конкретный БК дилатации "+name+".":"Нет подходящего БК дилатации до имплантации стента.";
+     facts.choices.length?"Укажите конкретный БК дилатации "+name+".":"Нет подходящего БК после отрицательного бужирования и до имплантации стента.";
    }else if(kind==="micro")sourceIssue="Этот этап введения микрокатетера пока не подтверждён.";
   }
   const value=need?"Укажите этап визуализации русла "+name+".":sourceIssue||(!spans(d)?
