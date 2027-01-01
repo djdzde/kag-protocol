@@ -1139,8 +1139,8 @@ bgTxt=(xk,xa,system)=>{const xo=[0,1,2].filter(i=>{const o=R(row(xk));return o.o
  // Use the *current* clinical location, not its retained old anchor.
  const site=rpoEffectiveSite(R(row(xk))),ix=site.mask.flatMap((v,i)=>v?[i]:[]);
  const loc=site.terminal?"в терминальном отделе":ix.length?spS(ix,xk):"";
- const observed=plan?rpoBgStenosisText(xk,rpoBgNominative(xk,name),plan.groups,xa.bg==="t"):"";
- if(plan?.contributes&&observed)rpoPreview.set(xk,plan.partial?"partial":"stenosis");
+ const observed=plan?rpoObservationText(xk,rpoBgNominative(xk,name),plan,xa.bg==="t"):"";
+ if(plan?.contributes&&observed)rpoPreview.set(xk,plan.partial?"partial":plan.morphology?"morphology":"stenosis");
  if(xa.bg==="t"){
   // Preserve the first clause and concise distal continuation; TTG4 is
   // never treated as a measured origin stenosis.
@@ -1292,13 +1292,13 @@ function rpoApply(){
   const plan=rpoSourceGroups(d,source),i=TAR.indexOf(p.slot.cell);
   if(!plan?.contributes||i<0||!t[i])continue;
   const name=rpoBgNominative(k,""),sameAngiogram=source==="ta"&&p.slot.ctl;
-  const observed=rpoBgStenosisText(k,sameAngiogram?cap(name):name,plan.groups,sameAngiogram?"ta":false);
+  const observed=rpoObservationText(k,sameAngiogram?cap(name):name,plan,sameAngiogram?"ta":false);
   if(!observed)continue;
   if(source==="dilation"&&rpoPrePackets.has(p.slot.cell)){
    const obs=dilationObservations.get(p.slot.cell)||new Map(),app=p.slot.app;
    obs.set(app,[...(obs.get(app)||[]),observed]);dilationObservations.set(p.slot.cell,obs);
   }else patch(p.slot.cell,t[i]+" "+(source==="micro"?rpoMicrocatheterText+" ":"")+observed);
-  rpoPreview.set(k,plan.partial?"partial":"stenosis");
+  rpoPreview.set(k,plan.partial?"partial":plan.morphology?"morphology":"stenosis");
  }
  for(const [cell,obs] of dilationObservations)patch(cell,rpoPreText(rpoPrePackets.get(cell),obs));
 }

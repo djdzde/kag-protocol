@@ -85,7 +85,11 @@ for(const x of stI){
 }
 const occInStent=o.occ&&(o.ocs||o.ocx);let stDist=false;
 if(o.stn){const si=[0,1,2].filter(i=>o.ss[i]),s=si.length?si:[0],pl=oldStentPlural(o),base=pl?"визуализируются установленные ранее стенты":"визуализируется установленный ранее стент";
-stDist=!!(o.occ&&!occInStent&&!acO&&oci.length&&Math.min(...s)>Math.max(...oci));
+// A known implant beyond an acute occlusion is only a location unless
+// explicitly assessed. Collateral opacification or a later PCI finding
+// does not prove absence of restenosis/thrombus on the initial KAG.
+// Preserve the established CTO wording and explicit acute positive findings.
+stDist=!!(o.occ&&!occInStent&&(!acO||!o.rs)&&oci.length&&Math.min(...s)>Math.max(...oci));
 const trx=k=="tr"&&(o.str||o.sost)?(o.sost?" от устья":"")+(o.str?" с переходом в "+o.strb:"")+",":"";
 const wh=g=>g=="e"?"от проксимального края":"в "+N2[+g]+" сегменте",rest=occInStent?(o.ocx?`${pl?"визуализируются установленные ранее стенты, окклюзированные":"визуализируется установленный ранее стент, окклюзированный"} ${wh(o.ocxg)}, постокклюзионные отделы ${ps}`:`${pl?"визуализируются установленные ранее стенты с признаками тромбоза, окклюзированные":"визуализируется установленный ранее стент с признаками тромбоза, окклюзированный"} ${wh(o.ocsg)}${acO?acR:", постокклюзионные отделы "+ps}`.replace(" ,",",")):o.th&&o.ths?`${base} с признаками пристеночного тромбоза`:stDist?base+trx.replace(/,$/,""):`${base}${trx} ${o.rs?(o.rv.trim()?"с рестенозом до "+o.rv+"%":"с рестенозом, степень не указана"):"без признаков рестеноза"+(OK?" и тромбоза":"")}`;
 const stx={key:s[0],ix:s,os:1,loc:k=="tr"&&(o.sost||!si.length)?"":sp(s,k)+(k!="tr"&&o.str?" с переходом на "+o.strb+",":""),rest:" "+rest};it.push(stx);

@@ -26,7 +26,7 @@
 .rpo-tools button{cursor:pointer}
 .rpo-tools button[aria-expanded=true]{background:var(--acc2)}
 .rpo-tools button:disabled{opacity:.55;cursor:default}
-.rpo-occluded{margin-inline:4px}.rpo-occluded input{width:44px;text-align:center}
+.rpo-occluded{margin-inline:4px}.rpo-occluded input{width:58px;text-align:center}
 .rpo-occluded input:disabled{opacity:.55;cursor:default}
 .rpo-extra{display:grid;gap:4px}
 .rpo-draft[data-needs-source="true"]{color:var(--warn);font-weight:600}
@@ -39,3 +39,17 @@
 @media(max-width:840px){.rpo-panel .sg input.rpo-segment{width:40px}}
 @media(prefers-reduced-motion:reduce){.rpo-toggle>span{transition:none}}
 \n.rpo-panel .diameter-capsule{display:inline-flex;flex-wrap:wrap;border:1px solid var(--bd);border-radius:999px;background:var(--card);max-width:100%}\n.rpo-panel .diameter-capsule>button:disabled{opacity:.55;cursor:default}\n
+/* RPO-5: compact details in the existing disclosure, with no cloned KAG
+   controls and no implicit selections. Child controls wrap inside the card. */
+.rpo-panel .rpo-morph-extra,.rpo-panel .rpo-restenosis-row,.rpo-panel .rpo-bif-extra{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;max-width:100%}
+.rpo-panel .rpo-measure,.rpo-panel .rpo-restenosis-row label,.rpo-panel .rpo-morph-extra label{display:inline-flex;gap:3px;align-items:center;white-space:nowrap;min-width:0}
+.rpo-panel input[data-rpo-morph],.rpo-panel input[data-rpo-restenosis],.rpo-panel input[data-rpo-thrombus-percent]{width:58px;min-width:0;text-align:center;box-sizing:border-box;padding:4px 3px}
+.rpo-panel select[data-rpo-branch]{max-width:100%;min-width:0}
+.rpo-panel .diameter-capsule{display:inline-flex;flex-wrap:wrap;max-width:100%}
+.rpo-panel .diameter-capsule>button:disabled,.rpo-panel input:disabled{opacity:.55;cursor:default}
+.rpo-panel .diameter-capsule:has(>button):not(:has(>button:not([hidden]))){display:none}
+.rpo-panel [data-rpo-known="1"]{font-weight:600;opacity:.72;background:var(--soft)}
+.rpo-panel .rpo-known-note{font-size:11px;color:var(--mut)}
+.rpo-panel .rpo-old-conflict{color:var(--warn);font-weight:600}
+.rpo-panel .rpo-multiple[aria-pressed=true]{background:var(--acc2)}
+.rpo-panel [hidden]{display:none}
