@@ -1,6 +1,6 @@
 # RPO-6 — actual downstream lesion coverage (internal preview)
 
-**Audit pending; not production-ready or a publication.** This stage is isolated on `dev/4.40/rpo-6` and follows only the independently accepted RPO-5 P1 revision `f07eafb0cfb8c2b6b9bda8a008d623360d76de7b` (offline SHA-256 `3a683b292b70f1b8086066982f8902d5ac83a8778566ed6b420db6da0f6ef597`).
+**Historical rejected candidate: Astra NO-GO (two P1s, report 48a2beb5-9610-5173-886f-9a9aeca03646). This document preserves the exact initial RPO-6 candidate and its then-pending verification as archival evidence, not the corrected product. See `RPO-6-P1.md` for the corrected isolated candidate. Not production-ready or a publication.** This stage is isolated on `dev/4.40/rpo-6` and follows only the independently accepted RPO-5 P1 revision `f07eafb0cfb8c2b6b9bda8a008d623360d76de7b` (offline SHA-256 `3a683b292b70f1b8086066982f8902d5ac83a8778566ed6b420db6da0f6ef597`).
 
 Product checkpoint `bfc2a598cb474fabd2a507bf63bc59cd83accb12`, tree `a8bd14b51af2edf1dbc623a8a6849841c63edbf7`. The wrapped internal HTML built independently from that fetched GitHub commit is byte-identical to the test input: SHA-256 `7f82fa20871444cb3a2effcd7914f3772cdf4c94cac11613031f556cb8010f09`, 2,515,969 bytes. The local offline wrapper denies all network connections/form actions. The ordinary build and source project retain their established controls.
 
