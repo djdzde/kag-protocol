@@ -38,23 +38,42 @@ const PostOcclusion=(()=>{
   const k=sr.dataset.k;if(k.startsWith("g_"))return;
   const w=$(".bgw",sr);if(!w||$(".rpo-wrap",sr))return;
   w.insertAdjacentHTML("beforeend",zoneField+button);$(".rpo-toggle",w).setAttribute("aria-controls","rpo-"+k);
-  $(".h",sr).insertAdjacentHTML("afterend",panel(k));
+  $(".acs",sr).insertAdjacentHTML("beforeend",panel(k));
  }
  function state(k){
   const r=row(k),s=$('.srow[data-k="'+k+'"]'),acs=s&&$(".acs",s);
   if(!r||!s||!acs||s.classList.contains("hid")||r.classList.contains("hid")||r.hidden||acs.hidden||!on("stent")||!on("oks"))return null;
   const o=R0(r),graph=KAGAnatomy.live(),a=graph.arteries[k];
-  if(!o.occ||o.ot!=="a"||o.oterm||!arteryAvailable(k)||a?.status!=="mapped"||!a.ostium)return null;
-  const mask=(o.ocs?o.ss:o.oc).slice(0,3),bg=$(".bug",acs).value;
+  if(!o.occ||o.ot!=="a"||!arteryAvailable(k)||a?.status!=="mapped"||!a.ostium)return null;
+  // In-stent occlusion has its own localization controls. Hidden native
+  // ostial/terminal checkboxes may retain a value; they are not observations
+  // of the occluded stent and must not extend or suppress its effective mask.
+  const inStent=o.ocs||o.ocx,fromOstium=!inStent&&o.oost;
+  if(!inStent&&o.oterm)return null;
+  const mask=(inStent?o.ss:o.oc).slice(0,3),bg=$(".bug",acs).value;
+  if(fromOstium)mask[0]=true;
   if(mask.length!==3||mask[2]||!mask.some(Boolean)||!["+","t","-"].includes(bg))return null;
-  if(o.oost)mask[0]=true;
   // Changed location/ostial topology/source mode cannot silently inherit a draft.
   // Keep the baseline BG percent as a single reference, never copy into draft JSON.
-  return {anchor:{artery:k,route:[...a.path],ostium:KAGAnatomy.ostiumKey(a.ostium),occluded:mask,fromOstium:o.oost,
-    inStent:o.ocs?o.ocsg:null,mode:bg==="-"?"failed":"success"},
+  return {anchor:{artery:k,route:[...a.path],ostium:KAGAnatomy.ostiumKey(a.ostium),occluded:mask,fromOstium,
+    inStent:inStent?(o.ocs?o.ocsg:o.ocxg):null,mode:bg==="-"?"failed":"success"},
     bg,percent:bg==="+"?($(".bp",acs).value.trim().match(/^[0-9]{1,2}$/)?.[0]??""):""};
  }
  const spanEnd=s=>s.anchor.occluded.lastIndexOf(true);
+ // A boundary link is an extension of a measured origin, not a second
+ // measurement. Once that origin becomes unavailable, remove the link from
+ // the case model (not just the DOM checkbox). Undo restores its old snap.
+ function normalize(d,s){
+  if(!d)return d;
+  const sameAnchor=!!s&&same(d.anchor,s.anchor);
+  const end=d.anchor.occluded.lastIndexOf(true);
+  const hasOrigin=sameAnchor&&(s.bg!=="-"?!!s.percent:
+    ["ta","dilation"].includes(d.source.kind)&&!!d.originPercent);
+  if(end>=0&&end<d.links.length&&!hasOrigin)d.links[end]=false;
+  for(let i=0;i<end&&i<d.links.length;i++)d.links[i]=false;
+  if(!sameAnchor&&!spans(d))return null;
+  return entered(d)?d:null;
+ }
  const checkedAttr=(e,name,b)=>e.setAttribute(name,String(!!b));
  function hasTa(sr){
   const k=sr.dataset.k;
@@ -125,7 +144,8 @@ const PostOcclusion=(()=>{
    // already mounted case is retained if its original location later hides.
    if(!wrap&&s){mount(sr);wrap=$(".rpo-wrap",sr)}
    if(!wrap)continue;
-   const d=read(wrap),toggle=$(".rpo-toggle",sr);
+   const prior=read(wrap),d=normalize(prior,s),toggle=$(".rpo-toggle",sr);
+   if(prior)write(wrap,d);
    const blocked=!!d&&(!s||!same(s.anchor,d.anchor));
    toggle.hidden=!s||blocked;
    // If a conflict occurs when the row is otherwise hidden, show the generic
