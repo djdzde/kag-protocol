@@ -23,3 +23,11 @@ QA_OUT=/tmp/rpo2-p1 node dev/roadmap-2027-01-01/rpo/p1-qa.cjs
 ```
 
 Only the two original 16C P1D cases are targeted; use `MATCH='^Astra-'` with `16c-bif-post-chronology/primary-bg-qa.cjs` and its saved historical 11B/16A/16B artifacts. Full 116/480 and all 16C matrix combinations are deferred to integration. Test cases are synthetic files and actual Chromium UI; native Windows/iOS interactions were not exercised. The offline wrapper denies connect/form, and the fixture aborts any HTTP(S) request.
+
+## Verification on the exact candidate
+
+- **29/29 new Chromium groups**: 13 grammar/source/guard cases plus 16 native artery/chronology cases. Covers actual marked stems and numbered branches, positive and TTG 4, explicit ranges, empty/zero/unusable values, unchanged negative BG, draft anomaly conflict/Undo, isolated and protected BG, TA ordering, and two different observations within one basin.
+- **150/150 byte-for-byte unchanged values** (25 cases × all six outputs without a populated RPO); real native clipboard also checked.
+- **20/20** previous RPO disclosure/geometry, copy and history groups, including the 200 ms open/close motion and native/manual comparison paths. **4/4** focused P1 groups (both original P1s, end-D/terminal, clearing/switching BG). **2/2** original 16C P1D actual wizard/native clipboard scenarios.
+- Zero JavaScript errors or HTTP requests in these verified sessions. Repository rebuilt independently from the remote commit; published artifact was checked against a byte-identical Library roundtrip. Public release remains `v4.39`, all protection refs are unchanged.
+- The standalone BG test fixture now keeps PCI active when it removes its temporary LAD implant. Earlier removal before creating the RCA implant closed the form, so the first driver could not fill it. Corrected real independent-route scenario passed on the same product SHA. The early priority range-click attempt exceeded the 7.5-second Playwright action budget; the Chromium Playwright run with the normal 45-second test budget and the main shard both passed with no product change.

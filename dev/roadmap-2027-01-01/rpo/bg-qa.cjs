@@ -275,9 +275,10 @@ test("actual-Provisional-protected-BG-and-primary-TA-once",async p=>{
 });
 test("independent-BG-different-basin-no-phantom-control",async p=>{
  const s=await setup(p);
- await p.evaluate(()=>{const e=$(".srow[data-k=pm] .ent");e.remove();upd()});
+ // Keep PCI active when removing the fixture's temporary LAD implant.
+ // Deleting the only device first would hide all subsequent PCI inputs.
  await lesion(p,{k:"pka",oc:[0]});await implant(p,"pka");
- await p.evaluate(()=>setTab("in"));
+ await p.evaluate(()=>{const e=$(".srow[data-k=pm] .ent");e.remove();upd();setTab("in")});
  if(!await panel(s).isVisible())await toggle(s).click();
  await change(sign(s,1),75);
  const text=(await outputs(p))[1];
