@@ -1,0 +1,37 @@
+# RPO-4 — individual predilation and angioplasty sources
+Internal development preview; independent Astra acceptance pending. No public release.
+Accepted base `1be34cf17548fe70ddc36610954db7839665dcb7`.
+Product `471d7bf7159ebf7e2e703581c3fdcc39c7be3696` (earlier product checkpoint `48f6a849e4ee618a2515f968665f4d16c2d31b9a`, superseded for source acceptance).
+Offline HTML SHA-256 `efb3ca4f72c23dc9ada599717723ab1ff6714e09945a0452a5c254eaaa505dc1` (2,476,609 bytes), independently rebuilt from the product commit and compared byte-for-byte.
+
+## Implemented scope
+
+- Failed BG → «После дилатации» uses actual first/second preparation balloons (ordinary card and applied saved group) or a standalone ordinary/cutting БАП. Group BKs are not multiplied by their participant implants. A choice names its actual owner, artery, site, diameter, pressure and order. The unambiguous single eligible source hides its picker; multiple sources require an explicit choice. A changed/lost prior selection remains pending, even if a similar single candidate returns: explicit replacement or Undo is necessary.
+- Collect applications from the structured emitted preparation steps, including the three previous mergers: equal bifurcation pair, equal current-balloon keys across owners, adjacent same-target phrases (different pressures included). Identical ordinary BK1/BK2 also retain two real applications, even if the historical display collapsed them. Only an active observation boundary changes the relevant phrase grouping; absent RPO the original clinical text/ordering and side-kissing provenance are unchanged. If both BKs have already been described when BK2 is selected, keep their exact two-device group ahead of the finding.
+- Require the observed native route, actual wire, failed BG, and actual pre-implant balloon site. The actual narrated coordinate map is intersected with the selected application’s physical footprint; a future implant's broader route, deferred chronic-phase location, and a different branch cannot act as the source. Actual ordinary and bifurcation implantation and Papyrus end the eligible window. Postdilation, kissing (including standalone kissing), POT, cell dilation, failed-device-only and uncommitted wizard records do not become sources. For a former failed-device donor, require the actual recorded physical location to match its current representation; a group donor has to match its saved group/technique/frozen route. Do not assign an ordinary failed donor to a new group or infer a discarded transition. The eligible reference explicitly includes the actual donor ID. The separate pre-existing normal protocol wording defect is recorded in RPO-4-DEFERRED-BROKEN-DONOR.md; only the RPO source is guarded.
+- Meaningful RPO uses the existing RPO internal-preview gate for PCI/combined button and native clipboard; independent KAG and conclusion stay unchanged. No new flow/TIMI is inferred by dilation. Original failed-BG sentence retained; measured origin and distal observations appear after the actual source and no earlier balloon is retrospectively described treating the new finding. The text is generated from structural packets, not by searching finished strings.
+- RPO-3 TA/micro behavior and actual existing 16C chronology remain independent. Later-lesion treatment coverage, morphology, help, complete clinical export and release integration remain RPO-5/6/7/8 work. The separately reported 4.40 anomaly normal-vessel defect is NOT included.
+
+## Reproduction and checked clinical examples
+
+- Ordinary equal BK1/BK2 at the middle-third lesion, explicit first application:
+  «Баллонным катетером (БК) 2,0 мм выполнена предилатация зоны окклюзии средней трети ПМЖВ давлением 12 атм. На ангиограмме ПМЖВ в дистальной трети стенозирована до 83%. БК 2,0 мм выполнена предилатация зоны окклюзии средней трети ПМЖВ давлением 12 атм.»
+- After its second application, the active preview reports both:
+  «Двумя баллонными катетерами (БК) 2,0 мм последовательно выполнена предилатация зоны окклюзии средней трети ПМЖВ давлением 12 атм. На ангиограмме ПМЖВ в дистальной трети стенозирована до 83%.»
+- Single actual standalone BAP, before any implantation:
+  «Баллонным катетером (БК) 2,5 мм выполнена баллонная ангиопластика средней трети ПМЖВ давлением 12 атм. На ангиограмме ПМЖВ в дистальной трети стенозирована до 83%.»
+- Explicit origin in the selected single-BAP observation: initially empty (no hidden 90), 90% entered and С–Д linked to D 83% renders «На ангиограмме ПМЖВ в средней и дистальной трети на протяжении стенозирована с участками стеноза до 83-90%.»
+- One actual shared saved-group BK covering the middle ПМЖВ and proximal ДВ: a single preparation clause, then distal ПМЖВ 83% and middle ДВ 77%, each once before implantation. Independent references, independent clearing and Undo, unchanged own kissing provenance.
+- Rejected broken donor: one actual proximal 2,0/12 BK was attached by legacy slX to a middle-third replacement with no new BK; the previous RPO-4 candidate incorrectly permitted the distal observation. On exact corrected HTML, all six historical outputs remain byte-identical with and without the unresolved observation, no eligible source, no 83%, clinical clipboard protected. The same-site mirror remains eligible; saved bifurcation frozen middle-third donor moved to proximal replacement is also ineligible.
+
+## Verification
+
+Completed Chromium 131.0.6778.0 on exact candidate bytes: **23/23 new targeted tests**, 7/7 RPO-3 P1 mirrors, 23/23 preceding RPO-3 groups (one superseded dilation-only expectation replaced by its still-applicable zero guard), **30/30** earlier groups (12 BG P1 + 9 applicable BG + 4 RPO-1 P1 + 3 editor/clipboard/Undo + 2 16C chronology). **150/150 no-RPO outputs** (25 cases × 6 fields) matched the frozen baseline; another **24/24 whole-field comparisons** (four actual grouping fixtures × six fields) matched the independently rebuilt accepted parent. The actual source picker was visually inspected in the normal light saved-group view and at 150% dark on ПКА; real labels were contained and both source selection and Undo worked. No JS or HTTP requests in these counted suites. The two selected 16C tests use the unchanged functional assertions; the isolated copied loader chain skips obsolete old-artifact hash checks for earlier builds not exercised in these cases. Exact adjusted scripts are included in regression-harness. All counted tests are completed runs of the final byte-identical HTML. The earlier product/rejected-donor diagnostic is not counted as a pass of the final candidate. Earlier fixture-only failures and interrupted runs were not candidate evidence. Only the RPO-4 branch changed; all 58 other recorded refs unchanged.
+
+From repository root, Node + Playwright + Chromium:
+
+    node dev/roadmap-2027-01-01/rpo/build-offline.cjs rpo4 /tmp/KAG-RPO-4.html
+    export KAG=/tmp/KAG-RPO-4.html CHROMIUM=/path/to/chromium QA_TIMEOUT_MS=45000
+    QA_OUT=/tmp/rpo4-dilation node dev/roadmap-2027-01-01/rpo/dilation-qa.cjs
+
+The targeted harness is synthetic and intercepts all HTTP(S); the HTML restricts connect/form. Preceding RPO regression commands are in the RPO-3/P1 reports; Run source-qa.cjs with RPO_STAGE=4: the one superseded RPO-3 dilation-pending test retains its independent zero guard, and only the applicable earlier negative cases are replayed. Full integration matrices and owner Windows/iOS/manual review remain outside this stage; no production HTML, tags, backups or other branch refs modified.

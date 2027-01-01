@@ -106,8 +106,13 @@ test("single-ordinary-balloon-no-picker",async p=>{
  await checkBaseline(p,s,old);const now=await outputs(p),t=now[1];
  await picker(s,0);a((await state(p)).source.ref);appearance(t);unchanged(old,now);
  ordered(t,"выполнена баллонная ангиопластика",exactFinding,"имплантирован");notTreatment(t);
- await guard(p);await verifyClear(p,s,old,now);
- return {old,now,seq:await d.getAttribute("data-seq")};
+ a.doesNotMatch(t,/до 90%/,"failed BG cannot inject a hidden default origin");
+ const origin=s.locator("[data-rpo-occluded]");a.equal(await origin.inputValue(),"");
+ await fill(origin,90);await s.locator('[data-rpo-link="1"]').locator("..").click();
+ const linked=await outputs(p);
+ a.match(linked[1],/ПМЖВ в средней и дистальной трети на протяжении стенозирована с участками стеноза до 83-90%\./);
+ unchanged(old,linked);await guard(p);await verifyClear(p,s,old,linked);
+ return {old,now,linked,seq:await d.getAttribute("data-seq")};
 });
 test("cutting-BAP-identical-neighbor-delete-recreate-undo",async p=>{
  const first=await balloon(p,"pm",true),seq1=await first.getAttribute("data-seq");
