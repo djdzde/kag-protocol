@@ -6,7 +6,7 @@ const rpoStenosisPercent=raw=>{
  return /^\d{1,2}$/.test(s)&&Number(s)>0 ? Number(s) : null;
 };
 function rpoBgGroups(d,bg,rawOrigin){
- if(!d||d.conflict||d.anchor.mode!=="success"||!["+","t"].includes(bg))return null;
+ if(!rpoHasFindings(d)||d.conflict||d.anchor.mode!=="success"||!["+","t"].includes(bg))return null;
  const mask=d.anchor.occluded,end=mask.lastIndexOf(true);
  if(end<0||end>1)return null;
  const originValue=bg==="+"?rpoMeasuredOrigin(rawOrigin):"",origin=originValue?num(originValue):null;
@@ -16,26 +16,30 @@ function rpoBgGroups(d,bg,rawOrigin){
  const lk=d.links.map((v,i)=>!!v&&i>=end&&(i>end||origin!==null)&&
   ![i,i+1].some(j=>j>end&&d.percent[j]!==""&&distal[j]===null));
  const usedLinks=new Set(),groups=[];
- let hasDistal=false;
  for(const ix of lkG({lk})){
   const originHere=origin!==null&&ix.includes(end);
   const local=ix.filter(i=>distal[i]!==null);
   const values=(originHere?[origin]:[]).concat(local.map(i=>distal[i]));
   if(!values.length)continue;
-  if(local.length)hasDistal=true;
   ix.slice(0,-1).forEach(i=>usedLinks.add(i));
   const thirds=originHere?[...new Set(mask.flatMap((v,i)=>v?[i]:[]).concat(ix))].sort():ix;
   groups.push({thirds,values});
  }
- if(!hasDistal&&!usedLinks.size)return null;
+ // An active, valid observation can have no renderable stenosis at all.
+ // Keep its empty/partial plan distinct from no RPO; the latter alone may
+ // use historical BG text, including its legacy default percentage.
  const partial=bg==="+"&&!!String(rawOrigin??"").trim()&&!originValue||
   d.links.some((v,i)=>v&&!usedLinks.has(i))||
   d.percent.some((v,i)=>v!==""&&distal[i]===null)||
   d.originPercent!==""||!!d.diam||!!d.tort||d.old.some(Boolean)||
   Object.values(d.findings).some(v=>v.some(Boolean));
- return {groups,partial};
+ // Distinguish the existing measured BG origin from added RPO details.
+ // An origin-only safe render still leaves all entered RPO findings pending.
+ const contributes=distal.some(v=>v!==null)||usedLinks.size>0;
+ return {groups,partial,contributes};
 }
 function rpoBgStenosisText(k,name,groups,continuation=false){
+ if(!groups.length)return "";
  const verb="стенозирован"+AGR(k,"","а");
  let seen=false;
  return (continuation?"":"На ангиограмме "+name+" ")+groups.map(({thirds,values})=>{

@@ -8,6 +8,19 @@ const rpoMeasuredOrigin=raw=>{
  if(!m||Number(m[1])===0||m[2]&&Number(m[2])<Number(m[1]))return "";
  return m[2]?m[1]+"-"+m[2]:m[1];
 };
+// Keep the preview and draft/clipboard guard on the same definition of
+// an observation. Explicit "0" and not-yet-supported findings are entered
+// data; merely revealing a panel or choosing a source is not.
+const rpoHasFindings=d=>d?d.percent.some(Boolean)||d.links.some(Boolean)||d.originPercent!==""||d.diam!==""||d.tort!==""||d.old.some(Boolean)||Object.values(d.findings??{}).some(v=>v.some(Boolean)):false;
+// The old native ostial/terminal controls may retain stale values after
+// switching to an in-stent occlusion. Its marked implant segments are the
+// effective site, both for mirrors and for text.
+function rpoEffectiveSite(o){
+ const inStent=o.ocs||o.ocx,fromOstium=!inStent&&o.oost;
+ const mask=(inStent?o.ss:o.oc).slice(0,3);
+ if(fromOstium)mask[0]=true;
+ return {inStent,fromOstium,mask,terminal:!inStent&&o.oterm};
+}
 const PostOcclusion=(()=>{
  const title="Русло за окклюзией";
  let preview=new Map();
@@ -36,7 +49,7 @@ const PostOcclusion=(()=>{
   mini("Ранее установленный стент","old",third.map((t,i)=>[i,t]))+
   '<div data-rpo-detail="more" class="rpo-extra" hidden>'+moreFields+'</div>'+
   '<div class="rpo-draft" role="status" hidden><span class="rpo-status"></span><button type="button" class="sm" data-rpo-action="clear">Очистить черновик</button></div></section></div>';
- const spans=(d)=>d?d.percent.some(Boolean)||d.links.some(Boolean)||d.originPercent!==""||d.diam!==""||d.tort!==""||d.old.some(Boolean)||Object.values(d.findings??{}).some(v=>v.some(Boolean)):false;
+ const spans=rpoHasFindings;
  const entered=d=>!!(d&&(spans(d)||d.source.kind));
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const fresh=anchor=>({v:1,anchor,source:{kind:"",ref:null,position:""},percent:["","",""],links:[false,false],originPercent:"",diam:"",tort:"",old:[false,false,false],findings:Object.fromEntries(more.map(([k])=>[k,[false,false,false]]))});
@@ -53,13 +66,9 @@ const PostOcclusion=(()=>{
   if(!r||!s||!acs||s.classList.contains("hid")||r.classList.contains("hid")||r.hidden||acs.hidden||!on("stent")||!on("oks"))return null;
   const o=R0(r),graph=KAGAnatomy.live(),a=graph.arteries[k];
   if(!o.occ||o.ot!=="a"||!arteryAvailable(k)||a?.status!=="mapped"||!a.ostium)return null;
-  // In-stent occlusion has its own localization controls. Hidden native
-  // ostial/terminal checkboxes may retain a value; they are not observations
-  // of the occluded stent and must not extend or suppress its effective mask.
-  const inStent=o.ocs||o.ocx,fromOstium=!inStent&&o.oost;
-  if(!inStent&&o.oterm)return null;
-  const mask=(inStent?o.ss:o.oc).slice(0,3),bg=$(".bug",acs).value;
-  if(fromOstium)mask[0]=true;
+  const {inStent,fromOstium,mask,terminal}=rpoEffectiveSite(o);
+  if(terminal)return null;
+  const bg=$(".bug",acs).value;
   if(mask.length!==3||mask[2]||!mask.some(Boolean)||!["+","t","-"].includes(bg))return null;
   // Changed location/ostial topology/source mode cannot silently inherit a draft.
   // Keep the baseline BG percent as a single reference, never copy into draft JSON.

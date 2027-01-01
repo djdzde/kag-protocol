@@ -1025,15 +1025,24 @@ bgTxt=(xk,xa,system)=>{const xo=[0,1,2].filter(i=>{const o=R(row(xk));return o.o
  const draft=rpoDrafts.get(xk);
  // RPO-1 records a native artery/ostium, not a graft source. Keep a draft
  // pending if the actual stage uses a different path, even for the same key.
+ if(!rpoHasFindings(draft))return prefix+` На ангиограмме ${xl} ${xa.bg==="t"?thrombus:`стенозирован${AGR(xk,"","а")} до ${xa.bp||90}%.`}`;
  const plan=system===procedureSystem(xk)?rpoBgGroups(draft,xa.bg,xa.bp):null;
- if(!plan)return prefix+` На ангиограмме ${xl} ${xa.bg==="t"?thrombus:`стенозирован${AGR(xk,"","а")} до ${xa.bp||90}%.`}`;
- rpoPreview.set(xk,plan.partial?"partial":"stenosis");
- const observed=rpoBgStenosisText(xk,rpoBgNominative(xk,name),plan.groups,xa.bg==="t");
- if(xa.bg!=="t")return prefix+" "+observed;
- // Preserve TTG4 as its own observation; never substitute the hidden
- // legacy default percent or treat thrombus as an origin stenosis.
- const ix=draft.anchor.occluded.flatMap((v,i)=>v?[i]:[]);
- return prefix+` На ангиограмме ${name} ${spS(ix,xk)} ${thrombus} `+observed;
+ // A meaningful draft must never restore the historical 90% or a stale
+ // site. A conflicted/unverified draft provides no distal observations.
+ // Use the *current* clinical location, not its retained old anchor.
+ const site=rpoEffectiveSite(R(row(xk))),ix=site.mask.flatMap((v,i)=>v?[i]:[]);
+ const loc=site.terminal?"в терминальном отделе":ix.length?spS(ix,xk):"";
+ const observed=plan?rpoBgStenosisText(xk,rpoBgNominative(xk,name),plan.groups,xa.bg==="t"):"";
+ if(plan?.contributes&&observed)rpoPreview.set(xk,plan.partial?"partial":"stenosis");
+ if(xa.bg==="t"){
+  // Preserve the first clause and concise distal continuation; TTG4 is
+  // never treated as a measured origin stenosis.
+  const first=prefix+` На ангиограмме ${name}${loc?" "+loc:""} ${thrombus}`;
+  return first+(observed?" "+observed:"");
+ }
+ if(plan)return prefix+(observed?" "+observed:"");
+ const measured=rpoMeasuredOrigin(xa.bp);
+ return prefix+(loc&&measured?` На ангиограмме ${rpoBgNominative(xk,name)} ${loc} стенозирован${AGR(xk,"","а")} до ${measured}%.`:"");
 };
 const DEAD={},DEPD={};{const C0=units.concat(FF.map(x=>({ffr:[x],key:x.key,sys:routeOf(x.k)}))).concat(EVs.map(x=>({ev:x,key:x.key,sys:x.t==="gp"?(gpActive(x.gpPlan)?x.gpPlan.system:null):x.t==="bg"?x.bgSystem:x.k?["nr","de","ta"].includes(x.t)?gpFlowRoute(x):routeOf(x.k):null}))).sort((a,b)=>a.key-b.key);
 // An IV infusion with no confirmed angiographic grade cannot establish a

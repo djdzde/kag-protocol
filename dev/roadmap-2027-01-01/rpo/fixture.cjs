@@ -5,7 +5,7 @@ async function browser(){return chromium.launch({executablePath:process.env.CHRO
 async function fixture(b,file,{zoom=1,theme="light",width=1366,height=768,motion="reduce"}={}){
  const c=await b.newContext({viewport:{width,height},reducedMotion:motion});
  const p=await c.newPage();
- p.setDefaultTimeout(7500);
+ p.setDefaultTimeout(Number(process.env.QA_TIMEOUT_MS)||7500);
  p.on("pageerror",e=>issues.js.push(String(e)));
  p.on("request",r=>{if(/^https?:/.test(r.url()))issues.http.push(r.url())});
  p.on("dialog",d=>d.accept());
