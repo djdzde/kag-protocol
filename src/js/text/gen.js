@@ -1201,12 +1201,31 @@ function rpoSiteMap(encoded){
   x.forEach(visit);
  };visit(encoded);return result;
 }
+function rpoPreparationDonorMatches(e,app){
+ if(app.bap)return true;
+ const f=pbOf(e);
+ if(f===e&&!f.bfFailure)return true;
+ // Legacy broken-stent preparation can be carried to a replacement on
+ // the same row even when their sites do not intersect. That legacy text
+ // alone is not evidence that the earlier application reached the new site.
+ const failure=f.bfFailure,group=app.group,now=bfFailureLocation(e.el);
+ const former=failure?.location??(!failure?bfFailureLocation(f.el):null);
+ if(!former)return false;
+ if(failure){
+  if(!group||failure.historical||String(failure.group)!==String(group.el.dataset.seq)||
+   failure.bm!==group.bm||failure.bs!==group.bs||failure.tech!==group.tech||
+   e.el.dataset.bfPickRole&&e.el.dataset.bfPickRole!==failure.role)return false;
+ }else if(group||former.transition||now.transition)return false; // no saved group/transition provenance for an ordinary failed donor
+ const signature=x=>JSON.stringify([x.source,x.es,x.egb,!!x.ost,!!x.ean,!!x.transition,
+  x.transition?x.target:null,x.transition?x.end:null,x.transition?x.confirmed:null]);
+ return signature(former)===signature(now);
+}
 function rpoDilationAt(system,cell,app){
  if(!cell||!system||system.startsWith("G")||!PRESSURES.normDia(app.step.d))return;
  if(app.group?.el.hasAttribute("data-bf-create-draft"))return;
  const entries=app.entries.filter(e=>!e.recan&&!e.kiss&&!e.fail&&(!e.bap||!!app.bap));
- if(!entries.length)return;
- const physical=entries.map(e=>[String(e.sq),Object.entries(cvr(e)).map(([k,ix])=>[k,e.ost&&k===e.k?uniq([0,...ix]).sort():ix]).sort(),!!e.ost]).sort();
+ if(!entries.length||!entries.every(e=>rpoPreparationDonorMatches(e,app)))return;
+ const physical=entries.map(e=>[String(e.sq),Object.entries(cvr(e)).map(([k,ix])=>[k,e.ost&&k===e.k?uniq([0,...ix]).sort():ix]).sort(),!!e.ost,String(app.bap?e.sq:pbOf(e).sq)]).sort();
  for(const [k,trace] of rpoTrace){
   if(rpoDrafts.get(k)?.source.kind!=="dilation"||trace.dilationClosed||!trace.wire||system!==procedureSystem(k))continue;
   const mask=rpoDrafts.get(k).anchor.occluded,covered=uniq(physical.flatMap(([,sites])=>sites.find(([key])=>key===k)?.[1]||[])).sort();
@@ -1220,7 +1239,8 @@ function rpoDilationAt(system,cell,app){
 function rpoDilationLabel(e){
  const app=e.app,group=app.group,implant=app.entries.find(x=>!x.fail&&!x.bap);
  const owner=app.bap?(app.entries[0].cut?"режущий":"обычный")+" БК":
-  group?"бифуркация "+bfShort(group.el):implant&&Number.isInteger(implant.on)?"стент № "+(implant.on+1):"стент";
+  group?"бифуркация "+bfShort(group.el):implant&&Number.isInteger(implant.on)?
+   (pbOf(implant)!==implant?"перед неудачной попыткой · ":"")+"стент № "+(implant.on+1):"стент";
  return (app.bap?"БАП":app.slot+"-й БК")+" · "+owner+" · "+e.site+" · "+app.step.d+" мм"+(app.step.p?" · "+app.step.p+" атм":"")+" · № "+e.rank;
 }
 function rpoCloseDilation(e){
