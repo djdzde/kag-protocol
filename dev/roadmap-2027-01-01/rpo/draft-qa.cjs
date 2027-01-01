@@ -200,12 +200,18 @@ test("manual-comparison-clipboard-cross-selection",async p=>{
  }
 });
 test("motion-reuses-disclosure",async p=>{
- const s=await init(p,{});await toggle(s).click();
- const end=await s.evaluate(e=>new Promise(r=>requestAnimationFrame(()=>{
-  const touched=e.getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.height));
-  r(touched);
- })));
- a(end);await p.waitForTimeout(275);a.equal(await s.evaluate(e=>e.getAnimations().length),0);
+ const s=await init(p,{});
+ // Record the real Web Animations calls before either trusted click. A
+ // post-click one-frame sample can miss a fully completed 200ms transition.
+ await s.evaluate(e=>{e.rpoMotion=[];const original=e.animate;e.animate=function(k,o){e.rpoMotion.push({expanded:e.querySelector(".rpo-toggle").getAttribute("aria-expanded"),keyframes:k,options:o});return original.call(e,k,o)}});
+ await toggle(s).click();await p.waitForTimeout(300);
+ a.equal(await s.evaluate(e=>e.getAnimations().length),0);
+ await toggle(s).click();await p.waitForTimeout(300);
+ a.equal(await s.evaluate(e=>e.getAnimations().length),0);
+ const motion=await s.evaluate(e=>e.rpoMotion),direction=x=>parseFloat(x.keyframes[1].height)-parseFloat(x.keyframes[0].height);
+ a(motion.some(x=>x.expanded==="true"&&direction(x)>0&&x.options.duration===200));
+ a(motion.some(x=>x.expanded==="false"&&direction(x)<0&&x.options.duration===200));
+ return {motion};
 },{motion:"no-preference"});
 async function run(){
  const b=await browser(),results=[];
