@@ -1,5 +1,7 @@
 # RPO-7 P1 — retained manual PCI must not outlive its actual RPO observation
 
+> Historical checkpoint: this is not the final candidate. The final in-scope Sol QA after Astra's two later P1s is documented in `RPO-7-ASTRA-P1.md` and `RPO-7-FINAL-QA.md`; exact product 1884f75d / 7ee9, independent recheck still pending.
+
 **Corrected internal candidate; exact 5/5 directed P1 checks complete. Remaining targeted and retained QA in progress. Not an Astra acceptance or public release.** Parent stage authorization remains RPO-7 only. First frozen product `14d836b492522cd8e122af7c76825a79531d8d6c`, documentation `0a2c0ab6a070d43f4ed6bf12999008231f4b0e01`, HTML `fa2063e29c651ffbcd7a2360e3830c62cc599c946f61ed954fb54322bb1a8403` (2,541,435 B) rejected by Sol’s additional native check for this P1; no Astra review or release of that candidate. Prior RPO-7 implementation details and initial directed smoke in `RPO-7.md`.
 
 New immutable product `18d15f4d7621eab982a11302a95725a628ddf344`, tree `bf6b6f53561c644c1f5c6bc1eae2f5c9e2a86e8e`, exact offline test HTML SHA-256 `22e4d5dfdecccf580fe4b2e6381097f330b2a7c14f0f3aef6379eea39cc84d3e`, **2,544,646 B**. Exact GitHub product independently fetched, extracted, built with `build-offline.cjs rpo7`, and matched byte for byte. Product diff from prior docs checkpoint: only five existing JS files, 46 additions / 9 deletions. No clinical wording or clinical text algorithm change, no additional coverage/source eligibility, no UI layout change beyond existing addressable warning, no new ordinary manual-output restriction.

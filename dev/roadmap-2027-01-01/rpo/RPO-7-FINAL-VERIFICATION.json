@@ -1,0 +1,3206 @@
+{
+  "product": "1884f75d45ee083dba2bffaa2d5846952c0a10f7",
+  "sha256": "7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676",
+  "bytes": 2549626,
+  "retained": {
+    "sha256": "7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676",
+    "bytes": 2549626,
+    "p1": [
+      "P1-1-in-stent-pm-TIMI-2",
+      "P1-1-in-stent-ov-TIMI-2",
+      "P1-1-in-stent-ov-TIMI-1",
+      "P1-2-primary-grade-after-retarget-pka",
+      "P1-2-primary-grade-after-retarget-ov",
+      "P1-2-source-before-retarget-undo-no-silent-rebind",
+      "P1-2-reconfirm-same-TIMI-before-draft-is-undoable"
+    ],
+    "source": [
+      "primary-TA-II-exact-and-copy",
+      "TA-linked-explicit-origin-and-origin-alone",
+      "standalone-TA-before-implicit-BG-order-kept",
+      "two-TAs-manual-point-and-stable-reorder",
+      "delete-and-recreate-standalone-no-rebind",
+      "primary-deletion-and-undo-not-recycled",
+      "TA-grade-blank",
+      "TA-grade-0",
+      "TA-grade-1",
+      "micro-after-wire",
+      "micro-after-bg",
+      "micro-after-zero-TA-linked-distal",
+      "micro-two-TAs-and-deleted-anchor",
+      "retargeted-TA-grade-requires-explicit-reconfirmation",
+      "different-artery-TA-same-basin-cannot-anchor",
+      "two-real-arterial-drafts-track-own-TA",
+      "protected-side-primary-without-side-stent",
+      "legacy-TA-but-no-actual-BG-stays-pending",
+      "dilation-no-scope-and-source-zero-guard",
+      "PCI-clear-native-undo-and-reset",
+      "geometry-TA-1-light",
+      "geometry-TA-1.25-dark",
+      "geometry-TA-1.5-light"
+    ],
+    "earlier": [
+      "Astra-P1-A-clear-last-positive",
+      "Astra-P1-B-in-stent-TTG4",
+      "Astra-P1-B-in-stent-positive",
+      "native-zero-origin-pm-0",
+      "native-zero-origin-pm-1",
+      "native-zero-origin-pka-1",
+      "native-zero-origin-dv2-1",
+      "zero-origin-and-unmeasured-connector-remain-drafts",
+      "morphology-only-no-false-90-and-clear",
+      "retained-conflict-does-not-use-old-site-or-default",
+      "zero-and-sources--",
+      "zero-and-sources-t",
+      "owner-exact-lad-variations",
+      "ostial-and-in-stent-effective-origin",
+      "TTG4-kept-and-distal-only",
+      "TTG4-owner-etalon-PKA-single-distal",
+      "existing-BG-range-and-unusable-origin-marked-partial",
+      "unrendered-mixed-plus-guard-all-modes",
+      "actual-Provisional-protected-BG-and-primary-TA-once",
+      "independent-BG-different-basin-no-phantom-control",
+      "changed-anomalous-ostium-does-not-inherit-RPO",
+      "P1-1-astra",
+      "P1-2-astra",
+      "mask-end-D-and-hidden-terminal",
+      "positive-clear-TTG-switch",
+      "failed-sources-no-hidden-90-or-events-and-micro",
+      "history-guard-and-no-clinical-reassignment",
+      "manual-comparison-clipboard-cross-selection",
+      "Astra-negative-main-side-both",
+      "Astra-protected-BG-only-no-TA"
+    ],
+    "dilation_p1": [
+      "P1-1-empty-localization-ov-cutting-BAP",
+      "P1-1-empty-localization-pka-two-pre-BK",
+      "P1-2-late-BG-pm-dv",
+      "P1-2-late-BG-ov-vtk",
+      "P1-2-shared-prep-only-side-prior-BG",
+      "P1-2-positive-shared-BG-before-prep",
+      "P1-1-empty-localization-saved-bif-main"
+    ],
+    "retained_dilation": [
+      "ordinary-unequal-pair-anchor",
+      "single-ordinary-balloon-no-picker",
+      "cutting-BAP-identical-neighbor-delete-recreate-undo",
+      "BAP-site-change-reorder-undo",
+      "post-only-and-kissing-excluded",
+      "merged-neighbor-same-device-key-no-rebind",
+      "ordinary-identical-BK1-BK2-after-1",
+      "ordinary-identical-BK1-BK2-after-2",
+      "Papyrus-closes-preimplant-dilation-source",
+      "RCA-dark-150-two-balloon-picker-geometry",
+      "BAP-conflict-occlusion-return-no-silent-rebind",
+      "in-stent-OV-actual-C-with-stale-ostial-mark",
+      "same-artery-merged-predilation-anchor",
+      "broken-donor-P-replacement-C",
+      "broken-donor-P-replacement-P",
+      "saved-bif-broken-donor-C-replacement-P-no-source",
+      "saved-bif-two-BKs-12-after-1",
+      "saved-bif-two-BKs-12-after-2",
+      "saved-bif-two-BKs-14-after-1",
+      "saved-BK2-delete-recreate-not-silent-rebind",
+      "two-applied-bif-groups-same-parameters-independent",
+      "saved-bif-side-DV-source-actual",
+      "shared-bif-one-BK-two-RPO-same-packet"
+    ],
+    "inherited_groups": 90,
+    "no_rpo_unchanged_fields": 148,
+    "no_rpo_approved_exact_delta_fields": 2,
+    "no_rpo_total_verified_fields": 150,
+    "grouping_exact_fields": 24,
+    "no_rpo_deltas": [
+      {
+        "name": "15-known-previous-stent",
+        "field": 0,
+        "before": "На правой руке проведен тест Аллена – положительный. Произведена антисептическая обработка операционного поля. Операционное поле изолировано стерильным бельем. Под местной анестезией Sol. Lidocaini 2% выполнена пункция правой лучевой артерии в области анатомической «табакерки», установлен интродьюсер 6F. Для профилактики тромбообразования введено 5 тыс. ЕД гепарина. Выполнена последовательная селективная катетеризация левой и правой коронарных артерий с их полипроекционной ангиографией, далее – ТЛБАП со стентированием ПМЖВ (см. протокол операции).\n\nКОРОНАРОГРАФИЯ.\n\nТип коронарного кровоснабжения: правый.\n\nЛЕВАЯ КОРОНАРНАЯ АРТЕРИЯ (ЛКА):\nСтвол ЛКА: стенотического поражения не выявлено.\nПередняя межжелудочковая ветвь (ПМЖВ): в проксимальной трети окклюзирована, постокклюзионные отделы удовлетворительно контрастируются по внутри- и межсистемным коллатералям из системы ПКА, в средней трети визуализируется установленный ранее стент без признаков рестеноза и тромбоза.\nДиагональная ветвь (ДВ): стенотического поражения не выявлено.\nОгибающая ветвь (ОВ): стенотического поражения не выявлено.\nВетвь тупого края (ВТК): стенотического поражения не выявлено.\n\nПРАВАЯ КОРОНАРНАЯ АРТЕРИЯ (ПКА): стенотического поражения не выявлено.\nЗаднебоковая ветвь (ЗБВ): стенотического поражения не выявлено.\nЗадняя межжелудочковая ветвь (ЗМЖВ): стенотического поражения не выявлено.",
+        "after": "На правой руке проведен тест Аллена – положительный. Произведена антисептическая обработка операционного поля. Операционное поле изолировано стерильным бельем. Под местной анестезией Sol. Lidocaini 2% выполнена пункция правой лучевой артерии в области анатомической «табакерки», установлен интродьюсер 6F. Для профилактики тромбообразования введено 5 тыс. ЕД гепарина. Выполнена последовательная селективная катетеризация левой и правой коронарных артерий с их полипроекционной ангиографией, далее – ТЛБАП со стентированием ПМЖВ (см. протокол операции).\n\nКОРОНАРОГРАФИЯ.\n\nТип коронарного кровоснабжения: правый.\n\nЛЕВАЯ КОРОНАРНАЯ АРТЕРИЯ (ЛКА):\nСтвол ЛКА: стенотического поражения не выявлено.\nПередняя межжелудочковая ветвь (ПМЖВ): в проксимальной трети окклюзирована, постокклюзионные отделы удовлетворительно контрастируются по внутри- и межсистемным коллатералям из системы ПКА, в средней трети визуализируется установленный ранее стент.\nДиагональная ветвь (ДВ): стенотического поражения не выявлено.\nОгибающая ветвь (ОВ): стенотического поражения не выявлено.\nВетвь тупого края (ВТК): стенотического поражения не выявлено.\n\nПРАВАЯ КОРОНАРНАЯ АРТЕРИЯ (ПКА): стенотического поражения не выявлено.\nЗаднебоковая ветвь (ЗБВ): стенотического поражения не выявлено.\nЗадняя межжелудочковая ветвь (ЗМЖВ): стенотического поражения не выявлено."
+      },
+      {
+        "name": "15-known-previous-stent",
+        "field": 2,
+        "before": "Тип коронарного кровоснабжения: правый.\nОкклюзия ПМЖВ, состояние после стентирования ПМЖВ, стент без признаков рестеноза и тромбоза.\n\nТЛБАП со стентированием ПМЖВ (см. протокол операции).",
+        "after": "Тип коронарного кровоснабжения: правый.\nОкклюзия ПМЖВ, состояние после стентирования ПМЖВ.\n\nТЛБАП со стентированием ПМЖВ (см. протокол операции)."
+      }
+    ],
+    "js": 0,
+    "http": 0,
+    "suite_exitcodes": [
+      "0 baseline",
+      "0 p1",
+      "0 source",
+      "0 bg-p1",
+      "0 legacy-bg",
+      "0 legacy-rpo1",
+      "0 legacy-draft",
+      "0 legacy-16c",
+      "0 dilation-core",
+      "0 dilation-group-A",
+      "0 dilation-p1",
+      "0 dilation-group-B"
+    ],
+    "adapted_source_assertion": "RPO_STAGE=4 on accepted source-qa.cjs. Only superseded RPO-3 dilation-pending assertion omitted for RPO-4; unchanged micro zero-source guard tested in identical BAP fixture.",
+    "adapted_morphology_assertion": "RPO-5 replaces the prior pending-only morphology expectation with exact authorized observation; retained no-false-90, clear and copy checks.",
+    "legacy_16c_loader": "Copied candidate-only loader omits irrelevant old comparison-file hash assertions; scenario assertions unchanged.",
+    "retained_morphology_groups": [
+      "neutral-acute-distal-known-no-RPO",
+      "neutral-acute-distal-explicit-rest",
+      "neutral-acute-proximal-known",
+      "neutral-chronic-distal-known",
+      "neutral-acute-distal-OV-mirror",
+      "neutral-acute-in-stent-preserved",
+      "BG+-diameter-tortuosity-contour-linked-range-and-multiple",
+      "BG+-TTG4-aneurysm-ectasia-thrombus-combined-source",
+      "BG+-aneurysm-morphology-only-middle-occlusion-and-geometry",
+      "old-stent-new-discovery-exact-Astra-4-11",
+      "old-stent-known-and-new-disjoint-Astra-4-12",
+      "old-stents-multiple-vs-single-adjacent",
+      "TA-2-morphology-auto-pm",
+      "TA-3-morphology-auto-pka",
+      "TA-no-source-zero-I-explicit-and-morphology-pending",
+      "micro-bg-restricted-morphology-pm",
+      "micro-wire-restricted-morphology-ov",
+      "dilation-real-BAP-source-morphology-no-retrospective-treatment",
+      "numbered-branch-Medina-valid-and-route-safe",
+      "terminal-PKA-Medina-side-only-no-phantom-parent",
+      "terminal-PKA-child-hidden-before-occlusion-not-inferred",
+      "route-conflict-numbered-morphology-clear-undo-reset-manual-compare",
+      "BG+-invalid-zero-range-and-no-phantom-normal",
+      "terminal-PKA-Medina-left-dominance-conflict-undo",
+      "terminal-pka-Medina-main-bit-threshold-49-50",
+      "terminal-tr-Medina-main-bit-threshold-49-50",
+      "LM-child-route-change-fork-signature-undo"
+    ],
+    "retained_neutral_groups": [
+      "acute-PM-proximal-old-middle-none",
+      "acute-PM-proximal-old-middle-weak",
+      "acute-PM-proximal-old-middle-good",
+      "acute-OV-middle-old-distal",
+      "acute-RCA-proximal-old-middle-distal",
+      "acute-PM-proximal-old-middle-RS65",
+      "acute-PM-proximal-old-middle-RS-blank",
+      "chronic-PM-proximal-old-middle",
+      "acute-PM-middle-old-proximal",
+      "acute-PM-middle-old-middle",
+      "acute-PM-in-stent",
+      "acute-PKA-old-stent-thrombus",
+      "acute-PM-no-old"
+    ],
+    "neutral_unchanged_fields": 68,
+    "neutral_approved_delta_fields": 10,
+    "neutral_exact_total_fields": 78,
+    "retained_total_groups": 187,
+    "prior_rpo5_manifest_sha256": "b375a97c1f0d53063d7b69dd43b14d4f83679e8d6ac937a74155018afcfb0821",
+    "accepted_rpo6_sha256": "c98053db8b068ff64e23f1be5efc760c3dee4c42c68e672737e8a8b4a80eb4a9",
+    "exactArchivedClinicalText": {
+      "p1": {
+        "groups": 7,
+        "exactArchivedCompleteFields": 0,
+        "exactArchivedClinicalProseCaptures": 12,
+        "rawSHA256": "33da315679830761548fea948ec42c8c80ba901594a39dae5e5281e38c88f23e"
+      },
+      "source": {
+        "groups": 23,
+        "exactArchivedCompleteFields": 0,
+        "exactArchivedClinicalProseCaptures": 21,
+        "rawSHA256": "89d037e592315e1fd133a781044563a2d8815348b95532423c01d5343d998d2f"
+      },
+      "bg-p1": {
+        "groups": 12,
+        "exactArchivedCompleteFields": 0,
+        "exactArchivedClinicalProseCaptures": 19,
+        "rawSHA256": "6e164a724c55cc390ec1c0a5784cc91bd2fb51befc32d952a1288084e7cfc2e8"
+      },
+      "legacy-bg": {
+        "groups": 9,
+        "exactArchivedCompleteFields": 0,
+        "exactArchivedClinicalProseCaptures": 20,
+        "rawSHA256": "f739fa87bd1db0c69ece50078d40fa967d7e6e9a113fa936981692b7c9448600"
+      },
+      "legacy-rpo1": {
+        "groups": 4,
+        "exactArchivedCompleteFields": 0,
+        "exactArchivedClinicalProseCaptures": 1,
+        "rawSHA256": "a0a003235203500c63dbbff7a4ea9b220db6461f4cfc72327167099632c2e048"
+      },
+      "legacy-draft": {
+        "groups": 3,
+        "exactArchivedCompleteFields": 0,
+        "exactArchivedClinicalProseCaptures": 0,
+        "rawSHA256": "b33ac9a3921c21ea84cdc9fca77b70599168411e42a550c5fa67778cac1bc75d"
+      },
+      "legacy-16c": {
+        "groups": 2,
+        "exactArchivedCompleteFields": 0,
+        "exactArchivedClinicalProseCaptures": 21,
+        "rawSHA256": "1b8b4785362e7fee20129ac3f84100c7c0c247b510df848f1fe13707f464957f"
+      },
+      "dilation-p1": {
+        "groups": 7,
+        "exactArchivedCompleteFields": 120,
+        "exactArchivedClinicalProseCaptures": 0,
+        "rawSHA256": "5714aba89aaebe5458b6c6ded5f6b1722b88a081619427cdb83bdc508a1df12e"
+      },
+      "dilation-core": {
+        "groups": 16,
+        "exactArchivedCompleteFields": 204,
+        "exactArchivedClinicalProseCaptures": 0,
+        "rawSHA256": "d20619e06dac10514258593d1346c4db5dee878920a16a0b893ceaa1a6ffcdc7"
+      },
+      "dilation-group-A": {
+        "groups": 4,
+        "exactArchivedCompleteFields": 54,
+        "exactArchivedClinicalProseCaptures": 0,
+        "rawSHA256": "6d8abe163e368f6cb0d0a76720c65363135e5f5f43ff5275fa92eb217dc231cd"
+      },
+      "dilation-group-B": {
+        "groups": 3,
+        "exactArchivedCompleteFields": 42,
+        "exactArchivedClinicalProseCaptures": 0,
+        "rawSHA256": "787e3556b52f0904e371d8d718ad86653c17a1dc87e4223b8a5e29f598317cef"
+      },
+      "morphology-27": {
+        "groups": 27,
+        "exactArchivedCompleteFields": 438,
+        "exactArchivedClinicalProseCaptures": 0,
+        "rawSHA256": "1c8b8550b67f085ab97463a1e80a3aa38ff48a785c83afd4608cf8f2e340ae7a"
+      },
+      "morphology-p1-11": {
+        "groups": 11,
+        "exactArchivedCompleteFields": 234,
+        "exactArchivedClinicalProseCaptures": 0,
+        "rawSHA256": "b22531afc5232cfd5759c1306c7257ecd5bf1ca3a7add8f6fe7861ea6411a9ba"
+      },
+      "coverage-23": {
+        "groups": 23,
+        "exactArchivedCompleteFields": 384,
+        "exactArchivedClinicalProseCaptures": 52,
+        "rawSHA256": "b9316b10ba9d7cb61aa1a826c733208b8ed7acb66616b2f4365c53960f0dd290"
+      },
+      "coverage-p1-14": {
+        "groups": 14,
+        "exactArchivedCompleteFields": 216,
+        "exactArchivedClinicalProseCaptures": 41,
+        "rawSHA256": "d08d5f366868f558c6fe8c5eeae6d68cdd495e796fbca0674b8742c323ca18cc"
+      },
+      "coverage-p1b-6": {
+        "groups": 6,
+        "exactArchivedCompleteFields": 84,
+        "exactArchivedClinicalProseCaptures": 16,
+        "rawSHA256": "b45b523db3ed984aabd37369624caee661056f91143eed9704699c25c3ab2fcf"
+      },
+      "coverage-independent-3": {
+        "groups": 3,
+        "exactArchivedCompleteFields": 60,
+        "exactArchivedClinicalProseCaptures": 10,
+        "rawSHA256": "1f73c194af3bce442dbc6c43c7f9c2982a3b2e4c0cfc3fe62ee8a4412acca4c8"
+      },
+      "neutral-13": {
+        "groups": 13,
+        "exactArchivedCompleteFields": 78,
+        "rawSHA256": "653af9995b41e99f4185b7ff87d29f10e05ee6a4faee4e591a511caa74799d50"
+      }
+    },
+    "exactArchivedFieldsTotal": 1914,
+    "exactArchivedProseCapturesTotal": 213,
+    "eligibilityDeltas": [
+      {
+        "suite": "coverage-23",
+        "case": "BG+-inverted-TAP-physical-PM-C-16C-final-phases",
+        "path": [
+          "copyChecks",
+          "active-rpo",
+          "states",
+          0
+        ],
+        "old": {
+          "id": "o1",
+          "button": false,
+          "reason": "",
+          "native": "На правой руке проведен тест Аллена – положительный. Произведена антисептическая обработка операционного поля. Операционное поле изолировано стерильным бельем. Под местной анестезией Sol. Lidocaini 2% выполнена пункция правой лучевой артерии в области анатомической «табакерки», установлен интродьюсер 6F. Для профилактики тромбообразования введено 5 тыс. ЕД гепарина. Выполнена последовательная селективная катетеризация левой и правой коронарных артерий с их полипроекционной ангиографией, далее – ТЛБАП с бифуркационным стентированием ПМЖВ-ДВ (см. протокол операции).\n\nКОРОНАРОГРАФИЯ.\n\nТип коронарного кровоснабжения: правый.\n\nЛЕВАЯ КОРОНАРНАЯ АРТЕРИЯ (ЛКА):\nСтвол ЛКА: стенотического поражения не выявлено.\nПередняя межжелудочковая ветвь (ПМЖВ): в проксимальной трети окклюзирована, постокклюзионные отделы удовлетворительно контрастируются по внутри- и межсистемным коллатералям из системы ПКА.\nДиагональная ветвь (ДВ): в проксимальной трети стенозирована до 80%.\nОгибающая ветвь (ОВ): стенотического поражения не выявлено.\nВетвь тупого края (ВТК): стенотического поражения не выявлено.\n\nПРАВАЯ КОРОНАРНАЯ АРТЕРИЯ (ПКА): стенотического поражения не выявлено.\nЗаднебоковая ветвь (ЗБВ): стенотического поражения не выявлено.\nЗадняя межжелудочковая ветвь (ЗМЖВ): стенотического поражения не выявлено."
+        },
+        "new": {
+          "id": "o1",
+          "button": true,
+          "reason": "Не подтверждено включение РПО ПМЖВ в текущий протокол ЧКВ. Проверьте этап наблюдения.",
+          "native": "rpo-check"
+        },
+        "kind": "pending active RPO now guards actual intervention-dependent diagnostic reference"
+      },
+      {
+        "suite": "coverage-23",
+        "case": "BG+-inverted-TAP-physical-PM-C-16C-final-phases",
+        "path": [
+          "copyChecks",
+          "active-rpo",
+          "states",
+          1
+        ],
+        "old": {
+          "id": "o2",
+          "button": true,
+          "reason": "В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно.",
+          "native": "rpo-check"
+        },
+        "new": {
+          "id": "o2",
+          "button": true,
+          "reason": "Уточните параметры постдилатации и локализацию стентов перед копированием ЧКВ.",
+          "native": "rpo-check"
+        },
+        "kind": "inherited fallback still blocked; explanatory reason only"
+      },
+      {
+        "suite": "coverage-23",
+        "case": "BG+-inverted-TAP-physical-PM-C-16C-final-phases",
+        "path": [
+          "copyChecks",
+          "active-rpo",
+          "states",
+          2
+        ],
+        "old": {
+          "id": "o3",
+          "button": false,
+          "reason": "",
+          "native": "Тип коронарного кровоснабжения: правый.\nОкклюзия ПМЖВ, ДВ – стеноз до 80%.\n\nТЛБАП с бифуркационным стентированием ПМЖВ-ДВ (см. протокол операции)."
+        },
+        "new": {
+          "id": "o3",
+          "button": true,
+          "reason": "Не подтверждено включение РПО ПМЖВ в текущий протокол ЧКВ. Проверьте этап наблюдения.",
+          "native": "rpo-check"
+        },
+        "kind": "pending active RPO now guards actual intervention-dependent diagnostic reference"
+      },
+      {
+        "suite": "coverage-p1-14",
+        "case": "P1-1-distinct-old-C-D-equal-rest75-ov",
+        "path": [
+          "multiCopy",
+          1
+        ],
+        "old": {
+          "id": "o2",
+          "reason": "В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно.",
+          "disabled": true,
+          "native": "rpo-check"
+        },
+        "new": {
+          "id": "o2",
+          "reason": "",
+          "disabled": false,
+          "native": "Через ранее установленный интродьюсер в правой лучевой артерии, проводниковый катетер 6F EBU 4,0 установлен в устье левой коронарной артерии (ЛКА), проводник 0,014\" проведен в дистальный отдел огибающей ветви (ОВ). После бужирования артерии баллонным катетером получен антеградный кровоток. На ангиограмме ОВ в проксимальной трети стенозирована до 90%. В средней и дистальной трети ОВ визуализируются установленные ранее стенты с рестенозом до 75%. Баллонным катетером (БК) 2,0 мм выполнена предилатация рестеноза в стенте средней трети ОВ и рестеноза в стенте дистальной трети ОВ давлением 12 атм. Стент с лекарственным покрытием (СЛП) R-olimus 3,0 × 28 мм имплантирован в средней-дистальной трети ОВ давлением 12 атм. На контрольной ангиограмме коронарный кровоток в бассейне ОВ TIMI III, признаков диссекции, дистальной эмболизации нет. Позиционирование и раскрытие стента адекватное. Процедура завершена. Интродьюсер удален. Гемостаз. Наложена асептическая давящая повязка. Без осложнений. Пациент переведен в отделение.\n\nСуммарная гепаринизация – 8 тыс. ЕД гепарина.\n\nРЕКОМЕНДОВАНО: – двойная антитромбоцитарная терапия;\n– контроль повязки в области сосудистого доступа;\n– ослабить давящую повязку через 3 ч."
+        },
+        "kind": "explicit resolved RPO now eligible; exact ready native copy/cut independently asserted"
+      },
+      {
+        "suite": "coverage-p1-14",
+        "case": "P1-1-distinct-old-C-D-equal-rest75-pm",
+        "path": [
+          "multiCopy",
+          1
+        ],
+        "old": {
+          "id": "o2",
+          "reason": "В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно.",
+          "disabled": true,
+          "native": "rpo-check"
+        },
+        "new": {
+          "id": "o2",
+          "reason": "",
+          "disabled": false,
+          "native": "Через ранее установленный интродьюсер в правой лучевой артерии, проводниковый катетер 6F EBU 4,0 установлен в устье левой коронарной артерии (ЛКА), проводник 0,014\" проведен в дистальный отдел передней межжелудочковой ветви (ПМЖВ). После бужирования артерии баллонным катетером получен антеградный кровоток. На ангиограмме ПМЖВ в проксимальной трети стенозирована до 90%. В средней и дистальной трети ПМЖВ визуализируются установленные ранее стенты с рестенозом до 75%. Баллонным катетером (БК) 2,0 мм выполнена предилатация рестеноза в стенте средней трети ПМЖВ и рестеноза в стенте дистальной трети ПМЖВ давлением 12 атм. Стент с лекарственным покрытием (СЛП) R-olimus 3,0 × 28 мм имплантирован в средней-дистальной трети ПМЖВ давлением 12 атм. На контрольной ангиограмме коронарный кровоток в бассейне ПМЖВ TIMI III, признаков диссекции, дистальной эмболизации нет. Позиционирование и раскрытие стента адекватное. Процедура завершена. Интродьюсер удален. Гемостаз. Наложена асептическая давящая повязка. Без осложнений. Пациент переведен в отделение.\n\nСуммарная гепаринизация – 8 тыс. ЕД гепарина.\n\nРЕКОМЕНДОВАНО: – двойная антитромбоцитарная терапия;\n– контроль повязки в области сосудистого доступа;\n– ослабить давящую повязку через 3 ч."
+        },
+        "kind": "explicit resolved RPO now eligible; exact ready native copy/cut independently asserted"
+      },
+      {
+        "suite": "coverage-p1-14",
+        "case": "P1-2-ostium-D-C95-pm-ivus",
+        "path": [
+          "copy",
+          1
+        ],
+        "old": {
+          "id": "o2",
+          "reason": "В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно.",
+          "disabled": true,
+          "native": "rpo-check"
+        },
+        "new": {
+          "id": "o2",
+          "reason": "",
+          "disabled": false,
+          "native": "Через ранее установленный интродьюсер в правой лучевой артерии, проводниковый катетер 6F EBU 4,0 установлен в устье левой коронарной артерии (ЛКА), проводник 0,014\" проведен через окклюзию в проксимальной трети передней межжелудочковой ветви (ПМЖВ) в дистальный отдел артерии. После бужирования артерии баллонным катетером получен антеградный кровоток. На ангиограмме ПМЖВ в проксимальной, средней и дистальной трети на протяжении стенозирована с участками стеноза до 70-95%. Баллонным катетером (БК) 2,0 мм выполнена предилатация стеноза проксимальной, средней и дистальной трети ПМЖВ давлением 12 атм. Выполнено внутрисосудистое ультразвуковое исследование (ВСУЗИ) ПМЖВ, определена морфология поражения, референсные диаметры артерии. Стент с лекарственным покрытием (СЛП) R-olimus 3,0 × 28 мм имплантирован от устья в дистальную треть ПМЖВ давлением 12 атм. С целью оценки результатов стентирования выполнено ВСУЗИ ПМЖВ, визуализируется достаточное раскрытие и полная апозиция стента. На контрольной ангиограмме коронарный кровоток в бассейне ПМЖВ TIMI III, признаков диссекции, дистальной эмболизации нет. Позиционирование и раскрытие стента адекватное. Процедура завершена. Интродьюсер удален. Гемостаз. Наложена асептическая давящая повязка. Без осложнений. Пациент переведен в отделение.\n\nСуммарная гепаринизация – 8 тыс. ЕД гепарина.\n\nРЕКОМЕНДОВАНО: – двойная антитромбоцитарная терапия;\n– контроль повязки в области сосудистого доступа;\n– ослабить давящую повязку через 3 ч."
+        },
+        "kind": "explicit resolved RPO now eligible; exact ready native copy/cut independently asserted"
+      },
+      {
+        "suite": "coverage-p1-14",
+        "case": "P1-2-ostium-D-C95-pka-oct",
+        "path": [
+          "copy",
+          1
+        ],
+        "old": {
+          "id": "o2",
+          "reason": "В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно.",
+          "disabled": true,
+          "native": "rpo-check"
+        },
+        "new": {
+          "id": "o2",
+          "reason": "",
+          "disabled": false,
+          "native": "Через ранее установленный интродьюсер в правой лучевой артерии, проводниковый катетер 6F JR 4,0 установлен в устье правой коронарной артерии (ПКА), проводник 0,014\" проведен через окклюзию в проксимальной трети ПКА в дистальный отдел артерии. После бужирования артерии баллонным катетером получен антеградный кровоток. На ангиограмме ПКА в проксимальной, средней и дистальной трети на протяжении стенозирована с участками стеноза до 70-95%. Баллонным катетером (БК) 2,0 мм выполнена предилатация стеноза проксимальной, средней и дистальной трети ПКА давлением 12 атм. Выполнена оптическая когерентная томография (ОКТ) ПКА, определена морфология поражения, референсные диаметры артерии. Стент с лекарственным покрытием (СЛП) R-olimus 3,0 × 28 мм имплантирован от устья в дистальную треть ПКА давлением 12 атм. С целью оценки результатов стентирования выполнена ОКТ ПКА, визуализируется достаточное раскрытие и полная апозиция стента. На контрольной ангиограмме коронарный кровоток в бассейне ПКА TIMI III, признаков диссекции, дистальной эмболизации нет. Позиционирование и раскрытие стента адекватное. Процедура завершена. Интродьюсер удален. Гемостаз. Наложена асептическая давящая повязка. Без осложнений. Пациент переведен в отделение.\n\nСуммарная гепаринизация – 8 тыс. ЕД гепарина.\n\nРЕКОМЕНДОВАНО: – двойная антитромбоцитарная терапия;\n– контроль повязки в области сосудистого доступа;\n– ослабить давящую повязку через 3 ч."
+        },
+        "kind": "explicit resolved RPO now eligible; exact ready native copy/cut independently asserted"
+      },
+      {
+        "suite": "coverage-p1b-6",
+        "case": "P1B-native-known-C75-new-RPO-D95-ov",
+        "path": [
+          "copy",
+          1
+        ],
+        "old": {
+          "id": "o2",
+          "reason": "В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно.",
+          "disabled": true,
+          "native": "rpo-check"
+        },
+        "new": {
+          "id": "o2",
+          "reason": "",
+          "disabled": false,
+          "native": "Через ранее установленный интродьюсер в правой лучевой артерии, проводниковый катетер 6F EBU 4,0 установлен в устье левой коронарной артерии (ЛКА), проводник 0,014\" проведен в дистальный отдел огибающей ветви (ОВ). После бужирования артерии баллонным катетером получен антеградный кровоток. На ангиограмме ОВ в проксимальной трети стенозирована до 90%. В дистальной трети ОВ визуализируется установленный ранее стент с рестенозом до 95%. Баллонным катетером (БК) 2,0 мм выполнена предилатация рестеноза в стенте средней трети ОВ и рестеноза в стенте дистальной трети ОВ давлением 12 атм. Стент с лекарственным покрытием (СЛП) R-olimus 3,0 × 28 мм имплантирован в средней-дистальной трети ОВ давлением 12 атм. На контрольной ангиограмме коронарный кровоток в бассейне ОВ TIMI III, признаков диссекции, дистальной эмболизации нет. Позиционирование и раскрытие стента адекватное. Процедура завершена. Интродьюсер удален. Гемостаз. Наложена асептическая давящая повязка. Без осложнений. Пациент переведен в отделение.\n\nСуммарная гепаринизация – 8 тыс. ЕД гепарина.\n\nРЕКОМЕНДОВАНО: – двойная антитромбоцитарная терапия;\n– контроль повязки в области сосудистого доступа;\n– ослабить давящую повязку через 3 ч."
+        },
+        "kind": "explicit resolved RPO now eligible; exact ready native copy/cut independently asserted"
+      },
+      {
+        "suite": "coverage-p1b-6",
+        "case": "P1B-native-known-C75-new-RPO-D75-pm",
+        "path": [
+          "copy",
+          1
+        ],
+        "old": {
+          "id": "o2",
+          "reason": "В черновике РПО доступен только предпросмотр. Копирование ЧКВ недоступно. КАГ можно скопировать отдельно.",
+          "disabled": true,
+          "native": "rpo-check"
+        },
+        "new": {
+          "id": "o2",
+          "reason": "",
+          "disabled": false,
+          "native": "Через ранее установленный интродьюсер в правой лучевой артерии, проводниковый катетер 6F EBU 4,0 установлен в устье левой коронарной артерии (ЛКА), проводник 0,014\" проведен в дистальный отдел передней межжелудочковой ветви (ПМЖВ). После бужирования артерии баллонным катетером получен антеградный кровоток. На ангиограмме ПМЖВ в проксимальной трети стенозирована до 90%. В дистальной трети ПМЖВ визуализируется установленный ранее стент с рестенозом до 75%. Баллонным катетером (БК) 2,0 мм выполнена предилатация рестеноза в стенте средней трети ПМЖВ и рестеноза в стенте дистальной трети ПМЖВ давлением 12 атм. Стент с лекарственным покрытием (СЛП) R-olimus 3,0 × 28 мм имплантирован в средней-дистальной трети ПМЖВ давлением 12 атм. На контрольной ангиограмме коронарный кровоток в бассейне ПМЖВ TIMI III, признаков диссекции, дистальной эмболизации нет. Позиционирование и раскрытие стента адекватное. Процедура завершена. Интродьюсер удален. Гемостаз. Наложена асептическая давящая повязка. Без осложнений. Пациент переведен в отделение.\n\nСуммарная гепаринизация – 8 тыс. ЕД гепарина.\n\nРЕКОМЕНДОВАНО: – двойная антитромбоцитарная терапия;\n– контроль повязки в области сосудистого доступа;\n– ослабить давящую повязку через 3 ч."
+        },
+        "kind": "explicit resolved RPO now eligible; exact ready native copy/cut independently asserted"
+      }
+    ],
+    "additionalExitcodes": [
+      "0 morphology-27",
+      "0 morphology-p1-11",
+      "0 neutral-13",
+      "0 coverage-p1-14",
+      "0 coverage-23",
+      "0 coverage-p1b-6",
+      "0 coverage-independent-3"
+    ],
+    "stage7OracleMapSha256": "0878587a7d1282bf7f615757c0bfe0ae2fd1e93d9de93379f278d60e3899521b"
+  },
+  "directed": {
+    "sha256": "7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676",
+    "bytes": 2549626,
+    "product": "1884f75d45ee083dba2bffaa2d5846952c0a10f7",
+    "directedGroups": 41,
+    "targetedAstraMedicalGroups": 8,
+    "priorDirectedGroups": 33,
+    "failed": [],
+    "issues": {
+      "js": [],
+      "http": []
+    },
+    "rawEvidence": [
+      {
+        "path": "qa/astra-p1c-core-four/result.json",
+        "sha256": "3408c57f97264ae660e959ac31a31a888649d5ea8ee0365ea8c52d9f36131aff",
+        "bytes": 167179,
+        "groups": 4
+      },
+      {
+        "path": "qa/astra-p1c-controls-exact/result.json",
+        "sha256": "0c8cf8f57d944ab39f963658746523b009cd5a8b291d0bff786d0814ead34599",
+        "bytes": 136279,
+        "groups": 4
+      },
+      {
+        "path": "qa/astra-p1c-prior33/result.json",
+        "sha256": "724c1d4a51d05c8d1107dd5604b2d935803277d07161c729a053a930e51c5fa4",
+        "bytes": 903440,
+        "groups": 33
+      }
+    ],
+    "allPassedCaseNames": [
+      "P1B-partial-RPO-old-negative-diagnostic-stays-blocked-pm",
+      "P1B-partial-RPO-old-negative-diagnostic-stays-blocked-ov",
+      "P1B-retained-manual-old-negative-after-native-correction-pm",
+      "P1B-retained-manual-old-negative-after-native-correction-ov",
+      "P1B-independent-diagnostic-manual-before-old-claim-not-tainted",
+      "P1B-combined-manual-old-negative-after-native-correction",
+      "P1B-manual-compound-native-conclusion-negative-before-acute",
+      "P1B-retained-manual-negative-rebuild-Undo-and-source-revocation-restoration",
+      "empty-BG-panel-disclosure-no-effect-all-six",
+      "empty-BG-negative-source-only-ineligible-panel",
+      "valid-BG-linked-all-six-copy-and-native-cut",
+      "valid-ta-actual-source-copy",
+      "valid-dilation-actual-source-copy",
+      "valid-micro-actual-source-copy",
+      "invalid-zero-range-partial-draft-all-dependent-export-blocked",
+      "mode-dual-one-pci-valid-invalid-independent",
+      "two-arteries-invalid-missing-source-warning-focus",
+      "deleted-selected-BAP-source-pending-warning-Undo",
+      "route-conflict-warning-and-Undo-clear-PCI-RESET",
+      "manual-valid-to-invalid-compare-old-new-cross-keep",
+      "own-text-pointer-placement-valid-invalid-undo-native-copy",
+      "async-clipboard-fallback-valid-stale-reject",
+      "valid-RPO-does-not-override-supported-anomaly-native-required-field",
+      "RPO-does-not-override-existing-rare-anomaly-guard",
+      "valid-RPO-does-not-override-inherited-inverse-post-proof",
+      "help-index-RPO-and-actual-search",
+      "dependent-KAG-reference-preferences-exact-field-guard",
+      "TA0-no-visualization-invalid-then-explicit-II-reconfirm",
+      "valid-RPO-morphology-only-and-incomplete-specific-field-warning",
+      "own-text-RPO-actual-source-replacement-stays-unplaced",
+      "retained-manual-KAG-conclusion-PCI-reference-keep-compare-and-invalid",
+      "known-old-overlapping-P-C-contradiction-direct-KAG-pm",
+      "known-old-overlapping-P-C-contradiction-direct-KAG-ov",
+      "known-old-contradiction-control-neutral-distal-known",
+      "known-old-contradiction-control-explicit-positive-known",
+      "known-old-contradiction-control-distinct-new-D",
+      "P1-manual-actual-RPO-full-clear-retained-Keep-native-blocked",
+      "P1-manual-explicitly-independent-before-RPO-remains-eligible-after-clear",
+      "P1-manual-same-source-undo-restores-eligible-and-same-source-edit",
+      "P1-manual-identical-source-replacement-retained-old-text-blocked",
+      "P1-manual-emitted-partial-preview-full-clear-and-RESET"
+    ],
+    "knownInheritedInverseHiddenErrors": [
+      {
+        "name": "valid-RPO-does-not-override-inherited-inverse-post-proof",
+        "details": {
+          "before": {
+            "GENFB": 0,
+            "ERRN": 0,
+            "ERRS": []
+          },
+          "after": {
+            "GENFB": 10,
+            "ERRN": 10,
+            "ERRS": [
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)",
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)",
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)",
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)",
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)",
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)",
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)",
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)",
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)",
+              "Error: модель: у узла «exb vh bfoff» нет свойства «options» |     at Object.get (file:///workspace/scratch/b45165c55a9c/_rpo7_work/remote-rpo7-astra-p1c.html:5895:8)"
+            ]
+          }
+        }
+      }
+    ],
+    "harnessSHA256": "209dcb811509af0f56c09c06be7d897acad8c2a26b7713a5e8ee343a5492454d"
+  },
+  "completedSeparatePackages": [
+    {
+      "name": "core4",
+      "file": "KAG_RPO7_7ee9_core-four_FINAL_QA.zip",
+      "library": "libfile_25b99b76ae248191ac73872a120d3d67",
+      "sha": "061dd298b3e617eb320ffcd2f7db7db4f43f845c3235355a21d985c204506ec4",
+      "bytes": 1069918,
+      "raw": "3408c57f97264ae660e959ac31a31a888649d5ea8ee0365ea8c52d9f36131aff",
+      "groups": 4
+    },
+    {
+      "name": "controls4",
+      "file": "KAG_RPO7_7ee9_controls_complete_4.zip",
+      "library": "libfile_aff6b9a88f4c8191b4efd058480e8f8c",
+      "sha": "92519fa2cb383cdc66f70f0224fa4b4647f4b8403fe34c4bd5a3cacaed3ae7ee",
+      "bytes": 24904,
+      "raw": "0c8cf8f57d944ab39f963658746523b009cd5a8b291d0bff786d0814ead34599",
+      "groups": 4
+    },
+    {
+      "name": "baseline25",
+      "file": "KAG_RPO7_7ee9_baseline150_QA.zip",
+      "library": "libfile_d3ee9f0f50248191ab29c5f220453b89",
+      "sha": "52c1dd1e7a8dd75b571a989c8996b5d5e266f4dd0f81014d07b76df3ee6282f2",
+      "bytes": 14433,
+      "raw": "6036a2a076114c6835467cbe3c4d5b0209b2f177ad830c1d3c7ae44371db2db8",
+      "groups": 25,
+      "fields": 150
+    },
+    {
+      "name": "sourceP1",
+      "file": "KAG_RPO7_7ee9dd14_p1_FINAL_QA.zip",
+      "library": "libfile_d90b21a2c1b481919dedcfb6f75041c4",
+      "sha": "79a7245644cf3cf8f26349ed809b7a32c641090327cf9fa320582d68d772720f",
+      "bytes": 15091,
+      "raw": "33da315679830761548fea948ec42c8c80ba901594a39dae5e5281e38c88f23e",
+      "groups": 7
+    },
+    {
+      "name": "source23",
+      "file": "KAG_RPO7_7ee9dd14_source_FINAL_QA.zip",
+      "library": "libfile_53c658e9520c8191884cec5ce14040eb",
+      "sha": "60f6bf64e5b238573123721fe9f4e3069ff22e97cd67f3e5d68629634387d5b2",
+      "bytes": 176587,
+      "raw": "89d037e592315e1fd133a781044563a2d8815348b95532423c01d5343d998d2f",
+      "groups": 23
+    },
+    {
+      "name": "morphology27",
+      "file": "KAG_v4.40_RPO7_7ee9_retained_morphology27_QA.zip",
+      "library": "libfile_13997c31b8dc8191bac260e1540d8101",
+      "sha": "d61010e7880e9f8e4da98176020cc00fac1ec5f7a6be9ca460d5368762e71336",
+      "bytes": 89546,
+      "raw": "1c8b8550b67f085ab97463a1e80a3aa38ff48a785c83afd4608cf8f2e340ae7a",
+      "groups": 27,
+      "fields": 438
+    },
+    {
+      "name": "bgP1",
+      "file": "KAG_RPO7_7ee9dd14_bg-p1_FINAL_QA.zip",
+      "library": "libfile_1bbbf52bedd4819189918fb17c4ef301",
+      "sha": "ab064c276d722b47374ec008f5ba7dca8ddd31a6d489ecf9c8a38f497075bb83",
+      "bytes": 37974,
+      "groups": 12,
+      "fixtureOnlyRetry": true
+    },
+    {
+      "name": "legacyBG9",
+      "file": "KAG_RPO7_7ee9dd14_legacy-bg_FINAL_QA.zip",
+      "library": "libfile_a20e7660aa948191aabb3ce8e3dbbd16",
+      "sha": "98c7ab95ded0c5110012880de7c0d8dc169e94f2477c58a8a4f55b7a3bba1644",
+      "bytes": 207947,
+      "groups": 9
+    },
+    {
+      "name": "morphologyP1_11",
+      "file": "KAG_v4.40_RPO7_7ee9_retained_morphologyP1_11_QA.zip",
+      "library": "libfile_55d18a699cd08191ad09716a35a71c90",
+      "sha": "e908aa72c650772d21c9830cda0c7a32256eb3684fb18f956b843434804c4c64",
+      "bytes": 78862,
+      "groups": 11,
+      "fields": 234
+    },
+    {
+      "name": "prior33",
+      "file": "file_00000000d28c92109a08e2a88e375248",
+      "library": "libfile_9db1a2dd668c8191b2247973be8bf9de",
+      "sha": "442a0a5944b4d5f08c07137d071319053fc54ab09ec61259a993887acccf44b8",
+      "bytes": 75083,
+      "raw": "724c1d4a51d05c8d1107dd5604b2d935803277d07161c729a053a930e51c5fa4",
+      "groups": 33
+    },
+    {
+      "name": "legacyRPO1_4",
+      "file": "KAG_RPO7_7ee9dd14_legacy-rpo1_FINAL_QA.zip",
+      "library": "libfile_39757d0b0e388191aa7c207b248121c4",
+      "sha": "b70f5d6c893305847a46275b7efbc2cd41618a7bd7c16a1552f41d03511a21f4",
+      "bytes": 14089,
+      "groups": 4
+    },
+    {
+      "name": "neutral13",
+      "file": "KAG_v4.40_RPO7_7ee9_retained_neutral13_QA.zip",
+      "library": "libfile_ad9ebfdabb24819199d118b1b45d17e2",
+      "sha": "341d3b200ea45ba7b0eb793732ebb4243a5edb283cd26c0a11d47213806f2685",
+      "bytes": 27965,
+      "groups": 13,
+      "fields": 78
+    },
+    {
+      "name": "legacyDraft3",
+      "file": "KAG_RPO7_7ee9dd14_legacy-draft_FINAL_QA.zip",
+      "library": "libfile_1d43bdf839ec8191898da0bbeb91a5f1",
+      "sha": "f08b585a59eb14d106da088790fba7c3a9063caebf5d6c4b24221b9e6f2809e5",
+      "bytes": 118076,
+      "groups": 3
+    },
+    {
+      "name": "legacy16c2",
+      "file": "KAG_RPO7_7ee9dd14_legacy-16c_FINAL_QA.zip",
+      "library": "libfile_5864b6c6f0cc8191a11170316043016b",
+      "sha": "e1d8ce0d2a350a1b2288af3610016ff4dcc39c2c2d2901d4e0c34ef0308b7bdc",
+      "bytes": 18743,
+      "groups": 2
+    },
+    {
+      "name": "coverageP1_14",
+      "file": "KAG_v4.40_RPO7_7ee9_retained_coverageP1_14_QA.zip",
+      "library": "libfile_52064b41f47c8191944e1cb04387b6e4",
+      "sha": "797d45063dac2d1f1de01c3122030f7c3e46d30521daee13cdc88db18cda43a1",
+      "bytes": 120793,
+      "groups": 14,
+      "fields": 216,
+      "prose": 41,
+      "eligibilityDeltas": 4
+    },
+    {
+      "name": "dilationCore16",
+      "file": "KAG_RPO7_7ee9dd14_dilation-core_FINAL_QA.zip",
+      "library": "libfile_f88e1d728f108191836c9000f318fc5a",
+      "sha": "4dce2feaa199af3bbf465aa567706fc2fcef3df4aabf43f9c74042335c466b73",
+      "bytes": 71363,
+      "groups": 16
+    },
+    {
+      "name": "coverage23",
+      "file": "file_00000000f84092109c5920a92e659adc",
+      "library": "libfile_14ac14c29bc48191a5c7723f92268fe8",
+      "sha": "ac5a369073dbca21f1b8c4ecc057d55ffa45e7c8ef1d29ce407bf49c411b203e",
+      "bytes": 161620,
+      "groups": 23,
+      "fieldSnapshots": 64
+    },
+    {
+      "name": "coverageP1B_6",
+      "file": "KAG_v4.40_RPO7_7ee9_retained_coverageP1B_6_QA.zip",
+      "library": "libfile_71967b84a9c88191928b4b870360c44a",
+      "sha": "3be6c41279dd1f8ee500d3ee20046cbfba5bb21bb77951214aafb169532bfb63",
+      "bytes": 70085,
+      "groups": 6,
+      "fields": 84,
+      "prose": 16,
+      "eligibilityDeltas": 2
+    },
+    {
+      "name": "coverageIndependent3",
+      "file": "KAG_v4.40_RPO7_7ee9_retained_coverageIndependent_3_QA.zip",
+      "library": "libfile_5289bbff6548819183bd27b9cb8a029e",
+      "sha": "b33531bb1c97cb28708eb88cab8b89956c09e55715ac8de78f529006fbd7fc25",
+      "bytes": 44441,
+      "groups": 3,
+      "fields": 60,
+      "prose": 10
+    },
+    {
+      "name": "dilationGroupA4",
+      "file": "KAG_RPO7_7ee9dd14_dilation-group-A_FINAL_QA.zip",
+      "library": "libfile_ecfff40b959081918af38e7fc04b7980",
+      "sha": "7060664e5a7cfa1b79daf8177f996e7efe8e0fd728f7935df569c9ebf41a6fa5",
+      "bytes": 98869,
+      "groups": 4
+    },
+    {
+      "name": "dilationP1_7",
+      "file": "file_0000000009309210b655c2e37d38bb68",
+      "library": "libfile_8d00b7813ee481918078c0129b8100b5",
+      "sha": "7ff93e92f58fdffeeffc487333ab2534f11813c659cac6f751c630ce12379355",
+      "bytes": 12886,
+      "groups": 7
+    },
+    {
+      "name": "dilationGroupB3",
+      "file": "KAG_RPO7_7ee9dd14_dilation-group-B_FINAL_QA.zip",
+      "library": "libfile_91c03930c50c8191a57aa858ace7380a",
+      "sha": "9ced8923de95c3266e3b69279d411fdcaac6612f46d64acfb79ea4fe766f0743",
+      "bytes": 22397,
+      "groups": 3
+    }
+  ],
+  "rawPins": {
+    "regressions/dev/et/access-detail-438.cjs": {
+      "bytes": 1314,
+      "sha256": "87a18acdbdd9414f28e8cb3975915cf3c465c74c1ffc67da5fa8a1b0704620c9"
+    },
+    "regressions/dev/et/astra-fixes.cjs": {
+      "bytes": 7286,
+      "sha256": "07825f5b7d79f15e84a95021612688ff47025858766a316ffa47e2693995b659"
+    },
+    "regressions/dev/et/astra-kiss-wizard.cjs": {
+      "bytes": 1733,
+      "sha256": "812c640da4fdc39bd9cad4520dacc0f1777efdd524c10e0389543b7b9b847694"
+    },
+    "regressions/dev/et/astra-recheck-phys.cjs": {
+      "bytes": 6320,
+      "sha256": "67351a838eb9f87cfda6af47077ce591ab1a6060f0c5a0eb99bcad66abc5b9c7"
+    },
+    "regressions/dev/et/bif-edit-safe.cjs": {
+      "bytes": 5573,
+      "sha256": "016c5a8900f9c4683673fbbac01f8d7f09f543267c8c6ed0e9d3e89b26d13046"
+    },
+    "regressions/dev/et/bif-editor-layout.cjs": {
+      "bytes": 4007,
+      "sha256": "ce82cbb87d4c55a9ad952cdf837358de9ac5e929fbb36b85971f5d654a85cf71"
+    },
+    "regressions/dev/et/bif-mini-labels.cjs": {
+      "bytes": 1880,
+      "sha256": "8461aef5be5cc8855a45fc89a7737bebd061f04974928d6a347cc93237a7315f"
+    },
+    "regressions/dev/et/bif-side-route.cjs": {
+      "bytes": 9375,
+      "sha256": "de18beb3dddf934a3338e1e6954f838f2163f1244fe5a6b8aa43d45be1d77ee4"
+    },
+    "regressions/dev/et/bif-visual-compact.cjs": {
+      "bytes": 2480,
+      "sha256": "1e9aceca85a68338c551cc5ccc483685662ad2d6b519192d87089eb9ca601d15"
+    },
+    "regressions/dev/et/cutting-both-orders.cjs": {
+      "bytes": 5846,
+      "sha256": "000be893f3193317362a3d2b117e43f893659386d772ac13badee5a4870d73e0"
+    },
+    "regressions/dev/et/cutting-order-extra.cjs": {
+      "bytes": 3582,
+      "sha256": "bceabf419919e17addbc2eeef1b984202696943e9751f65d63ca9ef836b551a7"
+    },
+    "regressions/dev/et/dx-location-current.cjs": {
+      "bytes": 6874,
+      "sha256": "e48fbff59b0dabb2b7ab2213e9e94ff5e1cb4ce69b3bf60a126985d2bece14b5"
+    },
+    "regressions/dev/et/dx-location-reorder.cjs": {
+      "bytes": 5580,
+      "sha256": "b782d4414f6f0a717f4d31fcadde6893d8bcf039613838e7b43a9832c9725d52"
+    },
+    "regressions/dev/et/dx-location-reverse-more.cjs": {
+      "bytes": 4681,
+      "sha256": "6a2d258ed59f98343fdc4c3466090e9708f7156a08e5f8ee03095c3a4457b0b1"
+    },
+    "regressions/dev/et/dx-location-ui.cjs": {
+      "bytes": 5433,
+      "sha256": "bd0dc992fe96f4485f0864796035195d1ca69704e9acbd9909c2de8bc3150b63"
+    },
+    "regressions/dev/et/followup-v4.cjs": {
+      "bytes": 7168,
+      "sha256": "08fe6aeb7c086feaa4193963e208f408be4bc8b70a9ac5af353513a71436fbca"
+    },
+    "regressions/dev/et/good.json": {
+      "bytes": 1841881,
+      "sha256": "1fed46a01fea82dd2709239562519d9acca9127e976f6d86e1364f936b3c3450"
+    },
+    "regressions/dev/et/graft-flow-438.cjs": {
+      "bytes": 2958,
+      "sha256": "1528b6b84bcdf71499fe83bcd3df5508560ba6abdb81e4044a2a9a2c906b15f5"
+    },
+    "regressions/dev/et/graft-labels.cjs": {
+      "bytes": 3433,
+      "sha256": "0800fc1c22cdd71472c4f1b184d613488344742c9a84b2265fe0e538ad368442"
+    },
+    "regressions/dev/et/graft-legacy-current.cjs": {
+      "bytes": 2645,
+      "sha256": "a8586b71b894c82cbda8c5a3f172e12f4f7c4e00c7b835f59d5e6c40440076b0"
+    },
+    "regressions/dev/et/graft-string-438.cjs": {
+      "bytes": 3104,
+      "sha256": "ab23901e7258bfae991bb25aa3c8b6ae4b76e6fd93815f367ca0b9d2d854fd94"
+    },
+    "regressions/dev/et/help-recheck.cjs": {
+      "bytes": 5519,
+      "sha256": "9c8f3b6a6db4ee4f431dc343ad5f01e8f2cbaac9ebd7aebe6b5e886cbe6e9243"
+    },
+    "regressions/dev/et/legacy-graft-ui.cjs": {
+      "bytes": 2165,
+      "sha256": "ddd27076b489ca32dee3e2de9adb097642846b3aa03d320f54249a1d526edcb1"
+    },
+    "regressions/dev/et/medina-ambiguity.cjs": {
+      "bytes": 6493,
+      "sha256": "8cb505ab062fe7211ab619d741c2b89189b355d139d39e3bc93c682d775d7c77"
+    },
+    "regressions/dev/et/medina-current.cjs": {
+      "bytes": 10307,
+      "sha256": "fb59422e949a67ee431b3b8f0e43200ccdd1c12303d3abd08951223bce83e1ba"
+    },
+    "regressions/dev/et/occlusion-copy-current.cjs": {
+      "bytes": 5111,
+      "sha256": "77b4a759910cb022de1f572a3c8fa4ea3e87170bc73258d4e10b06b3b2c2692a"
+    },
+    "regressions/dev/et/pb-delta-tip.cjs": {
+      "bytes": 2291,
+      "sha256": "70d56277afba53ca57908cae0e3a102913a7911299562771270c073fedf4197f"
+    },
+    "regressions/dev/et/pb-info-single.cjs": {
+      "bytes": 2090,
+      "sha256": "21cd3c99c67fae80683cc8ed03ccd31a2e52c86ead43c0ed8df06c0c8169d2f4"
+    },
+    "regressions/dev/et/personal-no-blink.cjs": {
+      "bytes": 2635,
+      "sha256": "e38f6c94f956bec88461ade3386c208479928c713fe4a92fb62a1e1dfdd2e519"
+    },
+    "regressions/dev/et/personal-time-438.cjs": {
+      "bytes": 2187,
+      "sha256": "9b6f95c0d673455c549f6b6110f15d1fe5f3705c0b963f8b140db2743039b5cc"
+    },
+    "regressions/dev/et/pullback-graft-extra.cjs": {
+      "bytes": 3196,
+      "sha256": "6514d829eea6822a4df50a3aa17e11ff17c9810c2457c644eee16194ae0fcf89"
+    },
+    "regressions/dev/et/pullback-v3.cjs": {
+      "bytes": 11397,
+      "sha256": "ecd67944024aa39cb958eaae138b4e6cb9878db9022cb92628e00b09f5b0cb82"
+    },
+    "regressions/dev/et/recommendations-clinical.cjs": {
+      "bytes": 9163,
+      "sha256": "3a0b7ea88a2393bcfcf4ea5c359e53ba236df36ea747c611e1ec684063bfdbd6"
+    },
+    "regressions/dev/et/season-reset-438.cjs": {
+      "bytes": 4664,
+      "sha256": "db6da20498bfb284d584c2a5329ccc02640409ca75727e23dd66a63d4df71bee"
+    },
+    "regressions/dev/et/season-winter-current.cjs": {
+      "bytes": 4761,
+      "sha256": "cc3d246c9d0d212648bf409220824c5009367637ce097497b2b48b7a4cf13d49"
+    },
+    "regressions/dev/et/selclick-current.cjs": {
+      "bytes": 10040,
+      "sha256": "24d1ad2eaa1d870921e58aa5a00fc866fbcdd43234f68379662e85f94fe2790f"
+    },
+    "regressions/dev/et/seq-epic-recheck.cjs": {
+      "bytes": 9041,
+      "sha256": "2614a93e29b157ccaae545b37cbc717bd8c23d930077416739356ed1b2e85383"
+    },
+    "regressions/dev/et/stats-cto.cjs": {
+      "bytes": 3917,
+      "sha256": "1fd78691a2c837b5d0f6fdcc2495830803193f5ee606f24c864de949e375ce6b"
+    },
+    "regressions/dev/et/stats-remember-438.cjs": {
+      "bytes": 8100,
+      "sha256": "322f77adf88ffd5a6e50ac442b5c1dfd131d8d1f139f387ce770dbb112df1cbf"
+    },
+    "regressions/dev/et/stats-routing-mock.cjs": {
+      "bytes": 19361,
+      "sha256": "5a971e1094e1a9625a9792b001bf367ed7a1fd29207caca6f4da7484753c686d"
+    },
+    "regressions/dev/et/stent-mini-drag.cjs": {
+      "bytes": 2465,
+      "sha256": "b6672f22bc09a7b1c9628bd416741bdc2159705cbaea9fc0db84d99a072d4964"
+    },
+    "regressions/dev/et/stent-mini-dynamic.cjs": {
+      "bytes": 12150,
+      "sha256": "5dea228177be5112664768faf956342277929336197653544f0b4bb2635e10af"
+    },
+    "regressions/dev/et/stent-mini-lm-context.cjs": {
+      "bytes": 4336,
+      "sha256": "59b0e0e8df96e1f7fcede1fed0253cef449466bbbf867e486348e06edea31065"
+    },
+    "regressions/dev/et/stent-mini-perf.cjs": {
+      "bytes": 5371,
+      "sha256": "a9d6c5daf5b8f1864fa05fadf0d53558bc62effc60d5c7dddd7350e77bb996e5"
+    },
+    "regressions/dev/et/stent-mini-same-third.cjs": {
+      "bytes": 6842,
+      "sha256": "a709c0048a50a370fc275bf29bc2ad935f0f81a40f088ff81dfe533e246b44d1"
+    },
+    "regressions/dev/et/stent-mini-two-bif.cjs": {
+      "bytes": 5903,
+      "sha256": "5b965dac0cadd607ec63634993c5a7a370f1449df214ecd69d6a050f932a3278"
+    },
+    "regressions/dev/et/stent-mini-zoom.cjs": {
+      "bytes": 2345,
+      "sha256": "2cfb7c0528f7e79425f9818db09efe482cf6b16660a92fbf9315595b1dc88d74"
+    },
+    "regressions/dev/et/update-banner-current.cjs": {
+      "bytes": 5325,
+      "sha256": "919dc6fc4e1a1dfc989ee2577215fb0be0f7497ab79df626b5a5157df8c81851"
+    },
+    "regressions/dev/et/wizard-253-current.cjs": {
+      "bytes": 2610,
+      "sha256": "8b254829cd35aa500f1d37ec14c6ac4be8b008a0e3deea7b2c4dea3e85ef3a95"
+    },
+    "regressions/dev/et/wizard-255-current.cjs": {
+      "bytes": 2695,
+      "sha256": "9fc169a6d0f69bf6c32571a4afb09a0b800220bf588f86e276b8e2411cf981cf"
+    },
+    "regressions/dev/geometry-redesign/final-build.cjs": {
+      "bytes": 1554,
+      "sha256": "754baf2a19423575db2e8ce4d8e92031a1c29cacc437a50d6b381d529a03edff"
+    },
+    "regressions/dev/geometry-redesign/stage1/build.cjs": {
+      "bytes": 2794,
+      "sha256": "d0a12f07e89af63bdf855c3cfd50451bc0b5a4a4e3656c60990b12e8495d2716"
+    },
+    "regressions/dev/geometry-redesign/stage1/rca-transition.cjs": {
+      "bytes": 4575,
+      "sha256": "db674a5d893a546b25ef1fc280af92c6a9a78e7fa91276f986bf5dd57ebc8daf"
+    },
+    "regressions/dev/geometry-redesign/stage1/tests/audit-export.cjs": {
+      "bytes": 7611,
+      "sha256": "25c581d762978c37621d3b5e92a0fd3daeff9e27e4a914550c531862c7e80916"
+    },
+    "regressions/dev/geometry-redesign/stage1/tests/audit-geometry.cjs": {
+      "bytes": 3724,
+      "sha256": "9c862dd44cb6a96e1ebe1996a675a254f0c9377b6847d76afe39bde6d0bf42bb"
+    },
+    "regressions/dev/geometry-redesign/stage1/tests/audit-ui.cjs": {
+      "bytes": 8801,
+      "sha256": "a12d854c8df02a88a374dde49e6f38d631fe9576ffcbb40e19fdcd08d7f23ddd"
+    },
+    "regressions/dev/geometry-redesign/stage1/tests/browser.cjs": {
+      "bytes": 2369,
+      "sha256": "6f994b960bd11495bd3b79fce3539e5903befce6ce3d6876ce6dace9a8ea18a9"
+    },
+    "regressions/dev/geometry-redesign/stage1/tests/verify.cjs": {
+      "bytes": 2495,
+      "sha256": "88e1d3aa0879571bca43255a6de2f53fb631e9f25651f2138c0ad129d8f2184b"
+    },
+    "regressions/dev/geometry-redesign/stage2/adapter-patch.cjs": {
+      "bytes": 15985,
+      "sha256": "7d342ecb27cebe3b675d02efea044a65277dd3dfe424482c106748c07febcfb1"
+    },
+    "regressions/dev/geometry-redesign/stage2/build.cjs": {
+      "bytes": 1561,
+      "sha256": "95d96a3caa0a0a5d212bea455422f142efdae9147ce8180bc4cadcf4a725274e"
+    },
+    "regressions/dev/geometry-redesign/stage2/tests/alignment-final.cjs": {
+      "bytes": 2674,
+      "sha256": "6faf7da60fe032c134e9fe33954a0cae7658dc01131d3c37b765d7e5167755ac"
+    },
+    "regressions/dev/geometry-redesign/stage2/tests/full-regression.cjs": {
+      "bytes": 3014,
+      "sha256": "941919e84a9efcd9004400ad7783068eb27ace4d87536316b5fbb01d37a0ac4c"
+    },
+    "regressions/dev/geometry-redesign/stage2/tests/release-437-smoke.cjs": {
+      "bytes": 2514,
+      "sha256": "2eb7459aff590a340a07e4979d4db862088f3db6632f87756ecaa0bd6d064fb0"
+    },
+    "regressions/dev/geometry-redesign/stage2/tests/stage2-ui.cjs": {
+      "bytes": 27580,
+      "sha256": "af70effbf3d52c57c1d3fd22b2504a28784945456f2682bfe6f15dfa85fac63d"
+    },
+    "regressions/dev/m3/bif-current-fixtures.cjs": {
+      "bytes": 837,
+      "sha256": "1afd27c58b738fe0abcb9e582d64759fffff0d49695b9f7bb581090b419251be"
+    },
+    "regressions/dev/m3/bif1-current-robust.cjs": {
+      "bytes": 8499,
+      "sha256": "bad63f5e772a32afc425b247cc38dc782713f368e15bff34b74ed8b460d04da5"
+    },
+    "regressions/dev/roadmap-2026-12-23/badge22/build-offline.cjs": {
+      "bytes": 722,
+      "sha256": "9c3a337063b0bce893966e08e3563df28fa36f895fd6196b5b0e23e72ff3ca7a"
+    },
+    "regressions/dev/roadmap-2026-12-23/badge22/collision.cjs": {
+      "bytes": 2369,
+      "sha256": "cc2c4bf7904768dbedabefd3b0221d88e3814cd6cb523bddc2c905bcd16f7fe0"
+    },
+    "regressions/dev/roadmap-2026-12-23/badge22/complex.cjs": {
+      "bytes": 4544,
+      "sha256": "6d0e6646d51c1a76d100eef1f3dc3ee793545e4d70a38d0f08095e7ad3e24e42"
+    },
+    "regressions/dev/roadmap-2026-12-23/badge22/offline-smoke.cjs": {
+      "bytes": 1714,
+      "sha256": "71e080863f5033f7b41d1a89ba9593765b83087a6ea47c14ea8dad328820f8c2"
+    },
+    "regressions/dev/roadmap-2026-12-23/badge22/palette.cjs": {
+      "bytes": 3792,
+      "sha256": "ed69fa50556d169a7bc236e01e9c5506ad2e7b193f251c80f22d840307df7bf7"
+    },
+    "regressions/dev/roadmap-2026-12-23/badge22/qa.cjs": {
+      "bytes": 14140,
+      "sha256": "7c32c1ce4b2e9da3b53c80fa28c84a9aa139a34e2e49a559cc3d58a7588667a0"
+    },
+    "regressions/dev/roadmap-2026-12-23/badge22/rca-prox.cjs": {
+      "bytes": 3965,
+      "sha256": "339508dec42ec52f39ad27be74141e19ac647a7b254d2237072daf6fb4a93971"
+    },
+    "regressions/dev/roadmap-2026-12-23/badge22/same-third.cjs": {
+      "bytes": 2283,
+      "sha256": "184599a5092b71d65c4087db6c664d9dd9a7e6c0bfa2591c7175524c75249f37"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch10/help-tour.cjs": {
+      "bytes": 7606,
+      "sha256": "abc4ff3b855a41075b07dd33b7173be0aa2808432fc0a879838e1b935ccdc565"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch10/offline-smoke.cjs": {
+      "bytes": 1475,
+      "sha256": "0cc8c6ab20f62169f1ba60bef7cc8d7b51e52efd6f341194ece9c620fc01d1b7"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/build-offline.cjs": {
+      "bytes": 643,
+      "sha256": "4931beb3c68912deb74152c5902b61d3067d8a5b2739b442a4be4624ef5e8071"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/cancel-copy-race.cjs": {
+      "bytes": 1266,
+      "sha256": "efc2a069af1c9fa68da855c253fe7bb3ae0b2550af142511eaa5f0154fc6b52f"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/create-cancel-own.cjs": {
+      "bytes": 1990,
+      "sha256": "53499fa24db89d2a9ee3843a39a225e1749d85fea4e2f409c303bdccc428cb7e"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/create-undo.cjs": {
+      "bytes": 2180,
+      "sha256": "a3491df70005b38c105782d412de35d60cdadff043efe0127e31edd8ef5a9220"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/early-coverage-graft.cjs": {
+      "bytes": 3389,
+      "sha256": "f262500cd0d4fa21f1f42c25826c7d65ad90cbe23fe3d21527fd2fd73e33907a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/clinical/lucas-r3.cjs": {
+      "bytes": 7290,
+      "sha256": "4af1f1116d7d1d6609cacb35ef52c6ab7c87bac4019477b72c9796b3f8b9824d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/clinical/qa-v2.cjs": {
+      "bytes": 13337,
+      "sha256": "dee43343c82012f440cef72a96637b8954ce8ce9ff4002e374ba5e8348f49302"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/clinical/qa.cjs": {
+      "bytes": 12208,
+      "sha256": "38a7c1c95273b4aaccc63bcb10c606444d7cf76acbb8142d83557830ca268982"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/clinical/results-r2.json": {
+      "bytes": 1437,
+      "sha256": "e4ce0a8bda18481b5e31c782e1e7a8089df36a1d7cc5b74c8e2831896bcb7d0a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/clinical/results-r3.json": {
+      "bytes": 812,
+      "sha256": "cc01981dbf9a54345f179c56e23370e6fa20ce431e821d1fa535df72dce1baa1"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/clinical/results.json": {
+      "bytes": 6965,
+      "sha256": "922ddce81c00adbc0782508641950c87bd2cf72cd1340ca093c6e77b116f6007"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/visual/geometry.cjs": {
+      "bytes": 6875,
+      "sha256": "bae2ac97a7002a5d8668f597ac2535a04975477962db2aa6d9303179010bae55"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/visual/r2.cjs": {
+      "bytes": 4082,
+      "sha256": "4163f41ac735875efcf71763e7b388d7d223b700141863a9307eb36d3df43652"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/visual/r3.cjs": {
+      "bytes": 4836,
+      "sha256": "c75d38966e45174c1e01e05c6376de2e7747acb18ebf3c5e719e255deb822afd"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/visual/run.cjs": {
+      "bytes": 2634,
+      "sha256": "b625d7be326adb19d0a83c9ca35c831fb7879531beeb4dad64f50c5b67769978"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/independent/visual/ui.cjs": {
+      "bytes": 4211,
+      "sha256": "1430be67c894d19e83741d61c5a9c1f8a8559f8dc192076fbb5a02994209873f"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/matrix.cjs": {
+      "bytes": 5509,
+      "sha256": "bffcc9044d1809031fa20ae58a461a3b1d142b0cef2a454ab440c0ca81a2de1c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/redirect-fixture.cjs": {
+      "bytes": 1321,
+      "sha256": "55b7a49685e290ebd5406d4b47b274543dc17b00317e4a23a7f975b0d22d4f90"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/cases-ov.json": {
+      "bytes": 74616,
+      "sha256": "7cd6afea3c4845a3017660d9f3dc4952110987e8cada3dfda71f5e8266566a19"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/cases-pka.json": {
+      "bytes": 29164,
+      "sha256": "b58a828f5c1487b874ef99fe797dfa495867eebe4c97bf325a8f05e7188beed4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/cases-pm.json": {
+      "bytes": 74910,
+      "sha256": "e64f0cea7ab1e68525b47fb9302cdaf1ac3080a453aa50316ce5980cd160a724"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/cases-tr.json": {
+      "bytes": 29491,
+      "sha256": "97fe4a02eb3e6947c213c09bbd27bb127232580b5b1916a76ae5616e12f9e7b8"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r2-ov-vtk.json": {
+      "bytes": 24818,
+      "sha256": "839a8075f9a1c7a831fbd207d0fa2352f1b4e34d5c79a9a6d00bfee50a6a3acf"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r2-ov-vtk2.json": {
+      "bytes": 24951,
+      "sha256": "6c5c2d2182fc5b546e904fa39734c8de55c1998fe19accb6c8821fd633c621d9"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r2-ov-vtk3.json": {
+      "bytes": 24951,
+      "sha256": "f52b0a36b48a2b9ff8e2e5a204d14f5018d8373a61c7215ef3b7e3dcd0caa92c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r2-pka-zbv.json": {
+      "bytes": 29164,
+      "sha256": "b58a828f5c1487b874ef99fe797dfa495867eebe4c97bf325a8f05e7188beed4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r2-pm-dv.json": {
+      "bytes": 24916,
+      "sha256": "3c6787e53643a7b19f52750300a6e6aa5fa167c5d0bfb6cc23d3904f8096b4c2"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r2-pm-dv2.json": {
+      "bytes": 25049,
+      "sha256": "68b517ac0ff85e9b87484713a854ba3265dff1361309316ef56ce9db4cf78376"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r2-pm-dv3.json": {
+      "bytes": 25049,
+      "sha256": "0b54b42f159ad361faba8b5edd29a3204e559872597098253a78fbdc37e587bf"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r2-tr-ov.json": {
+      "bytes": 29491,
+      "sha256": "97fe4a02eb3e6947c213c09bbd27bb127232580b5b1916a76ae5616e12f9e7b8"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/bif-close.json": {
+      "bytes": 556,
+      "sha256": "abcb4b3adbe50d6bf5a7e2a649ad626af8c6b104f740f2fa7ec83e8d6416edce"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/bif-open.json": {
+      "bytes": 617,
+      "sha256": "3d6c25a93e671ba62eae52ab8ce572c4f1e5f784d8513721356a9f8bb72269d4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/bif-pre2-on.json": {
+      "bytes": 151,
+      "sha256": "b6d344fce8e8bbff48d07f6126ed99e03ac59326c5b7bed9d42422b5728ab6d4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/bif-reopen.json": {
+      "bytes": 583,
+      "sha256": "54d240042ec26ce4237a55b2c97e3f7080f6543a13df804c417d73f1223cdc37"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/diameter-off.json": {
+      "bytes": 573,
+      "sha256": "afbd9ed4780e42f01e6b8ba7f2605f67922c04b97fe54be89e1ffa2e78319df8"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/diameter-on.json": {
+      "bytes": 590,
+      "sha256": "a2135b3f354ed1afdb6c362edfc25f143b1d302c4b9575ba508d489ece01b14c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/lm-close.json": {
+      "bytes": 543,
+      "sha256": "803b372a5be7d95aa1fe059368dcc5643076737a4aecba6933350cfed05016f6"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/lm-open.json": {
+      "bytes": 539,
+      "sha256": "691f017c91a49868a703e008f3b272b7d5c34df983894a3daa23493b2ba1c5bc"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/old-off.json": {
+      "bytes": 542,
+      "sha256": "96881e2aee66a4ca09fb0e7088c492db30c675f35c8ee8df11e4dc8567e7be92"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/old-on.json": {
+      "bytes": 572,
+      "sha256": "d9b93b825ff6daf584e17b209a3ea4e833bb419f4b5a340688dcf0fa2fa178ea"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/post2-off.json": {
+      "bytes": 556,
+      "sha256": "6cbdbb70589955099388254068aee53a20337d62e7f91eef1f5b1037921f388a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/post2-on.json": {
+      "bytes": 573,
+      "sha256": "2de2c04eccaf74d0b2be4b2cb2f4452096d7bffc3de8f48f73736b9f8cfbb148"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/pre2-off.json": {
+      "bytes": 560,
+      "sha256": "322b804d73dc3a13e8fa5e9415edf3a42b299189298952df2e6beb4f2081f924"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/pre2-on.json": {
+      "bytes": 607,
+      "sha256": "9735226aa6d80345e39579b20be7b48404ba76c5bac7763432784611f97410d2"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/pullback-off.json": {
+      "bytes": 559,
+      "sha256": "e9806114f13b318d0bb455efbe11825ab17fca7b6cfd1dd887c28f10cb72ae0a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/pullback-on.json": {
+      "bytes": 552,
+      "sha256": "8e54361d430d69aae61976b4937664e6f176a4743567bbfe82af07f8219f379b"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/restenosis-off.json": {
+      "bytes": 537,
+      "sha256": "c5376d92235da6048d14b46625576e1eeb38748402cb9014dd0119664f78158d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation/restenosis-on.json": {
+      "bytes": 578,
+      "sha256": "50217fb4a45f06d9cc9fac90f3d9810da87dff7fdad65149206176f438062984"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/bif-close.json": {
+      "bytes": 545,
+      "sha256": "a6dfa72d346437509f435be65596edd256eaa89ca9a7b2da99a532c477e05af1"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/bif-open.json": {
+      "bytes": 585,
+      "sha256": "ea5031569d7400d5f10c9b2116002845f88f59a1e0a40ce589165ae1192d3bb5"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/bif-pre2-off.json": {
+      "bytes": 691,
+      "sha256": "a0a209c1d13e72a856fcd382631bc8a52d8905c97efee2cd1ce89488cf2029d5"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/bif-pre2-on.json": {
+      "bytes": 654,
+      "sha256": "5b3ae82bca66d3815bd1ad368ca72c0db88c59068695fcef3a408efa724f8c0a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/bif-reopen.json": {
+      "bytes": 573,
+      "sha256": "6e4391a471cccc7d8050f20ff4b3364c7a4b120f41f01270eecb089453020c6d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/diameter-off.json": {
+      "bytes": 524,
+      "sha256": "62d7918b01f6834dcf932c2a00dd2bcdf25111a7f4b202d368bf844f126ba78d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/diameter-on.json": {
+      "bytes": 551,
+      "sha256": "2d0f4be16118ade71b231fe79dff916253f3699d031f2d5a6ebb10a68e741c05"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/intermediate-off.json": {
+      "bytes": 738,
+      "sha256": "d5e2503c44a1c36c0b4890a1cdca138c0b9b04aec6128725f9983fc7d4cefc3d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/intermediate-on.json": {
+      "bytes": 718,
+      "sha256": "2118ff4eac7acc64c3800b3f0b1de9a1ee96427a2db62cc41f55c9d0643e3eb4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/lm-close.json": {
+      "bytes": 534,
+      "sha256": "4ae14535ac14f689e53fb8c897b4aebe30cdac2eb1babc0f0958b8b97603aaaf"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/lm-open.json": {
+      "bytes": 498,
+      "sha256": "a52732b79c6d3439ba0790d463ff4c11f5dfb6fdcd153c23cbfda6297998234c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/old-off.json": {
+      "bytes": 554,
+      "sha256": "0cc332edeff1725a0266f7f745be59e459df4db0a635ba67c79a96cd11a4916d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/old-on.json": {
+      "bytes": 540,
+      "sha256": "93f4c229519f60477db1fc10bf58e832fbec717709439abbaea08c31484e7f57"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/post2-off.json": {
+      "bytes": 521,
+      "sha256": "2a185f9224d6f8939df61411c01fec5c51821757a3928a9d26732de186e7e2a5"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/post2-on.json": {
+      "bytes": 576,
+      "sha256": "f83261ce17403c0a737d632d357806a30fcd78d9d3b330f77de4daa1f9344742"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/pre2-off.json": {
+      "bytes": 560,
+      "sha256": "c4832b50b9fa36404f4e84c75091a636bf882a200f28780be2d72172d1638e43"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/pre2-on.json": {
+      "bytes": 520,
+      "sha256": "f7ce195644fe06879819611656eb72e1db41cb15a9646176ba584d73df81e52d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/pullback-off.json": {
+      "bytes": 559,
+      "sha256": "0eaeef5c336b8ce94b25911ca9ac6b0a5a7b63edd6528601cbb554102b8e0755"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/pullback-on.json": {
+      "bytes": 564,
+      "sha256": "bce8fc4a8b078e813604a00097527d0f2e956560027a289a5dd57be6b72282e1"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/restenosis-off.json": {
+      "bytes": 572,
+      "sha256": "05928fd2724d827955b3feb3d5d282543a7f1a9c92635c3ad4a8c3662a59dc6d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-animation-long/restenosis-on.json": {
+      "bytes": 554,
+      "sha256": "17146558808c119757d2382d898f9f26e2200eafc81d6680bb6bffd9be278d28"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-full-ov-vtk.json": {
+      "bytes": 24818,
+      "sha256": "839a8075f9a1c7a831fbd207d0fa2352f1b4e34d5c79a9a6d00bfee50a6a3acf"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-full-ov-vtk2.json": {
+      "bytes": 24951,
+      "sha256": "6c5c2d2182fc5b546e904fa39734c8de55c1998fe19accb6c8821fd633c621d9"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-full-ov-vtk3.json": {
+      "bytes": 24951,
+      "sha256": "f52b0a36b48a2b9ff8e2e5a204d14f5018d8373a61c7215ef3b7e3dcd0caa92c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-full-pka-zbv.json": {
+      "bytes": 29164,
+      "sha256": "b58a828f5c1487b874ef99fe797dfa495867eebe4c97bf325a8f05e7188beed4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-full-pm-dv.json": {
+      "bytes": 24916,
+      "sha256": "3c6787e53643a7b19f52750300a6e6aa5fa167c5d0bfb6cc23d3904f8096b4c2"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-full-pm-dv2.json": {
+      "bytes": 25049,
+      "sha256": "68b517ac0ff85e9b87484713a854ba3265dff1361309316ef56ce9db4cf78376"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-full-pm-dv3.json": {
+      "bytes": 25049,
+      "sha256": "0b54b42f159ad361faba8b5edd29a3204e559872597098253a78fbdc37e587bf"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-full-tr-ov.json": {
+      "bytes": 29491,
+      "sha256": "97fe4a02eb3e6947c213c09bbd27bb127232580b5b1916a76ae5616e12f9e7b8"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-ov.json": {
+      "bytes": 1935,
+      "sha256": "810cc2e6aec156c6eeb705a83edfadcae8f1a00363acbeeb9b0a3e45ab7fc4e4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-pka.json": {
+      "bytes": 1139,
+      "sha256": "da53ef3ec4b68eb1eb4c195ba1c2a8a41c4f036d0786ce74e75d442bb52419de"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-pm.json": {
+      "bytes": 1929,
+      "sha256": "50d42c7324da3987680ed92cdd18cdfe5c6588765357b3410e96c4f761f2f9e6"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/r3-tr.json": {
+      "bytes": 2007,
+      "sha256": "859c5c4360ce38d93bcbe1dc7a890c80de338bb65ace6bc3deedd1c390b4f665"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/targeted/lm-close.json": {
+      "bytes": 601,
+      "sha256": "5b9d9f372ab4de304a4f32c41f353ca97431e28a162b0cfb00a38af0e121f141"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/targeted/lm-open.json": {
+      "bytes": 490,
+      "sha256": "fface6f7dd230f3bad7234a8c6b6bba27daedbe5b42db6fca0984c36aeac8c2f"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/targeted/old-on.json": {
+      "bytes": 176,
+      "sha256": "f3ac1b7bdb0b72aac52d39c3898b085c4f83ace2321152e395ecf2aed95e8c45"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch11/results/visual/rapid-reverse.json": {
+      "bytes": 479,
+      "sha256": "653904d537cdc607148e405d625754c254782d496edbb7ec6daf3c0b6551b59c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/QA_P1/hidden-inverted-tap-repro.json": {
+      "bytes": 13729,
+      "sha256": "0677b94acf7ba67278fe639d77cadf2114af16079448ae106e159b1f2d44ab78"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/QA_P1/hidden-repro.cjs": {
+      "bytes": 4359,
+      "sha256": "35c03d6e5249991cb0671276f448cd6b368fa3e574552605a06337adfbc195c3"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/QA_P1/repair/context.cjs": {
+      "bytes": 6223,
+      "sha256": "bcbb8704d540170fcefc34520089771d3a24113f308725aa8edb7494f7257415"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/QA_P1/repair/hidden-repro.cjs": {
+      "bytes": 6598,
+      "sha256": "452e94a758504d08ce19a40cef4b80c3ec3f6ea7d473bef728e3468ba8af71cb"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/QA_P1/repair/matched.cjs": {
+      "bytes": 10306,
+      "sha256": "0062f54f5cf452e422cec42a4c1dc5813f43e3cb866311393c7024715cecf342"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/QA_P1/repair/ov-context-request.cjs": {
+      "bytes": 10621,
+      "sha256": "a28c7c4aa3d02c0aeebc72a0f50a6d36032735ee60d93bd5f7cd49328eba104a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/QA_P1/repair/reverse-click.cjs": {
+      "bytes": 9229,
+      "sha256": "6b94f488a62690d51b75d69905ead89ed2f2d6b9a0d54ca33b1ed5d0b3c8968c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/QA_P1/repair/variants.cjs": {
+      "bytes": 12044,
+      "sha256": "56be8f79696a3efbc48aba2eaa45218e563dfa5522dbdfe806f46f35745482be"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/lm.cjs": {
+      "bytes": 3631,
+      "sha256": "9524c3b1548d65a84a1d5e5ff7eeda1fbb0404b580130a9831a78b0a8e7c1a60"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/ui.cjs": {
+      "bytes": 6109,
+      "sha256": "60ba19365abab0bc89178e3db9e99e4368c8daaeeab44f564d94cc298145baae"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch3-visual/visual.cjs": {
+      "bytes": 2904,
+      "sha256": "7ac6f84886e1fa2e05b84bad81b45fb95319511516b77008af3aa67ad8f5d409"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch4a/build-offline.cjs": {
+      "bytes": 722,
+      "sha256": "272189cbbb02ecf5ee1bc10e4cf80c80af38993675037de935e84b99e25478b9"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch4a/p1-identical-bk.cjs": {
+      "bytes": 3924,
+      "sha256": "28a272158f98681c1f1957610d57837be90cddd2a97e805b9c52964271d4dde3"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch4a/qa.cjs": {
+      "bytes": 16174,
+      "sha256": "6567f65353f9abdfd5df2abfd268f5a661ecdc6f58571ce38f4bb439fc1d1a7c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch4b/layout-route.cjs": {
+      "bytes": 3907,
+      "sha256": "9d966c72e1a00e8b6d2e360b0e7eaf3809a09458c0a0c216b2b87d000375f59f"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch4b/qa.cjs": {
+      "bytes": 5188,
+      "sha256": "b40ea2640c8b1a0f730e4edb097063c23d92ad21d8011c84bea056b7839dbdba"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch4b/routes-parity.cjs": {
+      "bytes": 2492,
+      "sha256": "1d452699a932884b806b23442d507551b4be0be78a99666ac4e4b8099d5d4eb9"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch4b/ui-p1/qa.cjs": {
+      "bytes": 6206,
+      "sha256": "14bd788d040aab2aa40380f0beb17e201cac816590961e1a3b5d16cf626e089b"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5a/build-offline.cjs": {
+      "bytes": 722,
+      "sha256": "c3bd0edad9b8015118054c71ca38e118917937f2d7f129c654938356e6573c01"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5a/offline-smoke.cjs": {
+      "bytes": 1710,
+      "sha256": "c0903fa39329c4aecdbe17b50cde5cb407ccf56e8b6414f42f0f5c50698e984a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5a/qa.cjs": {
+      "bytes": 8472,
+      "sha256": "d7e8d1965b5476d17f2d5098d49bfcb81da76cc21cb813012eebd991749b92c7"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/build-offline.cjs": {
+      "bytes": 722,
+      "sha256": "a1e45079024e333d5fa4fbb5d3eab5778f8d49c9b41978f8186e00db95b19f15"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/capacity.cjs": {
+      "bytes": 4006,
+      "sha256": "257bbeb1d8d99e205871cb4e81dda72243cd2c60cbd8f334371325fff9e8ff86"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/guard.cjs": {
+      "bytes": 3478,
+      "sha256": "3497d22a3694437e65086e2e845ef0a9eb85b715a256f2c13b24578a60da066e"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/offline-smoke.cjs": {
+      "bytes": 1710,
+      "sha256": "eb49644635af2361a9a66f299e5dbc8270f6c207305f8341639010f8f7f37d2d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/p1/build-offline.cjs": {
+      "bytes": 731,
+      "sha256": "cea615bce197088ad0be15d7a5bc24c92ec866a828cfd1d554518fbbb1c18b86"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/p1/capacity.cjs": {
+      "bytes": 4018,
+      "sha256": "9317414d4185e79847d619bd10201c40241a990caf669c98c7ea86d5678289bf"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/p1/guard.cjs": {
+      "bytes": 3490,
+      "sha256": "2ed68ad24a78339de4ede285c6e5c861f8773d6ce6f807ace71d56c06deded53"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/p1/offline-smoke.cjs": {
+      "bytes": 1716,
+      "sha256": "4b8090d288c8702f5c04ed8cf32e2567d8f5a80ec9d75ff26ea65477d3a430d8"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/p1/qa.cjs": {
+      "bytes": 5523,
+      "sha256": "31d90d2df03ccd0d965ce5cf985434f13b653b7821bbbb15631e972e7b5fda7f"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/p1/repro.cjs": {
+      "bytes": 5538,
+      "sha256": "c308f3bd1e7b5af987ef3fd04e949d56b26e9ab1def72258db5af16a4bd70388"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/qa.cjs": {
+      "bytes": 5511,
+      "sha256": "fcf9723131830ba04102a40c3b91d66cd151608a19d6d5fa2017f056bb329420"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch5b/retained5a.cjs": {
+      "bytes": 8463,
+      "sha256": "e5b1c08915d6bc6681db19a4298d59b79c753f237fa7bf08d9879a25d42eb769"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/ambiguity.cjs": {
+      "bytes": 7297,
+      "sha256": "4664429dd6a6bb96d2cdf4c310e557c82a9637f65a1b828476b2e327fd041c6c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/balloons.cjs": {
+      "bytes": 6885,
+      "sha256": "4945b289868f1173cc7ed5fd7753026846135cc2c63a413f79d0ffbe9016caf9"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/build-offline.cjs": {
+      "bytes": 720,
+      "sha256": "73920508ed176c6f99b3ca25854991aa20a0ce7407dff561f38d8eb61d173888"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/kisses.cjs": {
+      "bytes": 6596,
+      "sha256": "441fab8ac121736368d09d4ebf02b72739876267945db06f6982e7bd3a66b9ca"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/left.cjs": {
+      "bytes": 5692,
+      "sha256": "a910662a2dec07988866a33021292b8676987800c576ad95dc4a8ad6ec5340be"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/membership.cjs": {
+      "bytes": 8854,
+      "sha256": "e9a9825af7c8ecdee89a1b4c8b67e0ae070fbc4b83b04c6ed10f91a944de0508"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/offline-smoke.cjs": {
+      "bytes": 1708,
+      "sha256": "36fd9ad931d00ca57a7fd94e797602b6faf71a4c121ddad5f7ed551fdfe4a476"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p1/ambiguity.cjs": {
+      "bytes": 5715,
+      "sha256": "39bf9fbf652f28e0348cd484e41cd674c4477849e8b0aac3d322062f498b240d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p1/membership.cjs": {
+      "bytes": 7985,
+      "sha256": "337ceb5cf2374c634741888878c2bc75051644ab68274c6ef0f42f3e6d146b39"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p1/offline-smoke.cjs": {
+      "bytes": 1714,
+      "sha256": "464dfaab1eb786485eee4f66c0daaa9e9a2a48606f64a448c39e5df49256db47"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p1/prep.cjs": {
+      "bytes": 5153,
+      "sha256": "29a7162a1af311f34e16e795f95e58866036e71aeb2c2eafe7325cf7d4a0aad9"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p1/prior-rca.cjs": {
+      "bytes": 10687,
+      "sha256": "1a70e8c2fc5301501b56bd8cda867f42832dc851eeead4c97cd2f9288700096a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p2/ambiguity.cjs": {
+      "bytes": 5715,
+      "sha256": "0e1aa4ed03991b7f51c021da15933a165ea8177710bcbbe7d02926bf92a506ec"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p2/identity.cjs": {
+      "bytes": 10424,
+      "sha256": "01085d2501b76ffe6fcc89ad9058ecb38c181349d0c0d8bd6c9ffc259faaf2d3"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p2/offline-smoke.cjs": {
+      "bytes": 1714,
+      "sha256": "04c355c9183320b979cac3a4cacf09000f619838120618a90526172605ce8e37"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p2/prep.cjs": {
+      "bytes": 5153,
+      "sha256": "f668b6036651a69951923630d1d77000c94a9918f1769e4a045d8da64ed75518"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/p2/survivor.cjs": {
+      "bytes": 7985,
+      "sha256": "b931d02fbed39c0ee7b5cef89df3e0f04bd0048f056b69c520c75bc0dcb374a6"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/cancel.cjs": {
+      "bytes": 7520,
+      "sha256": "3a5fa29a7ac89d7fdd6b841f59d46b8cac89009350747663e989b6ba334102bc"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/icon.cjs": {
+      "bytes": 4103,
+      "sha256": "4e4593c3e41b5536d822751d24935134461159cc38526cd1a5a6101526dde865"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/offline-smoke.cjs": {
+      "bytes": 1716,
+      "sha256": "0ebfcb48abd61f71b4acf607c33e74608f4afc863942ae4552174e07877b348a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/qa.cjs": {
+      "bytes": 6290,
+      "sha256": "28d4ceb7dd7d6b6899e3906948fe9d11c4310c07960c51b9c554081588a182fe"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/replacement.cjs": {
+      "bytes": 5717,
+      "sha256": "4c62272453f5f560c838b93081d2cf91dc64623092d238a6b1700e59830ae9d4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/legacy-false-false-side.json": {
+      "bytes": 1988,
+      "sha256": "d8bfeb1f9bcc3bb310bf85c8b4031c583cea20eb14e836af57535227087ca2a0"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/legacy-false-true-main.json": {
+      "bytes": 1939,
+      "sha256": "f7b1cd96f59920c26a4e78cd460e900676f5e6b6721763126e279138e4f7ba5b"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/legacy-false-true-side.json": {
+      "bytes": 2052,
+      "sha256": "b2632f9cb88b1121e3b972ecfdaec3ee16610dc91c94673260e7de289f28bd5e"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/legacy-true-false-side.json": {
+      "bytes": 1956,
+      "sha256": "0a5b207e10654534270588f2122b955baedf526328b5cba9669ff9fa4ac36911"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/legacy-true-true-side.json": {
+      "bytes": 2115,
+      "sha256": "fa0f2361b9986098e40ae27b4fcf22fad509f3b4fd065a91876a77b716d046bc"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/wizard-false-false-side.json": {
+      "bytes": 723,
+      "sha256": "e90b544cda78781bed8cb9bf894eb4714d856c7575c88904a28c619b45055fe6"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/wizard-false-true-side.json": {
+      "bytes": 654,
+      "sha256": "9205aa757d52f2766d1f2dafc83f8f07009a9a93df1a198e9166192e65573bfa"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/wizard-true-false-side.json": {
+      "bytes": 676,
+      "sha256": "656e8ad50c14a632d3cce18fd413b8fbca205c8cfbe02efd8239ea1b67010135"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/wizard-true-true-main.json": {
+      "bytes": 873,
+      "sha256": "d69c3810565ced8b3d575dfb06a003bceec07f7eba67a7e0d53aebb3adf0959a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/pill/trajectory/wizard-true-true-side.json": {
+      "bytes": 144,
+      "sha256": "e39ebcf9c92b587643848f7d23698598eb1efb0343e14b076a9f272e02a019cf"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/prefill/add-member.cjs": {
+      "bytes": 3651,
+      "sha256": "a09316a249a2bef4f71379436817bf1b05529cc639d3ad89336e6755a75a91dc"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/prefill/labels.cjs": {
+      "bytes": 1693,
+      "sha256": "4c125097e2d045969c7da8714b8eb79b38ae9de15cc1ddad5e1f50bc03bc68d7"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/prefill/layout.cjs": {
+      "bytes": 2649,
+      "sha256": "4d7430089b2e39d1c3939a2921abb92594bc787a9d0f2dad92f33de3ef2cce95"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/prefill/offline-smoke.cjs": {
+      "bytes": 1719,
+      "sha256": "12d7fb297c6df95656345d79e3ebe16514ca9528ba2cbff06488f644ea37f95e"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/prefill/qa.cjs": {
+      "bytes": 4794,
+      "sha256": "113d919dc7aca9290ea57f119c7558223d51b98194503a491b14422c1c677345"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/prior.cjs": {
+      "bytes": 7016,
+      "sha256": "0e4687b3218f41f0c774631b592d0b805498924e433d6e65a36c7860316c80f8"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/qa.cjs": {
+      "bytes": 5769,
+      "sha256": "5f09036aac20314bb11152932668cd5c6453cce394003ef061be4721088a79f1"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/replacement/offline-smoke.cjs": {
+      "bytes": 1723,
+      "sha256": "107f3b55aa32a2f35ba5711f3470df52582d06b8929e75b170d8237c1c99b6a9"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/replacement/qa.cjs": {
+      "bytes": 5724,
+      "sha256": "ac5ff972ded69a01e9bb560028166a59f606786a2f360752e497bf434e3e05a2"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/retained5a.cjs": {
+      "bytes": 8461,
+      "sha256": "40afb7753764a04513abf7c17df4f1b46ff9f030c9b885abe1843e1235df4d87"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch6/retained5b.cjs": {
+      "bytes": 5535,
+      "sha256": "f94fb108bd8f32cafc54ab6b19f07f174ef5a28eede30c96ec2bc5e0ac051b7c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch7/parity-test.cjs": {
+      "bytes": 1484,
+      "sha256": "dbc4c5b8c19ae24b61e3e33ac1357c7973f1667f7c758b1e5f2daa2d443e8765"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch7/receiver-test.cjs": {
+      "bytes": 5192,
+      "sha256": "f22569fcccb2ccf8c7d7e0ca4776767f434a4ec281d17c08298c2cbfa91872cb"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch7/test.cjs": {
+      "bytes": 12258,
+      "sha256": "f26b938ace00257fd6cfcdf3728fc7430da43bdb44cedf87eefa54dc80386b1d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/appearance.cjs": {
+      "bytes": 2330,
+      "sha256": "d078c47f0cf181e5771a89b58a81acfb90ac8c70228496943008b472e302574c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/offline-smoke.cjs": {
+      "bytes": 1717,
+      "sha256": "8268f79833a040e8299bf65186be1b62161cfc90285b60f2fa6c20074c1226d3"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/qa.cjs": {
+      "bytes": 9233,
+      "sha256": "669511938ed8d0ebb1048694f166c87e2e508fab0d13e3792238b7a8ebbda27f"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/rapid-add.cjs": {
+      "bytes": 1820,
+      "sha256": "a4506d53b5c8e6e31828b262043f53dc1f85d256d35151a58b40b8da92e37393"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/rapid.cjs": {
+      "bytes": 2960,
+      "sha256": "8b10e85cff54dd3a30c43fc1dcf9b5c6c3fff8fdaf7a2685cdc3aac181cf9920"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/baseline-rapid.json": {
+      "bytes": 735,
+      "sha256": "9eec5dc57e339fe021dc3b2dc50fe0b34c875f20944deb6353ebc7f1e5f960bb"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/creation.json": {
+      "bytes": 906,
+      "sha256": "cafc655f677cf41621edc7f895a5d923353db7e957872c2595f8d3dd851a34e6"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/empty-off.json": {
+      "bytes": 1292,
+      "sha256": "89346887345750bf8c50e1bf327ac8e155f1c5f879e5d026914b3c7d93493f84"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/empty-on.json": {
+      "bytes": 1124,
+      "sha256": "27b5978e25f1fed00d3017162affac783b871b0cbf3d05ef8ea3a8de7da1263a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/filled-off.json": {
+      "bytes": 1306,
+      "sha256": "18b43364fcdc87bb6814a98b45e0584d2a74e4e6293c1858cf9b940f1328f91e"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/filled-on.json": {
+      "bytes": 1584,
+      "sha256": "ff3d144b714567cc237d891869f8ea062beaeda7b1c282e18c6c0a0c57bb68eb"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/new-card-motion.json": {
+      "bytes": 1037,
+      "sha256": "b23a26de170082a3186efa9d954cdbaf75a97bb1192775f86ae55e806adf594c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/quick-flash-frames.json": {
+      "bytes": 3380,
+      "sha256": "d913ff08092da6276ee920f2e05deb40d7c192fbf030b20fe5f6733fcf46cd74"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/quick.json": {
+      "bytes": 966,
+      "sha256": "ab133e438bb29298a349123503ea5887b04adae2bc5c2a319d1652d86c5900f1"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/rapid-add.json": {
+      "bytes": 997,
+      "sha256": "24c9952056bfb10f7837c0fd6283b56a27ee81b8aeb45e2daf4ac290b1e5d40f"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-followup/screens/rapid-k.json": {
+      "bytes": 1239,
+      "sha256": "f6d9b80a831ba6f08dd4d24469db0bff32eb045d080d3925ccb8b2d410e0fdf9"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/focus.cjs": {
+      "bytes": 4296,
+      "sha256": "077fe3415cf74e6557992723b77e372912be2d1d2d978a0681fd0d22dd6e8b2f"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/labels.cjs": {
+      "bytes": 4118,
+      "sha256": "3be0d4e549c6c9f7cf30fb45a30e329336015531a4189d8747bcf11ab60a5b5c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/offline-smoke.cjs": {
+      "bytes": 1711,
+      "sha256": "ea08c280d833721d7442e632bf020e4fc191ed30415204ae2c5ed6d81261c906"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/screens/baseline-direct.json": {
+      "bytes": 3726,
+      "sha256": "e1c1c0499ed13ac6aeaeae570a9793976f6e2c66e028257a671e5c4fc44777ea"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/screens/baseline-inverted.json": {
+      "bytes": 3718,
+      "sha256": "7034ad6a322d1a303a3d3fb1be222401d2df21b6f96d2aeea3fae4ca3e7ea883"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/screens/fixed-direct.json": {
+      "bytes": 3722,
+      "sha256": "b84487fd8107678f93518a6dc4dc2a7b0018297fffe38396d4c5c3b0409628e2"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/screens/fixed-inverted.json": {
+      "bytes": 3722,
+      "sha256": "b3ced7e294a14d77baa992006b169f012b8b2ed30f31d194ef0f4da7b98801fa"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/screens/focus-baseline.json": {
+      "bytes": 114,
+      "sha256": "62a9a48d52eba28d286ec0e8b4d1d2dba41ee2ef0ef044e9b57459202dbf958a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/screens/focus-fixed.json": {
+      "bytes": 114,
+      "sha256": "efb01e3972987263f0abef7102b22ba1240703b516d051e4f0eb8953c811b29b"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/screens/focus-replacement.json": {
+      "bytes": 114,
+      "sha256": "efb01e3972987263f0abef7102b22ba1240703b516d051e4f0eb8953c811b29b"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/screens/route-edit-reorder.json": {
+      "bytes": 20541,
+      "sha256": "8a24c96f500e40bac50d7034359369f6bef4ebd1e68b7b037fff1d0a8eb28755"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8-p1/state.cjs": {
+      "bytes": 3132,
+      "sha256": "a41fe318ec2a0ad8cb5ae65d25488ec95f6ab37f0af0772e7ede2451475d456e"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8a/access.cjs": {
+      "bytes": 6626,
+      "sha256": "87bd27e223d160bf863e11fd1327018374580ee6a67e5eb91371011f4385e93a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8a/catalog.cjs": {
+      "bytes": 10794,
+      "sha256": "ae2ff47ba45d36a9af41d19a1144135fe2fe480fbc1646f4c1cb5b78f834425a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8a/offline-smoke.cjs": {
+      "bytes": 1709,
+      "sha256": "22a302c20b241ef433e1f48364346c0ed13c4b0fbed59373feac225b97dd8c42"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/extra.cjs": {
+      "bytes": 8292,
+      "sha256": "d2cb7e37a39bbd897eb6b73207cc2609866558869cfba0d06cae04735e0add54"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/offline-smoke.cjs": {
+      "bytes": 1709,
+      "sha256": "cd4ebb79e7ad9e3d4242f61c47416dd344f7b6868ed55bc90a7e773b98348d7d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/qa.cjs": {
+      "bytes": 7108,
+      "sha256": "5d214e6e19e9ed10b07aaee2e0b71d5030794b141686b198ca3676f73e765c4c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/bif-close.json": {
+      "bytes": 589,
+      "sha256": "87cfb04b4f2f5b07d040946d844408b041559c788d6b59961b7ba792719ac42a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/bif-open.json": {
+      "bytes": 608,
+      "sha256": "ec755311d04a3e4eddfbdfe1171494e5905cb4a5c9783b6e041960856c274a04"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/bif-pre2-off.json": {
+      "bytes": 670,
+      "sha256": "7cfc49ddbf889bacd50a6cc23c209221e8fc1517b2228a81693c0c1b3274cfe1"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/bif-pre2-on.json": {
+      "bytes": 671,
+      "sha256": "ba423ceb7541320c79c044d6c493771a14ccb49f63491f2289cb0b9f8e929b9e"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/bif-reopen.json": {
+      "bytes": 584,
+      "sha256": "029b0fd0a1ea972013c52373789f4da1c888861215dd16bf2332e12b231bd2b1"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/diameter-off.json": {
+      "bytes": 568,
+      "sha256": "8cef47f0e2a057db8741fcfc36f064352ad09c3c392d39c34b7f5656ce5958c4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/diameter-on.json": {
+      "bytes": 563,
+      "sha256": "6bee68f5869190f83ca3358b524f323c341b2f48a2c23d6d680ea899aa4dc397"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/intermediate-off.json": {
+      "bytes": 687,
+      "sha256": "2e373d3df8b47d7c3463de6f60d7f527e3191d577bbda0fb8865c95739fc1954"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/intermediate-on.json": {
+      "bytes": 692,
+      "sha256": "4b3aaa4cdb78392de90b226d970c99721c10aa15429b3bff2974066de92d639d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/lm-close.json": {
+      "bytes": 559,
+      "sha256": "e4af779e8a86b07a24afbcdbc00f71cbbdd6622275110dca82f22acf7e1a3739"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/lm-open.json": {
+      "bytes": 578,
+      "sha256": "8d5257faaa45dc72219be9080a0a82698e0b0f05992c770fd8e97fdc53c27c31"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/old-off.json": {
+      "bytes": 584,
+      "sha256": "a86574a8af9b1ec14982f95f6f8ee5daecfb971a8e6e1cafed0e97946176099d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/old-on.json": {
+      "bytes": 548,
+      "sha256": "a982c7fedd68a769742eade23e799e3b89452a27993032f0e7a0e8fff7d06a8a"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/post2-off.json": {
+      "bytes": 541,
+      "sha256": "1e3c6fc4aba568c7ded61dcde684328324505480cf8f96da89d73437fc81084e"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/post2-on.json": {
+      "bytes": 611,
+      "sha256": "3d89762ae4d9bfa30cc53e51b7ab960ae6a13fe28f66241b12000a2032181e1d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/pre2-off.json": {
+      "bytes": 537,
+      "sha256": "69c58e0d884c4668ab7d77039ddfdd36320a332e17ddce1bce2c25a3d0a21c52"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/pre2-on.json": {
+      "bytes": 544,
+      "sha256": "f26aed5f4a1c923adb2497097608be885bce3d5640ab5b641112c33ddc0cda8f"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/pullback-off.json": {
+      "bytes": 624,
+      "sha256": "8ab94204c8bf7cd1c91cd90c9caf6b070c3c5648446cf6ff9c88c6788ef15ca4"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/pullback-on.json": {
+      "bytes": 568,
+      "sha256": "41fd4d35bd6001539db292db1a61a352afad41729c8f3f43312b973d9f647c26"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/rapid-reverse.json": {
+      "bytes": 483,
+      "sha256": "5af81c6f0934e1a0020af87070bd2124778fab699de11c3c42be768978439390"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/restenosis-off.json": {
+      "bytes": 571,
+      "sha256": "e34ebe423673659dae974b83d0979ed92f080b2e51c17690e1cfdccae45bad44"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/screens/restenosis-on.json": {
+      "bytes": 552,
+      "sha256": "0bfa94e9792a082c74e3cd9d8a459302e1851710895da7c45d4a41bdd325eb76"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch8b/tour.cjs": {
+      "bytes": 9428,
+      "sha256": "71aaca70901d32996f35e9241c7dbb032ab225f5e599fe85577e62b1e52fd5cf"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9a/dependencies.cjs": {
+      "bytes": 3224,
+      "sha256": "ec13eca23368bf32c2c68d453ea54b39b127e97b3610de953d70c0f3166a9b8c"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9a/evidence/actual-six.json": {
+      "bytes": 6755,
+      "sha256": "75b19f339ab9188b42d80161c59464c99218f502f4f1e6f895a867ee0676ba5e"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9a/fallback.cjs": {
+      "bytes": 1244,
+      "sha256": "1c17298d0341c2aaa7a8c9197f4703608d0bad174c3b78688f6634d62279a796"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9a/offline-smoke.cjs": {
+      "bytes": 1475,
+      "sha256": "1ee548f28a562e9625b6d5b3f0d7fce3f2f243e2fc6a413c52eb70864a56bdb0"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9a/parity.cjs": {
+      "bytes": 1164,
+      "sha256": "ff9087f5f8f48037bfcd47bb810559de5d921de2e9c52abe6032ca0c33ce84dc"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9a/qa.cjs": {
+      "bytes": 10209,
+      "sha256": "fc59e5341694400c4c1866b791736f273ba27e1ff83dd3f1fba19cc1aa6b7e1d"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9a/reorder.cjs": {
+      "bytes": 3487,
+      "sha256": "325f36429a86300a1add24f3f746309381a265617f5860b4c4c2577bb476d285"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9a-p1/qa.cjs": {
+      "bytes": 5754,
+      "sha256": "262ab5a0c7db6aaa7eaec79157aab1b5c602c443bc825a69a7be18cb65af72ad"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9b/qa.cjs": {
+      "bytes": 10541,
+      "sha256": "1c9f10d8fd6db0cfe6128e056527e4eb8662fa023710d8bb32e39769f1100e8b"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9b/rebuild.cjs": {
+      "bytes": 6688,
+      "sha256": "1ee9247bd9130e8d3c76113743e5c94c5ad8db69578dad4786fb6fc4fde0a52b"
+    },
+    "regressions/dev/roadmap-2026-12-23/batch9b/usage.cjs": {
+      "bytes": 4562,
+      "sha256": "cf1a33043db84350ee23795ddea5853413b069fcac4537e6e40221ed5ac1cdc7"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/build-offline.cjs": {
+      "bytes": 722,
+      "sha256": "5f8ec0228281f4bdf7453f0f41d056c3c0076f389c8e7186a040ff5feced7c95"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/complex.cjs": {
+      "bytes": 4722,
+      "sha256": "538c942520fe5b1d85b862dd5be95c98c0376387b0a490e9b175bc0e7d6e9cc5"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/evidence/rca-chain.json": {
+      "bytes": 1459,
+      "sha256": "7fd69e49fe59c8cb618b99d26536311c1869d3e9cb81960d7d3cbe9d89b343c5"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/gap.cjs": {
+      "bytes": 4545,
+      "sha256": "55b0a58b057d14e7eabff060949a29d0b2b19ae5e5fc8d5e758a2785f8e72d5c"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/offline-smoke.cjs": {
+      "bytes": 1710,
+      "sha256": "65fab13bf455631e8fddaf0645f4e6f3e4cf1dcb1c317ae46202db60840b951f"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/rca-chain.cjs": {
+      "bytes": 4207,
+      "sha256": "de413d7a7cd5c2bc3b0c96b417c4f297ac90d09893738ced0d38d3bfc712a350"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/rca-distal.cjs": {
+      "bytes": 1976,
+      "sha256": "0700e5a4d9ff1b14936e671dfd4f7f698716cb62ee645583a3ecd591c22fc217"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/rca-prox.cjs": {
+      "bytes": 3973,
+      "sha256": "87d9c20aef4f5f5557ca1473026bc532c9ad048f6ef6d44e2339d6e68f698d8f"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/same-third.cjs": {
+      "bytes": 2426,
+      "sha256": "f84722ec498531e38d879c943f2e182c2f83d3304e77eb42f58d64644cd3bd76"
+    },
+    "regressions/dev/roadmap-2026-12-23/chain22/simple.cjs": {
+      "bytes": 2483,
+      "sha256": "a691e85c51f4f748ee9831b655dfeab8bb6aaecd5374c9ad2dc6996cfd0dd933"
+    },
+    "regressions/dev/roadmap-2026-12-23/fold-header/actions.cjs": {
+      "bytes": 1188,
+      "sha256": "13e4ace01a986634fff760ee5e6a30a72982d547165f3afe56396c7368af990d"
+    },
+    "regressions/dev/roadmap-2026-12-23/fold-header/offline-smoke.cjs": {
+      "bytes": 1481,
+      "sha256": "a284f20838d00d03b7157b0d8b6d59aa0dd8191673e9ee4ac899caa01af00df9"
+    },
+    "regressions/dev/roadmap-2026-12-23/fold-header/qa.cjs": {
+      "bytes": 3942,
+      "sha256": "32c6bb278f01efad3e1436dd556d48a5c365d24e55db8dcd131386040111badb"
+    },
+    "regressions/dev/roadmap-2026-12-23/gap22/build-offline.cjs": {
+      "bytes": 718,
+      "sha256": "48a2aec8c70a1ec628906096113ed7252266abc00d147c7e900e9408542d25b8"
+    },
+    "regressions/dev/roadmap-2026-12-23/gap22/natural.cjs": {
+      "bytes": 2179,
+      "sha256": "858851020e0f31a223c1463ab97d11b9b9ab879ce3a7e1494dbed292db26ed95"
+    },
+    "regressions/dev/roadmap-2026-12-23/gap22/offline-smoke.cjs": {
+      "bytes": 1706,
+      "sha256": "56b39a3aefd5ea87c24b3a0604615ebd60c92730046a89fbb91d60391ebd99eb"
+    },
+    "regressions/dev/roadmap-2026-12-23/gap22/qa.cjs": {
+      "bytes": 6978,
+      "sha256": "fef6d16f5aa80c8770441358ed9e0c155ad26139e7ab81c8311fea29ad181577"
+    },
+    "regressions/dev/roadmap-2026-12-23/heparin-optional/test.cjs": {
+      "bytes": 5489,
+      "sha256": "abc8fb287efea62e0baa9d1acf76be7258efa143f9ed6e88ae602ebc4514db15"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/build-offline.cjs": {
+      "bytes": 503,
+      "sha256": "7dbbecc7eea30951522aa581441816d83708818da0cbd34d7d15e4fcb1df08a7"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/compromise/offline-smoke.cjs": {
+      "bytes": 1722,
+      "sha256": "3c7d636bf4ab81baabadc7c325de4de2af6f83368b45b58a8f0bc3f2ea7f730d"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/compromise/qa.cjs": {
+      "bytes": 9270,
+      "sha256": "b8c34c7634202cb438750538535ae359f425b9d9bef591ce31f5200d90109b25"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/compromise/state.cjs": {
+      "bytes": 11713,
+      "sha256": "921fc22fb53c428b9d5c27d7de71c2452824898f270bb22c164f8249dea5cf79"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/identity.cjs": {
+      "bytes": 9795,
+      "sha256": "ad113a1bfb224a5eb57fe68cf1d0322e4e27d72c076a656c6aeec6e5c7d48373"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/offline-smoke.cjs": {
+      "bytes": 1708,
+      "sha256": "4fcd2ff454a88ddd975d33437c6f12bca358872dc47c9ad86cb5fe8234e6a93b"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/prep.cjs": {
+      "bytes": 5118,
+      "sha256": "7429368c7e10f95f6cbf354c843d0b0770b0dd34855090a3c64cb65ab32dc3e5"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/qa.cjs": {
+      "bytes": 6120,
+      "sha256": "f3f23d3d022bdfce0db01b327a633f4773d69567842bb02c69f59be29ea39821"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/state.cjs": {
+      "bytes": 11696,
+      "sha256": "70aca58295e9aea37574d6bcf5ac2b1bb76c67e5c8cc3e152187b56e525194ea"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/tab-tour/offline-smoke.cjs": {
+      "bytes": 1720,
+      "sha256": "080c1c69abda7458d2b5b39947f97461e0ef1829152a846ff64b241937197a5a"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/tab-tour/tab.cjs": {
+      "bytes": 7483,
+      "sha256": "ce6b590a34369eac04a4c6b7e9f476ebf2599143cd6e3c8f2f0e243f26651b65"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/tab-tour/tour.cjs": {
+      "bytes": 9434,
+      "sha256": "de86556df3131992611b91cbe83336fadc85e52b4c6f904530c4ff376d8befb2"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/ui/access.cjs": {
+      "bytes": 7124,
+      "sha256": "db113535463c975ec48b670452795b6d8639f4f16b64b2bc5b748e61cc4b7582"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/ui/capacity.cjs": {
+      "bytes": 4084,
+      "sha256": "5106a6fc01d4f0d2055694b18769154b0cf60df0f4ebea603c45f3ae5c2d5398"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/ui/offline-smoke.cjs": {
+      "bytes": 1714,
+      "sha256": "b86c4f56d36ae85632ad92696201110dfb1433de1c07048f1fa34d540b1e7475"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/ui/plus-pci.cjs": {
+      "bytes": 2965,
+      "sha256": "3c12f8bed1943bf5071cbdaea436ee47583b73ed1501e6aae612c6d20485af69"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/ui/probe.cjs": {
+      "bytes": 1134,
+      "sha256": "20c08d461403fc6cb7ec9548527ddb2075e8217ae12b10ad205f1b265112e563"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/ui/wire-repro.cjs": {
+      "bytes": 5537,
+      "sha256": "3d5d441be422b3ba716a71ad1d96a83692330d263c335638038882b5c956d62d"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/ui/wires.cjs": {
+      "bytes": 4635,
+      "sha256": "0114d28eded8cb486880b0ad4ea8a0063005275832ab32a82c08b8dc301d5cf3"
+    },
+    "regressions/dev/roadmap-2026-12-23/item24/visual.cjs": {
+      "bytes": 10485,
+      "sha256": "95c8c265caa173b9bef6eb7fdda72a940f5bd7e8ec2da1b219fe1e71ddaed827"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-caption/evidence/baseline-empty-close.json": {
+      "bytes": 6736,
+      "sha256": "f8cc0b2299e2f6cfa4bc1cfe04af66b6ce31bbd038a48c23f51d31df117e9686"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-caption/evidence/baseline-empty-open.json": {
+      "bytes": 11026,
+      "sha256": "114473a8ea69b0a7ee7cb3d5ef4c9415ec3e6c3cd368bc8b0bd68edbf34a9a5b"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-caption/evidence/candidate-empty-close.json": {
+      "bytes": 6027,
+      "sha256": "4192788c99e65916e23a5db940e489051acbc1dbdbab51b185a4b26f4a94e076"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-caption/evidence/candidate-empty-open.json": {
+      "bytes": 8865,
+      "sha256": "f9bc0f8665e4fe191475bedd596d1577eee1224eae3b8178e9435c71f06a952e"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-caption/evidence/candidate-filled-close.json": {
+      "bytes": 5577,
+      "sha256": "a629297911810ad8bb8be0207743c01be3bc75a2167ec8ea9239af43473e3933"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-caption/evidence/candidate-filled-open.json": {
+      "bytes": 4195,
+      "sha256": "a519634c9a944c412427449fea77d71395da61ca0f07fd4277523fd6e428bc29"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-caption/evidence/candidate-rapid-reverse.json": {
+      "bytes": 7823,
+      "sha256": "a39e87d2b3a6c8cfaddc5f23890bd871d298e3a89392fbb8244e2187aaa5fc76"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-caption/offline-smoke.cjs": {
+      "bytes": 1483,
+      "sha256": "af67e6cb19499833dad824fb155d33a84f628ab80e785a5327b718d3a3e23677"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-caption/qa.cjs": {
+      "bytes": 6828,
+      "sha256": "225ebff427c4526e621e0666860920462c86556f0c5e2822e6c5d31f368a076b"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-fade/evidence/T-main-close.json": {
+      "bytes": 14139,
+      "sha256": "238d268fc46a85f8b9c1a3edbe2fcbb6a1d83d3652e91439bdc7088eb8876c78"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-fade/evidence/T-main-open.json": {
+      "bytes": 22622,
+      "sha256": "3477099dd96c3da3104efd2f7d8770663772c2daeeb851ed70edb02c1e6fe917"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-fade/evidence/dk-inter-close.json": {
+      "bytes": 16580,
+      "sha256": "1825991bcab7984736aea9cc6893e08909e62130b7b6354fff4d5cb1b9a7dd8f"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-fade/evidence/dk-inter-open.json": {
+      "bytes": 11968,
+      "sha256": "e772172c3c5cceb0c715c5041e4e9c60131296e9c8a70eea2163aa8ddc5616eb"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-fade/evidence/dk-main-close.json": {
+      "bytes": 21963,
+      "sha256": "ac6a8bffbdf0f7c5a1c62b35e6ddf8ae46eb40a3b0ca670784f9db2276c9b34b"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-fade/evidence/dk-main-open.json": {
+      "bytes": 21089,
+      "sha256": "8a815c3f86c8dd1098ff270b314b2537aa835c4bf8c571356d486ff726518b6f"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-fade/offline-smoke.cjs": {
+      "bytes": 1480,
+      "sha256": "936c5e150851b635ba0225d148c8453fe5e9a9aedc1274bd14769367a1c1fed7"
+    },
+    "regressions/dev/roadmap-2026-12-23/kissing-fade/qa.cjs": {
+      "bytes": 6074,
+      "sha256": "777c5442df6bdbef06ceb30888aff97b0bd2d1703866b350947a1614a1ca28a9"
+    },
+    "regressions/dev/roadmap-2026-12-23/learned-k/build.cjs": {
+      "bytes": 594,
+      "sha256": "1b2ac4c1feeec766635c772b49349c716e2393cc24c4a4722824bcfc3422895d"
+    },
+    "regressions/dev/roadmap-2026-12-23/learned-k/qa.cjs": {
+      "bytes": 11013,
+      "sha256": "6bd96b904f2a0d2d8f00852d2544e459960ba0402dcce77666386523732ed706"
+    },
+    "regressions/dev/roadmap-2026-12-23/lm-detail-ui/qa.cjs": {
+      "bytes": 5932,
+      "sha256": "1ec090ee12cd7f88c2c75108953beb1fdaef7cde4ac23254e4a93f25cebbd3ce"
+    },
+    "regressions/dev/roadmap-2026-12-23/numbered-branch/contrast.cjs": {
+      "bytes": 3238,
+      "sha256": "d4fe640d15d9323d346633b05a6c2772061efd22fe62f60b2ee57d41b3a24e1f"
+    },
+    "regressions/dev/roadmap-2026-12-23/numbered-branch/evidence/actual.json": {
+      "bytes": 21338,
+      "sha256": "6df7a9c51fa77f919bb6c4cf0f4ef88e50e0d8d86d7116fc08e737443fd26a62"
+    },
+    "regressions/dev/roadmap-2026-12-23/numbered-branch/qa.cjs": {
+      "bytes": 7054,
+      "sha256": "20b925924f6496fb8226246424ff70148754db6641afbcb7f24405ca943f5a12"
+    },
+    "regressions/dev/roadmap-2026-12-23/own-text-p1/caret.cjs": {
+      "bytes": 7689,
+      "sha256": "c1b79aa5e461ab53a4e0107095f8ac101c71fca4f3d8c4725ae2f3d32b9d514d"
+    },
+    "regressions/dev/roadmap-2026-12-23/own-text-p1/evidence/caret-trace.json": {
+      "bytes": 5170,
+      "sha256": "9a44b6522fe821d8db4fcaea248cc2a0852a730853ac5abaffb92e63cbf660b6"
+    },
+    "regressions/dev/roadmap-2026-12-23/own-text-p1/evidence/labels.json": {
+      "bytes": 12448,
+      "sha256": "6f08184edc7b354b7d1bcf4ecc727ae239ac8fb6265d6dae095f97bc71367fa7"
+    },
+    "regressions/dev/roadmap-2026-12-23/own-text-p1/labels.cjs": {
+      "bytes": 3455,
+      "sha256": "78168f8a5f368c89120c7edf0aaf00871b8f39e0217cb6620bed370ec7f627ba"
+    },
+    "regressions/dev/roadmap-2026-12-23/own-text-p1/race.cjs": {
+      "bytes": 4909,
+      "sha256": "caf7d133a9826271a680247b43a13f8c7eba4f82d42b55109799c823d7d5f662"
+    },
+    "regressions/dev/roadmap-2026-12-23/r4-clipboard-guard/qa.cjs": {
+      "bytes": 12265,
+      "sha256": "be816a0bb96f1fa582ad73fcc83fa4f5f5d630ab98b666d9f00d9438baed5c3c"
+    },
+    "regressions/dev/roadmap-2026-12-23/r5-owner-fixes/clipboard.cjs": {
+      "bytes": 12269,
+      "sha256": "ed7baa5a0f2075ffb0d17a4ab08d3de1596e729cc4f94fd0f5de656cb6c4b120"
+    },
+    "regressions/dev/roadmap-2026-12-23/r5-owner-fixes/learned-k.cjs": {
+      "bytes": 11073,
+      "sha256": "07b6dbc796e83b0e5e6c664bf8d21f00432ef71c08b56f968893b64aae89ba82"
+    },
+    "regressions/dev/roadmap-2026-12-23/r5-owner-fixes/qa.cjs": {
+      "bytes": 12844,
+      "sha256": "43cbaabcf09a8b6fe44e183676004d16dbf3f9f35105309844692787fbbc4cc4"
+    },
+    "regressions/dev/roadmap-2026-12-23/ui-integration/animation.cjs": {
+      "bytes": 1865,
+      "sha256": "b2388cf090c737d08983e2c92dfc72c0b200e77a78dafdfef4e6a9a0a974f214"
+    },
+    "regressions/dev/roadmap-2026-12-23/ui-integration/build-offline.cjs": {
+      "bytes": 733,
+      "sha256": "1a154ed78eee82bb5db6838928f1b4839e40d88dc5ea10b02f3a010bad312af0"
+    },
+    "regressions/dev/roadmap-2026-12-23/ui-integration/evidence/animation.json": {
+      "bytes": 22216,
+      "sha256": "b91896c8ee96923abb16b5e5cf1c3797e20fde06f68cb4798ed8691fecf75594"
+    },
+    "regressions/dev/roadmap-2026-12-23/ui-integration/evidence/metrics.json": {
+      "bytes": 173048,
+      "sha256": "886f10e2888c49f91f30ebdec42f93aa493dbe8741b9074a80b96de04e7a9d8f"
+    },
+    "regressions/dev/roadmap-2026-12-23/ui-integration/evidence/pixels.json": {
+      "bytes": 22380,
+      "sha256": "bdc2fdf3f216fc724890f0de5a0727c5a3789241137f3d123546c02c980db993"
+    },
+    "regressions/dev/roadmap-2026-12-23/ui-integration/offline-smoke.cjs": {
+      "bytes": 1725,
+      "sha256": "bf7f31ef12d40486a5baa3ca281d7662d8c73d6c7ad9a686f7620cb9d795471d"
+    },
+    "regressions/dev/roadmap-2026-12-23/ui-integration/qa.cjs": {
+      "bytes": 11218,
+      "sha256": "b6214b7cbfc96733a6bd5d1c534755a2853cb416a3360edbdf8dff639911f0ca"
+    },
+    "regressions/dev/roadmap-2026-12-23/ui-integration/smoke5a.cjs": {
+      "bytes": 4265,
+      "sha256": "fd96eba98a328991b616a920bcede4b92adb3039fea2d2ef2d3c336e2d58e54f"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/build-offline.cjs": {
+      "bytes": 724,
+      "sha256": "430e013a0eb32550b4973ee135a7d465e3330aa8de4252066e8d30945ae65b42"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/evidence/metrics-0.json": {
+      "bytes": 18599,
+      "sha256": "d3df6898fcd788d438bfa93af2eb24f382a289472c49913026907304bef68bf3"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/evidence/metrics-1.json": {
+      "bytes": 11464,
+      "sha256": "6e834d4d244dc694641480f590d661cf63a152e0418f817458713f58d1f8a840"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/evidence/metrics-2.json": {
+      "bytes": 16944,
+      "sha256": "15b5e0b2fdf3e94b1632010f3705857fc1fe22263de748a1ea67c440943b5c08"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/evidence/metrics-3.json": {
+      "bytes": 9922,
+      "sha256": "520aa1e9696b25a16d8c270a70185556d78a649eb0ccb03507589ad438d611a5"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/evidence/metrics-4.json": {
+      "bytes": 619,
+      "sha256": "23f83dea3c62a6678cfdf3456486bd5d731316d38878e18b64e2d89ceac24794"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/evidence/metrics-5.json": {
+      "bytes": 965,
+      "sha256": "67431a8221f570c8bfda85d5bbfac4134541eb4d1e68e5cabc480ac6a43a2986"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/evidence/metrics-6.json": {
+      "bytes": 12728,
+      "sha256": "2d284df738dc50e88e6aa6b0e8b310779dfee8965ccc716bf651192fd72cdd54"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/evidence/same-third.json": {
+      "bytes": 641,
+      "sha256": "de5278ceb22edac909215745199757c0c56c25b9dc183c3e8554a54608d93b64"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/group-size.cjs": {
+      "bytes": 1182,
+      "sha256": "9c1a590f3e9fd9361c6dd68e5387725ee2e5633bed5cbd28364f6ba791c6706b"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/offline-smoke.cjs": {
+      "bytes": 1716,
+      "sha256": "533d30420eb34cded63055c5a09b82b8aa02b60277798a1ee85c9f9f8ef86feb"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/palette.cjs": {
+      "bytes": 3717,
+      "sha256": "b2e9a49ae8651c79421cc0250e4122c09fce83882c8c40a04220c0a1bb320aac"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/qa.cjs": {
+      "bytes": 11816,
+      "sha256": "4078418461a6073138005b0bdaf9f963ed1a090f862a503a31053cc6bed91ab0"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/rca-prox.cjs": {
+      "bytes": 3893,
+      "sha256": "26acdc2006c6081f1c96a84dd1b067a2137624b6c74425055c2ecfb6e49eae8f"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/same-third.cjs": {
+      "bytes": 2163,
+      "sha256": "b4910a7bc907db2021c5480fb76673a2638636255230412f6f33cfdbb46ea95d"
+    },
+    "regressions/dev/roadmap-2026-12-23/visual22/ui-smoke.cjs": {
+      "bytes": 1505,
+      "sha256": "1702742e48d335f597d187fbca95952cf1cdfe963ef4d7347ee7616b928a416c"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-defaults/evidence/matrix.json": {
+      "bytes": 7140,
+      "sha256": "5a217f739a3711e3af41dc8af41ef573a8b659de50e3bbdde484f6171bddad17"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-defaults/offline-smoke.cjs": {
+      "bytes": 1488,
+      "sha256": "0444dc4512603193e1158edee83e3164c3e26c1ba12f45bfd1b650878e4e9e25"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-defaults/qa.cjs": {
+      "bytes": 8773,
+      "sha256": "8300576bf3cbc8f4bc41176d7df09b967969379cf8a10f3cb7929df630b9ea4a"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-dilation-retain/qa.cjs": {
+      "bytes": 4570,
+      "sha256": "cb02fe08b9b89014dcf14a268c9ce6746ebac0d0e3156f2fccff4cf530ed9069"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-locations/evidence/matrix.json": {
+      "bytes": 11240,
+      "sha256": "b9b4eceb69241bfe65d96af2591f30b1bd70ca409a7c4d28156d4285dc570c30"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-locations/existing.cjs": {
+      "bytes": 1975,
+      "sha256": "115cd109611ef4fa2ebfbeefe14022c80c233f12c29116cc4ce79f42e1a7e893"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-locations/qa.cjs": {
+      "bytes": 4217,
+      "sha256": "426180a3a860369276da0dc10bf2d6142a5227c1c978bb5872e3f86f09aef9d8"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/edit-ghost.cjs": {
+      "bytes": 4494,
+      "sha256": "20e26e4ee011f3d55621267fa3f649dfd80e1fea3f11573654355a8f3bf3e5b9"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/eligibility.cjs": {
+      "bytes": 3470,
+      "sha256": "c337e15d6586c5e4bd36d3430e3ff3c15612322c7f7c3458bb905c0bb0819b71"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/ghost.cjs": {
+      "bytes": 5007,
+      "sha256": "564377f2edb5b07b7561851859ec146073a481fe0384addec81c2f97dfdf7270"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/matrix.cjs": {
+      "bytes": 4548,
+      "sha256": "83e0ffd877a6ec2436a3b7382de7e265f42267f9f8fca806c3c67627cbf95c2f"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/offline-smoke.cjs": {
+      "bytes": 1714,
+      "sha256": "77e9af83f9c5ee2d86dd8926eacc7a7d18254f6bf4e694418fd46f15d6105773"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/prep.cjs": {
+      "bytes": 7039,
+      "sha256": "997c869a459a0e1c2f72c3c6b2ba49b32c0625f8cb2cb7ceb6684cfbdd065990"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/edit-ghost-fixed.json": {
+      "bytes": 6562,
+      "sha256": "6f9049ba76482609e1742642fe339935c3180c4a7421eaff20826b862d3dde12"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/edit-ghost-red.json": {
+      "bytes": 6561,
+      "sha256": "ee7b137ca12c7efcfc57b4f26aa1e39da19de07017fc258ffef4535738353fe5"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/eligibility.json": {
+      "bytes": 15457,
+      "sha256": "a47c0711e837ceab49db10879169e0d86cbe11b2f500462d25a40b2ea4c554d7"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/ghost-base-calls.json": {
+      "bytes": 1064,
+      "sha256": "2c6830fef73fe6b0eaa1a3914944b87d4e2b6a6e5ea91a8417d5ced6c03312f7"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/ghost-base-refresh.json": {
+      "bytes": 3287,
+      "sha256": "4d81c817cd1b33a6bcd5fb84f2ddc32973dc17529b85c8c4c713b5b972d3038a"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/ghost-base.json": {
+      "bytes": 3287,
+      "sha256": "4d81c817cd1b33a6bcd5fb84f2ddc32973dc17529b85c8c4c713b5b972d3038a"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/matrix-tr-T.json": {
+      "bytes": 2649,
+      "sha256": "e87c6664e61360466202ea1673fa19bf51b445e8407d41118019499ef3207f27"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/matrix-tr-crush.json": {
+      "bytes": 2665,
+      "sha256": "cfc6b9943b9e2debfec0e393730411e5cd7ac3f783f0a27d7c0628bb2d965981"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/matrix-tr-cul.json": {
+      "bytes": 2657,
+      "sha256": "f8f921ab08087321b197db9aa297eab1589028ecea122a0e52f9476f8b765a8b"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/matrix-tr-dk.json": {
+      "bytes": 2653,
+      "sha256": "7c34df581c400d27bde260451d3ae17ceabac84f4283ee68a396d452cb705783"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/matrix-tr-prov.json": {
+      "bytes": 1907,
+      "sha256": "158dea733399a5c779b136310512479edf2be4ac72a7bacb3788e1302870dd7c"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/matrix-tr-rT.json": {
+      "bytes": 2653,
+      "sha256": "c58eecad3ce4108b871cbf1a357e8cededdd0d451daeb1b8971ef5178fec08eb"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/matrix-tr-rtt.json": {
+      "bytes": 2657,
+      "sha256": "3a4fd0f4e20509abb8445a7d7034785dc91b8c093e64e72452e75eab1d829256"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/matrix-tr-tt.json": {
+      "bytes": 2653,
+      "sha256": "9f73cc0176e8705ce7d17949b9a781a0417128a5e3159df4aaaee22fd7dde09f"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/prep-fixed-cul-0.json": {
+      "bytes": 9890,
+      "sha256": "52fc18a28db527ae3bf0ac4d53f9e7a90bb5dc980135d9e84ff406c3bf52ee91"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/prep-fixed-dk-0.json": {
+      "bytes": 10489,
+      "sha256": "0aed8ce5179b013cb0c2b21e624f4669ba204c24456267654160ff56e1cbf172"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/prep-fixed-dk-1-external.json": {
+      "bytes": 11599,
+      "sha256": "b9d8e7baf402ae7f0d06ce5929ef01e117d9ad2bff97679ec4b7e14f16179703"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/prep-fixed-dk-1.json": {
+      "bytes": 10501,
+      "sha256": "475dc9778c9d39fc122094fc955aa727bfcf44c26cd08e3b12c9ab3cae6db788"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/prep-release-dk-1.json": {
+      "bytes": 10705,
+      "sha256": "c389335f57ab0910dbe430bb6b5441112e5505f6aac6abcf4ffd33828b20425a"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-owner/screens/release-edit.json": {
+      "bytes": 6482,
+      "sha256": "07425616100aaa8e2f626e30a4247a880b1715deb11259acf5d4fad5df006407"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-rebuild/dependencies.cjs": {
+      "bytes": 15867,
+      "sha256": "92ec18e3e97254323d11b499eb67661ae02bc099711b807f01ed340cfe860ec0"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-rebuild/evidence/dependencies.json": {
+      "bytes": 172,
+      "sha256": "4c778aee69a243730828bd859c118cb3df7bae3100e623d4b1831b1ec11de52a"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-rebuild/evidence/supplemental.json": {
+      "bytes": 129,
+      "sha256": "425f5447128962d00ae54f305cc6bbdf15a35fd589a356498fe184186845cf8c"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-rebuild/evidence/techniques.json": {
+      "bytes": 16386,
+      "sha256": "c5cfa4f79e38c31c155941b5d081f98524a4f7b22751980982a97ffae77d7472"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-rebuild/matrix.cjs": {
+      "bytes": 7010,
+      "sha256": "9afdb6eaacfb1d296272fbb9ef403ddeee371c7aee4bedf25c268505c833188f"
+    },
+    "regressions/dev/roadmap-2026-12-23/wizard-rebuild/offline-smoke.cjs": {
+      "bytes": 1479,
+      "sha256": "d3b5fb850a57279daed009f06d71f70d0b5fcb442f16ae5ef1edf7f97df79418"
+    },
+    "regressions/dev/roadmap-2026-12-28/01-wires/build-offline.cjs": {
+      "bytes": 762,
+      "sha256": "a01befe7d3ad93bed141bff7e1c53ad11b4d5b18a7ffe91eaf85d3b988bd3c04"
+    },
+    "regressions/dev/roadmap-2026-12-28/01-wires/mixed.cjs": {
+      "bytes": 10291,
+      "sha256": "47b96dff8f8b5c0f5499e6678dbcb2e6140195d303cadf9bb4516882f744052d"
+    },
+    "regressions/dev/roadmap-2026-12-28/01-wires/qa.cjs": {
+      "bytes": 8799,
+      "sha256": "c9e364d6a2f09904e9a1770a421f2c014e3bf58837aad726d2694b0be9742781"
+    },
+    "regressions/dev/roadmap-2026-12-28/01-wires/v439-extra-golden.json": {
+      "bytes": 6058,
+      "sha256": "12665fc4b1dcb17ff2bd58e845c2072f2123898740e951a4a19af1ee2c364103"
+    },
+    "regressions/dev/roadmap-2026-12-28/01-wires/v439-golden.json": {
+      "bytes": 137852,
+      "sha256": "b22b08f9e6866b056b05df983d0dbb807b4ab01a08ab0a15386c48d4270d1b37"
+    },
+    "regressions/dev/roadmap-2026-12-28/02-templates/anchor.cjs": {
+      "bytes": 4393,
+      "sha256": "20db319761d3eef93b6b916d35c483c389ff3498d2b85fdd66fbd88d6b737159"
+    },
+    "regressions/dev/roadmap-2026-12-28/02-templates/build-offline.cjs": {
+      "bytes": 768,
+      "sha256": "b4cb207f2506df83405a05f4843927f39c9c265a510d123f0549adfa5054ba75"
+    },
+    "regressions/dev/roadmap-2026-12-28/02-templates/fallback.cjs": {
+      "bytes": 1218,
+      "sha256": "bb05002e02bb3370ab0095ebe5e9e5dfc7320239b325f4f1bf052438d01861f3"
+    },
+    "regressions/dev/roadmap-2026-12-28/02-templates/qa.cjs": {
+      "bytes": 11148,
+      "sha256": "3f943dc062195bd5d5b1e7195ce66d1f82a7591100ca6f823542a60cc33c0a64"
+    },
+    "regressions/dev/roadmap-2026-12-28/02-templates/receiver-test.cjs": {
+      "bytes": 7204,
+      "sha256": "ad05d8c6154c2b8f76520e5119d8c5261b0a88fd8c9d558b3bf0d19a4e7b665c"
+    },
+    "regressions/dev/roadmap-2026-12-28/02-templates/retained9b.cjs": {
+      "bytes": 10506,
+      "sha256": "0f4bf33b55995f711a44ca0ed7964459caf369a9ae564c2d34a6982df7b2ee71"
+    },
+    "regressions/dev/roadmap-2026-12-28/02-templates/stats.cjs": {
+      "bytes": 8021,
+      "sha256": "a05ad65f1c7100d48b87acc3a4114606dc334559f34aece581e841d6253ad094"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anatomy-model.cjs": {
+      "bytes": 18342,
+      "sha256": "04393624e55aee66d1c6c4ab5624b25bd48e06a660dd61ad44f27b0594d559eb"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-dropdown.cjs": {
+      "bytes": 11742,
+      "sha256": "6facc138c48e988c1f2ddeae14195420227b67a3640411080fb52c39e22c1cd7"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-export.cjs": {
+      "bytes": 32331,
+      "sha256": "4c7cdf2cb83f1896076b882cd61db84fe4f0eaeb25c9c6a2ef40045c5d2ef76f"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-rare.cjs": {
+      "bytes": 32858,
+      "sha256": "2abc827445da06873924cafa5f2bd73f6ff31e983afd12977851b58d2604940b"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-routes-p1-timi-mixed.cjs": {
+      "bytes": 11735,
+      "sha256": "13dd8d4f2e6921375456272026c6c2df17f612997a69ee24f3b1102370edacbb"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-routes-p1-timi.cjs": {
+      "bytes": 15214,
+      "sha256": "9a46c4113fc46def3059af0692c57b853e9bbfa2d11a0e5f33b828952ae3a276"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-routes-p1.cjs": {
+      "bytes": 13511,
+      "sha256": "d9e716306bbf397a0fdf1041528b3306ace89d548c275dfbcfb1f5bb2f05865a"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-routes.cjs": {
+      "bytes": 19474,
+      "sha256": "928fe483795201c3c2a7f54799f7b55f3dbc98c32a44564f9cb3f31a739bacfb"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-topology-p1.cjs": {
+      "bytes": 20266,
+      "sha256": "89e95a69f27cac78738314242c083d94755222867702688b888c636440fee411"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-topology.cjs": {
+      "bytes": 28652,
+      "sha256": "af739908f357b18729cba74892ddefec9a7efc54a214b38ac641640ab4dc3338"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-ui-p1.cjs": {
+      "bytes": 8663,
+      "sha256": "1c6d6738690d0b0482496a99546f0cfaf0a3f23b7e8e1b61b5debfdfc4bd61b5"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/anomaly-ui.cjs": {
+      "bytes": 17690,
+      "sha256": "6ce212769ed7650077469a6983c52c5c108267c46f9ce65eca2f7b27d7da010e"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/build-offline.cjs": {
+      "bytes": 743,
+      "sha256": "66356f96c5951b6995d000d46aec6a7c3f8088e7ac4247c9fc86f4f5b722d200"
+    },
+    "regressions/dev/roadmap-2026-12-28/03-anomalies/exchange-p1.cjs": {
+      "bytes": 6465,
+      "sha256": "14f11b0dd9b2db21b03e377aaff0fbbe9246389d1bc48aaa71c86c78e2f702a9"
+    },
+    "regressions/dev/roadmap-2026-12-28/04-provisional/base-golden.json": {
+      "bytes": 17089,
+      "sha256": "75b7ac8f4055c9e163628ad41815ec2450b2180a160a2664faa07300ab355caf"
+    },
+    "regressions/dev/roadmap-2026-12-28/04-provisional/build-offline.cjs": {
+      "bytes": 754,
+      "sha256": "6e270aee68eeb446121191da731ef5a1293c1e49f45e46e40fd669cd17b96a68"
+    },
+    "regressions/dev/roadmap-2026-12-28/04-provisional/draft.cjs": {
+      "bytes": 9427,
+      "sha256": "13442846d207feea274ac60d649e3603e5ee31a0fe513f18bfdfe033049aecb7"
+    },
+    "regressions/dev/roadmap-2026-12-28/04-provisional/qa.cjs": {
+      "bytes": 2852,
+      "sha256": "737a6e6cc4289d9224ece9788738f2bc293ad3e83c6c282814d4ed15a4a067ba"
+    },
+    "regressions/dev/roadmap-2026-12-28/04-provisional/stats-p1.cjs": {
+      "bytes": 10559,
+      "sha256": "75b551cd938c3c9b6660d0fe29b8bc8ead2278f0ad8f186a86821051505e53b4"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/animation.cjs": {
+      "bytes": 2029,
+      "sha256": "483e85db64d28822b4e64b9a4d2d8242bc5211eb2e80a36503593bf323d9016d"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/base-golden.json": {
+      "bytes": 310197,
+      "sha256": "3e94243c8658c391ceea9fe7aab5f19345e7c0399c341c95201508b6811f8970"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/build-offline.cjs": {
+      "bytes": 775,
+      "sha256": "0f93c2a8ffc69ea621639f76542287439b3dba8e36e981be3ed939c04e3b4863"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/clipboard.cjs": {
+      "bytes": 12365,
+      "sha256": "0b70199dea83dedb5cb33dce359ee26cc5936e939aeff45976b6cdfe507ac4e8"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/focused.cjs": {
+      "bytes": 9284,
+      "sha256": "d73da815493ecfb65a6041eda172fd176e353d5c8681e37c6f14bd2f33fff198"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/learned-k.cjs": {
+      "bytes": 11289,
+      "sha256": "7403e5f2166d10b05315252bfadbaa8cf7da5b0c646501a8eb782a9e2887343e"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/lifecycle.cjs": {
+      "bytes": 7552,
+      "sha256": "382335d518892a7bccf212ddf56233e2fcdfdd7e86486e005bdfe3f79217007b"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/matrix.cjs": {
+      "bytes": 4127,
+      "sha256": "a69fd38264855d1dcf072e834ccfa5df0a6ff2690a81abb96c7f400d1a24a9b4"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/stats-p1.cjs": {
+      "bytes": 10739,
+      "sha256": "9e1af256f6bfb84ea5faf5fce45c478d2b514c4b1192bf92883c8c8e1e59de23"
+    },
+    "regressions/dev/roadmap-2026-12-28/05-kissing/visual.cjs": {
+      "bytes": 2297,
+      "sha256": "03be11ceba46b6ce4c0903a607f9b2774ade7e4e7daf8269a76b29795820bc8e"
+    },
+    "regressions/dev/roadmap-2026-12-28/06-imaging/base-golden-ivus.json": {
+      "bytes": 8898,
+      "sha256": "079fa1082edf2e9e86061716c7b92038d61e61f73e9c1b817be03b7e72f9bd30"
+    },
+    "regressions/dev/roadmap-2026-12-28/06-imaging/base-golden-oct.json": {
+      "bytes": 8778,
+      "sha256": "8b10d47619b534c5c62e1ee8a6b8a487587a4b45eff964969f6097140a12bf24"
+    },
+    "regressions/dev/roadmap-2026-12-28/06-imaging/build-offline.cjs": {
+      "bytes": 774,
+      "sha256": "87544b9f789294254b7200692cdc23a90ecc35636d088ba919414bb0061dd036"
+    },
+    "regressions/dev/roadmap-2026-12-28/06-imaging/chronology.cjs": {
+      "bytes": 3053,
+      "sha256": "35789c354cc3b91bab04eed774964ecc913c7b7388343e4bef97bf3f1bd4e798"
+    },
+    "regressions/dev/roadmap-2026-12-28/06-imaging/privacy.cjs": {
+      "bytes": 6147,
+      "sha256": "f45f4588e7fc03a99dbdf153303da94be631f296acc9a80b2061c665d7c38ad1"
+    },
+    "regressions/dev/roadmap-2026-12-28/06-imaging/qa.cjs": {
+      "bytes": 9188,
+      "sha256": "9144a3a7d12f02f71a193b10c7ecde0651446368762dac5845e0ab51db0509c4"
+    },
+    "regressions/dev/roadmap-2026-12-28/07-08-ui/access.cjs": {
+      "bytes": 8547,
+      "sha256": "58e68978f20c9916629a244c0e4b298e34214c75f4029120cd77c4b3b3dcbc48"
+    },
+    "regressions/dev/roadmap-2026-12-28/07-08-ui/base-golden.json": {
+      "bytes": 82208,
+      "sha256": "591d66a50565bff047ef96769a7d56a524501473b46106bd1d5a0ec6a38cb1dc"
+    },
+    "regressions/dev/roadmap-2026-12-28/07-08-ui/build-offline.cjs": {
+      "bytes": 788,
+      "sha256": "a103dd35d10b5841e1627e3418f98c5cdfb8a2805b9dd748e251bf9834c9015b"
+    },
+    "regressions/dev/roadmap-2026-12-28/07-08-ui/modal-extra.cjs": {
+      "bytes": 3675,
+      "sha256": "d217098cbe18e32ef5b77af155f837a8e8377ff1fe623457c600627b17cdefae"
+    },
+    "regressions/dev/roadmap-2026-12-28/07-08-ui/modal.cjs": {
+      "bytes": 8644,
+      "sha256": "69d10bd63d505262ea3fead892a5b02de1883fb3685eb7d324c3016aa375dfb2"
+    },
+    "regressions/dev/roadmap-2026-12-28/07-08-ui/regression-imaging-privacy.cjs": {
+      "bytes": 6474,
+      "sha256": "f17b7eae86f4c68a9efbcefd6edf4848456e5f1e7066178b3dd46e3d0d4e78b1"
+    },
+    "regressions/dev/roadmap-2026-12-28/10-extended-stenosis/build-offline.cjs": {
+      "bytes": 536,
+      "sha256": "01f5ff1926d5f966b2a5dad692b48fa8162a33fb11296a9bddf4966aa5333a26"
+    },
+    "regressions/dev/roadmap-2026-12-28/10-extended-stenosis/pre-target-qa.cjs": {
+      "bytes": 55665,
+      "sha256": "8fb4eab636365910093706b231931891bc1f329c51be55339e5b8121f59e048f"
+    },
+    "regressions/dev/roadmap-2026-12-28/11a-overlap-eligibility/build-offline.cjs": {
+      "bytes": 519,
+      "sha256": "a38a3ab9f45020d69f6205126d6f47e899e2830a0124664ad0a7777f28662c75"
+    },
+    "regressions/dev/roadmap-2026-12-28/11a-overlap-eligibility/overlap-qa.cjs": {
+      "bytes": 19229,
+      "sha256": "f394cbd92cd7c0ee6eb01339db8c2ca008879b30b64e2772845f67af98f82a5e"
+    },
+    "regressions/dev/roadmap-2026-12-28/11b-overlap-toggle/overlap-toggle-qa.cjs": {
+      "bytes": 28893,
+      "sha256": "f328743abb8671888f7f2bde0eb85bebeaffc0b7fcf5b946828440899cafee74"
+    },
+    "regressions/dev/roadmap-2026-12-28/12-card-tint/tint-qa.cjs": {
+      "bytes": 6626,
+      "sha256": "f285dca9521160481d26d73fca59dfa005ffe8edd731b2620f9f5413361100bc"
+    },
+    "regressions/dev/roadmap-2026-12-28/13-tortuosity-order/build-offline.cjs": {
+      "bytes": 542,
+      "sha256": "619727beef3a03cecd29c62912b886c57c3be02637f448b35534fdc8a693b547"
+    },
+    "regressions/dev/roadmap-2026-12-28/13-tortuosity-order/preexisting-order-qa.cjs": {
+      "bytes": 13249,
+      "sha256": "882b6923789a501d9b44861681ca94940f18a0498446c75c589a08ff21a3b212"
+    },
+    "regressions/dev/roadmap-2026-12-28/13-tortuosity-order/tortuosity-qa.cjs": {
+      "bytes": 15619,
+      "sha256": "01692ece571ff823447a3f9d1ddee25c0cd78fe2662a972fbb9e6f12dd9de088"
+    },
+    "regressions/dev/roadmap-2026-12-28/14-bif-tour/tour-geometry-qa.cjs": {
+      "bytes": 7729,
+      "sha256": "c61e38b35c4fcb341d34b1e972e446ff4363c52f76e367ac232309289871f326"
+    },
+    "regressions/dev/roadmap-2026-12-28/15-access-laterality/browser-qa.cjs": {
+      "bytes": 9752,
+      "sha256": "0a50a97cc2d93c28f8be303668b42832b2961c4fca6b1d06257997513a27ef8d"
+    },
+    "regressions/dev/roadmap-2026-12-28/15-access-laterality/receiver-test.cjs": {
+      "bytes": 5071,
+      "sha256": "dbd000954b6f5d6e228e2d5e35cf5b8c1ad4b9f16190a3fd75ee15433e5e5e61"
+    },
+    "regressions/dev/roadmap-2026-12-28/16a-bif-post-ui/build-offline.cjs": {
+      "bytes": 497,
+      "sha256": "5533231178a5632c65eb478a165e9e5a02e3b7a94806864a813e6b4f91f03a80"
+    },
+    "regressions/dev/roadmap-2026-12-28/16a-bif-post-ui/post-p1-qa.cjs": {
+      "bytes": 20782,
+      "sha256": "fb06f3091e24f96beeacca43f57572db72a30bb1a2af641253f45d44fe342080"
+    },
+    "regressions/dev/roadmap-2026-12-28/16a-bif-post-ui/post-p1b-qa.cjs": {
+      "bytes": 23955,
+      "sha256": "af3f99a2cec5f59396b602b200998a97552fd031472930f6100dcff47aff5617"
+    },
+    "regressions/dev/roadmap-2026-12-28/16a-bif-post-ui/post-p1d-qa.cjs": {
+      "bytes": 16481,
+      "sha256": "ffc2f52ee12c9496670e11086c8c1425563e330c5d39a20fa06724da0619d865"
+    },
+    "regressions/dev/roadmap-2026-12-28/16a-bif-post-ui/post-p1e-qa.cjs": {
+      "bytes": 17284,
+      "sha256": "c3c3254781d809f3b59ced5e4c5d6e4029807a18521bbf3e14cc8091c7dfa934"
+    },
+    "regressions/dev/roadmap-2026-12-28/16a-bif-post-ui/post-p1f-qa.cjs": {
+      "bytes": 12185,
+      "sha256": "e12f91f5d23d2aba73e1d0b64c584ecff685994d214595343053f870baca4e7c"
+    },
+    "regressions/dev/roadmap-2026-12-28/16a-bif-post-ui/post-ui-qa.cjs": {
+      "bytes": 17402,
+      "sha256": "5f65df2c06cc4b884d04705fc9ce05df811785e129745350379129b364431cff"
+    },
+    "regressions/dev/roadmap-2026-12-28/16b-bif-post-text/post-control-qa.cjs": {
+      "bytes": 17352,
+      "sha256": "28d7fc57d8a2285d675fa1ccf80f6fb97675ea57ad175813a7a7a1d8979c589c"
+    },
+    "regressions/dev/roadmap-2026-12-28/16b-bif-post-text/post-text-qa.cjs": {
+      "bytes": 18126,
+      "sha256": "b9888e0bd3a215ccb1d4c237c066c5209258e2a7b9f2862732588e29dde2279d"
+    },
+    "regressions/dev/roadmap-2026-12-28/16c-bif-post-chronology/post-chronology-qa.cjs": {
+      "bytes": 30093,
+      "sha256": "0952c626f68578e6f5fa521d52c26abffb4c3c81c138f548fec3b8fa6aad7a22"
+    },
+    "regressions/dev/roadmap-2026-12-28/16c-bif-post-chronology/primary-bg-extra-qa.cjs": {
+      "bytes": 11867,
+      "sha256": "3516868d04618fc1e8bb0843964980007afdd7e561411cba59169dba730a818a"
+    },
+    "regressions/dev/roadmap-2026-12-28/16c-bif-post-chronology/primary-bg-qa.cjs": {
+      "bytes": 9338,
+      "sha256": "e4dd7220ef6ad12a1d21c28274d69a36c59f60e91ac25bc4686d7f3cd398cae4"
+    },
+    "regressions/dev/roadmap-2026-12-28/16c-bif-post-chronology/primary-coverage-extra-qa.cjs": {
+      "bytes": 13884,
+      "sha256": "2fa459ab3c2227257f5dd3cd7a2fc4f22f744195d0ff5bef8ff6a33fa4a49c83"
+    },
+    "regressions/dev/roadmap-2026-12-28/16c-bif-post-chronology/primary-coverage-qa.cjs": {
+      "bytes": 10624,
+      "sha256": "fb58f942565925b1b2f6235f44a1b859ce90acc2f99414169bf600188ec5e0dc"
+    },
+    "regressions/dev/roadmap-2026-12-28/16c-bif-post-chronology/primary-identity-qa.cjs": {
+      "bytes": 12624,
+      "sha256": "747ca12333a187f2c2a648ab6c51d6a1b527d5f53a779fe1879d878840af4650"
+    },
+    "regressions/dev/roadmap-2026-12-28/17-final-timi/blank-stage-qa.cjs": {
+      "bytes": 22811,
+      "sha256": "49d6c963bd7c330843818ee430e38e5c2ce1440e63810ad264b7798afe048906"
+    },
+    "regressions/dev/roadmap-2026-12-28/17-final-timi/build-offline.cjs": {
+      "bytes": 495,
+      "sha256": "dec5993e39c19d964481f506bec614f6888b2cc068636377953b500f60d8f3d1"
+    },
+    "regressions/dev/roadmap-2026-12-28/17-final-timi/card-undo-qa.cjs": {
+      "bytes": 22820,
+      "sha256": "cc192479343097de46176e37e234712891916d31f36bd2bacade16842f207b61"
+    },
+    "regressions/dev/roadmap-2026-12-28/17-final-timi/graft-p1-qa.cjs": {
+      "bytes": 20446,
+      "sha256": "1dc37ee04c70d2b89ec52152c70a4f87f62f0fa90b4f38c67841de46e0536ded"
+    },
+    "regressions/dev/roadmap-2026-12-28/17-final-timi/legacy-timi.cjs": {
+      "bytes": 1029,
+      "sha256": "ed0d5fc2507ab55ebab9a333463006c462f57ecc84629cdb515d735aea3c5cdb"
+    },
+    "regressions/dev/roadmap-2026-12-28/17-final-timi/p1-qa.cjs": {
+      "bytes": 19146,
+      "sha256": "5549711dbc94e0544d6b328cd7887fcccf15ebd3684be4eeea574561266ac5f0"
+    },
+    "regressions/dev/roadmap-2026-12-28/17-final-timi/qa.cjs": {
+      "bytes": 15994,
+      "sha256": "b90bfd3bdded37ec295ecab0811938ed818176cbf344f599611d07e4eaee0e73"
+    },
+    "regressions/dev/roadmap-2026-12-28/17-final-timi/retarget-qa.cjs": {
+      "bytes": 22404,
+      "sha256": "28468a38c9ca4035c60149a2b30baf85295f6c09820f0b74a23ba1165f2e043b"
+    },
+    "regressions/dev/roadmap-2026-12-28/17-final-timi/source-stage-qa.cjs": {
+      "bytes": 28255,
+      "sha256": "867d35eedf0a6b794511030fb222213fe210d366ab40cca3aaf364a50d52e549"
+    },
+    "regressions/dev/roadmap-2026-12-28/cycle1-repairs/diameter-layout.cjs": {
+      "bytes": 15658,
+      "sha256": "517bd6187bd5481df88358c95c9de034cb09fba72ff6357296933ad0d64d0e1e"
+    },
+    "regressions/dev/roadmap-2026-12-28/cycle1-repairs/kissing-commit.cjs": {
+      "bytes": 9708,
+      "sha256": "d1a6af5f5148dab53cf1420fb7cf3f09c46a4ec7c6c41767ec55aa4b02b071e3"
+    },
+    "regressions/dev/roadmap-2026-12-28/cycle1-repairs/owntext-placement.cjs": {
+      "bytes": 15372,
+      "sha256": "58461e945237c72686d1e288e4867d5236d5fcc127c20b515c2c5722cf8ccc0a"
+    },
+    "regressions/dev/roadmap-2026-12-28/cycle1-repairs/pressure-layout.cjs": {
+      "bytes": 15016,
+      "sha256": "114cfed5da85361b492f4d5bb7767c4f04e7a4300d6bc399363df2ad08ccdd29"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/baseline-golden.json": {
+      "bytes": 142709,
+      "sha256": "4c3405626031931501f133ead8fb7954e3d6accde56766217ca9d67816dda332"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/baseline-qa.cjs": {
+      "bytes": 8532,
+      "sha256": "47358afcec75c5d6409b5fda8401862e4de7a93dd7d8c713354177968d121578"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/bg-p1-qa.cjs": {
+      "bytes": 12072,
+      "sha256": "04480a030ba68b5d2dd8096ddaad61844267bf147f02c8292c93f5d13f2f6ce0"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/bg-qa.cjs": {
+      "bytes": 22474,
+      "sha256": "17768b0477239d32d0b3f0ddd8cd8813d953c9e0d961f82c04e260febb5c96bb"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/build-offline.cjs": {
+      "bytes": 1091,
+      "sha256": "2643ef0cee1e39490ad4400436196f38e34aa57c53c5c7bbaa1c1b876a564635"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/coverage-p1-qa.cjs": {
+      "bytes": 26344,
+      "sha256": "f6e137f1fcf82d5cf5eb7da355c933a740866087e1403495cd6f9a8b19fe41a6"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/coverage-p1b-qa.cjs": {
+      "bytes": 18949,
+      "sha256": "ba917532c4dde26b8333e6e63a0a999a697976ae79345d3f6dbf6141d6f84c1c"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/coverage-qa-checkpoint.cjs": {
+      "bytes": 44295,
+      "sha256": "9f03e8c3ec31ddeb09af887e83685c8bc933efb03b9530ac625d97bd140dea05"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/coverage-qa.cjs": {
+      "bytes": 43995,
+      "sha256": "164249b485a84905d2cb392f4df0e8567aace7530ccf717199fd5d9b8cc37675"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/dilation-p1-qa.cjs": {
+      "bytes": 13159,
+      "sha256": "8fb54668f33e0e2563354d2bcf57b3435ab916400181988e91c25e39fed8ee65"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/dilation-qa.cjs": {
+      "bytes": 30895,
+      "sha256": "ca2ab8d4f59a0dafb5c6a174f76fde7c060504814707575e9216e4a2ad8e86ba"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/draft-qa.cjs": {
+      "bytes": 15651,
+      "sha256": "f51d891e851a7a8eee59eb9ac6d893b540f2d7a2f2f1dafdb92d24d42d00f3ed"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/fixture.cjs": {
+      "bytes": 4542,
+      "sha256": "a3604823bba8546028a459c0f067c8810920ac575ff942fff41b90dad73f77a1"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/morphology-p1-qa.cjs": {
+      "bytes": 20376,
+      "sha256": "6d013e88ab5cd984234fe2a19cc1a45f0539838456092463ecf3d75b1c66e824"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/morphology-qa.cjs": {
+      "bytes": 36761,
+      "sha256": "825fb29ca331c8d0b6858bbadfa34a823017f61bf7767301d680d2758bd6cc52"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/neutral-stent-qa.cjs": {
+      "bytes": 3803,
+      "sha256": "f216ae7def04647a97a5b48e53a37ae7e1a6eb0e4dd764a9c050a4d0fede56a2"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/p1-qa.cjs": {
+      "bytes": 7836,
+      "sha256": "0c605513530593e435b7c431f29fcea664a6a8d3bb73b6a568d5473f93aa4a60"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/source-p1-qa.cjs": {
+      "bytes": 8040,
+      "sha256": "de13f1881a5b76d163857044d4c0cb5b913aa9fe7f5df2d2a579c15426dc2dce"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/source-qa.cjs": {
+      "bytes": 18827,
+      "sha256": "b8fe6215fb5d99ffd101dfa60fa447fa0a01589337a19d06e4341f6ed3583903"
+    },
+    "regressions/dev/roadmap-2027-01-01/rpo/stage7-guard.cjs": {
+      "bytes": 2114,
+      "sha256": "f4965afa45945496a5f4a54a6194f6d63a0e765e7efb8af7b9f901b3ad947146"
+    },
+    "regressions/dev/st0/act_good.json": {
+      "bytes": 213971,
+      "sha256": "024070709fd04a78fcfd2d904e7431c8ed1ae9fe1679c123b4eb1b08871c7c00"
+    },
+    "regressions/dev/st0/astra-capture.cjs": {
+      "bytes": 1865,
+      "sha256": "809c8a9a214871b0a9724ae180921b126d1336c214cc1e608ca7686547c2b4ea"
+    },
+    "regressions/dev/st0/ui_good.json": {
+      "bytes": 1006899,
+      "sha256": "cac56424f284c6ab99f417d384620a7b4b9054b7f79affc60d917adb8905cb66"
+    },
+    "regressions/dev/ui/guard_base.json": {
+      "bytes": 14239,
+      "sha256": "b3efb41686bd0561c53f9949a0216d7124e5c4155e9692e1137887987d428b16"
+    },
+    "regressions/dev/ui/guard_iss.json": {
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "regressions/dev/ui/roadmap-audit.cjs": {
+      "bytes": 31339,
+      "sha256": "c6ee16a2e9e8a5f81c5e65aec664fb6eb00a8dc1829e4b2065cc6dc827e89edb"
+    },
+    "regressions/dev/ui/rules.json": {
+      "bytes": 13801,
+      "sha256": "e767c2c7dfc96180af236f4484a8e413f0a3e1dafad6efd3adfb04e2c18ddd23"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/bg-p1/result.json": {
+      "bytes": 659,
+      "sha256": "6e164a724c55cc390ec1c0a5784cc91bd2fb51befc32d952a1288084e7cfc2e8"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/bg-p1-original-fixture-failure/result.json": {
+      "bytes": 2126,
+      "sha256": "6a7efab81fc5e3ade93bd5251d9d857d496f76098a03e50e4a2317fa2b61233b"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/bg-p1-retry-native-open/result.json": {
+      "bytes": 258,
+      "sha256": "0f534074969b58649c8a7f90fdd93a8c972457a4cd1e156b5e54e48d87fefc42"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/coverage-23/result.json": {
+      "bytes": 1303336,
+      "sha256": "b9316b10ba9d7cb61aa1a826c733208b8ed7acb66616b2f4365c53960f0dd290"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/coverage-independent-3/result.json": {
+      "bytes": 388339,
+      "sha256": "1f73c194af3bce442dbc6c43c7f9c2982a3b2e4c0cfc3fe62ee8a4412acca4c8"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/coverage-p1-14/result.json": {
+      "bytes": 863862,
+      "sha256": "d08d5f366868f558c6fe8c5eeae6d68cdd495e796fbca0674b8742c323ca18cc"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/coverage-p1b-6/result.json": {
+      "bytes": 359553,
+      "sha256": "b45b523db3ed984aabd37369624caee661056f91143eed9704699c25c3ab2fcf"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/dilation-core/result.json": {
+      "bytes": 209081,
+      "sha256": "d20619e06dac10514258593d1346c4db5dee878920a16a0b893ceaa1a6ffcdc7"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/dilation-group-A/result.json": {
+      "bytes": 71546,
+      "sha256": "6d8abe163e368f6cb0d0a76720c65363135e5f5f43ff5275fa92eb217dc231cd"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/dilation-group-B/result.json": {
+      "bytes": 62527,
+      "sha256": "787e3556b52f0904e371d8d718ad86653c17a1dc87e4223b8a5e29f598317cef"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/dilation-p1/result.json": {
+      "bytes": 133554,
+      "sha256": "5714aba89aaebe5458b6c6ded5f6b1722b88a081619427cdb83bdc508a1df12e"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/legacy-16c/result.json": {
+      "bytes": 240,
+      "sha256": "1b8b4785362e7fee20129ac3f84100c7c0c247b510df848f1fe13707f464957f"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/legacy-bg/result.json": {
+      "bytes": 612,
+      "sha256": "f739fa87bd1db0c69ece50078d40fa967d7e6e9a113fa936981692b7c9448600"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/morphology-27/result.json": {
+      "bytes": 440869,
+      "sha256": "1c8b8550b67f085ab97463a1e80a3aa38ff48a785c83afd4608cf8f2e340ae7a"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/morphology-p1-11/result.json": {
+      "bytes": 237227,
+      "sha256": "b22531afc5232cfd5759c1306c7257ecd5bf1ca3a7add8f6fe7861ea6411a9ba"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/neutral-13/result.json": {
+      "bytes": 181554,
+      "sha256": "653af9995b41e99f4185b7ff87d29f10e05ee6a4faee4e591a511caa74799d50"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/p1/result.json": {
+      "bytes": 27846,
+      "sha256": "33da315679830761548fea948ec42c8c80ba901594a39dae5e5281e38c88f23e"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/source/result.json": {
+      "bytes": 54786,
+      "sha256": "89d037e592315e1fd133a781044563a2d8815348b95532423c01d5343d998d2f"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/VERIFIED.json": {
+      "bytes": 10743,
+      "sha256": "a09118eb7251cbc414a092f9cb7231c76d44efe2a29c5bd9764e70eb34627c1d"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/VERIFIED-RETAINED-RPO5.json": {
+      "bytes": 12882,
+      "sha256": "a977ec8563b2ed2a25c2ce13a6f032ccb7266e77b01ae356bc25500dc14c16b0"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/VERIFIED-RETAINED-RPO7.json": {
+      "bytes": 40515,
+      "sha256": "1d55cafc250c7265eaf3575aead1c29d68fb52d988405e9fd756b5a944e619e0"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/baseline/baseline-delta-result.json": {
+      "bytes": 6084,
+      "sha256": "6036a2a076114c6835467cbe3c4d5b0209b2f177ad830c1d3c7ae44371db2db8"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/legacy-rpo1/p1-results.json": {
+      "bytes": 3411,
+      "sha256": "a0a003235203500c63dbbff7a4ea9b220db6461f4cfc72327167099632c2e048"
+    },
+    "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/legacy-draft/draft-qa-results.json": {
+      "bytes": 452,
+      "sha256": "b33ac9a3921c21ea84cdc9fca77b70599168411e42a550c5fa67778cac1bc75d"
+    },
+    "qa/VERIFIED-RPO7-DIRECTED41.json": {
+      "bytes": 5956,
+      "sha256": "ba2755fd4b73a3bfd4484b831308be151aae30b62f8339a75e795ee540e632cb"
+    },
+    "qa/astra-p1c-core-four/result.json": {
+      "bytes": 167179,
+      "sha256": "3408c57f97264ae660e959ac31a31a888649d5ea8ee0365ea8c52d9f36131aff"
+    },
+    "qa/astra-p1c-controls-exact/result.json": {
+      "bytes": 136279,
+      "sha256": "0c8cf8f57d944ab39f963658746523b009cd5a8b291d0bff786d0814ead34599"
+    },
+    "qa/astra-p1c-prior33/result.json": {
+      "bytes": 903440,
+      "sha256": "724c1d4a51d05c8d1107dd5604b2d935803277d07161c729a053a930e51c5fa4"
+    },
+    "qa/astra-p1-rejected-exact/result.json": {
+      "bytes": 180479,
+      "sha256": "624f6f1b26f42c23ee347e3c4f56019d1fb49df3ec3051401c16dc4bea97cbb9"
+    },
+    "repo/dev/roadmap-2027-01-01/rpo/export-qa.cjs": {
+      "bytes": 54245,
+      "sha256": "209dcb811509af0f56c09c06be7d897acad8c2a26b7713a5e8ee343a5492454d"
+    },
+    "regressions/stage7-oracle-map.json": {
+      "bytes": 66479,
+      "sha256": "0878587a7d1282bf7f615757c0bfe0ae2fd1e93d9de93379f278d60e3899521b"
+    }
+  },
+  "aggregateQA": {
+    "filename": "KAG_v4.40_RPO-7_Astra_P1_QA.zip",
+    "libraryFileId": "libfile_058910522d2c81919fc4cc19c02c203e",
+    "fileId": "file_000000004314921099c74824c82a8c88",
+    "sha256": "d471175d90f39d672f476d0666570de98c20cee8a4d31b951c7b9515ebc803a4",
+    "bytes": 2637214,
+    "crcVerifiedFiles": 736,
+    "roundtripByteEqual": true,
+    "everyArchiveEntrySHA256Verified": true
+  },
+  "retainedVerifierArtifact": {
+    "libraryFileId": "libfile_1968ef2656b08191aad1f67741b86b70",
+    "sha256": "8443dba140ccd5771ab83d5c0a1af8c8dd74858157a02ba3ce6f4d01f91a492a",
+    "bytes": 30386,
+    "roundtripByteEqual": true
+  },
+  "independentAstraStatus": "Pending final exact candidate; previous 22e4 rejected. No RPO8 or release authorization from Sol QA."
+}

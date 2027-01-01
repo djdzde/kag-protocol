@@ -1,5 +1,7 @@
 # RPO-7 — export only a proven actual observation; addressable warnings
 
+> Historical checkpoint: this is not the final candidate. The final in-scope Sol QA after Astra's two later P1s is documented in `RPO-7-ASTRA-P1.md` and `RPO-7-FINAL-QA.md`; exact product 1884f75d / 7ee9, independent recheck still pending.
+
 **First internal candidate rejected in Sol’s own additional directed review; not accepted. No publication or integration.** See `RPO-7-P1.md` for the confirmed stale-manual bypass and corrected isolated candidate. Isolated `dev/4.40/rpo-7` based exactly on accepted RPO-6 P1B documentation HEAD `f513247ee8821535cb85391a10cc99e59b9ee01c`, immutable RPO-6 product `6f5193787e1051d6651a04670180c4dc746f4f12` / HTML SHA-256 `c98053db8b068ff64e23f1be5efc760c3dee4c42c68e672737e8a8b4a80eb4a9` (2,519,204 B). Owner `=го=` authorized RPO-7 only. Previous Astra scoped GO `0c1f0c96-cad9-5d42-a582-781ea7e2f762` accepted the exact predecessor with retained 187/187 native groups.
 
 Immutable RPO-7 product checkpoint `14d836b492522cd8e122af7c76825a79531d8d6c`, tree `7234edba5ec69c13ed667610310488bdd16f6977`. Exact hardened offline HTML SHA-256 `fa2063e29c651ffbcd7a2360e3830c62cc599c946f61ed954fb54322bb1a8403`, **2,541,435 B**; fetched the exact GitHub branch, extracted that commit to a separate checkout, independently built with `build-offline.cjs rpo7`, and matched byte for byte. The wrapper changes only the internal test title and uses the existing connect-src/form-action none CSP. This is not a public release or Windows/EMIAS certification.
