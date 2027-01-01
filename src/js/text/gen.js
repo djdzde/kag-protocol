@@ -1028,7 +1028,7 @@ bgTxt=(xk,xa,system)=>{const xo=[0,1,2].filter(i=>{const o=R(row(xk));return o.o
  const plan=system===procedureSystem(xk)?rpoBgGroups(draft,xa.bg,xa.bp):null;
  if(!plan)return prefix+` На ангиограмме ${xl} ${xa.bg==="t"?thrombus:`стенозирован${AGR(xk,"","а")} до ${xa.bp||90}%.`}`;
  rpoPreview.set(xk,plan.partial?"partial":"stenosis");
- const observed=rpoBgStenosisText(xk,rpoBgNominative(xk,name),plan.groups);
+ const observed=rpoBgStenosisText(xk,rpoBgNominative(xk,name),plan.groups,xa.bg==="t");
  if(xa.bg!=="t")return prefix+" "+observed;
  // Preserve TTG4 as its own observation; never substitute the hidden
  // legacy default percent or treat thrombus as an origin stenosis.

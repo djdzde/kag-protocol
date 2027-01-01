@@ -133,10 +133,25 @@ test("TTG4-kept-and-distal-only",async p=>{
  await change(sign(s,1),71);
  await change(sign(s,2),64);
  await link(s,1);
- const appended=clause+" На ангиограмме ПМЖВ в средней и дистальной трети на протяжении стенозирована с участками стеноза до 64-71%.";
+ const appended=clause+" В средней и дистальной трети ПМЖВ на протяжении стенозирована с участками стеноза до 64-71%.";
  const after=await outputs(p);exactChange(b,after,clause,appended);phase(after[1],appended);
- a.doesNotMatch(after[1],/90%/);
+ a.doesNotMatch(after[1],/90%|TTG 4\)\. На ангиограмме/);
  await shot(p,"RPO-2_PMJV-TTG4");
+ return {text:after[1]};
+});
+test("TTG4-owner-etalon-PKA-single-distal",async p=>{
+ const s=await setup(p,{k:"pka",bgValue:"t"});
+ const before=await outputs(p);
+ const clause="На ангиограмме ПКА в проксимальной трети визуализируются признаки массивного тромбоза артерии (TTG 4).";
+ phase(before[1],clause);
+ a.equal(await sign(s,0).inputValue(),"");
+ a(await s.locator('[data-rpo-link="0"]').isDisabled());
+ await change(sign(s,1),85);
+ const expected=clause+" В средней трети ПКА стенозирована до 85%.";
+ const after=await outputs(p);
+ exactChange(before,after,clause,expected);phase(after[1],expected);
+ a.doesNotMatch(after[1],/90%|TTG 4\)\. На ангиограмме/);
+ await shot(p,"RPO-2_PKA-TTG4");
  return {text:after[1]};
 });
 test("no-default-origin-when-observation-rendered-and-no-false-zero",async p=>{

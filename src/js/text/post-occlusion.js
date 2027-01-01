@@ -35,17 +35,18 @@ function rpoBgGroups(d,bg,rawOrigin){
   Object.values(d.findings).some(v=>v.some(Boolean));
  return {groups,partial};
 }
-function rpoBgStenosisText(k,name,groups){
+function rpoBgStenosisText(k,name,groups,continuation=false){
  const verb="стенозирован"+AGR(k,"","а");
  let seen=false;
- return "На ангиограмме "+name+" "+groups.map(({thirds,values})=>{
+ return (continuation?"":"На ангиограмме "+name+" ")+groups.map(({thirds,values})=>{
   const long=thirds.length>1,where=sp(thirds,k);
+  const site=continuation&&!seen?cap(where)+" "+name:where;
   const q=RNGF(values.length>1?rngE(values):values[0])+"%";
   const detail=long?" на протяжении "+verb+(values.length>1?
    " с участками стеноза до ":" с участком стеноза до ")+q:
    (seen?" – до ":" "+verb+" до ")+q;
   seen=true;
-  return where+detail;
+  return site+detail;
  }).join(", ")+".";
 }
 // sh() supplies the same physical artery identity and abbreviation state
