@@ -19,15 +19,15 @@ function rpoStenosisGroups(d,rawOrigin,unhandledOrigin,newOrigin=false){
  if(end<0||end>1)return null;
  const originValue=rpoMeasuredOrigin(rawOrigin),origin=originValue?num(originValue):null;
  const old=rpoOldObservations(d,end);
- // The same independently entered percentage at the same old-stent site
- // is one observation, not a second stenosis. A linked or differently
- // measured lesion remains its explicit separate finding.
- const distal=d.percent.map((v,i)=>i>end?rpoStenosisPercent(v):null),duplicate=distal.map((v,i)=>v!==null&&old.measured[i]===v&&!d.links[i-1]&&!d.links[i]);
- for(let i=0;i<3;i++)if(duplicate[i])distal[i]=null;
- // A boundary link can extend a measured origin, not a thrombosis-only
- // location. A recorded zero is not a stenosis and cannot bridge a group.
+ const distal=d.percent.map((v,i)=>i>end?rpoStenosisPercent(v):null);
+ // Compute factual links before deduplication. A recorded zero/invalid
+ // value cannot bridge a group, and an invalid checked connector cannot
+ // turn an identical same-site restenosis into a second observation.
  const lk=d.links.map((v,i)=>!!v&&i>=end&&(i>end||origin!==null)&&
   ![i,i+1].some(j=>j>end&&d.percent[j]!==""&&distal[j]===null));
+ // A truly linked or differently measured lesion remains separate.
+ const duplicate=distal.map((v,i)=>v!==null&&old.measured[i]===v&&!lk[i-1]&&!lk[i]);
+ for(let i=0;i<3;i++)if(duplicate[i])distal[i]=null;
  const usedLinks=new Set(),groups=[];
  for(const ix of lkG({lk})){
   const originHere=origin!==null&&ix.includes(end);
@@ -41,7 +41,7 @@ function rpoStenosisGroups(d,rawOrigin,unhandledOrigin,newOrigin=false){
  // An active, valid observation can have no renderable stenosis at all.
  // Keep its empty/partial plan distinct from no RPO; the latter alone may
  // use historical BG text, including its legacy default percentage.
- const morphology=rpoMorphology(d,end,groups,old);
+ const morphology=rpoMorphology(d,end,groups,old,duplicate);
  const partial=!!String(rawOrigin??"").trim()&&!originValue||
   d.links.some((v,i)=>v&&!usedLinks.has(i))||
   d.percent.some((v,i)=>v!==""&&distal[i]===null&&!duplicate[i])||
@@ -78,7 +78,7 @@ function rpoOldObservations(d,end){
  const k=d.anchor.artery,known=rpoKnownOld(k),entered=d.old.some(Boolean)||d.restenosis.some(Boolean),records=[],measured=[null,null,null];
  let partial=!!d.oldSingle&&!d.old.some(Boolean);
  if(!entered)return {records,partial,measured};
- if(d.oldAnchor!==known.signature)return {records,partial:true,measured};
+ if(d.oldLost||d.oldAnchor!==known.signature)return {records,partial:true,measured};
  const discovered=rpoMask(d.old,end).filter(i=>!known.mask[i]);
  for(let i=0;i<3;i++){
   const v=rpoStenosisPercent(d.restenosis[i]);
@@ -89,7 +89,7 @@ function rpoOldObservations(d,end){
   }
  }
  const genitive=rpoGenitive(k),where=ix=>sp(ix,k)+" "+genitive,rest=v=>v!==null?" с рестенозом до "+RNGF(v)+"%":"";
- const add=(ix,text)=>records.push({start:ix[0],priority:1,body:()=>text});
+ const add=(ix,text)=>records.push({start:ix[0],priority:1,thirds:ix,body:()=>text});
  const o=R(row(k)),knownMeasured=rpoMask(known.mask,end).filter(i=>measured[i]!==null);
  // Known stent existence/location has already been documented in KAG.
  // Describe only the actual newly entered assessment, never its creation.
@@ -113,7 +113,7 @@ function rpoOldObservations(d,end){
  }
  return {records,partial,measured};
 }
-function rpoMorphology(d,end,groups,old){
+function rpoMorphology(d,end,groups,old,duplicate){
  const k=d.anchor.artery,records=[...old.records];let partial=old.partial,attached=false,medinaIssue="";
  const mask=a=>{if(a?.some((v,i)=>v&&i<=end))partial=true;return rpoMask(a,end)};
  const genitive=rpoGenitive(k),gender=AGR(k,"","а"),loc=ix=>sp(ix,k),where=ix=>loc(ix)+" "+genitive;
@@ -170,6 +170,10 @@ function rpoMorphology(d,end,groups,old){
   const b=d.bif,i=/^[0-2]$/.test(b.site)?+b.site:-1,branch=!b.lost&&rpoForkOptions(k).find(v=>v.value===b.branch&&v.signature===b.signature);
   const validSite=i>end&&i<3&&(!["tr","pka"].includes(k)||i===2),code=medinaDigits({bif:true,md:!!b.code,m:b.code});
   const g=validSite&&groups.find(g=>g.thirds.includes(i)),noParent=!!code&&["tr","pka"].includes(k)&&code[0]==="0"&&code.slice(1).includes("1");
+  // An exact deduplicated local stenosis still has one factual assessment:
+  // its retained restenosis record. Attach Medina to that very record,
+  // not a resurrected generic percentage or a new implied lesion.
+  const oldRecord=validSite&&duplicate[i]&&old.records.find(r=>r.thirds.includes(i)),measuredRecord=g||oldRecord;
   // Do not infer the two bifurcation-relative main segments from P/C/D;
   // an explicit >=50% lesion at the selected site with all main bits zero
   // is nonetheless an unambiguous conflict. Preserve the actual measured
@@ -183,17 +187,20 @@ function rpoMorphology(d,end,groups,old){
    low=terminal&&code&&code[0]==="1"&&relevant!==null&&relevant<50,
    high=mainZero&&local!==null&&local>=50;
   if(low||high)medinaIssue=low?"medina-low":"medina-high";
-  if(!branch||!validSite||b.code&&(!code||code==="000")||low||high||!g&&!noParent)partial=true;
-  else if(g){
+  if(!branch||!validSite||b.code&&(!code||code==="000")||low||high||!measuredRecord&&!noParent)partial=true;
+  else if(measuredRecord){
    const bs=branch.value.split("|"),names=bs.map(q=>AN(q));let text="";
    if(k==="tr"){
     const involved=code?names.filter((_,idx)=>code[idx+1]==="1"):names;
     if(involved.length)text=involved.length===1?" с вовлечением устья "+involved[0]:" с вовлечением устьев "+j(involved);
    }else if(k==="pka")text=(code&&code.slice(1)==="00"?" в области бифуркации ПКА (":" с вовлечением бифуркации ПКА (")+j(names)+")";
    else text=code&&code[2]==="0"?" в области отхождения "+names[0]:" с вовлечением устья "+names[0];
-   if(g.thirds.length>1&&text)text+=" ("+loc([i])+")";
+   if(measuredRecord.thirds.length>1&&text)text+=" ("+loc([i])+")";
    if(code)text+=" ("+code.split("").join(",")+" по классификации Medina)";
-   if(text)suffix(g,text,1);
+   if(text){
+    if(g)suffix(g,text,1);
+    else{const body=oldRecord.body;oldRecord.body=name=>body(name)+text;attached=true}
+   }
   }else add([i],3,()=>"бифуркация "+genitive+" ("+code.split("").join(",")+" по классификации Medina)");
  }
  for(const g of groups)if(g.morphSuffix)g.suffix=g.morphSuffix.sort((a,b)=>a.order-b.order).map(x=>x.text).join("");

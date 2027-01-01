@@ -20,18 +20,23 @@ function rpoKnownOld(k){
  const r=row(k),o=r&&R0(r);if(!o?.stn)return {mask:[false,false,false],signature:""};
  return {mask:o.ss.slice(0,3),signature:JSON.stringify([k,o.ss,o.singleStent,!!o.sost,!!o.str,o.str?o.strb:null])};
 }
+function rpoForkRoute(g,k,b){
+ const a=g.arteries[b],p=g.arteries[k];
+ return a?.status==="mapped"&&a.parent===k&&a.ostium&&p?.ostium&&
+  KAGAnatomy.ostiumKey(a.ostium)===KAGAnatomy.ostiumKey(p.ostium)&&anatomyTransitionCompatible(k,b);
+}
 function rpoForkOptions(k){
  if(!["tr","pm","ov","pka"].includes(k)||k==="pka"&&leftDominance()||!anatomyDiagnosticForkCompatible(k))return [];
- const g=KAGAnatomy.live(),p=g.arteries[k];
- // The native diagnostic UI hides *recorded* daughter rows when LM/RCA
- // occludes. That is not deletion of their anatomy. Accept only the actual
- // pre-hide snapshot (never the historical OZ/hk default), or an anomaly
- // projection explicitly owning that hide. The clinician still chooses the
- // actual visualized junction and code in RPO; no child finding is inferred.
- const observedBranch=b=>vis(b)||OZ(b)&&(KAGAnatomy.hasRecords()?row(b)?.dataset.anomalyOccluded==="1":
-  (row(k)?.dataset.rpoForkBefore??"").split(",").includes(b));
- const eligible=b=>{const a=g.arteries[b];return observedBranch(b)&&a?.status==="mapped"&&a.parent===k&&
-  a.ostium&&p?.ostium&&KAGAnatomy.ostiumKey(a.ostium)===KAGAnatomy.ostiumKey(p.ostium)&&anatomyTransitionCompatible(k,b)};
+ const g=KAGAnatomy.live();
+ // The terminal parent snapshot is authoritative even when explicitly
+ // empty. A later anomaly projection can reveal the legacy hk fallback
+ // and claim ownership of a hide: that cannot add an omitted daughter.
+ // Always keep the actual current route/ostium checks below.
+ const before=row(k)?.dataset.rpoForkBefore,terminal=["tr","pka"].includes(k);
+ const observedBranch=b=>terminal?
+  before!==undefined?before.split(",").includes(b)&&(vis(b)||OZ(b)):vis(b)&&!row(b)?.hidden:
+  vis(b)||OZ(b)&&KAGAnatomy.hasRecords()&&row(b)?.dataset.anomalyOccluded==="1";
+ const eligible=b=>observedBranch(b)&&rpoForkRoute(g,k,b);
  const keys=k==="tr"?["pm","ov"]:k==="pka"?["zbv","zmzhv"]:SBK[k];
  const sets=k==="tr"||k==="pka"?(keys.every(eligible)?[keys]:[]):keys.filter(eligible).map(b=>[b]);
  return sets.map(bs=>({value:bs.join("|"),label:bs.map(BNm).join(" / "),signature:JSON.stringify(bs.map(b=>[b,g.arteries[b].path,KAGAnatomy.ostiumKey(g.arteries[b].ostium)]))}));
@@ -90,8 +95,10 @@ document.addEventListener("change",e=>{
  const r=t.closest(".row"),k=r.dataset.k,children=k==="tr"?["pm","ov"]:k==="pka"?["zbv","zmzhv"]:null;
  if(!children)return;
  if(!t.checked){delete r.dataset.rpoForkBefore;return}
- if(KAGAnatomy.hasRecords())return;
- r.dataset.rpoForkBefore=children.filter(b=>vis(b)&&!row(b).hidden).join(",");
+ // Snapshot before either the native or anomaly-driven hide; do not
+ // substitute projection ownership for what was actually visible.
+ const g=KAGAnatomy.live();
+ r.dataset.rpoForkBefore=children.filter(b=>vis(b)&&!row(b).hidden&&rpoForkRoute(g,k,b)).join(",");
 },true);
 const PostOcclusion=(()=>{
  const title="Русло за окклюзией";
@@ -106,7 +113,7 @@ const PostOcclusion=(()=>{
  const morphInput=(key,label,extra="")=>'<label class="rpo-measure">'+label+' <input class="nofl" data-rpo-morph="'+key+'" '+extra+' autocomplete="off" placeholder="—"></label>';
  const oldFields='<div class="rpo-detail" data-rpo-detail="old" hidden><b>Ранее установленный стент</b>'+pills("Локализация старого стента","old",thirds())+
   '<span class="rpo-known-note" hidden>Отмечен в КАГ</span>'+pills("Количество новых находок","old-single",[["1","Один стент"]])+
-  '<div class="rpo-restenosis-row"><span>Рестеноз, %</span>'+third.map((t,i)=>'<label>'+t+' <input class="nofl" data-rpo-restenosis="'+i+'" inputmode="decimal" maxlength="9" placeholder="—" autocomplete="off" aria-label="Рестеноз, '+thirdName[i]+' (%)"></label>').join("")+'</div><small class="rpo-old-conflict" hidden>Изменились сведения о старом стенте в КАГ. Очистите наблюдение или отмените изменение.</small></div>';
+  '<div class="rpo-restenosis-row"><span>Рестеноз, %</span>'+third.map((t,i)=>'<label>'+t+' <input class="nofl" data-rpo-restenosis="'+i+'" inputmode="decimal" maxlength="9" placeholder="—" autocomplete="off" aria-label="Рестеноз, '+thirdName[i]+' (%)"></label>').join("")+'</div><div class="rpo-old-conflict" hidden><small>Изменились сведения о старом стенте в КАГ. Прежняя оценка не перенесена.</small> <button type="button" class="sm" data-rpo-action="old-clear">Очистить сведения о стенте</button></div></div>';
  const bifFields='<div class="rpo-detail rpo-bif-field"><b>Бифуркация</b>'+pills("Бифуркационное поражение","bif",[["1","Бифуркация"]])+
   '<span class="rpo-bif-extra" hidden>'+pills("Локализация бифуркации","bif-site",thirds())+'<select class="nofl" data-rpo-branch aria-label="Ветвь бифуркации"><option value="">Ветвь</option></select>'+morphInput("medina","Medina",'inputmode="numeric" maxlength="3"')+'</span></div>';
  const segments=third.map((t,i)=>'<input class="rpo-segment nofl" data-rpo-segment="'+i+'" inputmode="decimal" placeholder="'+t+'" maxlength="9" autocomplete="off" aria-label="Стеноз, '+thirdName[i]+' (%)">'+
@@ -175,6 +182,12 @@ const PostOcclusion=(()=>{
   if(end>=0&&end<d.links.length&&!hasOrigin)d.links[end]=false;
   for(let i=0;i<end&&i<d.links.length;i++)d.links[i]=false;
   if(sameAnchor&&d.bif.active&&d.bif.branch&&!d.bif.lost&&!rpoForkOptions(d.anchor.artery).some(b=>b.value===d.bif.branch&&b.signature===d.bif.signature))d.bif.lost=true;
+  // A deleted/changed known implant is not the same occurrence when a
+  // similar record is recreated. Latch invalidation in the case draft
+  // across a return to the same signature, including an anchor conflict.
+  // Undo restores the previous serialized draft; only explicit clearing
+  // of these old-stent observations enables a new assessment.
+  if((d.old.some(Boolean)||d.restenosis.some(Boolean))&&d.oldAnchor!==rpoKnownOld(d.anchor.artery).signature)d.oldLost=true;
   if(!sameAnchor&&!spans(d))return null;
   return entered(d)?d:null;
  }
@@ -243,7 +256,7 @@ const PostOcclusion=(()=>{
    checkedAttr(e,"aria-expanded",open);
    $('[data-rpo-detail="'+e.dataset.value+'"]',section).hidden=!open;
   }
-  const k=wrap.dataset.rpoArtery,known=rpoKnownOld(k),oldConflict=!!d&&(d.old.some(Boolean)||d.restenosis.some(Boolean))&&d.oldAnchor!==known.signature;
+  const k=wrap.dataset.rpoArtery,known=rpoKnownOld(k),oldConflict=!!d&&(d.old.some(Boolean)||d.restenosis.some(Boolean))&&(d.oldLost||d.oldAnchor!==known.signature);
   $("[data-rpo-action=details][data-value=diam]",section).hidden=!ag(k)?.d;
   if(!ag(k)?.d)$('[data-rpo-detail="diam"]',section).hidden=true;
   for(const key of ["diam","tort"]){
@@ -366,6 +379,11 @@ const PostOcclusion=(()=>{
   if(!s||d&&!same(s.anchor,d.anchor))return;
   if(key==="toggle"){wrap.dataset.open=wrap.dataset.open==="1"?"0":"1";update(wrap,s,d);return}
   if(key==="details"){wrap.dataset.detail=wrap.dataset.detail===v?"":v;update(wrap,s,d);return}
+  if(key==="old-clear"){
+   if(!d||!(d.oldLost||d.oldAnchor!==rpoKnownOld(wrap.dataset.rpoArtery).signature))return;
+   d.old=emptySites();d.restenosis=emptyValues();d.oldSingle=false;d.oldAnchor=null;delete d.oldLost;
+   write(wrap,d);upd();return;
+  }
   d??=fresh(s.anchor);
   if(key==="source"&&s.bg==="-"){
    if(d.source.kind===v&&!spans(d))d.source={kind:"",position:"",ref:null};
