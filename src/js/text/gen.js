@@ -1140,7 +1140,7 @@ bgTxt=(xk,xa,system)=>{const xo=[0,1,2].filter(i=>{const o=R(row(xk));return o.o
  const site=rpoEffectiveSite(R(row(xk))),ix=site.mask.flatMap((v,i)=>v?[i]:[]);
  const loc=site.terminal?"в терминальном отделе":ix.length?spS(ix,xk):"";
  const observed=plan?rpoObservationText(xk,rpoBgNominative(xk,name),plan,xa.bg==="t"):"";
- if(plan?.contributes&&observed)rpoPreview.set(xk,plan.partial?"partial":plan.morphology?"morphology":"stenosis");
+ if(plan?.contributes&&observed)rpoPreview.set(xk,plan.medinaIssue||(plan.partial?"partial":plan.morphology?"morphology":"stenosis"));
  if(xa.bg==="t"){
   // Preserve the first clause and concise distal continuation; TTG4 is
   // never treated as a measured origin stenosis.
@@ -1298,7 +1298,7 @@ function rpoApply(){
    const obs=dilationObservations.get(p.slot.cell)||new Map(),app=p.slot.app;
    obs.set(app,[...(obs.get(app)||[]),observed]);dilationObservations.set(p.slot.cell,obs);
   }else patch(p.slot.cell,t[i]+" "+(source==="micro"?rpoMicrocatheterText+" ":"")+observed);
-  rpoPreview.set(k,plan.partial?"partial":plan.morphology?"morphology":"stenosis");
+  rpoPreview.set(k,plan.medinaIssue||(plan.partial?"partial":plan.morphology?"morphology":"stenosis"));
  }
  for(const [cell,obs] of dilationObservations)patch(cell,rpoPreText(rpoPrePackets.get(cell),obs));
 }

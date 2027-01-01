@@ -48,7 +48,7 @@ function rpoStenosisGroups(d,rawOrigin,unhandledOrigin,newOrigin=false){
   !!d.multiple&&!groups.some(g=>g.multiple)||unhandledOrigin||morphology.partial;
  // Distinguish the existing measured BG origin from added observations.
  const contributes=distal.some(v=>v!==null)||usedLinks.size>0||newOrigin&&origin!==null||morphology.contributes;
- return {groups,partial,contributes,morphology:morphology.contributes,records:morphology.records};
+ return {groups,partial,contributes,morphology:morphology.contributes,records:morphology.records,medinaIssue:morphology.medinaIssue};
 }
 function rpoBgStenosisText(k,name,groups,continuation=false){
  if(!groups.length)return "";
@@ -114,7 +114,7 @@ function rpoOldObservations(d,end){
  return {records,partial,measured};
 }
 function rpoMorphology(d,end,groups,old){
- const k=d.anchor.artery,records=[...old.records];let partial=old.partial,attached=false;
+ const k=d.anchor.artery,records=[...old.records];let partial=old.partial,attached=false,medinaIssue="";
  const mask=a=>{if(a?.some((v,i)=>v&&i<=end))partial=true;return rpoMask(a,end)};
  const genitive=rpoGenitive(k),gender=AGR(k,"","а"),loc=ix=>sp(ix,k),where=ix=>loc(ix)+" "+genitive;
  const add=(ix,priority,body)=>{if(ix.length)records.push({start:ix[0],priority,body})};
@@ -174,8 +174,16 @@ function rpoMorphology(d,end,groups,old){
   // an explicit >=50% lesion at the selected site with all main bits zero
   // is nonetheless an unambiguous conflict. Preserve the actual measured
   // stenosis and leave the incompatible code pending.
-  const local=rpoStenosisPercent(d.percent[i]),mainZero=code&&(["tr","pka"].includes(k)?code[0]==="0":code.slice(0,2)==="00");
-  if(!branch||!validSite||b.code&&(!code||code==="000")||mainZero&&local!==null&&local>=50||!g&&!noParent)partial=true;
+  const terminal=["tr","pka"].includes(k),local=rpoStenosisPercent(d.percent[i]),mainZero=code&&(terminal?code[0]==="0":code.slice(0,2)==="00");
+  // Only for the actual terminal LM/RCA main site: a recorded local <50%
+  // (or a linked measured group with no local reading and all values <50%)
+  // cannot support first bit 1. Keep the measured stenosis, not the code.
+  // LAD/LCx bifurcation-relative bits are NOT mapped onto arbitrary thirds.
+  const relevant=local!==null?local:g?Math.max(...g.values):null,
+   low=terminal&&code&&code[0]==="1"&&relevant!==null&&relevant<50,
+   high=mainZero&&local!==null&&local>=50;
+  if(low||high)medinaIssue=low?"medina-low":"medina-high";
+  if(!branch||!validSite||b.code&&(!code||code==="000")||low||high||!g&&!noParent)partial=true;
   else if(g){
    const bs=branch.value.split("|"),names=bs.map(q=>AN(q));let text="";
    if(k==="tr"){
@@ -189,7 +197,7 @@ function rpoMorphology(d,end,groups,old){
   }else add([i],3,()=>"бифуркация "+genitive+" ("+code.split("").join(",")+" по классификации Medina)");
  }
  for(const g of groups)if(g.morphSuffix)g.suffix=g.morphSuffix.sort((a,b)=>a.order-b.order).map(x=>x.text).join("");
- return {records,partial,contributes:attached||records.length>0};
+ return {records,partial,contributes:attached||records.length>0,medinaIssue};
 }
 // Preserve all exact historical numeric-only sentences. When morphology
 // intervenes, order actual observations anatomically and keep a single
