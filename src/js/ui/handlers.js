@@ -156,6 +156,7 @@ function copyOutput(button,trusted){
 function clearPci(){
  window.BFCHX?.();Disclosure.settle();
  snap();
+ PostOcclusion.clear();
  // Undo restores PCI. Only clipboard attempts still pending are invalidated.
  copyRequests.delete("o5");
  $("#evpop")?.remove();

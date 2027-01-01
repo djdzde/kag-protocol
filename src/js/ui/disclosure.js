@@ -36,6 +36,7 @@ const Disclosure=(()=>{
  }
  function rawScope(t){
   if(!t?.closest||t.closest("#bfch,[data-del],[data-delbf]"))return null;
+  if(t.closest(".rpo-toggle"))return {el:t.closest(".srow")};
   if(t.closest(".bifb .bpre2-add,.bifb .bpre2-remove"))return {el:t.closest(".bpre")?.querySelector(".bpre2-reveal")};
   if(t.closest(".bifb .kiss-add,.bifb .kiss-remove"))return {el:t.closest(".kc")?.querySelector(".kiss-reveal"),kissInter:true};
   if(t.closest("[data-add],.gdel,#dom,.lm-separate,.cabg")||

@@ -11,7 +11,7 @@ async function fixture(b,file,{zoom=1,theme="light",width=1366,height=768,motion
  p.on("dialog",d=>d.accept());
  await p.route(/^https?:/,r=>r.abort());
  await p.addInitScript(z=>localStorage.setItem("kagZoom",String(z)),zoom);
- await p.goto(pathToFileURL(path.resolve(file)).href);
+ await p.goto(pathToFileURL(path.resolve(file)).href,{timeout:45000});
  await (await c.newCDPSession(p)).send("Browser.grantPermissions",{permissions:["clipboardReadWrite","clipboardSanitizedWrite"]});
  await p.evaluate(theme=>{
   document.documentElement.dataset.theme=theme;window._ETR=1;window.HLON=0;

@@ -9,9 +9,9 @@ const ClinicalExport=(()=>{
   // Only for the new clinical pathway: include physical ownership, actual
   // route/role, selected overlap and the inputs which determine stage order.
   const route=post.length?$$("main .srow:not(.hid) .ent,main .srow:not(.hid) .bifb,#evts .evt").map(e=>[e.dataset.seq,e.closest(".srow")?.dataset.k,e.dataset.bfPickRole||"",e.dataset.bfSideConfirmed||"",...$$("input,select",e).map(f=>f.type==="checkbox"?f.checked:f.value)]):[];
-  return JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent"),GpTimiInputs().map(x=>[x.id,x.grade]),post,route])};
+  return JSON.stringify([KAGAnatomy.snapshot(),KAGAnatomy.catheterized(),pendingActualOstium(),diagnosisMode(),on("stent"),GpTimiInputs().map(x=>[x.id,x.grade]),post,route,PostOcclusion.pending()?PostOcclusion.snapshot():null])};
  const anatomyGuarded=()=>KAGAnatomy.hasRecords()||pendingActualOstium();
- const guarded=()=>anatomyGuarded()||GpTimiInputs().length>0||bifPostPending().length>0;
+ const guarded=()=>anatomyGuarded()||GpTimiInputs().length>0||bifPostPending().length>0||PostOcclusion.pending();
  let proof=null,staged=null,generation=0,signature=null,legacy={occ:[],pciOnly:false,combined:false};
  function start(){staged=null;proof=null}
  function stage(data,occ,pciOnly,combined){
@@ -46,6 +46,7 @@ const ClinicalExport=(()=>{
  function reason(id,{native=false}={}){
   if(!ids.includes(id))return unverified;
   const f=field(id),isDiag=diagnostic(id),mode=diagnosisMode(),combined=id==="o2"&&mode==="combined",postRows=bifPostPending(),postActive=postRows.length>0,postReference=postActive&&(!isDiag||mode!=="separate"||proof?.pciReferences?.includes(id)),protect=anatomyGuarded()||postReference;
+  if(PostOcclusion.pending()&&(!isDiag||mode!=="separate"))return PostOcclusion.notice;
   const needsReview=!!f?.dataset.anomalyManual&&f.classList.contains("manual-text-conflict");
   const pendingGp=GpTimiInputs().length&&(!proof||proof.scope!==scope()||!proof.gpPending||proof.gpPending.length);
   if(pendingGp&&(!isDiag||mode!=="separate"||proof?.pciReferences.includes(id)))return GP_TIMI_NOTICE;

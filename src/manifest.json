@@ -4,6 +4,7 @@
   "html/head.html",
   "css/fonts.css",
   "css/main.css",
+  "css/post-occlusion.css",
   "css/tour.css",
   "css/season-winter.css",
   {
@@ -28,6 +29,7 @@
   "js/kag/anatomy.js",
   "js/kag/anomaly-topology.js",
   "js/kag/anomaly-text.js",
+  "js/kag/post-occlusion.js",
   "js/kag/anomaly-export.js",
   "js/kag/anomaly-ui.js",
   "js/kag/access.js",
