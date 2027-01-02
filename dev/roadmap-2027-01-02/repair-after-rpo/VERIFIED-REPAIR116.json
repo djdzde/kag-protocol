@@ -1,0 +1,1199 @@
+{
+  "baseSHA256": "410e7cba80b4d6af3649c42f785ccdbda1ec481dcfa61b2ca7e1d98c271b0005",
+  "baseBytes": 2427980,
+  "candidateSHA256": "c95dda96fa199e21a3fa05425af1f9ead0e876d13bd9b50f105865e969fc5f5e",
+  "candidateBytes": 2431648,
+  "baselineOracleSHA256": "79a991c07d45258eeef1df2cd24f35b82890cbe9583d9899bd6c8253ea63ec74",
+  "groups": 116,
+  "exactCompleteFieldValues": 696,
+  "totalCompleteFieldValues": 696,
+  "deltas": [],
+  "allHiddenCountersZero": true,
+  "js": 0,
+  "http": 0,
+  "rawSuites": {
+    "shard-00-30": {
+      "sha256": "0d863f3dadf88bc04bfe8c98b8547b87bf3ee012b822a1000722408a8e10374f",
+      "bytes": 395716,
+      "count": 30
+    },
+    "shard-30-60": {
+      "sha256": "99a75de07c74f4c0219399598c3374959dcde094ee6e1215fa153bada54959be",
+      "bytes": 401463,
+      "count": 30
+    },
+    "shard-60-90": {
+      "sha256": "0cb289812019a5170baa5d208cfd3e6bd7aaf8e717887aeae722835b304ce62d",
+      "bytes": 401194,
+      "count": 30
+    },
+    "shard-90-116": {
+      "sha256": "b8827a8387bb1ad89b0d0c5492876beacc7f73e78d5cc5f7f21f8182b0bfcf65",
+      "bytes": 355073,
+      "count": 26
+    }
+  },
+  "cases": [
+    {
+      "index": 0,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": false,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 1,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": false,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 2,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": false,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 3,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": false,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 4,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": false,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 5,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": false,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 6,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": false,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 7,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": false,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 8,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": true,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 9,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": true,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 10,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": true,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 11,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": true,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 12,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": true,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 13,
+      "case": {
+        "k": "ov",
+        "side": "vtk",
+        "inv": true,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 14,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": false,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 15,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": false,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 16,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": false,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 17,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": false,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 18,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": false,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 19,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": false,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 20,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": false,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 21,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": false,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 22,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": true,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 23,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": true,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 24,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": true,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 25,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": true,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 26,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": true,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 27,
+      "case": {
+        "k": "ov",
+        "side": "vtk2",
+        "inv": true,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 28,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": false,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 29,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": false,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 30,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": false,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 31,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": false,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 32,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": false,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 33,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": false,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 34,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": false,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 35,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": false,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 36,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": true,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 37,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": true,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 38,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": true,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 39,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": true,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 40,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": true,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 41,
+      "case": {
+        "k": "ov",
+        "side": "vtk3",
+        "inv": true,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 42,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": false,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 43,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": false,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 44,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": false,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 45,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": false,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 46,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": false,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 47,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": false,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 48,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": false,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 49,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": false,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 50,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": true,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 51,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": true,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 52,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": true,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 53,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": true,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 54,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": true,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 55,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": true,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 56,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": true,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 57,
+      "case": {
+        "k": "pka",
+        "side": "zbv",
+        "inv": true,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 58,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": false,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 59,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": false,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 60,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": false,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 61,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": false,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 62,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": false,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 63,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": false,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 64,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": false,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 65,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": false,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 66,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": true,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 67,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": true,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 68,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": true,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 69,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": true,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 70,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": true,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 71,
+      "case": {
+        "k": "pm",
+        "side": "dv",
+        "inv": true,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 72,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": false,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 73,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": false,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 74,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": false,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 75,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": false,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 76,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": false,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 77,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": false,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 78,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": false,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 79,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": false,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 80,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": true,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 81,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": true,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 82,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": true,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 83,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": true,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 84,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": true,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 85,
+      "case": {
+        "k": "pm",
+        "side": "dv2",
+        "inv": true,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 86,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": false,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 87,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": false,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 88,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": false,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 89,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": false,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 90,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": false,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 91,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": false,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 92,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": false,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 93,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": false,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 94,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": true,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 95,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": true,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 96,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": true,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 97,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": true,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 98,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": true,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 99,
+      "case": {
+        "k": "pm",
+        "side": "dv3",
+        "inv": true,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 100,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": false,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 101,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": false,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 102,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": false,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 103,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": false,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 104,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": false,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 105,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": false,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 106,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": false,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 107,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": false,
+        "tech": "cul"
+      },
+      "fields": 6
+    },
+    {
+      "index": 108,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": true,
+        "tech": "prov"
+      },
+      "fields": 6
+    },
+    {
+      "index": 109,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": true,
+        "tech": "T"
+      },
+      "fields": 6
+    },
+    {
+      "index": 110,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": true,
+        "tech": "rT"
+      },
+      "fields": 6
+    },
+    {
+      "index": 111,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": true,
+        "tech": "tt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 112,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": true,
+        "tech": "rtt"
+      },
+      "fields": 6
+    },
+    {
+      "index": 113,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": true,
+        "tech": "crush"
+      },
+      "fields": 6
+    },
+    {
+      "index": 114,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": true,
+        "tech": "dk"
+      },
+      "fields": 6
+    },
+    {
+      "index": 115,
+      "case": {
+        "k": "tr",
+        "side": "ov",
+        "inv": true,
+        "tech": "cul"
+      },
+      "fields": 6
+    }
+  ],
+  "harnessSHA256": "b2352604fe76bd12322325f00e690b3319e016f074ca580e03d85898800654be"
+}

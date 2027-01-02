@@ -1,0 +1,271 @@
+{
+  "product": "726686348f2c5ba9e5d5b2772cf17fa6382ca133",
+  "sourceTree": "fecc589b62542ebb0bcdf410f66e3eb45fe3ba69",
+  "codeParent": "540e772565186861d1f91c392f99ee657859aba1",
+  "candidateSHA256": "c95dda96fa199e21a3fa05425af1f9ead0e876d13bd9b50f105865e969fc5f5e",
+  "candidateBytes": 2431648,
+  "baselineSHA256": "410e7cba80b4d6af3649c42f785ccdbda1ec481dcfa61b2ca7e1d98c271b0005",
+  "baselineBytes": 2427980,
+  "sourceFilesChanged": 6,
+  "sourceAddedLines": 57,
+  "sourceDeletedLines": 17,
+  "remoteRebuildAndLibraryRoundtripExact": true,
+  "previousRefsUnchanged": 63,
+  "legacy116": {
+    "groups": 116,
+    "fieldsExact": 696,
+    "unexpectedDeltas": 0,
+    "hiddenJsHttpErrors": 0,
+    "manifestSHA256": "bc98ef6f834f94ba3d46f9450b5f55e5bc329caba2a9a25418c4cd2bb7c0caa8",
+    "rawSuites": {
+      "shard-00-30": {
+        "sha256": "0d863f3dadf88bc04bfe8c98b8547b87bf3ee012b822a1000722408a8e10374f",
+        "bytes": 395716,
+        "count": 30
+      },
+      "shard-30-60": {
+        "sha256": "99a75de07c74f4c0219399598c3374959dcde094ee6e1215fa153bada54959be",
+        "bytes": 401463,
+        "count": 30
+      },
+      "shard-60-90": {
+        "sha256": "0cb289812019a5170baa5d208cfd3e6bd7aaf8e717887aeae722835b304ce62d",
+        "bytes": 401194,
+        "count": 30
+      },
+      "shard-90-116": {
+        "sha256": "b8827a8387bb1ad89b0d0c5492876beacc7f73e78d5cc5f7f21f8182b0bfcf65",
+        "bytes": 355073,
+        "count": 26
+      }
+    }
+  },
+  "anomalyTIMI": {
+    "states": 480,
+    "additionalClinicalGroups": 14,
+    "totalFullFields": 2964,
+    "otherFullFieldsExact": 2470,
+    "approvedKAGNormalLineInsertions": 494,
+    "unexpectedDeltas": 0,
+    "allControlsGuardTimelineExact": true,
+    "hiddenJsHttpErrors": 0,
+    "manifestSHA256": "5dd2109dabbbb7100ee14b11e1989967f723c58ea54e4e15a809dda3e413fe6b",
+    "matrixRawSHA256": {
+      "LAD-DV-matrix.json": "b041786976349fd5859a3828501910cade02da096ccf3649f41030ef4aecd990",
+      "LCx-VTK-matrix.json": "67810a2263375ba3585c114568cd42ddea5b2275e2c07e3c9c0d026a4da68e71",
+      "RCA-ZBV-matrix.json": "ae3a8bdf8ff564d79a8d2d0224b032cd1200f87392593246926bca137b258161"
+    }
+  },
+  "targeted": {
+    "P1": {
+      "isolatedGroups": 16,
+      "exactFinalGroups": 6,
+      "exactFinalAllSixEqualIsolated": 36,
+      "userProximalRCAAnomalyNormalLines": 8,
+      "actualCopyCutUndo": true,
+      "exactFinalBaselineFieldsExact": 29,
+      "exactFinalApprovedAdditions": 7,
+      "exactFinalRawResultSHA256": "6261382f994cb771559b6621b3db6566d27dfb555c5aa7e7e90c21160b090156"
+    },
+    "P2": {
+      "isolatedGroups": 9,
+      "supplementGroups": 4,
+      "exactFinalGroups": 2,
+      "actualCopyCutUndo": true
+    },
+    "P3": {
+      "exactFinalLifecycleGroups": 4,
+      "bothPostBKValidZeroHidden": true,
+      "invalidCopyCutBlockedAll": true,
+      "undoSixExactAll": true
+    },
+    "P4": {
+      "isolatedRepairGroups": 8,
+      "exactFinalGroups": 3,
+      "sameThirdValidPreserved": true,
+      "incompatibleChoiceSuspended": true,
+      "noSilentOppositeSwitch": true,
+      "actualCopyCutUndoReset": true,
+      "visualScreensInspected": 2
+    },
+    "P5": {
+      "isolatedFixtureGroups": 42,
+      "isolatedNativeGroups": 2,
+      "exactFinalGroups": 6,
+      "isolatedFullFieldsExact": 213,
+      "isolatedApprovedO1Deltas": 39,
+      "actualCopyCutUndo": true
+    }
+  },
+  "limitations": [
+    "Independent Astra clinical review outstanding",
+    "Owner Windows/EMIAS and real patient use not verified",
+    "No public release or integration of RPO8 authorized",
+    "RPO D-only source predicate remains separate"
+  ],
+  "status": "internal tests complete; independent Astra review and owner verification pending; not production-ready",
+  "artifacts": {
+    "base": "540e772565186861d1f91c392f99ee657859aba1",
+    "baseSha": "410e7cba80b4d6af3649c42f785ccdbda1ec481dcfa61b2ca7e1d98c271b0005",
+    "P5": {
+      "localCommit": "43b102cff8b2c0879e0875610b442d5ddc9a5abe",
+      "library": "libfile_5ca9accedcd88191a0479882e594046a",
+      "sha": "d2d50d723012d7b92cb837b3b03a9b1cb154237294eab873e238e265ddb2a405",
+      "bytes": 14113,
+      "groups": 44,
+      "fieldDiff": [
+        39,
+        213
+      ],
+      "exact": true
+    },
+    "P1": {
+      "localCommit": "9d44ff68654478c2e82b668ac58e2ffa894be49b",
+      "qaCommit": "acf25874263d89c23eb70ef5398928b9abff874f",
+      "library": "libfile_0ac23e66fb9081919fa1988decd18fc6",
+      "sha": "de7e3c68a7f717d895b637843f957dc4f95df148f70071911134a97cf5a1835e",
+      "bytes": 1037881,
+      "groups": 16,
+      "changed": 15,
+      "unchanged": 81,
+      "exact": true
+    },
+    "P2": {
+      "localCommit": "db370c3eb056c31683b74e94648ffdb78f2e2baa",
+      "library": "libfile_e0aece33e22c8191bd8422fde80f0d49",
+      "sha": "abb700b930fbdd2d2b408a33b2cadb0ad6271c8d84b57a9a62add272c8b05fbd",
+      "bytes": 9351,
+      "groups": 9,
+      "exact": true
+    },
+    "final": {
+      "productLocal": "42b1802afa5dfe3370afb5899eb3d3fc5ddfe8fa",
+      "sha": "c95dda96fa199e21a3fa05425af1f9ead0e876d13bd9b50f105865e969fc5f5e",
+      "bytes": 2431648,
+      "library": "libfile_ee0c3ef178508191b937301099af4e20",
+      "exactRoundtrip": true,
+      "productRemote": "726686348f2c5ba9e5d5b2772cf17fa6382ca133",
+      "checkpointRemote": "48193da6ab71cc36c7ae03530c40f6aaae7b36b7",
+      "remoteRebuildExact": true,
+      "priorRefsUnchanged": 63
+    },
+    "P4": {
+      "library": "libfile_906a8dbbdc2081919f75b887bd00196a",
+      "sha": "1aa7ab1583c0424884828f42422b77495ae3923bb284e4a533536a3cc021328a",
+      "bytes": 20765,
+      "groups": 8,
+      "exact": true,
+      "candidateSha": "9bf4b3896754733739391c2cf592facfe22521dc544fee8665040a1a0404b3ff"
+    },
+    "P4final": {
+      "library": "libfile_b3a453f8cd848191bae61e1148ad1378",
+      "sha": "59bdae1f202b1ceafbfff283ad13c20e54d67c63033e0de03ae9c6687e8efb5d",
+      "bytes": 39797,
+      "groups": 3,
+      "exact": true
+    },
+    "P5final": {
+      "library": "libfile_7c45636ba96c81919e0f6d6a12e602da",
+      "sha": "0ad8687d0771074b52aaf3b9487e4da9f8024c08bfc46dcbbd94d37b5beeeaf7",
+      "bytes": 7813,
+      "groups": 6,
+      "exact": true
+    },
+    "P2supp": {
+      "library": "libfile_f8b3edc119e88191b918004ff744a23c",
+      "sha": "7e9402d84021f0590524ac63987728850c2c52696a765eecd3629334c2e30e24",
+      "bytes": 15114,
+      "groups": 4,
+      "exact": true
+    },
+    "P2final": {
+      "library": "libfile_6ab64477c13c8191acc6bf5dc8f490fc",
+      "sha": "d5d5142ca1f7d67ce85edd15a9eeef69850755506f99efb4d79ca6d857d4c590",
+      "bytes": 7923,
+      "groups": 2,
+      "exact": true
+    },
+    "P3primary": {
+      "library": "libfile_30e48ef2b01081919fc4f3b449cfad27",
+      "sha": "a5e6dad35aa3d1e8ef46c6076e9a8336bd5374050ae0e20f9bf50de30b21bdf2",
+      "bytes": 16360,
+      "groups": 1,
+      "exact": true
+    },
+    "baseline116": {
+      "library": "libfile_a066e1c17adc8191abc14b22b0f49e4e",
+      "sha": "f87c044d4a46c0e56c27f32c0f8aa4c298d9ffe51a874a94c3d5ddbedd7459a9",
+      "bytes": 65421,
+      "exact": true,
+      "referenceOnly": true,
+      "supersededBy": "legacy116"
+    },
+    "baseline480": {
+      "library": "libfile_8ef497d358b481918235fd8ee851992c",
+      "sha": "4976c09f92b3d5e46b89037802ca96f7d961c1a03c2edd50a1d3b041da9f5995",
+      "bytes": 461708,
+      "exact": true,
+      "referenceOnly": true,
+      "supersededBy": "anomaly480"
+    },
+    "P3full": {
+      "library": "libfile_e7943a4d42dc8191836e82cf050a20ed",
+      "sha": "c9b44e05aa1659a1994284641c2206b395e8a86f7214d126e39c58005e7b6a97",
+      "bytes": 25980,
+      "groups": 4,
+      "exact": true
+    },
+    "P1RCAcheckpoint": {
+      "library": "libfile_66cb5e083530819181c2c831aa2be624",
+      "sha": "c5740a984d6ccb05b5dc50b1ef65644cde63893c166a2c96d6792a9062502c93",
+      "bytes": 166208,
+      "states": 160,
+      "exact": true,
+      "partialSuite": true,
+      "supersededBy": "anomaly480"
+    },
+    "P1LCxcheckpoint": {
+      "library": "libfile_239ec2f14a54819191caf9c60b2d4126",
+      "sha": "62697ef9acfc5f09df521b0eb59f8ea768a696d081b1c5e38da349b9077dd2db",
+      "bytes": 162926,
+      "states": 160,
+      "exact": true,
+      "partialSuite": true,
+      "supersededBy": "anomaly480"
+    },
+    "legacy116": {
+      "library": "libfile_008d248a4ed081918f98ba948e5b4c9d",
+      "sha": "c1ae45cda61264a774dd4205982d96ff4a079f2ec5e0282f0f46c079065a8c2e",
+      "bytes": 112099,
+      "groups": 116,
+      "fields": 696,
+      "exact": true,
+      "includesBaselineReference": true
+    },
+    "anomaly480": {
+      "library": "libfile_6258046d25a48191b023ff0700c6ae86",
+      "sha": "49383bf39cb7e913340d154333736a18d7bf5439d7848e75e6eb11080a209dbb",
+      "bytes": 584238,
+      "states": 480,
+      "additionalGroups": 14,
+      "finalTargetGroups": 6,
+      "exact": true,
+      "includesBaselineRaw17": true
+    }
+  },
+  "finalQA": {
+    "libraryFileId": "libfile_6127c503b60c819192da46fa2e6c4fa4",
+    "sha256": "f8bbaa7692f5be76de2413837372f3cea98d26f712e4b6de14cb47f58d49408b",
+    "bytes": 1894279,
+    "exactRoundtrip": true,
+    "independentPackages": 12,
+    "crcAndInventoryEntries": 29
+  },
+  "html": {
+    "libraryFileId": "libfile_ee0c3ef178508191b937301099af4e20",
+    "sha256": "c95dda96fa199e21a3fa05425af1f9ead0e876d13bd9b50f105865e969fc5f5e",
+    "bytes": 2431648,
+    "exactRoundtrip": true
+  },
+  "sourcePatchSHA256": "9d493e41b4bc4b74a8b48f10e42580f2fdac8c8f93b5817dce6dc64bad05ba3c"
+}
