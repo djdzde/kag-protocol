@@ -430,7 +430,7 @@ function bifPostRoute(e,b){
  if(!wizardStentSize($(".ez",e).value)||unresolvedRcaTransition(e)||!arteryAvailable(k))return "";
  if(b){
   if(quickPendingMember(e)||!anatomyForkCompatible(b.dataset.src,$(".bm",b).value,$(".bs2",b).value))return "";
-  const role=e.dataset.bfPickRole,roles=["main","side"].filter(r=>bfPickInfo(b,r,e).exact);
+  const role=e.dataset.bfPickRole,roles=["main","side"].filter(r=>bfPickInfo(b,r,e,false).exact);
   if(role?!roles.includes(role):roles.length!==1)return "";
  }
  const transition=$(k==="tr"?".tr1":".etx",e)?.checked;

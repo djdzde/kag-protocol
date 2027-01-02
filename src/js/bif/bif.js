@@ -304,7 +304,9 @@ function bfPhysicalRouteName(e){
  if(unresolvedRcaTransition(e))return label(k,start)+" · переход требует уточнения";
  return toggle?.checked&&target&&ag(target)?label(k,start)+" → "+label(target,dest):label(k,start);
 }
-function bfPickInfo(b,role,e){
+// Model-side validation needs only the already-selected route; assigning a new
+// route is a UI operation and depends on SELECT options not stored in MODEL().
+function bfPickInfo(b,role,e,withCanSet=true){
  const bm=$(".bm",b).value,side=$(".bs2",b).value,route=TRM(bm);
  const rowKey=e.closest(".srow").dataset.k;
  const target=role==="main"?(route?TRK(bm):bm):side;
@@ -315,7 +317,7 @@ function bfPickInfo(b,role,e){
  const compatible=anatomyForkCompatible(b.dataset.src,bm,side);
  const routeOk=rowKey===destination||anatomyTransitionCompatible(rowKey,destination);
  const exact=compatible&&routeOk&&destination===target&&(role!=="main"||!route||rowKey===host)&&(!bfOrdinarySideCross(b,e,role)||["T","cul"].includes($(".bt",b).value));
- const canSet=compatible&&anatomyTransitionCompatible(host,target)&&role==="main"&&route&&rowKey===host&&destination===rowKey&&toggle&&
+ const canSet=withCanSet&&compatible&&anatomyTransitionCompatible(host,target)&&role==="main"&&route&&rowKey===host&&destination===rowKey&&toggle&&
   [...branch.options].some(option=>option.value===target);
  return {exact,canSet,toggle,branch,target};
 }

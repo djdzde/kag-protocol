@@ -139,8 +139,13 @@ if(o.ane){const ix=[0,1,2].filter(i=>o.asg&&o.asg[i]),les=[0,1,2].filter(i=>o.v[
 if(o.ect){const ix=o.etp?[0,1,2].filter(i=>o.esg&&o.esg[i]):[0,1,2];r.push((loc(ix)+` эктазирован${AGR(k,"","а")}${mm(o.edm)}`).trim());DLE.push({k,d:!o.etp,zc:o.ezc})}
 return r.join(", ")};
 const separate=separateOstia(),treatedLowTimi=new Map();let anomalyObservedNonstenotic=false,shortLmOnly=false;
+// A supported, mapped anomaly changes anatomy, not the ordinary default
+// assessment of its visible and resolved arteries. A rare/descriptive
+// topology or an unresolved access cannot establish that assessment.
+const confirmedAnomalyVessel=k=>anomalyGraph?.ok&&!diagnosticOnly&&anomalyGraph.arteries[k]?.status==="mapped"&&!!anomalyGraph.arteries[k]?.ostium;
+const completeAnomalyAssessment=anomalyLines.length&&!diagnosticOnly&&A.some(a=>vis(a.k)&&confirmedAnomalyVessel(a.k))&&A.every(a=>!vis(a.k)||anomalyGraph.arteries[a.k]?.status==="not-applicable"||anomalyGraph.arteries[a.k]?.status==="unresolved"&&(a.k==="tr"||a.k==="ima")||confirmedAnomalyVessel(a.k));
 A.forEach(a=>{if(!vis(a.k)||anomalyGraph?.arteries?.[a.k]?.status==="unresolved")return;const x=art(a,row(a.k)),o=x.o,dl_=dlT(a.k,o);
-if(anomalyLines.length&&x.descriptiveOnly)anomalyObservedNonstenotic=true;
+if(anomalyLines.length&&(x.descriptiveOnly||confirmedAnomalyVessel(a.k)&&x.noStenosis))anomalyObservedNonstenotic=true;
 if(oks&&on("stent")&&o.timi&&["0","I","II"].includes(o.tm)&&E.some(e=>covK(e,a.k))){
  treatedLowTimi.set(a.k,"кровоток TIMI "+o.tm);
 }if(occNeedsSite(o))occDraft.push(BNm(a.k));for(const d of x.drafts)findingDraft.push(BNm(a.k)+": "+d.text);
@@ -160,7 +165,7 @@ if(a.k==="pka"){
 if(!x.noStenosis&&!x.items.length&&!dl_)findingDraft.push(BNm(a.k)+": характер поражения не уточнён");T[a.k]=x.items.length?x.items.join(", ")+(dl_?", "+dl_:"")+".":(dl_?dl_+(x.noStenosis?", стенотического поражения не выявлено.":"."):x.noStenosis?"стенотического поражения не выявлено.":"характер поражения не уточнён.");if(x.descriptiveOnly&&x.items.length&&!/стенотического поражения не выявлено/i.test(T[a.k]))T[a.k]+=o.unev?" Гемодинамически значимого стенотического поражения не выявлено.":" Стенотического поражения не выявлено.";if(x.medinaNote)T[a.k]+=" "+x.medinaNote;for(const item of o.fistulas||[]){T[a.k]+=" "+fistulaWording(a.k,item);if(item.conclusion)FIST.push(fistulaConclusion(a.k,item))}if(x.torPrefix)T[a.k]=x.torPrefix+", "+T[a.k];if(x.o.fst){const mk=PAR[a.k]||"tr";T[a.k]=`отходит от ранее стентированного ${mk=="tr"?"ствола ЛКА":"участка "+sh(mk)}, `+T[a.k].charAt(0).toLowerCase()+T[a.k].slice(1)}
 // Keep entered findings, but never turn an otherwise empty vessel into a
 // normal result merely because the anomaly stage is being previewed.
-if(anomalyLines.length&&x.noStenosis&&!x.descriptiveOnly&&!$(".nrm",row(a.k))?.checked&&!x.items.length&&!dl_&&!x.medinaNote&&!(o.fistulas||[]).length&&!o.tor&&!o.fst){
+if(anomalyLines.length&&!confirmedAnomalyVessel(a.k)&&x.noStenosis&&!x.descriptiveOnly&&!$(".nrm",row(a.k))?.checked&&!x.items.length&&!dl_&&!x.medinaNote&&!(o.fistulas||[]).length&&!o.tor&&!o.fst){
  if(a.k==="tr"&&$(".lm-short:checked")){shortLmOnly=true;T.tr="короткий."}
  else delete T[a.k];
 }
@@ -228,7 +233,7 @@ const ph=physSummary(gk,o,localStenoses.length?localThirds:[]);if(ph){if(localSt
 if(b.length){if(Q)iss.push(cap(gNm(g.k,0,1))+" – "+b.map(x=>x.replace(" "+nm,"")).join(", "));else iss.push(...b)}else if(!unlocalized&&!morphology&&!o.gstr)okL.push(gNm(g.k,0,1))});
 if(iss.length)GS+=" "+cap(iss.join(", "))+".";if(morph.length)GS+=" "+morph.join(" ");if(okL.length)GS+=" "+(okL.length==GR.length?(GR.length>1?"Шунты проходимы.":"Шунт проходим."):`${cap(j(okL))} ${PLF(okL.length,"проходим","проходимы")}.`)}
 const anomalyConclusionPrefix=C[0]?C[0]+"\n":"";
-C[0]=anomalyConclusionPrefix+(anomalyLines.length?anomalyLines.map(x=>x.conclusion).join("\n")+"\n":"")+(GS?GS+" ":"")+(CI.length?cap(CI.join(", "))+".":occDraft.length||findingDraft.length||anomalyLines.length&&(diagnosticOnly||!anomalyObservedNonstenotic)?"":(CI.dzh?"Гемодинамически значимого стенотического поражения не выявлено":"Стенотического поражения коронарных артерий не выявлено")+".")+(occDraft.length?(CI.length?" ":"")+occDraft.map(n=>n+": "+OCC_DRAFT+".").join(" "):"")+(findingDraft.length?(CI.length||occDraft.length?" ":"")+findingDraft.map(t=>t+".").join(" "):"")+(()=>{const nm=k=>k=="tr"?"ствола ЛКА":BNm(k),R_=[...FIST];const wo=DLA.filter(x=>!x.th).map(x=>nm(x.k)),wt=DLA.filter(x=>x.th).map(x=>nm(x.k)),pa=[];if(wo.length)pa.push("аневризма "+j(wo));if(wt.length)pa.push("аневризма "+j(wt)+" с пристеночным тромбом");if(pa.length)R_.push(cap(pa.join(", "))+".");
+C[0]=anomalyConclusionPrefix+(anomalyLines.length?anomalyLines.map(x=>x.conclusion).join("\n")+"\n":"")+(GS?GS+" ":"")+(CI.length?cap(CI.join(", "))+".":occDraft.length||findingDraft.length||anomalyLines.length&&(!completeAnomalyAssessment||!anomalyObservedNonstenotic)?"":(CI.dzh?"Гемодинамически значимого стенотического поражения не выявлено":"Стенотического поражения коронарных артерий не выявлено")+".")+(occDraft.length?(CI.length?" ":"")+occDraft.map(n=>n+": "+OCC_DRAFT+".").join(" "):"")+(findingDraft.length?(CI.length||occDraft.length?" ":"")+findingDraft.map(t=>t+".").join(" "):"")+(()=>{const nm=k=>k=="tr"?"ствола ЛКА":BNm(k),R_=[...FIST];const wo=DLA.filter(x=>!x.th).map(x=>nm(x.k)),wt=DLA.filter(x=>x.th).map(x=>nm(x.k)),pa=[];if(wo.length)pa.push("аневризма "+j(wo));if(wt.length)pa.push("аневризма "+j(wt)+" с пристеночным тромбом");if(pa.length)R_.push(cap(pa.join(", "))+".");
 const ez=DLE.filter(x=>x.zc);if(ez.length){const D=DLE.filter(x=>x.d).length,S=DLE.length-D,mk=D>=2?"I":D==1&&S?"II":D==1?"III":"IV";R_.push(`Эктазия ${j(ez.map(x=>nm(x.k)))} (тип ${mk} по Markis).`)}return R_.length?" "+R_.join(" "):""})()+(()=>{const v=[on("calL")&&on("calLv")&&A.some(a=>a.sys=="L"&&vis(a.k))?"ЛКА":"",on("calR")&&on("calRv")&&vis("pka")?"ПКА":""].filter(Boolean);return v.length?` Выраженный кальциноз ${j(v)}.`:""})()+(on("slow")?" "+SLOWT():"")+["Выраженная","Умеренная"].map(d=>{const z=TZ.filter(x=>x.d==d).map(x=>x.k);return z.length?` ${d} извитость ${j(z)}.`:""}).join("")+(()=>{if(!vis("pm"))return"";const o=R(row("pm"));return o.brg?` Миокардиальный мостик ${AN("pm")}, суживающий просвет артерии в фазу систолы до ${o.brv}%.`:""})()+(on("synon")?` SYNTAX Score – ${SYV||"___"} ${bal(num(SYV))}.`:"");
 // Publish the result of the actual generator pass, not an inference
 // from nonempty fields. In-memory previews do not execute these effects.
@@ -587,6 +592,11 @@ const spg=(ix,k)=>j(ix.map(i=>(k=="tr"?N3:N1)[i]))+SEGW(k,ix,"р"),acu=k=>{const
 const RPD=[],bifPre2Used=new Set(),bifPre2ByGroup=new Map();
 FX.push(()=>{window.PDL=RLZ(RPD);window.bifPre2Count=bifPre2Used.size});
 const pbOf=e=>e.brk&&e.brk.length&&e.brk[0].b?e.brk[0]:e;
+// A failed ordinary delivery remains attached for legacy chronology, not as
+// evidence of preparation at the replacement implant's physical location.
+const samePrepSite=(a,b)=>a.k===b.k&&!!a.ost===!!b.ost&&!!a.ean===!!b.ean&&JSON.stringify(a.ix)===JSON.stringify(b.ix);
+const displacedDonor=e=>!e.bf&&!!e.brk?.length&&!e.brk.some(b=>b.bfFailure)&&e.brk.some(b=>!samePrepSite(b,e));
+const actualPrep=e=>{const b=displacedDonor(e)&&e.brk[0].b?e.brk[0]:e;return b===e?e:{...b,ocHits:ocTargets(b)}};
 const preT=(M,S)=>preT1(S?.length?M.concat(S):M);
 const pdNumber=value=>{
  const str=String(value||"").trim().replace(".",",");
@@ -595,13 +605,13 @@ const pdNumber=value=>{
 const pdSize=value=>{const size=pdNumber(d1(value));return /^\d+$/.test(size)?size+",0":size};
 
 function preT1(entries){
- const all=entries.filter(e=>String(pbOf(e).b||"").trim());
+ const all=entries.filter(e=>String((displacedDonor(e)?e.brk[0]:pbOf(e)).b||"").trim());
  if(!all.length)return "";
  // Реканализированный участок описывается отдельно, даже при повторном применении того же БК.
- const chronicOf=e=>(e.ocHits||[]).filter(hit=>hit.o.ot==="c");
+ const chronicOf=e=>(actualPrep(e).ocHits||[]).filter(hit=>hit.o.ot==="c");
  const recanalized=all.filter(e=>chronicOf(e).length);
  const affected=new Set(recanalized.flatMap(e=>chronicOf(e).map(hit=>hit.k)));
- const other=all.filter(e=>!recanalized.includes(e)&&Object.keys(cvr(e)).some(k=>affected.has(k)));
+ const other=all.filter(e=>!recanalized.includes(e)&&Object.keys(cvr(actualPrep(e))).some(k=>affected.has(k)));
  const phases=other.length?[recanalized,all.filter(e=>!recanalized.includes(e))]:[all];
  return phases.map((phase,i)=>describePrePhase(phase,other.length>0&&i===0,other.length>0&&i===1,i===0&&other.length?phases[1]:[])).join(" ");
 }
@@ -650,7 +660,7 @@ function describePrePhase(all,onlyRecanalized,afterRecanalization,laterPhase=[])
   if(e.sqx)continue; // named sequential graft coordinates are not ordinary thirds
   if(!laterCoverage.has(step.key))laterCoverage.set(step.key,new Map());
   const by=laterCoverage.get(step.key);
-  for(const [k,ix] of Object.entries(cvr(e))){
+  for(const [k,ix] of Object.entries(cvr(actualPrep(e)))){
    if(!by.has(k))by.set(k,new Set());
    ix.forEach(i=>by.get(k).add(i));
   }
@@ -738,6 +748,7 @@ function standaloneBifPre(e){
 }
 
 function preTarget(all,onlyRecanalized,afterRecanalization,describeLinks=true,deferredCoverage){
+ all=all.map(actualPrep);
 const chronic=all.flatMap(e=>(e.ocHits||[]).filter(x=>x.o.ot==="c"));
  const m={};
  for(const e of all){
@@ -1084,7 +1095,12 @@ const repeatFailure=(b,cell)=>{const d=PRESSURES.normDia(b.repeatD||""),p=PRESSU
 };
 const previouslyImplantedCell=b=>{const f=b.bfFailure,g=f&&!f.historical&&B.find(x=>x.el.dataset.seq===f.group&&x.bm===f.bm&&x.bs===f.bs&&x.tech===f.tech&&x.prv);if(!g||f.role!=="side"||!["T","tt","cul"].includes(f.tech))return"";const inv=TRM(f.bm)&&TB(f.bm)===f.bs;return `ячейки стента ${TRM(f.bm)?sh(TB(f.bm))+"-"+sh(TRK(f.bm)):sh(f.bm)} ${inv?"в направлении дистального отдела "+sh(f.bs):"в устье "+sh(f.bs)}`};
 const failedAttempt=(b,cell)=>{const o=R(row(b.k)),oc=o&&o.occ&&(o.ocs||o.ocx||o.oost||b.ix.some(i=>o.oc[i]));return [brokenFailureText(b,oc),repeatFailure(b,cell)].filter(Boolean).join(" ")};
-const brkT=e=>{if(!e.brk||!e.brk.length||e.brkD)return"";e.brkD=1;const o=R(row(e.k)),oc=!e.k.startsWith("g_")&&o.occ&&(o.ocs||o.ocx||o.oost||e.ix.some(i=>o.oc[i]));
+const brkT=e=>{if(!e.brk||!e.brk.length||e.brkD)return"";e.brkD=1;if(displacedDonor(e)){
+ const donors=e.brk.slice().sort((a,b)=>a.sq-b.sq),r=[];
+ const prep=(x)=>{if(!String(x.b||"").trim())return "";const physical={...x,brk:[],ocHits:ocTargets(x)},site=preTarget([physical],false,false).target;return prePhrase(site,{d:pdSize(x.b),p:pdNumber(x.q)},String(x.b2||"").trim()?{d:pdSize(x.b2),p:pdNumber(x.q2)}:null)};
+ for(const b of donors){if(b!==e.brk[0]){const x=prep(b);if(x)r.push(x)}r.push(failedAttempt(b))}
+ const x=prep(e);if(x)r.push(x);if(r.length)postBFailureAt.add(t.length);return r.join(" ");
+}const o=R(row(e.k)),oc=!e.k.startsWith("g_")&&o.occ&&(o.ocs||o.ocx||o.oost||e.ix.some(i=>o.oc[i]));
 const r=e.brk.slice().sort((a,b)=>a.sq-b.sq).map(b=>b.bfFailure?failedAttempt(b,e.repeatCell):brokenFailureText(b,oc));
 if(!e.brk.some(b=>b.bfFailure)&&e.b&&(e.pB==null||d1(e.b)!=d1(e.pB)))r.push(`${bk()} ${d1(e.b)} мм ${e.pB!=null?"повторно ":""}выполнена предилатация ${oc?"зоны окклюзии ":BZ(e.k)?"":"стеноза "}${spg(e.ix,e.k)} ${sh(e.k)}${e.q?" давлением "+e.q+" атм.":"."}`);if(r.length)postBFailureAt.add(t.length);return r.join(" ")};
 const stP=()=>{const first=!AS.has("СЛП");if(first)AS.add("СЛП");const o=E.length>1?ORD[nAll]:"";nAll++;return o?o+(first?" стент с лекарственным покрытием (СЛП)":" СЛП"):(first?"Стент с лекарственным покрытием (СЛП)":"СЛП")};
@@ -1200,7 +1216,7 @@ function postBImplantValid(e){
  if(e.bf&&!b||!arteryAvailable(k)||unresolvedRcaTransition(e.el))return false;
  if(b){
   if(!anatomyForkCompatible(b.dataset.src,$(".bm",b).value,$(".bs2",b).value))return false;
-  const role=e.el.dataset.bfPickRole,roles=["main","side"].filter(r=>bfPickInfo(b,r,e.el).exact);
+  const role=e.el.dataset.bfPickRole,roles=["main","side"].filter(r=>bfPickInfo(b,r,e.el,false).exact);
   if(role?!roles.includes(role):roles.length!==1)return false;
   const sideShape=bfSideGeometry(b,e.el,role||roles[0]);
   if(sideShape&&!bfSideClin(b,e.el))return false;
