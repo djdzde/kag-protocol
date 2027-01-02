@@ -1,0 +1,216 @@
+{
+  "phase": "A0",
+  "product": "726686348f2c5ba9e5d5b2772cf17fa6382ca133",
+  "parent": "b26d12aa9e95bf2d1b31b073c5fe4346190c633d",
+  "artifact_sha256": "c95dda96fa199e21a3fa05425af1f9ead0e876d13bd9b50f105865e969fc5f5e",
+  "artifact_bytes": 2431648,
+  "chromium": "131.0.6778.0",
+  "actual_groups": 22,
+  "full_field_values": 528,
+  "full_field_values_note": "Ordinary initialization, saved-anatomy normal, entered-stenosis, PCI; includes empty fields and invariant repeated fields, not independent test count",
+  "browser_lifecycle": true,
+  "network_requests": 0,
+  "js_errors": 0,
+  "valid_pci": [
+    "ordinary",
+    "ov-right-separate",
+    "ov-right-common",
+    "ov-from-proximal-rca",
+    "ov-ascending-separate",
+    "lad-right-separate",
+    "lad-right-common",
+    "lad-from-rca",
+    "lm-right-separate",
+    "lm-right-common",
+    "independent-lad-ov",
+    "rca-left-separate",
+    "rca-left-common"
+  ],
+  "blocked_pci": [
+    "owner-ov-right-blank",
+    "ov-ascending-blank",
+    "ov-high-unknown",
+    "ov-pulmonary",
+    "lm-from-rca",
+    "rca-from-lad",
+    "rca-from-ov",
+    "sca-right-confirmed",
+    "sca-left-separate-branches"
+  ],
+  "native_sequences": {
+    "ordinary": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "button",
+        "c",
+        "x"
+      ]
+    },
+    "owner-ov-right-blank": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "c",
+        "x"
+      ]
+    },
+    "ov-right-separate": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "button",
+        "c",
+        "x"
+      ]
+    },
+    "ov-right-common": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "button",
+        "c",
+        "x"
+      ]
+    },
+    "ov-from-proximal-rca": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "button",
+        "c",
+        "x"
+      ]
+    },
+    "ov-ascending-separate": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "button",
+        "c",
+        "x"
+      ]
+    },
+    "ov-high-unknown": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "c",
+        "x"
+      ]
+    },
+    "ov-pulmonary": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "c",
+        "x"
+      ]
+    },
+    "lad-right-separate": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "button",
+        "c",
+        "x"
+      ]
+    },
+    "lm-right-separate": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "button",
+        "c",
+        "x"
+      ]
+    },
+    "independent-lad-ov": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "button",
+        "c",
+        "x"
+      ]
+    },
+    "rca-left-separate": {
+      "kag": [
+        "button",
+        "c"
+      ],
+      "pci": [
+        "button",
+        "c",
+        "x"
+      ]
+    }
+  },
+  "known_new_etalons": 11,
+  "all_prior_refs_sha256": "d1d7eb1ab36596f0fe4fed50f80eb6acbde4c43c45f51f0311509aa13a46d176",
+  "product_changes": false,
+  "inventory": {
+    "raw-first/a0-baseline.json": {
+      "bytes": 256570,
+      "sha256": "70a00021ac6a4c3d7037389f26e0517ff18b5d69e8ba2f8e3141f180d471a1d3"
+    },
+    "raw-ov/a0-baseline.json": {
+      "bytes": 367048,
+      "sha256": "12dae178f6140ea88aec01c001a283672d2143c9ffa5d1e15e7d2f03a1457e80"
+    },
+    "raw-left/a0-baseline.json": {
+      "bytes": 438579,
+      "sha256": "aebe05d607083613785e23607a79904ea8b8dd8327c9c7f6c6aa88b8be4f6ac5"
+    },
+    "raw-right/a0-baseline.json": {
+      "bytes": 310654,
+      "sha256": "f030000cd1bd8e3a2b68fb8f05c9be5b2696f07531ff8618a090502ec0d23534"
+    },
+    "baseline-a0.cjs": {
+      "bytes": 13889,
+      "sha256": "640b8b0ac7a7df34d220651dba53e30a67e4d494c0f038ff2fc34cc2cb65af5f"
+    },
+    "compose-a0-etalons.cjs": {
+      "bytes": 5838,
+      "sha256": "9e55504180255538d80dfba1efe8e22e2bbd4b91e33687d69a84009dd53ae8b2"
+    },
+    "a0-expected-full.json": {
+      "bytes": 170483,
+      "sha256": "a8106b050e2e78a799036cb25698a1ac09dcd0d2bd21478a0832b3f679fc8dd8"
+    },
+    "raw-first/ov-right-separate-normal.png": {
+      "bytes": 185835,
+      "sha256": "d7f8566ed7fd2083675435387e7195b47401a542327567e6bd176f9d77c099b3"
+    },
+    "raw-first/owner-ov-right-blank-normal.png": {
+      "bytes": 183117,
+      "sha256": "9674104b56f554f2bc3e2b4c18aad700ee49d5752912baaa7d32a89a9ea2aeac"
+    },
+    "raw-first/owner-ov-right-blank-pci.png": {
+      "bytes": 215975,
+      "sha256": "e1c0e50ea460cca66e468c02948eccd46f67aa2daa32e0951569075c4f82cee1"
+    }
+  }
+}
