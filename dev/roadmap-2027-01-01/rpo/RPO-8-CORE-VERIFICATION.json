@@ -1,0 +1,70 @@
+{
+  "sha256": "7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676",
+  "product": "1884f75d45ee083dba2bffaa2d5846952c0a10f7",
+  "bytes": 2549626,
+  "baseSHA256": "410e7cba80b4d6af3649c42f785ccdbda1ec481dcfa61b2ca7e1d98c271b0005",
+  "mandatory": {
+    "legacy116": {
+      "groups": 116,
+      "fields": 696,
+      "manifestSHA256": "2265b7141e8f973e0df4171dadb60a61b8192fc0d5a6a695b7e0eee450cdeee3"
+    },
+    "anomalyTIMI": {
+      "states": 480,
+      "groups": 14,
+      "fields": 2964,
+      "allRawObjectsByteEqual": true
+    },
+    "16C": {
+      "states": 159,
+      "groups": 16,
+      "stagePins": [
+        {
+          "name": "bg",
+          "states": 55,
+          "groups": 6,
+          "resultSHA256": "cb33cbeaa3e8e7684bbb26ef8379b37ab750c7af4410941c74971b484a9c46fe"
+        },
+        {
+          "name": "coverage",
+          "states": 87,
+          "groups": 7,
+          "resultSHA256": "33185d814a388c823e6243cc8a935fec2de5b3d7cd51e440f52f60abce0d3423"
+        },
+        {
+          "name": "identity",
+          "states": 17,
+          "groups": 3,
+          "resultSHA256": "a85a3832f6f8288a5abed922af4f9a958bc720ddaa22ba10c0f7c24becb30ca0"
+        }
+      ],
+      "representativeFullSnapshots": 58,
+      "representativeFields": 348,
+      "representativeJSONLByteEqual": true
+    },
+    "etalonMapping": {
+      "count": 17,
+      "fromPriorExactNativeEvidence": true,
+      "notRecounted": true,
+      "manifestSHA256": "1e37610991c51b8514ee3ee238033e4d73f189fb833d81783d36116f8837ea76"
+    }
+  },
+  "additional": {
+    "branches": 13,
+    "special": 2,
+    "activeRpoTIMI": 1,
+    "activeRpoDE": 1,
+    "visualStates": 16,
+    "warningHelp": 2,
+    "actualTours": 3,
+    "tourMeasurements": 107,
+    "priorExactDirected41": 41,
+    "priorExactRetained187": 187,
+    "frozenNoRpo150": 150,
+    "grouping24": 24,
+    "neutral78": 78,
+    "deferredOldPosition": true,
+    "deferredDonorInverse": true
+  },
+  "status": "core exact audit verified; final topology and historical item17 completion pending"
+}

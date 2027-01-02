@@ -1,0 +1,457 @@
+{
+  "sha256": "7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676",
+  "product": "1884f75d45ee083dba2bffaa2d5846952c0a10f7",
+  "bytes": 2549626,
+  "baseSHA256": "410e7cba80b4d6af3649c42f785ccdbda1ec481dcfa61b2ca7e1d98c271b0005",
+  "mandatory": {
+    "legacy116": {
+      "groups": 116,
+      "fields": 696,
+      "manifestSHA256": "2265b7141e8f973e0df4171dadb60a61b8192fc0d5a6a695b7e0eee450cdeee3"
+    },
+    "anomalyTIMI": {
+      "states": 480,
+      "groups": 14,
+      "fields": 2964,
+      "allRawObjectsByteEqual": true
+    },
+    "16C": {
+      "states": 159,
+      "groups": 16,
+      "stagePins": [
+        {
+          "name": "bg",
+          "states": 55,
+          "groups": 6,
+          "resultSHA256": "cb33cbeaa3e8e7684bbb26ef8379b37ab750c7af4410941c74971b484a9c46fe"
+        },
+        {
+          "name": "coverage",
+          "states": 87,
+          "groups": 7,
+          "resultSHA256": "33185d814a388c823e6243cc8a935fec2de5b3d7cd51e440f52f60abce0d3423"
+        },
+        {
+          "name": "identity",
+          "states": 17,
+          "groups": 3,
+          "resultSHA256": "a85a3832f6f8288a5abed922af4f9a958bc720ddaa22ba10c0f7c24becb30ca0"
+        }
+      ],
+      "representativeFullSnapshots": 58,
+      "representativeFields": 348,
+      "representativeJSONLByteEqual": true,
+      "fullHistoricalGroups": 37,
+      "legacyFocusedGroups": 14,
+      "legacyFocusedObservedPages": 25,
+      "legacyChronologyArtifactsByteEqual": 21,
+      "legacyFocusedArchiveSHA256": "ae55446412159990d2e36a55891543bceaadbe54f12c290e42f7890e23d9a7ec",
+      "recordedPCITextOccurrencesByteEqual": 229
+    },
+    "etalonMapping": {
+      "count": 17,
+      "fromPriorExactNativeEvidence": true,
+      "notRecounted": true,
+      "manifestSHA256": "1e37610991c51b8514ee3ee238033e4d73f189fb833d81783d36116f8837ea76"
+    }
+  },
+  "additional": {
+    "branches": 13,
+    "special": 2,
+    "activeRpoTIMI": 1,
+    "activeRpoDE": 1,
+    "visualStates": 16,
+    "warningHelp": 2,
+    "actualTours": 3,
+    "tourMeasurements": 107,
+    "priorExactDirected41": 41,
+    "priorExactRetained187": 187,
+    "frozenNoRpo150": 150,
+    "grouping24": 24,
+    "neutral78": 78,
+    "deferredOldPosition": true,
+    "deferredDonorInverse": true,
+    "topology": {
+      "bothBuildsGroups": 12,
+      "fullFields": 72,
+      "rawPairHashes": {
+        "LCx-separate-LM-diagnosis-and-fork-disabled-real-LM-LAD-only-no-fabricated-branch-six.json": "40486b005e415848479be241cd856a0dfcd8ef62b1fa0a94fe97a09051151199",
+        "RPO8-inherited-clean-anomaly-normal-omission-six.json": "54a42c10f9d8011a4b6494cb2556fcd335ced291d260a8c99559b54a2c77fa42",
+        "common-ostium-is-not-a-junction-no-phantom-LM-on-ostial-LCx-or-RCA-scene-six.json": "9f6f6db6c02b51fb48e128e95ebdf6ba7d7025fcd6048d87da0274395429ccb4",
+        "create-edit-local-fork-lad-from-rca-six.json": "cc425622829b4f276544cd74e3c386ee6cc7e9c80d9cacfba53ade934b70452e",
+        "create-edit-local-fork-lad-separate-six.json": "1cbf8b3dd3e5d8878bd9ccb72a8a69c8e2965dc925364c0f6fa240f00ef45ff2",
+        "create-edit-local-fork-lm-right-inv-six.json": "3c371abdb676d0d0cdaef9ea816d54528796be0f7b66fa25169102ae0b6b4f5c",
+        "create-edit-local-fork-lm-right-six.json": "bfbc4df03af24153cf083923df54eb5fe2632f253959a058d17b50a0e9374276",
+        "create-edit-local-fork-ov-from-rca-six.json": "9a47847e5b567ad1f68d43cc0cad16d1157acf05012aadaeeb3625889dad513f",
+        "create-edit-local-fork-ov-separate-six.json": "d16d04a77d05423d3bf0a82ecd606cee2d5a8090cc84d1fa7cc580cf64131d98",
+        "create-edit-local-fork-rca-left-inv-six.json": "14929f092dc5ee988875d5b4332cfb07b9c34b24896bc7ad7850f30735a3b3f3",
+        "create-edit-local-fork-rca-left-six.json": "9c64b6ce26c9b16599a9c9094c17b8dfddad25d9c9cbe09bb67ceaa2c138dae1",
+        "existing-bypass-is-not-proof-of-native-access-explicit-bypass-PCI-keeps-its-real-route-six.json": "4c1d7171a0c8f46761690e79392f444bd427e0e191c2e5744d42fee4dd44830c"
+      },
+      "guardAndHiddenByteEqual": true,
+      "extraPCITextsByteEqual": 8,
+      "screensCompared": 17,
+      "screensIdentical": 16,
+      "singleBackgroundPixelsChanged": 27,
+      "maximumRGBDelta": 6,
+      "candidateArchiveSHA256": "146d3cc2ced9a7a84f65479e1f1c40f577e278eb24e846698f4e187d8b200980"
+    },
+    "nativeGraftGroups": 4
+  },
+  "status": "internal exact audit complete; independent Astra pending; not production-ready",
+  "deferredWordingRequest": "Owner requests restored concise «извита», retain anatomical order; not implemented RPO8",
+  "completedArtifactPins": {
+    "baseDocs": "05f707fa8096ffa7fa1675f0947c2f23bd73b123",
+    "product": "1884f75d45ee083dba2bffaa2d5846952c0a10f7",
+    "sha": "7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676",
+    "bytes": 2549626,
+    "branch": "dev/4.40/rpo-8",
+    "priorQA": {
+      "library": "libfile_058910522d2c81919fc4cc19c02c203e",
+      "sha": "d471175d90f39d672f476d0666570de98c20cee8a4d31b951c7b9515ebc803a4",
+      "directed": 41,
+      "retained": 187
+    },
+    "completed": {
+      "etalon17AndDV3": {
+        "library": "libfile_0f89cd42cd60819192916586939b0e3a",
+        "file": "file_000000001fa89210a815917faa2c4c4d",
+        "sha": "6b62a463f5c8c1677863500dcb5b44eb048f4fb9594d418f09f2c2cb9c43e4de",
+        "bytes": 12025,
+        "etalonCount": 17,
+        "newNativeGroups": 1
+      },
+      "lateralInitial": {
+        "library": "libfile_7fab9cd591ec819181600f6615e5c84a",
+        "file": "file_00000000c7cc921091c288ef330607c3",
+        "sha": "f4f60fb99e5339a9ebac684240d82f38bdc9def5e7bf9eff3118bb5adbd1a6d1",
+        "bytes": 369935,
+        "newNativeGroups": 3,
+        "testFixtureTimeouts": 2,
+        "supersededBy": "branches13"
+      },
+      "bg16C55": {
+        "library": "libfile_2774a9a057e08191aa33a36a2536dfa1",
+        "file": "file_00000000db8c9210a12dd5577b368f08",
+        "sha": "6289e5b0637deb0f78879826fdadf649433665f76bd9113f9af40bdbcf3674ac",
+        "bytes": 33399,
+        "states": 55,
+        "groups": 6,
+        "exactPCIOccurrences": 115
+      },
+      "visualCheckpoint9": {
+        "library": "libfile_44b26ed496d08191b311e8dc0f9920af",
+        "sha": "32778d15694856d7daf39b5c1c90d53f5d53333dc470138a66ba0fc0a5f71b9c",
+        "bytes": 783264,
+        "states": 9,
+        "partialSuite": true
+      },
+      "visual16": {
+        "library": "libfile_bef2096b0668819198be98de5da8ae2b",
+        "sha": "cd611f398f03b230c51e21d006fc20ab110dd282a0311f36d35b57a595dc01ed",
+        "bytes": 1946638,
+        "visualStates": 16,
+        "helpWarningGroups": 2,
+        "crcFiles": 58
+      },
+      "anomalyBaseline480": {
+        "library": "libfile_8ef497d358b481918235fd8ee851992c",
+        "sha": "4976c09f92b3d5e46b89037802ca96f7d961c1a03c2edd50a1d3b041da9f5995",
+        "bytes": 461708,
+        "baselineStates": 480,
+        "baselineFields": 2880,
+        "groups": 14
+      },
+      "legacy00_16": {
+        "library": "libfile_60079cc900848191ba4239ee7ba689ff",
+        "sha": "d819963b3ce10bd9d3899eba0c8f457803b3fac4e5397ef2b522f3aad315765a",
+        "bytes": 8150,
+        "groups": 16,
+        "fields": 96,
+        "supersededBy": "legacy116Final"
+      },
+      "branches13": {
+        "library": "libfile_ef16d7a484a48191ac2ea9eccdfff111",
+        "file": "file_0000000089409210b49031616f8a7ea0",
+        "sha": "8befaf3e7c7b7e25a6e3a993dcd5f2666f5ea8f698338d4a4b363385bb7ebe21",
+        "bytes": 387671,
+        "newNativeGroups": 13,
+        "includesEarlier4": true,
+        "fixtureOnlyRetries": 2
+      },
+      "special2": {
+        "library": "libfile_46ed78149dbc8191b97f5fc8a6fc1c3b",
+        "file": "file_0000000031c49210b24fa78a9c443b51",
+        "sha": "8a82caad1fe5cdf0b0261feea7b9c593d1dba3ec3fdea3d86d808a265be72f52",
+        "bytes": 5759,
+        "newNativeGroups": 2,
+        "etalons": [
+          1,
+          12,
+          17
+        ]
+      },
+      "deferredOldPosition": {
+        "library": "libfile_45b9067a19f48191b037f10196e09209",
+        "file": "file_00000000795c9210a4c5281dc3dc7f22",
+        "sha": "411229ba3e1b003036fe31ddc7801452cb12058f218f0cbbf1a5ffee23e05a3b",
+        "bytes": 4446,
+        "baselineParityFields": 12,
+        "unrelatedInherited": true
+      },
+      "coverage16C87": {
+        "library": "libfile_41a7f0c901a88191ae098dff475dadf7",
+        "file": "file_00000000dd449210a394a84e7fe65d57",
+        "sha": "2c7bc3d7ac73dfa9268627c793280489ca83dce7c41d5d5ee7aa85af6e5d44d4",
+        "bytes": 42398,
+        "states": 87,
+        "groups": 7,
+        "exactPCIOccurrences": 94
+      },
+      "tourLight": {
+        "library": "libfile_2656156d81688191b718a57ea5f8fd83",
+        "sha": "9a04988b0877142ec56575d9d955e3da324b58e93a6523c79e11e883594ab8e4",
+        "bytes": 389332,
+        "measurements": 49,
+        "groups": 1
+      },
+      "tailCheckpoint4": {
+        "library": "libfile_59a3b5efe5b081919c289d3a66dd5722",
+        "sha": "e5904ab4826bad4d40b1fdc21973f3f4083a64c389e6b82d5fe4b9603390712c",
+        "bytes": 6031,
+        "groups": 4,
+        "partialSuite": true
+      },
+      "ownership16C17": {
+        "library": "libfile_d71668c019e88191baecb258589d0a02",
+        "file": "file_000000002ea092109db685b0033eeabc",
+        "sha": "f781da9f1039e3e5a554830ac9fcf26d8faf674d09aab5a58193bf3da5df6761",
+        "bytes": 22135,
+        "states": 17,
+        "groups": 3,
+        "exactPCIOccurrences": 20
+      },
+      "tourDark": {
+        "library": "libfile_028ac4c5a3588191aea3e4fa8cb55fb4",
+        "sha": "e475859e9cdd403a335fe1e9817d4f902444851ca91fef705fd42253db18b7b0",
+        "bytes": 376005,
+        "measurements": 49,
+        "groups": 1
+      },
+      "tourManual": {
+        "library": "libfile_67d1c8117f5481918c0f71138697375a",
+        "sha": "9ec81a788248e99a44485cdbe4de4dbb6161b745dc9a8fa691f4e90024e896ab",
+        "bytes": 4760,
+        "measurements": 9,
+        "groups": 1
+      },
+      "legacy40Checkpoint6": {
+        "library": "libfile_26b5b057848c8191a55db8f72251b0ab",
+        "file": "file_00000000ecc49210b7f07f22c73378e9",
+        "sha": "260279148d794e2d40565d81fd65159f21050acb8bc555e5bcc5488cd6607674",
+        "bytes": 6715,
+        "groups": 6,
+        "partialSuite": true
+      },
+      "anomalyCandidate480": {
+        "library": "libfile_af80737010d88191b49021bccb624deb",
+        "sha": "fc467aa526394cb1be0e9b0c5974be0578f65965b23bdb82d52fa35da1c765a0",
+        "bytes": 457170,
+        "states": 480,
+        "groups": 14,
+        "fields": 2964,
+        "exactBaselineParity": true
+      },
+      "legacy96_116": {
+        "library": "libfile_f1c6ce6d49108191b93041edda1b7274",
+        "sha": "676486181bf13936c1ab7dec83c10da84739cd5b004116d2545922918c17096b",
+        "bytes": 9213,
+        "groups": 20,
+        "fields": 120,
+        "supersededBy": "legacy116Final"
+      },
+      "representative16C7ee9": {
+        "library": "libfile_96b0d4d8455481918b172eb7c3cfb092",
+        "sha": "cb59e226c4c1ff2f6c35e11e6c09475f4740adac3165e07be3a7eefcbb2c6b0d",
+        "bytes": 37399,
+        "states": 45,
+        "snapshots": 58,
+        "partialSuite": true
+      },
+      "legacy40Checkpoint13": {
+        "library": "libfile_8d7aed8660cc8191bbdfcf72bc1e3034",
+        "file": "file_00000000e97c92109759dc6c71d1e496",
+        "sha": "1a478cf33d827912178fb3aa631fa7b216f2c8cbd3b25c75a0aeaafa4535d725",
+        "bytes": 7959,
+        "groups": 13,
+        "partialSuite": true
+      },
+      "nativeGraft4": {
+        "library": "libfile_af28d7e91580819182c0908592121afc",
+        "sha": "78fc059a159fae57af286004fe5d8eb71309e5710020f459740b55c509605bb2",
+        "bytes": 424922,
+        "newNativeGroups": 4,
+        "fixtureOnlyRetries": 2
+      },
+      "representative16C": {
+        "library": "libfile_a2d3024aa00481918f19cddbef1b3167",
+        "file": "file_000000006d249210af403e6f1b60be5e",
+        "sha": "ee2bbfb248b2c138ee471a171e5dcacb5a3218f220c2659927e63a15da4168b4",
+        "bytes": 73670,
+        "states": 45,
+        "snapshots": 58,
+        "fields": 348,
+        "exactBaselineParity": true
+      },
+      "legacy40_56": {
+        "library": "libfile_319a2ec76bfc8191a03078b6658c27e1",
+        "file": "file_000000001a9892109c83e5cbe2c94928",
+        "sha": "1d0c5004687c95b8ac77f8c038e61cb34c85001e9625be78d48af94d767496f7",
+        "bytes": 8434,
+        "groups": 16,
+        "fields": 96,
+        "supersededBy": "legacy116Final"
+      },
+      "legacy16_40": {
+        "library": "libfile_cce16660bde88191b8610fdede482989",
+        "sha": "5c4d6cc169442b413fcb72ba99db6fbd8f7c888d34a3ac52cbe1d09447ad9467",
+        "bytes": 9478,
+        "groups": 24,
+        "fields": 144,
+        "supersededBy": "legacy116Final"
+      },
+      "deferredDonorInverse": {
+        "library": "libfile_f1636981366c81918996c5e88074df74",
+        "file": "file_00000000c7b89210ba3bf4bfcd0e8643",
+        "sha": "127e0342d77b9b324abe57c804ff725a729587ff75d814a00140292e7b7c535b",
+        "bytes": 7515,
+        "baselineParityFields": 18,
+        "unrelatedInherited": true
+      },
+      "legacy76_86": {
+        "library": "libfile_91f617eea96c8191920d8a066b8d6efc",
+        "sha": "316858c4307a6d267dc9e08bd8f91f40dcc5b54dd5c21e3097c3a7ac582dc185",
+        "bytes": 7324,
+        "groups": 10,
+        "fields": 60,
+        "supersededBy": "legacy116Final"
+      },
+      "bgExtra7": {
+        "library": "libfile_57bf0abd5e988191b470ea46bf53d224",
+        "sha": "63bcff2a4811cc483360f9247c7a4cfc73a4bbd7c33acca84018d6038b82c731",
+        "bytes": 28546,
+        "groups": 7,
+        "exactPCIOccurrences": 8
+      },
+      "visualLegacyCheckpoint17": {
+        "library": "libfile_bf26ce5c9cd08191a929546c209c9c43",
+        "sha": "bfd34fa265a66c3c5fd1831453533ace2c1d6be99392632508f09e93ad1be901",
+        "bytes": 8259,
+        "groups": 17,
+        "partialSuite": true
+      },
+      "activeRpoTimi": {
+        "library": "libfile_d856f9ae826c819194fd0a6a53819ff3",
+        "file": "file_00000000d720921097b0ca1e09269860",
+        "sha": "ce9be5380f1d20b5baa2a9a15843acd12ad69369070e4c6ce81cdaf1ad3efe3f",
+        "bytes": 6324,
+        "groups": 1,
+        "finalTIMISequence": [
+          "II",
+          "III",
+          "I",
+          "III"
+        ],
+        "repeatNoReflow": true
+      },
+      "anomalyInheritedOmission": {
+        "library": "libfile_1e14c09f641881918ee0f06f790057fd",
+        "sha": "66e20e2ea0ee38806d22093cb7a9099304ec2c8aea06df4ee902b3613433d171",
+        "bytes": 5117,
+        "baselineParityFields": 12,
+        "unrelatedInherited": true
+      },
+      "legacy86_96": {
+        "library": "libfile_3305395bd4288191a116cc88d5595002",
+        "sha": "4f768b15951ef0d27d4e556ffab34a13c1764c6f958269b6ea35eb6a3d8b3d36",
+        "bytes": 7038,
+        "groups": 10,
+        "fields": 60,
+        "supersededBy": "legacy116Final"
+      },
+      "activeRpoDE": {
+        "library": "libfile_eb62d878be90819185993a9a9f7c370e",
+        "file": "file_000000002020921094a2d55950307d8d",
+        "sha": "bcd09847791f06b8e45d96c3b86b872919a43bac0eb2a8baec221cd02e0c232a",
+        "bytes": 10876,
+        "groups": 1,
+        "fixtureOnlyRetry": true
+      },
+      "legacy56_76": {
+        "library": "libfile_05cc2ed2e35c8191b02433e7d6237d3e",
+        "sha": "3f031c9346e8a38fdd27d51530c162fcfef995e4e4838cbc91c3bbc727ca2dd5",
+        "bytes": 8929,
+        "groups": 20,
+        "fields": 120,
+        "supersededBy": "legacy116Final"
+      },
+      "legacy116Final": {
+        "library": "libfile_a066e1c17adc8191abc14b22b0f49e4e",
+        "sha": "f87c044d4a46c0e56c27f32c0f8aa4c298d9ffe51a874a94c3d5ddbedd7459a9",
+        "bytes": 65421,
+        "groups": 116,
+        "fields": 696,
+        "manifestSHA": "2265b7141e8f973e0df4171dadb60a61b8192fc0d5a6a695b7e0eee450cdeee3"
+      },
+      "legacy14Checkpoint9": {
+        "library": "libfile_443bda0bf9b88191a7ca290865e56cbb",
+        "sha": "749f8f1d7a3a46c1cef671620d0e7b7274f3a75aa84733e8f31163ce48d25c3c",
+        "bytes": 55587,
+        "groups": 9,
+        "partialSuite": true,
+        "supersededBy": "legacy14Final"
+      },
+      "legacy14Final": {
+        "library": "libfile_f099ec10fe888191a230bb31c15f73c2",
+        "sha": "ae55446412159990d2e36a55891543bceaadbe54f12c290e42f7890e23d9a7ec",
+        "bytes": 221627,
+        "groups": 14
+      },
+      "topologyBaseline12": {
+        "library": "libfile_96fba06c92748191884cd6eb1f96add5",
+        "sha": "ae8ba3ce410885c7ac10d72a3c963c5db0518cbe9ab499821113a5aa123d165f",
+        "bytes": 505532,
+        "groups": 12
+      },
+      "topologyCandidate12": {
+        "library": "libfile_82600c235888819183b43564aead4bde",
+        "sha": "146d3cc2ced9a7a84f65479e1f1c40f577e278eb24e846698f4e187d8b200980",
+        "bytes": 940505,
+        "groups": 12,
+        "fields": 72,
+        "exactRoundtrip": true
+      }
+    },
+    "html": {
+      "library": "libfile_f09bed526d688191a840249937860b7d",
+      "file": "file_000000004e1492108ccb2e9db9d72eb0",
+      "sha": "7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676",
+      "bytes": 2549626,
+      "roundtrip": true
+    }
+  },
+  "finalQA": {
+    "libraryFileId": "libfile_c5b49522e45c8191996c458129e050a9",
+    "sha256": "7f88792781d01330585460315cc279a91ef8afe1d62e200e195f27ec167a878d",
+    "bytes": 6399138,
+    "verifiedRoundtripExact": true,
+    "crcAndInventoryEntries": 42,
+    "completeIndependentPackages": 24
+  },
+  "candidateHTML": {
+    "libraryFileId": "libfile_f09bed526d688191a840249937860b7d",
+    "sha256": "7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676",
+    "bytes": 2549626,
+    "verifiedRoundtripExact": true
+  }
+}

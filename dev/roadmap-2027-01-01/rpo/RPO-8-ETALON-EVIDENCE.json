@@ -1,0 +1,245 @@
+{
+  "product": "1884f75d45ee083dba2bffaa2d5846952c0a10f7",
+  "sha256": "7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676",
+  "bytes": 2549626,
+  "sourceQAArchiveSHA256": "d471175d90f39d672f476d0666570de98c20cee8a4d31b951c7b9515ebc803a4",
+  "sourceQAArchiveLibrary": "libfile_058910522d2c81919fc4cc19c02c203e",
+  "acceptedPriorDirected": 41,
+  "acceptedPriorRetained": 187,
+  "coverageOnlyNotNewTests": true,
+  "etalonCount": 17,
+  "records": [
+    {
+      "number": 1,
+      "requirement": "BG+, truly empty RPO: legacy unchanged",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "qa/astra-p1c-prior33/result.json",
+          "sha256": "724c1d4a51d05c8d1107dd5604b2d935803277d07161c729a053a930e51c5fa4",
+          "case": "empty-BG-panel-disclosure-no-effect-all-six"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "requirement": "P-C one",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/legacy-bg/owner-exact-lad-variations.json",
+          "sha256": "151c1efba7950f22c8a1e3ce24c5b49f993ca8f048e561f2d451f3993e3fd8af",
+          "state": "P-C one",
+          "actualExactSentence": "На ангиограмме ПМЖВ в проксимальной и средней трети на протяжении стенозирована с участком стеноза до 90%."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "requirement": "P-C range",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/legacy-bg/owner-exact-lad-variations.json",
+          "sha256": "151c1efba7950f22c8a1e3ce24c5b49f993ca8f048e561f2d451f3993e3fd8af",
+          "state": "P-C range",
+          "actualExactSentence": "На ангиограмме ПМЖВ в проксимальной и средней трети на протяжении стенозирована с участками стеноза до 75-90%."
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "requirement": "P-C + D",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/legacy-bg/owner-exact-lad-variations.json",
+          "sha256": "151c1efba7950f22c8a1e3ce24c5b49f993ca8f048e561f2d451f3993e3fd8af",
+          "state": "P-C + D",
+          "actualExactSentence": "На ангиограмме ПМЖВ в проксимальной и средней трети на протяжении стенозирована с участком стеноза до 90%, в дистальной трети – до 60%."
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "requirement": "three independent",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/legacy-bg/owner-exact-lad-variations.json",
+          "sha256": "151c1efba7950f22c8a1e3ce24c5b49f993ca8f048e561f2d451f3993e3fd8af",
+          "state": "three independent",
+          "actualExactSentence": "На ангиограмме ПМЖВ в проксимальной трети стенозирована до 90%, в средней трети – до 75%, в дистальной трети – до 60%."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "requirement": "BG+ thrombus TTG4 retained",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/legacy-bg/TTG4-kept-and-distal-only.json",
+          "sha256": "a8bf73c589f1e053dd6ad1e16f056cb0baa01e2c8e7c2ee75be1c0f3ba3c0273"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "requirement": "BG− single TA TIMI II actual auto source",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/source/result.json",
+          "sha256": "89d037e592315e1fd133a781044563a2d8815348b95532423c01d5343d998d2f",
+          "case": "primary-TA-II-exact-and-copy"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "requirement": "BG− two TA actual selected event remains stable on reorder",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/source/result.json",
+          "sha256": "89d037e592315e1fd133a781044563a2d8815348b95532423c01d5343d998d2f",
+          "case": "two-TAs-manual-point-and-stable-reorder"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "requirement": "BG− TA TIMI 0 no phantom visualization",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/source/result.json",
+          "sha256": "89d037e592315e1fd133a781044563a2d8815348b95532423c01d5343d998d2f",
+          "case": "TA-grade-0"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "requirement": "RPO after BK1, split identical real applications",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/dilation-core/result.json",
+          "sha256": "d20619e06dac10514258593d1346c4db5dee878920a16a0b893ceaa1a6ffcdc7",
+          "case": "ordinary-identical-BK1-BK2-after-1"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "requirement": "RPO after BK2, both applications precede finding",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/dilation-core/result.json",
+          "sha256": "d20619e06dac10514258593d1346c4db5dee878920a16a0b893ceaa1a6ffcdc7",
+          "case": "ordinary-identical-BK1-BK2-after-2"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "requirement": "Independent BAP actual source exact; no-stent cutting BAP separately verified",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/dilation-core/result.json",
+          "sha256": "d20619e06dac10514258593d1346c4db5dee878920a16a0b893ceaa1a6ffcdc7",
+          "case": "single-ordinary-balloon-no-picker"
+        },
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/dilation-p1/result.json",
+          "sha256": "5714aba89aaebe5458b6c6ded5f6b1722b88a081619427cdb83bdc508a1df12e",
+          "case": "P1-1-empty-localization-ov-cutting-BAP"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "requirement": "Micro after wire before BG and next intervention",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/source/result.json",
+          "sha256": "89d037e592315e1fd133a781044563a2d8815348b95532423c01d5343d998d2f",
+          "case": "micro-after-wire"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "requirement": "Micro after BG− or TA0, no invented flow/TIMI",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/source/result.json",
+          "sha256": "89d037e592315e1fd133a781044563a2d8815348b95532423c01d5343d998d2f",
+          "case": "micro-after-bg"
+        },
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/source/result.json",
+          "sha256": "89d037e592315e1fd133a781044563a2d8815348b95532423c01d5343d998d2f",
+          "case": "micro-after-zero-TA-linked-distal"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "requirement": "Actual known and newly seen old implant identities separate",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/morphology-27/result.json",
+          "sha256": "1c8b8550b67f085ab97463a1e80a3aa38ff48a785c83afd4608cf8f2e340ae7a",
+          "case": "old-stent-new-discovery-exact-Astra-4-11"
+        },
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/morphology-27/result.json",
+          "sha256": "1c8b8550b67f085ab97463a1e80a3aa38ff48a785c83afd4608cf8f2e340ae7a",
+          "case": "old-stent-known-and-new-disjoint-Astra-4-12"
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "requirement": "Observed tortuosity, mural thrombosis, ectasia and aneurysm only observed thirds",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/morphology-27/result.json",
+          "sha256": "1c8b8550b67f085ab97463a1e80a3aa38ff48a785c83afd4608cf8f2e340ae7a",
+          "case": "BG+-diameter-tortuosity-contour-linked-range-and-multiple"
+        },
+        {
+          "path": "regressions/runs/7ee9dd14c9281e44a30e5df2b68d05254218361f93ae91090881ac777f73c676/morphology-27/result.json",
+          "sha256": "1c8b8550b67f085ab97463a1e80a3aa38ff48a785c83afd4608cf8f2e340ae7a",
+          "case": "BG+-TTG4-aneurysm-ectasia-thrombus-combined-source"
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "requirement": "No visualization and empty RPO: actual six-field assertion before subsequent changed occlusion site",
+      "status": "verified from exact previously executed native evidence",
+      "references": [
+        {
+          "path": "qa/astra-p1c-prior33/result.json",
+          "sha256": "724c1d4a51d05c8d1107dd5604b2d935803277d07161c729a053a930e51c5fa4",
+          "case": "empty-BG-negative-source-only-ineligible-panel"
+        },
+        {
+          "path": "qa/astra-p1c-prior33/export-qa.cjs",
+          "sha256": "209dcb811509af0f56c09c06be7d897acad8c2a26b7713a5e8ee343a5492454d",
+          "assertion": "source chosen with no observation, six fields exactly unchanged; later actual D site changed intentionally"
+        }
+      ]
+    }
+  ]
+}
